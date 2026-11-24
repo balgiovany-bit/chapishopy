@@ -1,0 +1,341 @@
+codigo_departamento,departamento,municipio
+01,Guatemala,Amatitlán
+01,Guatemala,Chinautla
+01,Guatemala,Chuarrancho
+01,Guatemala,Guatemala
+01,Guatemala,Fraijanes
+01,Guatemala,Mixco
+01,Guatemala,Palencia
+01,Guatemala,San José del Golfo
+01,Guatemala,San José Pinula
+01,Guatemala,San Juan Sacatepéquez
+01,Guatemala,San Miguel Petapa
+01,Guatemala,San Pedro Ayampuc
+01,Guatemala,San Pedro Sacatepéquez
+01,Guatemala,San Raymundo
+01,Guatemala,Santa Catarina Pinula
+01,Guatemala,Villa Canales
+01,Guatemala,Villa Nueva
+02,El Progreso,El Jícaro
+02,El Progreso,Guastatoya
+02,El Progreso,Morazán
+02,El Progreso,San Agustín Acasaguastlán
+02,El Progreso,San Antonio La Paz
+02,El Progreso,San Cristóbal Acasaguastlán
+02,El Progreso,Sanarate
+02,El Progreso,Sansare
+03,Sacatepéquez,Alotenango
+03,Sacatepéquez,Ciudad Vieja
+03,Sacatepéquez,Jocotenango
+03,Sacatepéquez,Antigua Guatemala
+03,Sacatepéquez,Magdalena Milpas Altas
+03,Sacatepéquez,Pastores
+03,Sacatepéquez,San Antonio Aguas Calientes
+03,Sacatepéquez,San Bartolomé Milpas Altas
+03,Sacatepéquez,San Lucas Sacatepéquez
+03,Sacatepéquez,San Miguel Dueñas
+03,Sacatepéquez,Santa Catarina Barahona
+03,Sacatepéquez,Santa Lucía Milpas Altas
+03,Sacatepéquez,Santa María de Jesús
+03,Sacatepéquez,Santiago Sacatepéquez
+03,Sacatepéquez,Santo Domingo Xenacoj
+03,Sacatepéquez,Sumpango
+04,Chimaltenango,Acatenango
+04,Chimaltenango,Chimaltenango
+04,Chimaltenango,El Tejar
+04,Chimaltenango,Parramos
+04,Chimaltenango,Patzicía
+04,Chimaltenango,Patzún
+04,Chimaltenango,Pochuta
+04,Chimaltenango,San Andrés Itzapa
+04,Chimaltenango,San José Poaquíl
+04,Chimaltenango,San Juan Comalapa
+04,Chimaltenango,San Martín Jilotepeque
+04,Chimaltenango,Santa Apolonia
+04,Chimaltenango,Santa Cruz Balanyá
+04,Chimaltenango,Tecpán
+04,Chimaltenango,Yepocapa
+04,Chimaltenango,Zaragoza
+05,Escuintla,Escuintla
+05,Escuintla,Guanagazapa
+05,Escuintla,Iztapa
+05,Escuintla,La Democracia
+05,Escuintla,La Gomera
+05,Escuintla,Masagua
+05,Escuintla,Nueva Concepción
+05,Escuintla,Palín
+05,Escuintla,San José
+05,Escuintla,San Vicente Pacaya
+05,Escuintla,Santa Lucía Cotzumalguapa
+05,Escuintla,Sipacate
+05,Escuintla,Siquinalá
+05,Escuintla,Tiquisate
+06,Santa Rosa,Barberena
+06,Santa Rosa,Casillas
+06,Santa Rosa,Chiquimulilla
+06,Santa Rosa,Cuilapa
+06,Santa Rosa,Guazacapán
+06,Santa Rosa,Nueva Santa Rosa
+06,Santa Rosa,Oratorio
+06,Santa Rosa,Pueblo Nuevo Viñas
+06,Santa Rosa,San Juan Tecuaco
+06,Santa Rosa,San Rafael las Flores
+06,Santa Rosa,Santa Cruz Naranjo
+06,Santa Rosa,Santa María Ixhuatán
+06,Santa Rosa,Santa Rosa de Lima
+06,Santa Rosa,Taxisco
+07,Sololá,Concepción
+07,Sololá,Nahualá
+07,Sololá,Panajachel
+07,Sololá,San Andrés Semetabaj
+07,Sololá,San Antonio Palopó
+07,Sololá,San José Chacayá
+07,Sololá,San Juan La Laguna
+07,Sololá,San Lucas Tolimán
+07,Sololá,San Marcos La Laguna
+07,Sololá,San Pablo La Laguna
+07,Sololá,San Pedro La Laguna
+07,Sololá,Santa Catarina Ixtahuacán
+07,Sololá,Santa Catarina Palopó
+07,Sololá,Santa Clara La Laguna
+07,Sololá,Santa Cruz La Laguna
+07,Sololá,Santa Lucía Utatlán
+07,Sololá,Santa María Visitación
+07,Sololá,Santiago Atitlán
+07,Sololá,Sololá
+08,Totonicapán,Momostenango
+08,Totonicapán,San Andrés Xecul
+08,Totonicapán,San Bartolo
+08,Totonicapán,San Cristóbal Totonicapán
+08,Totonicapán,San Francisco El Alto
+08,Totonicapán,Santa Lucía La Reforma
+08,Totonicapán,Santa María Chiquimula
+08,Totonicapán,Totonicapán
+09,Quetzaltenango,Almolonga
+09,Quetzaltenango,Cabricán
+09,Quetzaltenango,Cajolá
+09,Quetzaltenango,Cantel
+09,Quetzaltenango,Coatepeque
+09,Quetzaltenango,Colomba Costa Cuca
+09,Quetzaltenango,Concepción Chiquirichapa
+09,Quetzaltenango,El Palmar
+09,Quetzaltenango,Flores Costa Cuca
+09,Quetzaltenango,Génova
+09,Quetzaltenango,Huitán
+09,Quetzaltenango,La Esperanza
+09,Quetzaltenango,Olintepeque
+09,Quetzaltenango,Palestina de Los Altos
+09,Quetzaltenango,Quetzaltenango
+09,Quetzaltenango,Salcajá
+09,Quetzaltenango,San Carlos Sija
+09,Quetzaltenango,San Francisco La Unión
+09,Quetzaltenango,San Juan Ostuncalco
+09,Quetzaltenango,San Martín Sacatepéquez
+09,Quetzaltenango,San Mateo
+09,Quetzaltenango,San Miguel Sigüilá
+09,Quetzaltenango,Sibilia
+09,Quetzaltenango,Zunil
+10,Suchitepéquez,Chicacao
+10,Suchitepéquez,Cuyotenango
+10,Suchitepéquez,Mazatenango
+10,Suchitepéquez,Patulul
+10,Suchitepéquez,Pueblo Nuevo
+10,Suchitepéquez,Río Bravo
+10,Suchitepéquez,Samayac
+10,Suchitepéquez,San Antonio Suchitepéquez
+10,Suchitepéquez,San Bernardino
+10,Suchitepéquez,San Francisco Zapotitlán
+10,Suchitepéquez,San Gabriel
+10,Suchitepéquez,San José El Ídolo
+10,Suchitepéquez,San José La Máquina
+10,Suchitepéquez,San Juan Bautista
+10,Suchitepéquez,San Lorenzo
+10,Suchitepéquez,San Miguel Panán
+10,Suchitepéquez,San Pablo Jocopilas
+10,Suchitepéquez,Santa Bárbara
+10,Suchitepéquez,Santo Domingo Suchitepéquez
+10,Suchitepéquez,Santo Tomás La Unión
+10,Suchitepéquez,Zunilito
+11,Retalhuleu,Champerico
+11,Retalhuleu,El Asintal
+11,Retalhuleu,Nuevo San Carlos
+11,Retalhuleu,Retalhuleu
+11,Retalhuleu,San Andrés Villa Seca
+11,Retalhuleu,San Felipe
+11,Retalhuleu,San Martín Zapotitlán
+11,Retalhuleu,San Sebastián
+11,Retalhuleu,Santa Cruz Muluá
+12,San Marcos,Ayutla
+12,San Marcos,Catarina
+12,San Marcos,Comitancillo
+12,San Marcos,Concepción Tutuapa
+12,San Marcos,El Quetzal
+12,San Marcos,El Tumbador
+12,San Marcos,Esquipulas Palo Gordo
+12,San Marcos,Ixchiguán
+12,San Marcos,La Blanca
+12,San Marcos,La Reforma
+12,San Marcos,Malacatán
+12,San Marcos,Nuevo Progreso
+12,San Marcos,Ocós
+12,San Marcos,Pajapita
+12,San Marcos,Río Blanco
+12,San Marcos,San Antonio Sacatepéquez
+12,San Marcos,San Cristóbal Cucho
+12,San Marcos,San José El Rodeo
+12,San Marcos,San José Ojetenam
+12,San Marcos,San Lorenzo
+12,San Marcos,San Marcos
+12,San Marcos,San Miguel Ixtahuacán
+12,San Marcos,San Pablo
+12,San Marcos,San Pedro Sacatepéquez
+12,San Marcos,San Rafael Pie de la Cuesta
+12,San Marcos,Sibinal
+12,San Marcos,Sipacapa
+12,San Marcos,Tacaná
+12,San Marcos,Tajumulco
+12,San Marcos,Tejutla
+13,Huehuetenango,Aguacatán
+13,Huehuetenango,Chiantla
+13,Huehuetenango,Colotenango
+13,Huehuetenango,Concepción Huista
+13,Huehuetenango,Cuilco
+13,Huehuetenango,Huehuetenango
+13,Huehuetenango,Jacaltenango
+13,Huehuetenango,La Democracia
+13,Huehuetenango,La Libertad
+13,Huehuetenango,Malacatancito
+13,Huehuetenango,Nentón
+13,Huehuetenango,Petatán
+13,Huehuetenango,San Antonio Huista
+13,Huehuetenango,San Gaspar Ixchil
+13,Huehuetenango,San Ildefonso Ixtahuacán
+13,Huehuetenango,San Juan Atitán
+13,Huehuetenango,San Juan Ixcoy
+13,Huehuetenango,San Mateo Ixtatán
+13,Huehuetenango,San Miguel Acatán
+13,Huehuetenango,San Pedro Nectá
+13,Huehuetenango,San Pedro Soloma
+13,Huehuetenango,San Rafael La Independencia
+13,Huehuetenango,San Rafael Pétzal
+13,Huehuetenango,San Sebastián Coatán
+13,Huehuetenango,San Sebastián Huehuetenango
+13,Huehuetenango,Santa Ana Huista
+13,Huehuetenango,Santa Bárbara
+13,Huehuetenango,Santa Cruz Barillas
+13,Huehuetenango,Santa Eulalia
+13,Huehuetenango,Santiago Chimaltenango
+13,Huehuetenango,Tectitán
+13,Huehuetenango,Todos Santos Cuchumatán
+13,Huehuetenango,Unión Cantinil
+14,Quiché,Canillá
+14,Quiché,Chajul
+14,Quiché,Chicamán
+14,Quiché,Chiché
+14,Quiché,Chinique
+14,Quiché,Cunén
+14,Quiché,Ixcán
+14,Quiché,Joyabaj
+14,Quiché,Nebaj
+14,Quiché,Pachalum
+14,Quiché,Patzité
+14,Quiché,Sacapulas
+14,Quiché,San Andrés Sajcabajá
+14,Quiché,San Antonio Ilotenango
+14,Quiché,San Bartolomé Jocotenango
+14,Quiché,San Juan Cotzal
+14,Quiché,San Pedro Jocopilas
+14,Quiché,Santa Cruz del Quiché
+14,Quiché,Santo Tomás Chichicastenango
+14,Quiché,Uspantán
+14,Quiché,Zacualpa
+15,Baja Verapaz,Cubulco
+15,Baja Verapaz,Granados
+15,Baja Verapaz,Purulhá
+15,Baja Verapaz,Rabinal
+15,Baja Verapaz,Salamá
+15,Baja Verapaz,San Jerónimo
+15,Baja Verapaz,San Miguel Chicaj
+15,Baja Verapaz,Santa Cruz el Chol
+16,Alta Verapaz,Chahal
+16,Alta Verapaz,Chisec
+16,Alta Verapaz,Cobán
+16,Alta Verapaz,Fray Bartolomé de las Casas
+16,Alta Verapaz,Santa Catalina La Tinta
+16,Alta Verapaz,Lanquín
+16,Alta Verapaz,Panzós
+16,Alta Verapaz,Raxruhá
+16,Alta Verapaz,Tactic
+16,Alta Verapaz,Tucurú
+16,Alta Verapaz,San Cristóbal Verapaz
+16,Alta Verapaz,San Juan Chamelco
+16,Alta Verapaz,San Pedro Carchá
+16,Alta Verapaz,Santa Cruz Verapaz
+16,Alta Verapaz,Cahabón
+16,Alta Verapaz,Senahú
+16,Alta Verapaz,Tamahú
+17,Petén,Dolores
+17,Petén,El Chal
+17,Petén,Flores
+17,Petén,La Libertad
+17,Petén,Las Cruces
+17,Petén,Melchor de Mencos
+17,Petén,Poptún
+17,Petén,San Andrés
+17,Petén,San Benito
+17,Petén,San Francisco
+17,Petén,San José
+17,Petén,San Luis
+17,Petén,Santa Ana
+17,Petén,Sayaxché
+18,Izabal,El Estor
+18,Izabal,Livingston
+18,Izabal,Los Amates
+18,Izabal,Morales
+18,Izabal,Puerto Barrios
+19,Zacapa,Cabañas
+19,Zacapa,Estanzuela
+19,Zacapa,Gualán
+19,Zacapa,Huité
+19,Zacapa,La Unión
+19,Zacapa,Río Hondo
+19,Zacapa,San Diego
+19,Zacapa,San Jorge
+19,Zacapa,Teculután
+19,Zacapa,Usumatlán
+19,Zacapa,Zacapa
+20,Chiquimula,Camotán
+20,Chiquimula,Chiquimula
+20,Chiquimula,Concepción Las Minas
+20,Chiquimula,Esquipulas
+20,Chiquimula,Ipala
+20,Chiquimula,Jocotán
+20,Chiquimula,Olopa
+20,Chiquimula,Quetzaltepeque
+20,Chiquimula,San Jacinto
+20,Chiquimula,San José la Arada
+20,Chiquimula,San Juan Ermita
+21,Jalapa,Jalapa
+21,Jalapa,Mataquescuintla
+21,Jalapa,Monjas
+21,Jalapa,San Carlos Alzatate
+21,Jalapa,San Luis Jilotepeque
+21,Jalapa,San Manuel Chaparrón
+21,Jalapa,San Pedro Pinula
+22,Jutiapa,Agua Blanca
+22,Jutiapa,Asunción Mita
+22,Jutiapa,Atescatempa
+22,Jutiapa,Comapa
+22,Jutiapa,Conguaco
+22,Jutiapa,El Adelanto
+22,Jutiapa,El Progreso
+22,Jutiapa,Jalpatagua
+22,Jutiapa,Jerez
+22,Jutiapa,Jutiapa
+22,Jutiapa,Moyuta
+22,Jutiapa,Pasaco
+22,Jutiapa,Quesada
+22,Jutiapa,San José Acatempa
+22,Jutiapa,Santa Catarina Mita
+22,Jutiapa,Yupiltepeque
+22,Jutiapa,Zapotitlán
