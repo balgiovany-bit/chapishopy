@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Servicios\Autenticacion;
+
+use App\Enums\EventoAuditoria;
+use App\Models\AdministradorPlataforma;
+use App\Models\User;
+use App\Servicios\Auditoria\ServicioAuditoria;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Contraseña y doble factor de las cuentas de panel y de plataforma.
+ */
+class ServicioSeguridadCuenta
+{
+    public function __construct(
+        private readonly ServicioAuditoria $auditoria,
+        private readonly ServicioDosFactores $dosFactores,
+    ) {}
+
+    public function cambiarContrasena(User|AdministradorPlataforma $usuario, string $nueva, Request $request): void
+    {
+        $usuario->forceFill([
+            'password' => $nueva,
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        // Rotación de sesión. Las demás sesiones de la cuenta quedan inválidas
+        // en su siguiente petición por el middleware auth.session.
+        $request->session()->regenerate();
+
+        $this->auditoria->registrar(EventoAuditoria::ContrasenaCambiada, $usuario, actor: $usuario);
+    }
+
+    /**
+     * @param  array{email: string, password: string, token: string}  $credenciales
+     * @return string Estado del broker de contraseñas.
+     */
+    public function restablecerContrasena(array $credenciales): string
+    {
+        return Password::broker('users')->reset($credenciales, function (User $usuario, string $password) {
+            $usuario->forceFill([
+                'password' => $password,
+                'remember_token' => Str::random(60),
+            ])->save();
+
+            event(new PasswordReset($usuario));
+
+            $this->auditoria->registrar(EventoAuditoria::ContrasenaRestablecida, $usuario, actor: $usuario);
+        });
+    }
+
+    /** Genera (una sola vez) el secreto pendiente de confirmar y lo devuelve. */
+    public function prepararDosFactores(User|AdministradorPlataforma $usuario): string
+    {
+        // Si ya hay un secreto pendiente se conserva, para que recargar la
+        // página no invalide lo que el usuario ya escaneó.
+        if ($usuario->dos_factores_secreto === null) {
+            $usuario->forceFill([
+                'dos_factores_secreto' => $this->dosFactores->generarSecreto(),
+                'dos_factores_confirmado_en' => null,
+                'dos_factores_codigos_recuperacion' => null,
+                'dos_factores_ultimo_paso' => null,
+            ])->save();
+        }
+
+        return $usuario->dos_factores_secreto;
+    }
+
+    /**
+     * Confirma el doble factor con un código de la aplicación.
+     *
+     * @return list<string> Códigos de recuperación en claro, para mostrarlos una vez.
+     *
+     * @throws ValidationException
+     */
+    public function activarDosFactores(User|AdministradorPlataforma $usuario, string $codigo): array
+    {
+        if ($usuario->tieneDosFactoresActivos() || $usuario->dos_factores_secreto === null) {
+            throw ValidationException::withMessages(['codigo' => 'Recargue la página e intente de nuevo.']);
+        }
+
+        $paso = $this->dosFactores->verificarCodigo($usuario->dos_factores_secreto, trim($codigo));
+
+        if ($paso === null) {
+            throw ValidationException::withMessages(['codigo' => 'El código no coincide. Revise la hora de su teléfono e intente de nuevo.']);
+        }
+
+        $codigos = $this->dosFactores->generarCodigosRecuperacion();
+
+        $usuario->forceFill([
+            'dos_factores_confirmado_en' => now(),
+            'dos_factores_ultimo_paso' => $paso,
+            'dos_factores_codigos_recuperacion' => $this->dosFactores->hashesDeCodigos($codigos),
+        ])->save();
+
+        $this->auditoria->registrar(EventoAuditoria::DosFactoresActivado, $usuario, actor: $usuario);
+
+        return $codigos;
+    }
+
+    /** @return list<string> */
+    public function regenerarCodigos(User|AdministradorPlataforma $usuario): array
+    {
+        $codigos = $this->dosFactores->generarCodigosRecuperacion();
+
+        $usuario->forceFill([
+            'dos_factores_codigos_recuperacion' => $this->dosFactores->hashesDeCodigos($codigos),
+        ])->save();
+
+        $this->auditoria->registrar(EventoAuditoria::CodigosRecuperacionRegenerados, $usuario, actor: $usuario);
+
+        return $codigos;
+    }
+
+    /** Descarta un secreto aún no confirmado para empezar con uno nuevo. */
+    public function reiniciarSecretoPendiente(User|AdministradorPlataforma $usuario): void
+    {
+        if ($usuario->tieneDosFactoresActivos()) {
+            return;
+        }
+
+        $usuario->forceFill(['dos_factores_secreto' => $this->dosFactores->generarSecreto()])->save();
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    public function desactivarDosFactores(User|AdministradorPlataforma $usuario): void
+    {
+        if ($usuario->exigeDosFactores()) {
+            throw ValidationException::withMessages(['codigo' => 'Su cuenta está obligada a usar doble factor.']);
+        }
+
+        $usuario->forceFill([
+            'dos_factores_secreto' => null,
+            'dos_factores_confirmado_en' => null,
+            'dos_factores_codigos_recuperacion' => null,
+            'dos_factores_ultimo_paso' => null,
+        ])->save();
+
+        $this->auditoria->registrar(EventoAuditoria::DosFactoresDesactivado, $usuario, actor: $usuario);
+    }
+}

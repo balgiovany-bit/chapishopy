@@ -17,6 +17,12 @@ class AdministradorPlataformaFactory extends Factory
 
     protected static ?string $password;
 
+    /** Recarga desde la base para tener todas las columnas, como en una petición real. */
+    public function configure(): static
+    {
+        return $this->afterCreating(fn ($modelo) => $modelo->refresh());
+    }
+
     public function definition(): array
     {
         return [
