@@ -8,6 +8,9 @@ use App\Multitienda\Resolucion\EstrategiaResolucion;
 use App\Multitienda\Resolucion\PorDominioPropio;
 use App\Multitienda\Resolucion\PorSegmentoRuta;
 use App\Multitienda\Resolucion\PorSubdominio;
+use App\Servicios\Catalogo\Imagenes\AlmacenCloudinary;
+use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
+use App\Servicios\Catalogo\Imagenes\AlmacenSimulado;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -32,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
             'dominio' => new PorDominioPropio,
             default => new PorSegmentoRuta,
         });
+
+        // Cloudinary si hay credenciales; si no (desarrollo y pruebas), el almacén simulado.
+        $this->app->bind(AlmacenImagenes::class, fn () => filled(config('services.cloudinary.cloud_name'))
+            ? new AlmacenCloudinary
+            : new AlmacenSimulado);
     }
 
     public function boot(): void
@@ -63,5 +71,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('dos-factores', fn (Request $request) => Limit::perMinute(10)->by($request->session()->getId().'|'.$request->ip()));
         RateLimiter::for('contrasena', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('registro', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
+        // Carga de imágenes: por tienda, para que una tienda no degrade a las demás.
+        RateLimiter::for('imagenes', fn (Request $request) => Limit::perMinute(20)->by('tienda:'.$request->user()?->tienda_id));
     }
 }

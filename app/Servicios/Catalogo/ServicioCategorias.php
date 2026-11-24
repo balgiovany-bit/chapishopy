@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Servicios\Catalogo;
+
+use App\Models\Categoria;
+use App\Models\Producto;
+use App\Servicios\Excepciones\ReglaCatalogo;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/** Categorías con un solo nivel de subcategoría. */
+class ServicioCategorias
+{
+    /**
+     * @param  array{nombre: string, slug?: ?string, parent_id?: ?int, orden?: int, activa?: bool}  $datos
+     */
+    public function crear(array $datos): Categoria
+    {
+        $this->validarPadre($datos['parent_id'] ?? null, null);
+
+        return $this->guardar(fn () => Categoria::create([
+            'nombre' => $datos['nombre'],
+            'slug' => $this->slugDisponible($datos['slug'] ?? null ?: $datos['nombre']),
+            'parent_id' => $datos['parent_id'] ?? null,
+            'orden' => $datos['orden'] ?? 0,
+            'activa' => $datos['activa'] ?? true,
+        ]));
+    }
+
+    /**
+     * @param  array{nombre: string, slug?: ?string, parent_id?: ?int, orden?: int, activa?: bool}  $datos
+     */
+    public function actualizar(Categoria $categoria, array $datos): void
+    {
+        $this->validarPadre($datos['parent_id'] ?? null, $categoria);
+
+        $categoria->fill([
+            'nombre' => $datos['nombre'],
+            'parent_id' => $datos['parent_id'] ?? null,
+            'orden' => $datos['orden'] ?? 0,
+            'activa' => $datos['activa'] ?? true,
+        ]);
+
+        if (! empty($datos['slug']) && Str::slug($datos['slug']) !== $categoria->slug) {
+            $categoria->slug = $this->slugDisponible($datos['slug'], $categoria->id);
+        }
+
+        $this->guardar(fn () => $categoria->save());
+    }
+
+    /** Borrado lógico. Sus subcategorías suben de nivel y sus productos quedan sin categoría. */
+    public function eliminar(Categoria $categoria): void
+    {
+        DB::transaction(function () use ($categoria) {
+            Categoria::where('parent_id', $categoria->id)->update(['parent_id' => null]);
+            Producto::where('categoria_id', $categoria->id)->update(['categoria_id' => null]);
+            $categoria->delete();
+        });
+    }
+
+    private function validarPadre(?int $padreId, ?Categoria $categoria): void
+    {
+        if ($padreId === null) {
+            return;
+        }
+
+        if ($categoria !== null && $padreId === $categoria->id) {
+            throw new ReglaCatalogo('Una categoría no puede ser su propia subcategoría.');
+        }
+
+        $padre = Categoria::find($padreId);
+
+        if ($padre === null) {
+            throw new ReglaCatalogo('La categoría superior no existe.');
+        }
+
+        if ($padre->parent_id !== null) {
+            throw new ReglaCatalogo('Solo se permite un nivel de subcategoría.');
+        }
+
+        if ($categoria !== null && Categoria::where('parent_id', $categoria->id)->exists()) {
+            throw new ReglaCatalogo('Esta categoría tiene subcategorías: no puede convertirse en subcategoría.');
+        }
+    }
+
+    private function slugDisponible(string $texto, ?int $ignorarId = null): string
+    {
+        $base = Str::limit(Str::slug($texto), 80, '') ?: 'categoria';
+        $slug = $base;
+
+        for ($intento = 2; Categoria::where('slug', $slug)->when($ignorarId, fn ($q) => $q->whereKeyNot($ignorarId))->exists(); $intento++) {
+            $slug = $base.'-'.$intento;
+        }
+
+        return $slug;
+    }
+
+    private function guardar(callable $operacion): mixed
+    {
+        try {
+            return $operacion();
+        } catch (UniqueConstraintViolationException) {
+            throw new ReglaCatalogo('Esa dirección acaba de ser tomada por otra categoría.');
+        }
+    }
+}
