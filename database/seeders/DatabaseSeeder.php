@@ -118,5 +118,7 @@ class DatabaseSeeder extends Seeder
                 });
             });
         }
+
+        $this->call(CatalogoSeeder::class);
     }
 }
