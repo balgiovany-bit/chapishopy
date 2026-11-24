@@ -102,6 +102,7 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
             Route::post('/', 'store')->name('store');
             Route::get('{tienda}', 'show')->name('show');
             Route::patch('{tienda}/estado', 'cambiarEstado')->name('estado');
+            Route::post('{tienda}/suscripcion', 'cambiarSuscripcion')->name('suscripcion');
         });
         Route::post('tiendas/{tienda}/impersonar', [Plataforma\ImpersonacionController::class, 'store'])->name('tiendas.impersonar');
 

@@ -6,6 +6,9 @@ use App\Http\Requests\Solicitud;
 
 class IniciarImpersonacionRequest extends Solicitud
 {
+    /** Bolsa de errores propia: la ficha de tienda tiene varios formularios. */
+    protected $errorBag = 'impersonacion';
+
     public function rules(): array
     {
         return [

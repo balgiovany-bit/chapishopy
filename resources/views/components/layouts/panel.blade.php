@@ -16,7 +16,7 @@
                 <div class="flex items-center gap-4">
                     <span class="inline-flex items-center gap-1.5 font-semibold tabular-nums">
                         <x-icono nombre="reloj" clase="size-4" />
-                        Caduca en <span data-impersonacion-expira="{{ $soporte->expira_en->toIso8601String() }}">{{ max(0, (int) now()->diffInMinutes($soporte->expira_en)) }} min</span>
+                        Caduca en <span data-impersonacion-expira="{{ $soporte->expira_at->toIso8601String() }}">{{ max(0, (int) now()->diffInMinutes($soporte->expira_at)) }} min</span>
                     </span>
                     <form method="POST" action="{{ route('panel.impersonacion.finalizar') }}">
                         @csrf
@@ -48,8 +48,8 @@
                     @if ($tienda->suscripcionVigente)
                         <div class="mt-2.5 flex items-center justify-between">
                             <x-insignia :tono="$tienda->suscripcionVigente->estadoEfectivo()->tono()">{{ $tienda->suscripcionVigente->plan->nombre }}</x-insignia>
-                            @if ($tienda->suscripcionVigente->vence_en)
-                                <span class="text-[11px] text-stone-500">vence <x-fecha :valor="$tienda->suscripcionVigente->vence_en" formato="j M" /></span>
+                            @if ($tienda->suscripcionVigente->termina_at)
+                                <span class="text-[11px] text-stone-500">vence <x-fecha :valor="$tienda->suscripcionVigente->termina_at" formato="j M" /></span>
                             @endif
                         </div>
                     @endif
@@ -118,6 +118,19 @@
             </header>
 
             <main id="contenido" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+                @if ($modoSoloLectura ?? false)
+                    <x-alerta tipo="error" titulo="Panel en solo lectura" class="mb-6">
+                        @if ($tienda?->estaSuspendida())
+                            La plataforma suspendió esta tienda. Puede consultar y exportar su información, pero no hacer cambios. Comuníquese con soporte.
+                        @else
+                            La suscripción está {{ mb_strtolower($estadoSuscripcion?->etiqueta() ?? 'inactiva') }}. Puede consultar su información; para volver a operar, regularice el pago.
+                        @endif
+                    </x-alerta>
+                @elseif (($estadoSuscripcion ?? null) === App\Enums\EstadoSuscripcion::Vencida)
+                    <x-alerta tipo="aviso" titulo="Su suscripción venció" class="mb-6">
+                        Está en periodo de gracia hasta el <x-fecha :valor="$tienda->suscripcionVigente->finDeGracia()" formato="j \d\e F" />. Después el panel quedará en solo lectura y la vitrina se apagará.
+                    </x-alerta>
+                @endif
                 <x-alertas-sesion class="mb-6" />
                 {{ $slot }}
             </main>

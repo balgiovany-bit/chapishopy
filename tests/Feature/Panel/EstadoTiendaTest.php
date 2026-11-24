@@ -10,8 +10,10 @@ use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Models\User;
 use App\Notifications\EnlaceDefinirContrasena;
+use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\CreaEscenarios;
 use Tests\TestCase;
@@ -33,7 +35,7 @@ class EstadoTiendaTest extends TestCase
         return User::factory()->for($tienda)->dueno()->conDosFactores()->create();
     }
 
-    private function cambiarNombre(User $dueno): \Illuminate\Testing\TestResponse
+    private function cambiarNombre(User $dueno): TestResponse
     {
         return $this->actingAs($dueno)->from(route('panel.tienda.edit'))->put(route('panel.tienda.update'), [
             'nombre' => 'Nombre cambiado',
@@ -98,7 +100,7 @@ class EstadoTiendaTest extends TestCase
         $dueno = $this->duenoConSuscripcion(EstadoSuscripcion::Suspendida);
 
         $this->actingAs($dueno)->put(route('panel.perfil.contrasena'), [
-            'contrasena_actual' => \Database\Factories\UserFactory::CONTRASENA,
+            'contrasena_actual' => UserFactory::CONTRASENA,
             'password' => 'NuevaClave-2026x',
             'password_confirmation' => 'NuevaClave-2026x',
         ])->assertSessionMissing('error')->assertRedirect(route('panel.perfil.edit'));

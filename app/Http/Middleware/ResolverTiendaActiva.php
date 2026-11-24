@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\EstadoSuscripcion;
 use App\Models\Tienda;
 use App\Multitienda\ContextoImpersonacion;
 use App\Multitienda\ContextoTienda;
@@ -12,12 +13,20 @@ use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Fija la tienda activa del panel a partir del usuario autenticado (nunca de
- * la petición) y verifica que la tienda y su suscripción permitan operar.
+ * Middleware de tenencia del panel: fija la tienda activa a partir del usuario
+ * autenticado (nunca de la petición) y aplica el estado de la suscripción:
+ *
+ * - prueba y activa: panel completo.
+ * - vencida: panel completo con aviso de periodo de gracia.
+ * - suspendida, cancelada o tienda suspendida por la plataforma: solo lectura.
+ *
  * No decide permisos: eso lo hacen las policies.
  */
 class ResolverTiendaActiva
 {
+    /** Lo que se permite escribir en solo lectura: las credenciales propias. */
+    private const RUTAS_PERMITIDAS_EN_SOLO_LECTURA = ['panel.perfil.*', 'panel.dos-factores.*'];
+
     public function __construct(
         private readonly ContextoTienda $contexto,
         private readonly ContextoImpersonacion $impersonacion,
@@ -39,22 +48,28 @@ class ResolverTiendaActiva
 
         $this->contexto->establecer($tienda);
         $usuario->setRelation('tienda', $tienda);
+
+        $estado = $tienda->suscripcionVigente?->estadoEfectivo();
+        $soloLectura = $tienda->estaSuspendida() || $estado === null || ! $estado->permiteOperar();
+
         View::share('tiendaActiva', $tienda);
+        View::share('estadoSuscripcion', $estado);
+        View::share('modoSoloLectura', $soloLectura);
 
-        // Soporte puede entrar aunque la tienda esté detenida, para ayudar a resolverlo.
-        if (! $soporte && ! $tienda->estaActiva()) {
-            return response()->view('panel.estado.suspendida', ['tienda' => $tienda], Response::HTTP_FORBIDDEN);
-        }
-
-        $suscripcion = $tienda->suscripcionVigente;
-
-        if (! $soporte && ($suscripcion === null || ! $suscripcion->permiteOperar())) {
-            return response()->view('panel.estado.suscripcion', [
-                'tienda' => $tienda,
-                'suscripcion' => $suscripcion,
-            ], Response::HTTP_FORBIDDEN);
+        // Soporte puede escribir aunque la tienda esté detenida, para ayudar a resolverlo.
+        if ($soloLectura && ! $soporte && ! $request->isMethodSafe() && ! $request->routeIs(...self::RUTAS_PERMITIDAS_EN_SOLO_LECTURA)) {
+            return back()->with('error', $this->motivoSoloLectura($tienda, $estado));
         }
 
         return $next($request);
+    }
+
+    private function motivoSoloLectura(Tienda $tienda, ?EstadoSuscripcion $estado): string
+    {
+        return match (true) {
+            $tienda->estaSuspendida() => 'La tienda está suspendida por la plataforma: el panel está en solo lectura.',
+            $estado === EstadoSuscripcion::Cancelada => 'La suscripción está cancelada: el panel está en solo lectura.',
+            default => 'La suscripción está suspendida: el panel está en solo lectura hasta que se regularice el pago.',
+        };
     }
 }

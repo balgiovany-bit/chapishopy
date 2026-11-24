@@ -2,53 +2,76 @@
     <a href="{{ route('plataforma.tiendas.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Tiendas
     </a>
-    <x-encabezado-pagina class="mt-3" :titulo="$tienda->nombre" :descripcion="$tienda->slug">
+    <x-encabezado-pagina class="mt-3" :titulo="$tienda->nombre" :descripcion="'/tienda/'.$tienda->slug">
         <x-slot:acciones>
             <x-insignia :tono="$tienda->estado->tono()" class="text-sm">{{ $tienda->estado->etiqueta() }}</x-insignia>
         </x-slot:acciones>
     </x-encabezado-pagina>
 
+    @php($suscripcion = $tienda->suscripcionVigente)
+    @php($estadoEfectivo = $suscripcion?->estadoEfectivo())
+
     <div class="mt-8 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <div class="space-y-6">
             <section class="tarjeta p-6">
-                <h2 class="text-sm font-semibold text-stone-900">Datos generales</h2>
+                <h2 class="text-sm font-semibold text-stone-900">Cuenta del comercio</h2>
                 <dl class="mt-4 grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-                    <div><dt class="text-stone-500">Correo de contacto</dt><dd class="mt-0.5 text-stone-900">{{ $tienda->correo_contacto ?? '—' }}</dd></div>
-                    <div><dt class="text-stone-500">Teléfono</dt><dd class="mt-0.5 text-stone-900">{{ $tienda->telefono ?? '—' }}</dd></div>
-                    <div><dt class="text-stone-500">Alta</dt><dd class="mt-0.5 text-stone-900"><x-fecha :valor="$tienda->created_at" /></dd></div>
                     <div>
-                        <dt class="text-stone-500">Suscripción</dt>
-                        <dd class="mt-0.5 flex items-center gap-2 text-stone-900">
-                            @if ($s = $tienda->suscripcionVigente)
-                                {{ $s->plan->nombre }}
-                                <x-insignia :tono="$s->estadoEfectivo()->tono()">{{ $s->estadoEfectivo()->etiqueta() }}</x-insignia>
+                        <dt class="text-stone-500">Dueño</dt>
+                        <dd class="mt-0.5 text-stone-900">{{ $tienda->dueno?->name ?? '—' }}</dd>
+                        <dd class="text-xs text-stone-500">{{ $tienda->dueno?->email }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-stone-500">Acceso del dueño</dt>
+                        <dd class="mt-0.5 flex flex-wrap gap-1.5">
+                            @if ($tienda->dueno?->invitacion_aceptada_at === null)
+                                <x-insignia tono="aviso">Invitación pendiente</x-insignia>
+                            @endif
+                            @if ($tienda->dueno?->dos_factores_confirmado_at)
+                                <x-insignia tono="exito">Doble factor</x-insignia>
                             @else
-                                —
+                                <x-insignia tono="peligro">Sin doble factor</x-insignia>
                             @endif
                         </dd>
                     </div>
-                    @if ($tienda->suscripcionVigente?->vence_en)
-                        <div><dt class="text-stone-500">Vence</dt><dd class="mt-0.5 text-stone-900"><x-fecha :valor="$tienda->suscripcionVigente->vence_en" formato="j M Y" /></dd></div>
-                    @endif
+                    <div><dt class="text-stone-500">Correo de contacto</dt><dd class="mt-0.5 text-stone-900">{{ $tienda->email ?? '—' }}</dd></div>
+                    <div><dt class="text-stone-500">Teléfono</dt><dd class="mt-0.5 text-stone-900">{{ $tienda->telefono ?? '—' }}</dd></div>
+                    <div><dt class="text-stone-500">NIT y régimen</dt><dd class="mt-0.5 text-stone-900">{{ $tienda->nit ?? 'Sin NIT' }} · {{ $tienda->regimen_fiscal->etiqueta() }}</dd></div>
+                    <div><dt class="text-stone-500">Ubicación</dt><dd class="mt-0.5 text-stone-900">{{ collect([$tienda->municipio?->nombre, $tienda->departamento?->nombre])->filter()->implode(', ') ?: '—' }}</dd></div>
+                    <div><dt class="text-stone-500">Empleados activos</dt><dd class="mt-0.5 text-stone-900 tabular-nums">{{ $empleadosActivos }}{{ $suscripcion?->plan?->limite_empleados !== null ? ' de '.$suscripcion->plan->limite_empleados : '' }}</dd></div>
+                    <div><dt class="text-stone-500">Alta</dt><dd class="mt-0.5 text-stone-900"><x-fecha :valor="$tienda->created_at" /></dd></div>
                 </dl>
+                <p class="mt-6 border-t border-stone-100 pt-4 text-xs text-stone-500">Sin impersonar, la plataforma solo ve datos de la cuenta y agregados. Para revisar catálogo, pedidos o clientes, inicie una sesión de soporte.</p>
             </section>
 
             <section class="tarjeta overflow-hidden">
-                <div class="border-b border-stone-100 px-6 py-4">
-                    <h2 class="text-sm font-semibold text-stone-900">Usuarios ({{ $tienda->usuarios->count() }})</h2>
+                <div class="flex items-center justify-between border-b border-stone-100 px-6 py-4">
+                    <h2 class="text-sm font-semibold text-stone-900">Suscripción</h2>
+                    @if ($estadoEfectivo)
+                        <x-insignia :tono="$estadoEfectivo->tono()">{{ $estadoEfectivo->etiqueta() }}</x-insignia>
+                    @endif
                 </div>
                 <ul class="divide-y divide-stone-100">
-                    @foreach ($tienda->usuarios as $usuario)
-                        <li class="flex items-center gap-3 px-6 py-3">
-                            <x-avatar :nombre="$usuario->nombre" tamano="size-8" />
-                            <div class="min-w-0 flex-1">
-                                <p class="truncate text-sm font-medium text-stone-900">{{ $usuario->nombre }}</p>
-                                <p class="truncate text-xs text-stone-500">{{ $usuario->email }}</p>
-                            </div>
-                            <x-insignia :tono="$usuario->esDueno() ? 'oscuro' : 'neutro'" :punto="false">{{ $usuario->rol->etiqueta() }}</x-insignia>
-                            @unless ($usuario->activo)<x-insignia tono="neutro">Inactivo</x-insignia>@endunless
+                    @forelse ($tienda->suscripciones as $historial)
+                        <li class="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-sm">
+                            <span class="font-medium text-stone-900">{{ $historial->plan->nombre }}</span>
+                            <span class="text-stone-500">{{ $historial->estado->etiqueta() }}</span>
+                            <span class="text-xs text-stone-500">
+                                <x-fecha :valor="$historial->inicia_at" formato="j M Y" />
+                                →
+                                @if ($historial->termina_at)
+                                    <x-fecha :valor="$historial->termina_at" formato="j M Y" />
+                                @else
+                                    sin fecha de fin
+                                @endif
+                            </span>
+                            @if ($historial->motivo)
+                                <span class="w-full text-xs text-stone-500">{{ $historial->motivo }}</span>
+                            @endif
                         </li>
-                    @endforeach
+                    @empty
+                        <li><x-estado-vacio icono="capas" titulo="Sin suscripción" /></li>
+                    @endforelse
                 </ul>
             </section>
 
@@ -62,7 +85,7 @@
                         <li class="px-6 py-3.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-sm font-medium text-stone-900">{{ $imp->administrador->nombre }}</p>
-                                <span class="text-xs text-stone-500"><x-fecha :valor="$imp->inicia_en" /></span>
+                                <span class="text-xs text-stone-500"><x-fecha :valor="$imp->iniciada_at" /></span>
                             </div>
                             <p class="mt-1 text-sm text-stone-600">{{ $imp->motivo }}</p>
                             <p class="mt-1 text-xs text-stone-500">
@@ -94,35 +117,68 @@
                             <span class="text-xs text-stone-400 tabular-nums" data-contador="motivo-impersonacion"></span>
                         </div>
                         <textarea id="motivo-impersonacion" name="motivo" rows="3" maxlength="500" minlength="15" required
-                            placeholder="Ej.: Ticket 482, el dueño no logra configurar sus datos de contacto."
-                            class="entrada {{ $errors->has('motivo') && ! old('estado') ? 'entrada-error' : '' }}">{{ old('estado') ? '' : old('motivo') }}</textarea>
-                        @if (! old('estado'))
-                            @error('motivo')<p class="error-campo">{{ $message }}</p>@enderror
-                        @endif
+                            placeholder="Ej.: Ticket 482, el dueño no logra configurar sus datos fiscales."
+                            class="entrada {{ $errors->impersonacion->has('motivo') ? 'entrada-error' : '' }}"></textarea>
+                        @error('motivo', 'impersonacion')<p class="error-campo">{{ $message }}</p>@enderror
                     </div>
                     <x-boton variante="acento" class="w-full" icono="flecha-derecha" data-texto-enviando="Entrando…">Iniciar sesión de soporte</x-boton>
                 </form>
             </section>
 
             <section class="tarjeta p-6">
-                @php($siguiente = $tienda->estaActiva() ? App\Enums\EstadoTienda::Suspendida : App\Enums\EstadoTienda::Activa)
-                <h2 class="text-sm font-semibold text-stone-900">{{ $tienda->estaActiva() ? 'Suspender tienda' : 'Reactivar tienda' }}</h2>
-                <p class="mt-1 text-xs text-stone-500">{{ $tienda->estaActiva() ? 'El panel queda bloqueado para el comercio. Los datos se conservan.' : 'El comercio vuelve a operar su panel.' }}</p>
-                <form method="POST" action="{{ route('plataforma.tiendas.estado', $tienda) }}" class="mt-4 space-y-4"
-                    data-confirmar="{{ $tienda->estaActiva() ? '¿Suspender '.$tienda->nombre.'?' : '¿Reactivar '.$tienda->nombre.'?' }}">
+                <h2 class="text-sm font-semibold text-stone-900">Cambiar suscripción</h2>
+                <p class="mt-1 text-xs text-stone-500">El cobro está simulado: el cambio de plan o de estado se hace aquí a mano y queda en el historial.</p>
+                <form method="POST" action="{{ route('plataforma.tiendas.suscripcion', $tienda) }}" class="mt-4 space-y-4" data-confirmar="¿Aplicar el cambio de suscripción?">
+                    @csrf
+                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+                        <div>
+                            <label for="suscripcion-plan" class="etiqueta">Plan</label>
+                            <select id="suscripcion-plan" name="plan_id" class="entrada" required>
+                                @foreach ($planes as $plan)
+                                    <option value="{{ $plan->id }}" @selected((string) old('plan_id', $suscripcion?->plan_id) === (string) $plan->id)>{{ $plan->nombre }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="suscripcion-estado" class="etiqueta">Estado</label>
+                            <select id="suscripcion-estado" name="estado" class="entrada" required>
+                                @foreach ($estadosSuscripcion as $estado)
+                                    <option value="{{ $estado->value }}" @selected(old('estado', $suscripcion?->estado->value) === $estado->value)>{{ $estado->etiqueta() }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="suscripcion-motivo" class="etiqueta">Motivo</label>
+                        <textarea id="suscripcion-motivo" name="motivo" rows="2" maxlength="500" required class="entrada" placeholder="Ej.: Pago de diciembre confirmado"></textarea>
+                        @error('motivo', 'suscripcion')<p class="error-campo">{{ $message }}</p>@enderror
+                    </div>
+                    <x-boton variante="secundario" class="w-full" icono="capas">Aplicar</x-boton>
+                </form>
+            </section>
+
+            <section class="tarjeta p-6">
+                @php($suspendida = $tienda->estaSuspendida())
+                <h2 class="text-sm font-semibold text-stone-900">{{ $suspendida ? 'Reactivar tienda' : ($tienda->esPublica() ? 'Suspender tienda' : 'Publicar o suspender') }}</h2>
+                <p class="mt-1 text-xs text-stone-500">Suspendida: vitrina apagada y panel en solo lectura. Los pedidos y facturas se conservan.</p>
+                <form method="POST" action="{{ route('plataforma.tiendas.estado', $tienda) }}" class="mt-4 space-y-4" data-confirmar="¿Cambiar el estado de {{ $tienda->nombre }}?">
                     @csrf
                     @method('PATCH')
-                    <input type="hidden" name="estado" value="{{ $siguiente->value }}">
+                    <fieldset class="flex gap-3">
+                        <legend class="sr-only">Nuevo estado</legend>
+                        @foreach ([App\Enums\EstadoTienda::Activa, App\Enums\EstadoTienda::Suspendida] as $opcion)
+                            <label class="flex flex-1 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm ring-1 ring-stone-200 has-checked:bg-stone-50 has-checked:ring-2 has-checked:ring-stone-800">
+                                <input type="radio" name="estado" value="{{ $opcion->value }}" class="accent-stone-800" @checked($tienda->estado !== $opcion && ($opcion === App\Enums\EstadoTienda::Activa ? ! $tienda->esPublica() : ! $suspendida))>
+                                {{ $opcion === App\Enums\EstadoTienda::Activa ? 'Activa' : 'Suspendida' }}
+                            </label>
+                        @endforeach
+                    </fieldset>
                     <div>
                         <label for="motivo-estado" class="etiqueta">Motivo</label>
-                        <textarea id="motivo-estado" name="motivo" rows="2" maxlength="500" required class="entrada">{{ old('estado') ? old('motivo') : '' }}</textarea>
-                        @if (old('estado'))
-                            @error('motivo')<p class="error-campo">{{ $message }}</p>@enderror
-                        @endif
+                        <textarea id="motivo-estado" name="motivo" rows="2" maxlength="500" required class="entrada"></textarea>
+                        @error('motivo', 'estado')<p class="error-campo">{{ $message }}</p>@enderror
                     </div>
-                    <x-boton :variante="$tienda->estaActiva() ? 'peligro' : 'primario'" class="w-full" :icono="$tienda->estaActiva() ? 'pausa' : 'reanudar'">
-                        {{ $tienda->estaActiva() ? 'Suspender' : 'Reactivar' }}
-                    </x-boton>
+                    <x-boton :variante="$suspendida ? 'primario' : 'peligro'" class="w-full" :icono="$suspendida ? 'reanudar' : 'pausa'">Cambiar estado</x-boton>
                 </form>
             </section>
         </aside>

@@ -1,30 +1,95 @@
 <x-layouts.panel titulo="Mi tienda">
-    <x-encabezado-pagina antetitulo="Administración" titulo="Mi tienda" descripcion="Datos generales que verán sus clientes." />
+    <x-encabezado-pagina antetitulo="Administración" titulo="Mi tienda"
+        descripcion="Datos generales, fiscales y de ubicación. El NIT y el régimen deciden qué documento fiscal emite la tienda." />
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <form method="POST" action="{{ route('panel.tienda.update') }}" class="tarjeta" data-envio-unico>
-            @csrf
-            @method('PUT')
-            <div class="space-y-5 p-6">
-                <x-campo nombre="nombre" etiqueta="Nombre de la tienda" :valor="$tienda->nombre" requerido maxlength="120" />
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <x-campo nombre="correo_contacto" etiqueta="Correo de contacto" tipo="email" :valor="$tienda->correo_contacto" />
-                    <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" :valor="$tienda->telefono" placeholder="2222 3333" />
+    <form method="POST" action="{{ route('panel.tienda.update') }}" class="mt-8 grid gap-6 lg:grid-cols-[1.5fr_1fr]" data-envio-unico>
+        @csrf
+        @method('PUT')
+
+        <div class="space-y-6">
+            <section class="tarjeta">
+                <div class="border-b border-stone-100 px-6 py-4"><h2 class="text-sm font-semibold text-stone-900">Datos generales</h2></div>
+                <div class="space-y-5 p-6">
+                    <x-campo nombre="nombre" etiqueta="Nombre de la tienda" :valor="$tienda->nombre" requerido maxlength="120" />
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <x-campo nombre="email" etiqueta="Correo de contacto" tipo="email" :valor="$tienda->email" />
+                        <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" :valor="$tienda->telefono" placeholder="2222 3333" />
+                    </div>
                 </div>
-            </div>
-            <div class="flex justify-end border-t border-stone-100 bg-stone-50/60 px-6 py-4">
-                <x-boton data-texto-enviando="Guardando…">Guardar</x-boton>
-            </div>
-        </form>
+            </section>
 
-        <aside class="tarjeta p-6">
-            <h2 class="text-sm font-semibold text-stone-900">Dirección de la tienda</h2>
-            <p class="mt-3 rounded-lg bg-stone-50 px-4 py-3 font-mono text-sm text-stone-800 ring-1 ring-stone-200">{{ $tienda->slug }}</p>
-            <p class="mt-3 text-xs leading-relaxed text-stone-500">Es la parte de la URL que identifica su tienda. Para cambiarla, escriba a soporte: un cambio rompe los enlaces que sus clientes ya tienen.</p>
-            <dl class="mt-6 space-y-3 border-t border-stone-100 pt-5 text-sm">
-                <div class="flex justify-between gap-4"><dt class="text-stone-500">Creada</dt><dd class="text-stone-800"><x-fecha :valor="$tienda->created_at" formato="j M Y" /></dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-stone-500">Estado</dt><dd><x-insignia :tono="$tienda->estado->tono()">{{ $tienda->estado->etiqueta() }}</x-insignia></dd></div>
-            </dl>
+            <section class="tarjeta">
+                <div class="border-b border-stone-100 px-6 py-4"><h2 class="text-sm font-semibold text-stone-900">Datos fiscales</h2></div>
+                <div class="space-y-5 p-6">
+                    <x-campo nombre="nit" etiqueta="NIT" :valor="$tienda->nit" maxlength="15" autocomplete="off"
+                        ayuda="Con o sin guion. También se acepta el CUI de 13 dígitos." />
+                    <fieldset>
+                        <legend class="etiqueta">Régimen fiscal</legend>
+                        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                            @foreach ($regimenes as $regimen)
+                                <label class="flex cursor-pointer gap-3 rounded-xl p-4 ring-1 ring-stone-200 transition has-checked:bg-marca-50 has-checked:ring-2 has-checked:ring-marca-600">
+                                    <input type="radio" name="regimen_fiscal" value="{{ $regimen->value }}" class="mt-0.5 accent-marca-700"
+                                        @checked(old('regimen_fiscal', $tienda->regimen_fiscal->value) === $regimen->value)>
+                                    <span>
+                                        <span class="block text-sm font-semibold text-stone-900">{{ $regimen->etiqueta() }}</span>
+                                        <span class="block text-xs text-stone-500">
+                                            {{ $regimen === App\Enums\RegimenFiscal::General ? 'Emite FACT con el IVA desglosado.' : 'Emite FPEQ, sin desglose de impuesto.' }}
+                                        </span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('regimen_fiscal')<p class="error-campo">{{ $message }}</p>@enderror
+                    </fieldset>
+                </div>
+            </section>
+
+            <section class="tarjeta">
+                <div class="border-b border-stone-100 px-6 py-4"><h2 class="text-sm font-semibold text-stone-900">Ubicación</h2></div>
+                <div class="space-y-5 p-6">
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div>
+                            <label for="campo-departamento" class="etiqueta">Departamento <span class="font-normal text-stone-400">(opcional)</span></label>
+                            <select id="campo-departamento" name="departamento_id" class="entrada" data-departamento-selector="campo-municipio">
+                                <option value="">Elija un departamento</option>
+                                @foreach ($departamentos as $departamento)
+                                    <option value="{{ $departamento->id }}" @selected((string) old('departamento_id', $tienda->departamento_id) === (string) $departamento->id)>{{ $departamento->nombre }}</option>
+                                @endforeach
+                            </select>
+                            @error('departamento_id')<p class="error-campo">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="campo-municipio" class="etiqueta">Municipio <span class="font-normal text-stone-400">(opcional)</span></label>
+                            <select id="campo-municipio" name="municipio_id" class="entrada">
+                                <option value="">Elija un municipio</option>
+                                @foreach ($municipios as $municipio)
+                                    <option value="{{ $municipio->id }}" data-departamento="{{ $municipio->departamento_id }}"
+                                        @selected((string) old('municipio_id', $tienda->municipio_id) === (string) $municipio->id)>{{ $municipio->nombre }}</option>
+                                @endforeach
+                            </select>
+                            @error('municipio_id')<p class="error-campo">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
+                    <x-campo nombre="direccion" etiqueta="Dirección" :valor="$tienda->direccion" maxlength="255" placeholder="4a. avenida 5-10, zona 1" />
+                </div>
+            </section>
+
+            <div class="flex justify-end">
+                <x-boton data-texto-enviando="Guardando…">Guardar cambios</x-boton>
+            </div>
+        </div>
+
+        <aside class="space-y-6">
+            <section class="tarjeta p-6">
+                <h2 class="text-sm font-semibold text-stone-900">Dirección pública</h2>
+                <p class="mt-3 rounded-lg bg-stone-50 px-4 py-3 font-mono text-sm text-stone-800 ring-1 ring-stone-200">/tienda/{{ $tienda->slug }}</p>
+                <p class="mt-3 text-xs leading-relaxed text-stone-500">Es la parte de la URL que identifica su tienda. Para cambiarla, escriba a soporte: un cambio rompe los enlaces que sus clientes ya tienen.</p>
+                <dl class="mt-6 space-y-3 border-t border-stone-100 pt-5 text-sm">
+                    <div class="flex justify-between gap-4"><dt class="text-stone-500">Creada</dt><dd class="text-stone-800"><x-fecha :valor="$tienda->created_at" formato="j M Y" /></dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-stone-500">Estado</dt><dd><x-insignia :tono="$tienda->estado->tono()">{{ $tienda->estado->etiqueta() }}</x-insignia></dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-stone-500">Moneda</dt><dd class="text-stone-800">{{ $tienda->moneda }}</dd></div>
+                </dl>
+            </section>
         </aside>
-    </div>
+    </form>
 </x-layouts.panel>
