@@ -39,6 +39,20 @@ trait CreaEscenarios
         return User::factory()->for($tienda)->state(['rol' => RolUsuario::Empleado])->create($atributos);
     }
 
+    /**
+     * Ejecuta el callback dentro del ámbito de la tienda, como lo haría una
+     * petición del panel. Los modelos operativos solo se crean así.
+     *
+     * @template T
+     *
+     * @param  \Closure(): T  $callback
+     * @return T
+     */
+    protected function enTienda(Tienda $tienda, \Closure $callback): mixed
+    {
+        return app(\App\Multitienda\ContextoTienda::class)->ejecutarEn($tienda, $callback);
+    }
+
     protected function crearAdministrador(bool $conDosFactores = true): AdministradorPlataforma
     {
         $fabrica = AdministradorPlataforma::factory();
