@@ -63,7 +63,7 @@ class User extends Authenticatable
     {
         $id = $tienda instanceof Tienda ? $tienda->getKey() : $tienda;
 
-        return $this->tienda_id === $id;
+        return (int) $this->tienda_id === (int) $id;
     }
 
     public function sendPasswordResetNotification($token): void
