@@ -7,6 +7,7 @@ use App\Http\Middleware\ControlarImpersonacion;
 use App\Http\Middleware\ExigirDosFactores;
 use App\Http\Middleware\ForzarHttps;
 use App\Http\Middleware\ResolverTiendaActiva;
+use App\Http\Middleware\ResolverTiendaPublica;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'impersonacion' => ControlarImpersonacion::class,
             'tienda.activa' => ResolverTiendaActiva::class,
+            'tienda.publica' => ResolverTiendaPublica::class,
             'dos.factores' => ExigirDosFactores::class,
             'sin.impersonacion' => BloquearDuranteImpersonacion::class,
         ]);

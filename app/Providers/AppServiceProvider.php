@@ -4,6 +4,10 @@ namespace App\Providers;
 
 use App\Multitienda\ContextoImpersonacion;
 use App\Multitienda\ContextoTienda;
+use App\Multitienda\Resolucion\EstrategiaResolucion;
+use App\Multitienda\Resolucion\PorDominioPropio;
+use App\Multitienda\Resolucion\PorSegmentoRuta;
+use App\Multitienda\Resolucion\PorSubdominio;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +25,13 @@ class AppServiceProvider extends ServiceProvider
         // Una instancia por petición o por job; nunca se arrastra a la siguiente.
         $this->app->scoped(ContextoTienda::class);
         $this->app->scoped(ContextoImpersonacion::class);
+
+        // Cambiar de estrategia es cambiar plataforma.resolucion_tienda, no las rutas.
+        $this->app->bind(EstrategiaResolucion::class, fn () => match (config('plataforma.resolucion_tienda')) {
+            'subdominio' => new PorSubdominio,
+            'dominio' => new PorDominioPropio,
+            default => new PorSegmentoRuta,
+        });
     }
 
     public function boot(): void
