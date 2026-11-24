@@ -1,10 +1,10 @@
-@props(['titulo'])
+@props(['titulo', 'modulo' => 'panel'])
 @php
     $usuario = auth('web')->user();
     $tienda = $tiendaActiva ?? null;
     $soporte = $impersonacion ?? null;
 @endphp
-<x-layouts.base :titulo="$titulo" modulo="panel" class="bg-stone-50">
+<x-layouts.base :titulo="$titulo" :modulo="$modulo" class="bg-stone-50">
     @if ($soporte)
         {{-- Barra visible de impersonación: obligatoria mientras dure. --}}
         <div class="sticky top-0 z-40 bg-acento-400 text-stone-950">
@@ -64,7 +64,8 @@
                 <div>
                     <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">Comercio</p>
                     <div class="space-y-1">
-                        <x-enlace-nav href="#" icono="cubo" proximamente>Productos</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.productos.index')" icono="cubo" :activo="request()->routeIs('panel.productos.*')">Productos</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.categorias.index')" icono="etiqueta" :activo="request()->routeIs('panel.categorias.*')">Categorías</x-enlace-nav>
                         <x-enlace-nav href="#" icono="documento" proximamente>Pedidos</x-enlace-nav>
                         <x-enlace-nav href="#" icono="usuario" proximamente>Clientes</x-enlace-nav>
                         <x-enlace-nav href="#" icono="camion" proximamente>Envíos</x-enlace-nav>

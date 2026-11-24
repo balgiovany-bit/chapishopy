@@ -1,0 +1,100 @@
+<x-layouts.panel titulo="Nuevo producto" modulo="catalogo">
+    <a href="{{ route('panel.productos.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+        <x-icono nombre="chevron-izquierda" clase="size-4" /> Productos
+    </a>
+    <x-encabezado-pagina class="mt-3" titulo="Nuevo producto" descripcion="Se crea sin publicar. Después agrega fotos y lo publica cuando esté listo." />
+
+    @php($conOpciones = (bool) old('tiene_opciones', false))
+
+    <form method="POST" action="{{ route('panel.productos.store') }}" class="mt-8 max-w-3xl space-y-6" data-envio-unico>
+        @csrf
+        <section class="tarjeta">
+            <div class="border-b border-stone-100 px-6 py-4"><h2 class="text-sm font-semibold text-stone-900">Producto</h2></div>
+            <div class="space-y-5 p-6">
+                <x-campo nombre="nombre" id="nombre_producto" etiqueta="Nombre" requerido maxlength="150" autofocus placeholder="Camisa típica bordada" />
+                <x-campo nombre="slug" etiqueta="Dirección" maxlength="160" data-slug-origen="nombre_producto" autocomplete="off" />
+                <p class="-mt-3 text-xs text-stone-500">/producto/<span class="font-mono font-semibold text-stone-700" data-slug-vista>su-producto</span></p>
+                <div>
+                    <label for="campo-categoria" class="etiqueta">Categoría <span class="font-normal text-stone-400">(opcional)</span></label>
+                    <select id="campo-categoria" name="categoria_id" class="entrada">
+                        <option value="">Sin categoría</option>
+                        @foreach ($categorias as $categoria)
+                            <option value="{{ $categoria->id }}" @selected((string) old('categoria_id') === (string) $categoria->id)>{{ $categoria->parent_id ? '— ' : '' }}{{ $categoria->nombre }}</option>
+                        @endforeach
+                    </select>
+                    @error('categoria_id')<p class="error-campo">{{ $message }}</p>@enderror
+                </div>
+                <x-campo nombre="descripcion_corta" etiqueta="Descripción corta" maxlength="300" ayuda="Aparece en el listado de la vitrina." />
+            </div>
+        </section>
+
+        <section class="tarjeta">
+            <div class="border-b border-stone-100 px-6 py-4">
+                <h2 class="text-sm font-semibold text-stone-900">¿Se vende en varias versiones?</h2>
+                <p class="mt-1 text-xs text-stone-500">Tallas, colores, presentaciones. Cada combinación tendrá su propio SKU, precio y stock.</p>
+            </div>
+            <div class="space-y-5 p-6">
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach (['0' => ['Una sola versión', 'Un precio y un stock.'], '1' => ['Con opciones', 'Por ejemplo, Talla × Color.']] as $valor => [$texto, $detalle])
+                        <label class="flex cursor-pointer gap-3 rounded-xl p-4 ring-1 ring-stone-200 transition has-checked:bg-marca-50 has-checked:ring-2 has-checked:ring-marca-600">
+                            <input type="radio" name="tiene_opciones" value="{{ $valor }}" class="mt-0.5 accent-marca-700" data-alternar-opciones @checked($conOpciones === (bool) $valor)>
+                            <span>
+                                <span class="block text-sm font-semibold text-stone-900">{{ $texto }}</span>
+                                <span class="block text-xs text-stone-500">{{ $detalle }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+
+                {{-- Variante única --}}
+                <div data-seccion-sin-opciones @if ($conOpciones) hidden @endif class="grid gap-5 sm:grid-cols-3">
+                    <x-campo nombre="precio" etiqueta="Precio (Q)" requerido inputmode="decimal" placeholder="150.00" ayuda="IVA incluido." />
+                    <x-campo nombre="stock" etiqueta="Stock" tipo="number" min="0" requerido :valor="0" />
+                    <x-campo nombre="sku" etiqueta="SKU" maxlength="64" ayuda="Si lo deja vacío se genera." />
+                </div>
+
+                {{-- Opciones --}}
+                <div data-seccion-con-opciones @unless ($conOpciones) hidden @endunless class="space-y-3">
+                    @error('opciones')<x-alerta tipo="error">{{ $message }}</x-alerta>@enderror
+                    <div class="space-y-3" data-lista-opciones>
+                        @foreach (old('opciones', [['nombre' => '', 'valores' => '']]) as $indice => $opcion)
+                            <div class="grid gap-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200 sm:grid-cols-[1fr_2fr]" data-fila-opcion>
+                                <div>
+                                    <label class="etiqueta" for="opcion-{{ $indice }}-nombre">Opción</label>
+                                    <input id="opcion-{{ $indice }}-nombre" name="opciones[{{ $indice }}][nombre]" value="{{ $opcion['nombre'] ?? '' }}" maxlength="40" placeholder="Talla" class="entrada">
+                                    @error("opciones.$indice.nombre")<p class="error-campo">{{ $message }}</p>@enderror
+                                </div>
+                                <div>
+                                    <label class="etiqueta" for="opcion-{{ $indice }}-valores">Valores, separados por comas</label>
+                                    <input id="opcion-{{ $indice }}-valores" name="opciones[{{ $indice }}][valores]" value="{{ $opcion['valores'] ?? '' }}" maxlength="1000" placeholder="S, M, G" class="entrada">
+                                    @error("opciones.$indice.valores")<p class="error-campo">{{ $message }}</p>@enderror
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <template data-plantilla-opcion>
+                        <div class="grid gap-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200 sm:grid-cols-[1fr_2fr]" data-fila-opcion>
+                            <div>
+                                <label class="etiqueta" data-para="nombre">Opción</label>
+                                <input data-campo="nombre" maxlength="40" placeholder="Color" class="entrada">
+                            </div>
+                            <div>
+                                <label class="etiqueta" data-para="valores">Valores, separados por comas</label>
+                                <input data-campo="valores" maxlength="1000" placeholder="Rojo, Azul" class="entrada">
+                            </div>
+                        </div>
+                    </template>
+                    <button type="button" class="boton boton-secundario boton-chico" data-agregar-opcion data-maximo="{{ App\Models\Opcion::MAXIMO_POR_PRODUCTO }}">
+                        <x-icono nombre="mas" clase="size-4" /> Agregar otra opción
+                    </button>
+                    <p class="text-xs text-stone-500">Hasta {{ App\Models\Opcion::MAXIMO_POR_PRODUCTO }} opciones. En el siguiente paso elige qué combinaciones vende.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="flex justify-end gap-3">
+            <x-boton variante="secundario" :href="route('panel.productos.index')">Cancelar</x-boton>
+            <x-boton icono="check" data-texto-enviando="Creando…">Crear producto</x-boton>
+        </div>
+    </form>
+</x-layouts.panel>

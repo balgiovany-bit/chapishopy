@@ -8,6 +8,7 @@ use App\Models\Plan;
 use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Models\User;
+use App\Multitienda\ContextoTienda;
 
 /**
  * Atajos para armar escenarios con varias tiendas. Un bug de aislamiento es
@@ -50,7 +51,7 @@ trait CreaEscenarios
      */
     protected function enTienda(Tienda $tienda, \Closure $callback): mixed
     {
-        return app(\App\Multitienda\ContextoTienda::class)->ejecutarEn($tienda, $callback);
+        return app(ContextoTienda::class)->ejecutarEn($tienda, $callback);
     }
 
     protected function crearAdministrador(bool $conDosFactores = true): AdministradorPlataforma

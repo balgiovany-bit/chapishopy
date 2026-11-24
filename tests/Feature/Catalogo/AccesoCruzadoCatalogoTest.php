@@ -6,6 +6,7 @@ use App\Enums\EventoAuditoria;
 use App\Models\Categoria;
 use App\Models\Producto;
 use App\Models\RegistroAuditoria;
+use App\Models\User;
 use App\Servicios\Catalogo\ServicioProductos;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreaEscenarios;
@@ -20,7 +21,7 @@ class AccesoCruzadoCatalogoTest extends TestCase
 {
     use CreaEscenarios, RefreshDatabase;
 
-    private function productoDe(\App\Models\User $dueno, string $nombre = 'Camisa típica'): Producto
+    private function productoDe(User $dueno, string $nombre = 'Camisa típica'): Producto
     {
         return $this->enTienda($dueno->tienda, fn () => app(ServicioProductos::class)->crear([
             'nombre' => $nombre,

@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/js/autenticacion/autenticacion.js',
                 'resources/js/panel/panel.js',
                 'resources/js/plataforma/plataforma.js',
+                'resources/js/catalogo/catalogo.js',
             ],
             refresh: true,
             fonts: [

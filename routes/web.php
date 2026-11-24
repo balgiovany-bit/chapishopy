@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\Panel;
+use App\Http\Controllers\Panel\Catalogo;
 use App\Http\Controllers\Plataforma;
 use App\Http\Controllers\RegistroTiendaController;
+use App\Models\Categoria;
+use App\Models\Producto;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +61,41 @@ Route::prefix('panel')->name('panel.')->group(function () {
 
             Route::get('tienda', [Panel\TiendaController::class, 'edit'])->name('tienda.edit');
             Route::put('tienda', [Panel\TiendaController::class, 'update'])->name('tienda.update');
+
+            // Catálogo. Las rutas anidadas usan scopeBindings: /productos/A/variantes/{de B} no existe.
+            Route::prefix('categorias')->name('categorias.')->controller(Catalogo\CategoriaController::class)->group(function () {
+                Route::get('/', 'index')->middleware('can:viewAny,'.Categoria::class)->name('index');
+                Route::post('/', 'store')->middleware('can:create,'.Categoria::class)->name('store');
+                Route::get('{categoria}/editar', 'edit')->middleware('can:update,categoria')->name('edit');
+                Route::put('{categoria}', 'update')->middleware('can:update,categoria')->name('update');
+                Route::delete('{categoria}', 'destroy')->middleware('can:delete,categoria')->name('destroy');
+            });
+
+            Route::prefix('productos')->name('productos.')->group(function () {
+                Route::controller(Catalogo\ProductoController::class)->group(function () {
+                    Route::get('/', 'index')->middleware('can:viewAny,'.Producto::class)->name('index');
+                    Route::get('crear', 'create')->middleware('can:create,'.Producto::class)->name('create');
+                    Route::post('/', 'store')->middleware('can:create,'.Producto::class)->name('store');
+                    Route::get('{producto}/editar', 'edit')->middleware('can:update,producto')->name('edit');
+                    Route::put('{producto}', 'update')->middleware('can:update,producto')->name('update');
+                    Route::delete('{producto}', 'destroy')->middleware('can:delete,producto')->name('destroy');
+                    Route::post('{producto}/publicar', 'publicar')->middleware('can:update,producto')->name('publicar');
+                    Route::post('{producto}/despublicar', 'despublicar')->middleware('can:update,producto')->name('despublicar');
+                });
+
+                Route::middleware('can:update,producto')->scopeBindings()->group(function () {
+                    Route::post('{producto}/opciones', [Catalogo\OpcionController::class, 'store'])->name('opciones.store');
+                    Route::post('{producto}/opciones/{opcion}/valores', [Catalogo\OpcionController::class, 'agregarValores'])->name('opciones.valores');
+                    Route::delete('{producto}/opciones/{opcion}', [Catalogo\OpcionController::class, 'destroy'])->name('opciones.destroy');
+
+                    Route::post('{producto}/variantes/generar', [Catalogo\VarianteController::class, 'generar'])->name('variantes.generar');
+                    Route::put('{producto}/variantes', [Catalogo\VarianteController::class, 'actualizar'])->name('variantes.actualizar');
+                    Route::delete('{producto}/variantes/{variante}', [Catalogo\VarianteController::class, 'destroy'])->name('variantes.destroy');
+
+                    Route::post('{producto}/imagenes', [Catalogo\ImagenController::class, 'store'])->middleware('throttle:imagenes')->name('imagenes.store');
+                    Route::delete('{producto}/imagenes/{imagen}', [Catalogo\ImagenController::class, 'destroy'])->name('imagenes.destroy');
+                });
+            });
 
             // Credenciales del dueño: fuera del alcance de una sesión de soporte.
             Route::middleware('sin.impersonacion')->group(function () {

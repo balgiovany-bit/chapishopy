@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Controllers\Panel\Catalogo;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Catalogo\ActualizarProductoRequest;
+use App\Http\Requests\Catalogo\CrearProductoRequest;
+use App\Http\Requests\Catalogo\FiltrarProductosRequest;
+use App\Models\Categoria;
+use App\Models\Producto;
+use App\Multitienda\ContextoTienda;
+use App\Servicios\Catalogo\ServicioProductos;
+use App\Servicios\Catalogo\ServicioVariantes;
+use App\Servicios\Excepciones\LimitePlanExcedido;
+use App\Servicios\Excepciones\ReglaCatalogo;
+use App\Servicios\ServicioLimitesPlan;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ProductoController extends Controller
+{
+    public function __construct(
+        private readonly ServicioProductos $productos,
+        private readonly ServicioVariantes $variantes,
+        private readonly ServicioLimitesPlan $limites,
+        private readonly ContextoTienda $contexto,
+    ) {}
+
+    public function index(FiltrarProductosRequest $request): View
+    {
+        $filtros = $request->validated();
+
+        return view('panel.catalogo.productos.index', [
+            'productos' => Producto::query()
+                ->select(['id', 'tienda_id', 'categoria_id', 'nombre', 'slug', 'activo', 'destacado', 'updated_at'])
+                ->with(['categoria:id,nombre', 'imagenes' => fn ($q) => $q->select(['id', 'producto_id', 'tienda_id', 'public_id', 'orden'])])
+                ->withCount('variantes')
+                ->withSum('variantes as stock_total', 'stock')
+                ->withMin('variantes as precio_minimo', 'precio')
+                ->withMax('variantes as precio_maximo', 'precio')
+                ->when($filtros['buscar'] ?? null, fn ($q, $texto) => $q->where('nombre', 'like', '%'.$texto.'%'))
+                ->when($filtros['categoria'] ?? null, fn ($q, $id) => $q->where('categoria_id', $id))
+                ->when(($filtros['estado'] ?? null) === 'publicado', fn ($q) => $q->where('activo', true))
+                ->when(($filtros['estado'] ?? null) === 'borrador', fn ($q) => $q->where('activo', false))
+                ->latest('id')
+                ->paginate(20)
+                ->withQueryString(),
+            'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre']),
+            'filtros' => $filtros,
+            'plan' => $this->limites->planDe($this->contexto->tienda()),
+            'totalProductos' => Producto::count(),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('panel.catalogo.productos.create', [
+            'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre', 'parent_id']),
+        ]);
+    }
+
+    public function store(CrearProductoRequest $request): RedirectResponse
+    {
+        try {
+            $producto = $this->productos->crear($request->validated(), $request->user());
+        } catch (ReglaCatalogo|LimitePlanExcedido $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        $mensaje = $request->boolean('tiene_opciones')
+            ? 'Producto creado. Ahora elija qué combinaciones vende.'
+            : 'Producto creado. Agregue fotos y publíquelo cuando esté listo.';
+
+        return redirect()->route('panel.productos.edit', $producto)->with('exito', $mensaje);
+    }
+
+    public function edit(Producto $producto): View
+    {
+        $producto->load([
+            'categoria:id,nombre',
+            'imagenes',
+            'opciones.valores',
+            'variantes' => fn ($q) => $q->with('valores')->orderBy('huella'),
+        ]);
+
+        return view('panel.catalogo.productos.edit', [
+            'producto' => $producto,
+            'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre', 'parent_id']),
+            'combinaciones' => $this->variantes->combinacionesFaltantes($producto),
+            'plan' => $this->limites->planDe($this->contexto->tienda()),
+        ]);
+    }
+
+    public function update(ActualizarProductoRequest $request, Producto $producto): RedirectResponse
+    {
+        try {
+            $this->productos->actualizar($producto, $request->validated());
+        } catch (ReglaCatalogo $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('panel.productos.edit', $producto)->with('exito', 'Datos del producto guardados.');
+    }
+
+    public function publicar(Request $request, Producto $producto): RedirectResponse
+    {
+        try {
+            $this->productos->publicar($producto, $request->user());
+        } catch (ReglaCatalogo $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('exito', 'Producto publicado.');
+    }
+
+    public function despublicar(Producto $producto): RedirectResponse
+    {
+        $this->productos->despublicar($producto);
+
+        return back()->with('exito', 'El producto ya no se muestra en la vitrina.');
+    }
+
+    public function destroy(Request $request, Producto $producto): RedirectResponse
+    {
+        $this->productos->eliminar($producto, $request->user());
+
+        return redirect()->route('panel.productos.index')->with('exito', "Producto {$producto->nombre} eliminado.");
+    }
+}
