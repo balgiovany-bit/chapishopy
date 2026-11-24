@@ -15,7 +15,7 @@ class AuditoriaController extends Controller
         $filtros = $request->validated();
 
         return view('plataforma.auditoria.index', [
-            'registros' => RegistroAuditoria::with(['tienda:id,nombre', 'administrador:id,nombre'])
+            'registros' => RegistroAuditoria::with(['tienda:id,nombre', 'administradorReal:id,nombre'])
                 ->when($filtros['evento'] ?? null, fn ($q, $evento) => $q->where('evento', $evento))
                 ->when($filtros['tienda'] ?? null, fn ($q, $id) => $q->where('tienda_id', $id))
                 ->latest('id')

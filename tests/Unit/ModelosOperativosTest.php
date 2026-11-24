@@ -23,6 +23,8 @@ class ModelosOperativosTest extends TestCase
         'App\Models\User' => 'Fuente de la tienda activa del panel; aislado por relación y UserPolicy.',
         'App\Models\AdministradorPlataforma' => 'Guard de plataforma, sin tienda.',
         'App\Models\Plan' => 'Catálogo común de la plataforma.',
+        'App\Models\Departamento' => 'Catálogo nacional compartido.',
+        'App\Models\Municipio' => 'Catálogo nacional compartido.',
         'App\Models\Suscripcion' => 'La administra la plataforma; la tienda la lee por su relación.',
         'App\Models\Impersonacion' => 'Bitácora de plataforma.',
         'App\Models\RegistroAuditoria' => 'Bitácora de plataforma; incluye eventos sin tienda.',

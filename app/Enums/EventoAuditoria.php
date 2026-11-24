@@ -18,6 +18,7 @@ enum EventoAuditoria: string
     case TiendaCreada = 'tienda_creada';
     case TiendaActualizada = 'tienda_actualizada';
     case TiendaEstadoCambiado = 'tienda_estado_cambiado';
+    case SuscripcionCambiada = 'suscripcion_cambiada';
     case UsuarioCreado = 'usuario_creado';
     case UsuarioActualizado = 'usuario_actualizado';
     case ImpersonacionIniciada = 'impersonacion_iniciada';
@@ -42,6 +43,7 @@ enum EventoAuditoria: string
             self::TiendaCreada => 'Tienda creada',
             self::TiendaActualizada => 'Tienda actualizada',
             self::TiendaEstadoCambiado => 'Estado de tienda cambiado',
+            self::SuscripcionCambiada => 'Suscripción cambiada',
             self::UsuarioCreado => 'Usuario creado',
             self::UsuarioActualizado => 'Usuario actualizado',
             self::ImpersonacionIniciada => 'Impersonación iniciada',
@@ -56,7 +58,7 @@ enum EventoAuditoria: string
         return match ($this) {
             self::InicioSesionFallido, self::DosFactoresFallido, self::AccesoDenegado => 'peligro',
             self::ImpersonacionIniciada, self::ImpersonacionFinalizada, self::ImpersonacionCaducada, self::AccionImpersonada => 'aviso',
-            self::TiendaEstadoCambiado, self::ContrasenaCambiada, self::ContrasenaRestablecida,
+            self::TiendaEstadoCambiado, self::SuscripcionCambiada, self::ContrasenaCambiada, self::ContrasenaRestablecida,
             self::DosFactoresActivado, self::DosFactoresDesactivado, self::CodigosRecuperacionRegenerados => 'info',
             default => 'neutro',
         };

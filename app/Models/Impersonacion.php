@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Registro de un cambio de ámbito hecho por un administrador de plataforma.
- * Lo crea y lo cierra ServicioImpersonacion; no se edita desde formularios.
+ * Solo se inserta y se cierra, siempre desde ServicioImpersonacion.
  */
 class Impersonacion extends Model
 {
@@ -16,21 +16,21 @@ class Impersonacion extends Model
 
     protected $table = 'impersonaciones';
 
-    protected $fillable = ['motivo', 'ip', 'user_agent', 'inicia_en', 'expira_en'];
+    protected $fillable = ['motivo', 'ip', 'user_agent', 'iniciada_at', 'expira_at'];
 
     protected function casts(): array
     {
         return [
-            'inicia_en' => 'datetime',
-            'expira_en' => 'datetime',
-            'finalizada_en' => 'datetime',
+            'iniciada_at' => 'datetime',
+            'expira_at' => 'datetime',
+            'terminada_at' => 'datetime',
             'motivo_fin' => MotivoFinImpersonacion::class,
         ];
     }
 
     public function administrador(): BelongsTo
     {
-        return $this->belongsTo(AdministradorPlataforma::class, 'administrador_plataforma_id');
+        return $this->belongsTo(AdministradorPlataforma::class, 'administrador_id');
     }
 
     public function tienda(): BelongsTo
@@ -45,6 +45,6 @@ class Impersonacion extends Model
 
     public function estaVigente(): bool
     {
-        return $this->finalizada_en === null && $this->expira_en->isFuture();
+        return $this->terminada_at === null && $this->expira_at->isFuture();
     }
 }

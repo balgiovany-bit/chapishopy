@@ -19,9 +19,9 @@ class AccesoCruzadoUsuariosTest extends TestCase
     public function test_el_listado_solo_muestra_usuarios_de_la_propia_tienda(): void
     {
         $duenoA = $this->crearDueno();
-        $empleadoA = $this->crearEmpleado($duenoA->tienda, ['nombre' => 'Ana de la tienda A']);
+        $empleadoA = $this->crearEmpleado($duenoA->tienda, ['name' => 'Ana de la tienda A']);
         $duenoB = $this->crearDueno();
-        $empleadoB = $this->crearEmpleado($duenoB->tienda, ['nombre' => 'Bruno de la tienda B']);
+        $empleadoB = $this->crearEmpleado($duenoB->tienda, ['name' => 'Bruno de la tienda B']);
 
         $this->actingAs($duenoA)
             ->get(route('panel.usuarios.index'))
@@ -45,7 +45,7 @@ class AccesoCruzadoUsuariosTest extends TestCase
     public function test_actualizar_un_usuario_de_otra_tienda_recibe_403_y_no_cambia_nada(): void
     {
         $duenoA = $this->crearDueno();
-        $empleadoB = $this->crearEmpleado($this->crearDueno()->tienda, ['nombre' => 'Original']);
+        $empleadoB = $this->crearEmpleado($this->crearDueno()->tienda, ['name' => 'Original']);
 
         $this->actingAs($duenoA)
             ->put(route('panel.usuarios.update', $empleadoB), [
@@ -103,7 +103,8 @@ class AccesoCruzadoUsuariosTest extends TestCase
             ->put(route('panel.tienda.update'), [
                 'tienda_id' => $tiendaB->id,
                 'nombre' => 'Nombre nuevo de A',
-                'correo_contacto' => 'contacto@a.test',
+                'email' => 'contacto@a.test',
+                'regimen_fiscal' => 'general',
                 'telefono' => '22223333',
             ])
             ->assertRedirect(route('panel.tienda.edit'));

@@ -29,16 +29,17 @@ class ImpersonacionTest extends TestCase
             ->assertRedirect(route('panel.inicio'));
 
         $impersonacion = Impersonacion::sole();
-        $this->assertSame($admin->id, $impersonacion->administrador_plataforma_id);
+        $this->assertSame($admin->id, $impersonacion->administrador_id);
         $this->assertSame($dueno->tienda_id, $impersonacion->tienda_id);
         $this->assertSame($dueno->id, $impersonacion->usuario_id);
         $this->assertSame(self::MOTIVO, $impersonacion->motivo);
-        $this->assertEquals(30, (int) round($impersonacion->inicia_en->diffInMinutes($impersonacion->expira_en)));
-        $this->assertNull($impersonacion->finalizada_en);
+        $this->assertEquals(30, (int) round($impersonacion->iniciada_at->diffInMinutes($impersonacion->expira_at)));
+        $this->assertNull($impersonacion->terminada_at);
         $this->assertAuthenticatedAs($dueno, 'web');
 
         $this->assertTrue(RegistroAuditoria::where('evento', EventoAuditoria::ImpersonacionIniciada)
-            ->where('administrador_plataforma_id', $admin->id)
+            ->where('actor_tipo', 'plataforma')
+            ->where('actor_id', $admin->id)
             ->where('tienda_id', $dueno->tienda_id)
             ->exists());
     }
@@ -50,7 +51,7 @@ class ImpersonacionTest extends TestCase
 
         $this->actingAs($admin, 'plataforma')
             ->post(route('plataforma.tiendas.impersonar', $dueno->tienda), ['motivo' => 'corto'])
-            ->assertSessionHasErrors('motivo');
+            ->assertSessionHasErrors('motivo', errorBag: 'impersonacion');
 
         $this->assertSame(0, Impersonacion::count());
         $this->assertGuest('web');
@@ -87,7 +88,7 @@ class ImpersonacionTest extends TestCase
             ->assertRedirect(route('plataforma.tiendas.show', $dueno->tienda));
 
         $impersonacion = Impersonacion::sole();
-        $this->assertNotNull($impersonacion->finalizada_en);
+        $this->assertNotNull($impersonacion->terminada_at);
         $this->assertSame(MotivoFinImpersonacion::Caducada, $impersonacion->motivo_fin);
         $this->assertGuest('web');
         $this->assertAuthenticatedAs($admin, 'plataforma');
@@ -119,13 +120,14 @@ class ImpersonacionTest extends TestCase
 
         $this->put(route('panel.tienda.update'), [
             'nombre' => 'Cambio hecho por soporte',
-            'correo_contacto' => null,
+            'email' => null,
+            'regimen_fiscal' => 'general',
             'telefono' => null,
         ])->assertRedirect();
 
         $registro = RegistroAuditoria::where('evento', EventoAuditoria::TiendaActualizada)->sole();
         $this->assertSame($dueno->id, $registro->actor_id);
-        $this->assertSame($admin->id, $registro->administrador_plataforma_id);
+        $this->assertSame($admin->id, $registro->administrador_real_id);
         $this->assertSame(Impersonacion::sole()->id, $registro->impersonacion_id);
     }
 
@@ -150,7 +152,7 @@ class ImpersonacionTest extends TestCase
 
         $this->post(route('plataforma.salir'));
 
-        $this->assertNotNull(Impersonacion::sole()->finalizada_en);
+        $this->assertNotNull(Impersonacion::sole()->terminada_at);
         $this->get(route('panel.inicio'))->assertRedirect();
         $this->assertGuest('web');
     }

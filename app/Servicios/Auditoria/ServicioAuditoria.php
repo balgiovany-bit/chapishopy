@@ -4,6 +4,7 @@ namespace App\Servicios\Auditoria;
 
 use App\Enums\EventoAuditoria;
 use App\Models\AdministradorPlataforma;
+use App\Models\Cliente;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
 use App\Multitienda\ContextoImpersonacion;
@@ -15,10 +16,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 /**
- * Único punto de escritura de la bitácora.
+ * Único punto de escritura de la tabla auditoria.
  *
  * Nunca guarda contraseñas, tokens, secretos, firmas ni datos de tarjeta: las
  * llaves sospechosas se eliminan de $datos antes de guardar, a cualquier nivel.
+ * administrador_real_id se llena solo cuando la acción ocurre bajo impersonación.
  */
 class ServicioAuditoria
 {
@@ -35,7 +37,7 @@ class ServicioAuditoria
      */
     public function registrar(
         EventoAuditoria $evento,
-        ?Model $sujeto = null,
+        ?Model $recurso = null,
         array $datos = [],
         ?int $tiendaId = null,
         ?Authenticatable $actor = null,
@@ -46,10 +48,10 @@ class ServicioAuditoria
 
         $registro = new RegistroAuditoria([
             'evento' => $evento,
-            'guard' => $guard,
+            'actor_tipo' => $guard,
             'actor_id' => $actor?->getAuthIdentifier(),
-            'sujeto_tipo' => $sujeto ? $sujeto::class : null,
-            'sujeto_id' => $sujeto?->getKey(),
+            'recurso_tipo' => $recurso ? $recurso::class : null,
+            'recurso_id' => $recurso?->getKey(),
             'datos' => $this->sanear($datos) ?: null,
             'ip' => $this->request->ip(),
             'user_agent' => Str::limit((string) $this->request->userAgent(), 250, ''),
@@ -60,10 +62,10 @@ class ServicioAuditoria
             ?? $impersonacion?->tienda_id
             ?? ($actor instanceof User ? $actor->tienda_id : null);
 
-        $registro->impersonacion_id = $impersonacion?->id;
-        $registro->administrador_plataforma_id = $actor instanceof AdministradorPlataforma
-            ? $actor->getKey()
-            : $impersonacion?->administrador_plataforma_id;
+        if ($impersonacion !== null) {
+            $registro->impersonacion_id = $impersonacion->id;
+            $registro->administrador_real_id = $impersonacion->administrador_id;
+        }
 
         $registro->save();
 
@@ -80,15 +82,22 @@ class ServicioAuditoria
         }
 
         $guard ??= Auth::getDefaultDriver();
+
+        // Tareas programadas y procesos sin sesión: "sistema" no es un guard.
+        if (! array_key_exists($guard, config('auth.guards'))) {
+            return [null, $guard];
+        }
+
         $usuario = Auth::guard($guard)->user();
 
-        return $usuario ? [$usuario, $guard] : [null, null];
+        return $usuario ? [$usuario, $guard] : [null, $guard];
     }
 
     private function guardDe(Authenticatable $actor): ?string
     {
         return match (true) {
             $actor instanceof User => 'web',
+            $actor instanceof Cliente => 'cliente',
             $actor instanceof AdministradorPlataforma => 'plataforma',
             default => null,
         };

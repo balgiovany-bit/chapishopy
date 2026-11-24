@@ -24,7 +24,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-4">
                     <dt class="text-stone-500">Último ingreso</dt>
-                    <dd class="text-stone-800"><x-fecha :valor="$usuario->ultimo_acceso_en" /></dd>
+                    <dd class="text-stone-800"><x-fecha :valor="$usuario->ultimo_acceso_at" /></dd>
                 </div>
             </dl>
 

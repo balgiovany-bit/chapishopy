@@ -15,15 +15,22 @@ class PlanFactory extends Factory
     public function definition(): array
     {
         return [
-            'codigo' => 'plan-'.fake()->unique()->lexify('?????'),
+            'slug' => 'plan-'.fake()->unique()->lexify('?????'),
             'nombre' => 'Plan '.fake()->word(),
             'descripcion' => fake()->sentence(),
             'precio_mensual' => '199.00',
             'limite_productos' => 100,
-            'limite_variantes' => 500,
-            'limite_usuarios' => 5,
-            'dias_prueba' => 0,
+            'limite_variantes_producto' => 20,
+            'limite_imagenes_producto' => 6,
+            'limite_empleados' => 5,
+            'comision_porcentaje' => '3.00',
             'activo' => true,
+            'orden' => 0,
         ];
+    }
+
+    public function gratuito(): static
+    {
+        return $this->state(fn () => ['precio_mensual' => '0.00']);
     }
 }

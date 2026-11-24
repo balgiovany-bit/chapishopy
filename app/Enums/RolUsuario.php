@@ -4,13 +4,15 @@ namespace App\Enums;
 
 enum RolUsuario: string
 {
-    case Dueno = 'DUENO';
-    case Empleado = 'EMPLEADO';
+    case Dueno = 'dueno';
+    case Administrador = 'administrador';
+    case Empleado = 'empleado';
 
     public function etiqueta(): string
     {
         return match ($this) {
             self::Dueno => 'Dueño',
+            self::Administrador => 'Administrador',
             self::Empleado => 'Empleado',
         };
     }
@@ -18,6 +20,6 @@ enum RolUsuario: string
     /** Roles que el dueño puede asignar desde el panel. Solo hay un dueño por tienda. */
     public static function asignables(): array
     {
-        return [self::Empleado];
+        return [self::Administrador, self::Empleado];
     }
 }

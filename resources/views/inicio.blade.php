@@ -152,11 +152,13 @@
                             <p class="mt-6 text-4xl font-bold tracking-tight"><x-dinero :monto="$plan->precio_mensual" /><span class="text-sm font-medium {{ $destacado ? 'text-stone-400' : 'text-stone-500' }}">/mes</span></p>
                             <ul class="mt-8 space-y-3 text-sm">
                                 <li class="flex gap-3"><x-icono nombre="check" clase="size-5 shrink-0 {{ $destacado ? 'text-acento-300' : 'text-marca-600' }}" />{{ $plan->limite_productos === null ? 'Productos sin límite' : number_format($plan->limite_productos).' productos' }}</li>
-                                <li class="flex gap-3"><x-icono nombre="check" clase="size-5 shrink-0 {{ $destacado ? 'text-acento-300' : 'text-marca-600' }}" />{{ $plan->limite_usuarios === null ? 'Usuarios sin límite' : $plan->limite_usuarios.' '.($plan->limite_usuarios === 1 ? 'usuario' : 'usuarios') }}</li>
+                                <li class="flex gap-3"><x-icono nombre="check" clase="size-5 shrink-0 {{ $destacado ? 'text-acento-300' : 'text-marca-600' }}" />{{ $plan->limite_empleados === null ? 'Empleados sin límite' : $plan->limite_empleados.' '.($plan->limite_empleados === 1 ? 'empleado' : 'empleados').' además del dueño' }}</li>
                                 <li class="flex gap-3"><x-icono nombre="check" clase="size-5 shrink-0 {{ $destacado ? 'text-acento-300' : 'text-marca-600' }}" />Factura electrónica FEL</li>
-                                @if ($plan->dias_prueba > 0)
-                                    <li class="flex gap-3"><x-icono nombre="check" clase="size-5 shrink-0 {{ $destacado ? 'text-acento-300' : 'text-marca-600' }}" />{{ $plan->dias_prueba }} días de prueba</li>
-                                @endif
+                                <li class="flex gap-3"><x-icono nombre="check" clase="size-5 shrink-0 {{ $destacado ? 'text-acento-300' : 'text-marca-600' }}" />{{ $plan->limite_variantes_producto === null ? 'Variantes sin límite' : 'Hasta '.$plan->limite_variantes_producto.' variantes por producto' }}</li>
+                                @unless ($plan->esGratuito())
+                                    <li class="flex gap-3"><x-icono nombre="check" clase="size-5 shrink-0 {{ $destacado ? 'text-acento-300' : 'text-marca-600' }}" />{{ config('plataforma.dias_prueba') }} días de prueba</li>
+                                @endunless
+                                <li class="flex gap-3 {{ $destacado ? 'text-stone-400' : 'text-stone-500' }}"><x-icono nombre="info" clase="size-5 shrink-0" />Comisión de {{ $plan->comision_porcentaje }} % por venta</li>
                             </ul>
                             <div class="mt-auto pt-8">
                                 <x-boton :variante="$destacado ? 'acento' : 'secundario'" :href="route('registro.create')" class="w-full">Empezar</x-boton>

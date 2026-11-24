@@ -3,9 +3,28 @@
 return [
 
     /*
-    | Plan que recibe una tienda que se registra sola desde la página pública.
+    | Plan (por slug) que recibe una tienda que se registra sola desde la
+    | página pública.
     */
-    'plan_registro' => env('PLATAFORMA_PLAN_REGISTRO', 'emprendedor'),
+    'plan_registro' => env('PLATAFORMA_PLAN_REGISTRO', 'gratis'),
+
+    /*
+    | Días de prueba al dar de alta una tienda en un plan de paga, y días de
+    | gracia después del vencimiento antes de pasar a suspendida.
+    */
+    'dias_prueba' => (int) env('PLATAFORMA_DIAS_PRUEBA', 14),
+    'dias_gracia' => (int) env('PLATAFORMA_DIAS_GRACIA', 7),
+
+    /*
+    | Cómo identifican la tienda los frentes públicos (vitrina y cuenta del
+    | comprador). Cambiar de estrategia es cambiar este valor, no las rutas.
+    |
+    |   segmento   -> /tienda/{slug}                 (la de ahora)
+    |   subdominio -> {slug}.dominio_base            (requiere certificado comodín)
+    |   dominio    -> dominio propio mapeado en tabla (trabajo futuro)
+    */
+    'resolucion_tienda' => env('PLATAFORMA_RESOLUCION_TIENDA', 'segmento'),
+    'dominio_base' => env('PLATAFORMA_DOMINIO_BASE'),
 
     /*
     | Direcciones que una tienda no puede usar como slug porque chocan con

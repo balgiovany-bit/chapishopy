@@ -153,7 +153,7 @@ class ServicioInicioSesion
         // Rotación de sesión: el identificador anterior deja de servir.
         $request->session()->regenerate();
 
-        $usuario->forceFill(['ultimo_acceso_en' => now()])->save();
+        $usuario->forceFill(['ultimo_acceso_at' => now()])->save();
 
         $this->auditoria->registrar(EventoAuditoria::InicioSesionExitoso, actor: $usuario, guard: $guard);
     }

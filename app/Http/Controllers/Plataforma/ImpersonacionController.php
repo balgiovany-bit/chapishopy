@@ -21,7 +21,7 @@ class ImpersonacionController extends Controller
         $tiendaId = $request->validated('tienda');
 
         return view('plataforma.impersonaciones.index', [
-            'impersonaciones' => Impersonacion::with(['administrador:id,nombre,email', 'tienda:id,nombre,slug', 'usuario:id,nombre,email'])
+            'impersonaciones' => Impersonacion::with(['administrador:id,nombre,email', 'tienda:id,nombre,slug', 'usuario:id,name,email'])
                 ->when($tiendaId, fn ($q, $id) => $q->where('tienda_id', $id))
                 ->latest('id')
                 ->paginate(20)

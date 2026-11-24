@@ -17,7 +17,7 @@
                 <tbody class="divide-y divide-stone-100">
                     @forelse ($impersonaciones as $imp)
                         <tr>
-                            <td class="whitespace-nowrap"><x-fecha :valor="$imp->inicia_en" /></td>
+                            <td class="whitespace-nowrap"><x-fecha :valor="$imp->iniciada_at" /></td>
                             <td>
                                 <span class="block text-stone-900">{{ $imp->administrador->nombre }}</span>
                                 <span class="block text-xs text-stone-500">{{ $imp->ip }}</span>
@@ -32,8 +32,8 @@
                                     <x-insignia tono="aviso">En curso</x-insignia>
                                 @else
                                     <span class="block text-stone-800">{{ $imp->motivo_fin?->etiqueta() ?? 'Caducó' }}</span>
-                                    @if ($imp->finalizada_en)
-                                        <span class="block text-xs text-stone-500">{{ (int) $imp->inicia_en->diffInMinutes($imp->finalizada_en) }} min</span>
+                                    @if ($imp->terminada_at)
+                                        <span class="block text-xs text-stone-500">{{ (int) $imp->iniciada_at->diffInMinutes($imp->terminada_at) }} min</span>
                                     @endif
                                 @endif
                             </td>

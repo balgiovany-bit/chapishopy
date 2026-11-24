@@ -9,39 +9,38 @@ use App\Models\User;
 use App\Notifications\EnlaceDefinirContrasena;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Excepciones\LimitePlanExcedido;
+use App\Servicios\ServicioLimitesPlan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
-/** Cuentas de los empleados de una tienda. */
+/** Cuentas del equipo de una tienda. */
 class ServicioUsuarios
 {
-    public function __construct(private readonly ServicioAuditoria $auditoria) {}
+    public function __construct(
+        private readonly ServicioAuditoria $auditoria,
+        private readonly ServicioLimitesPlan $limites,
+    ) {}
 
     /**
      * @param  array{nombre: string, email: string, rol: string}  $datos
      *
      * @throws LimitePlanExcedido
      */
-    public function crear(Tienda $tienda, array $datos): User
+    public function crear(Tienda $tienda, User $invitadoPor, array $datos): User
     {
-        $usuario = DB::transaction(function () use ($tienda, $datos) {
-            // Se bloquea la fila de la tienda para que dos altas simultáneas no
-            // pasen las dos el límite del plan.
+        $usuario = DB::transaction(function () use ($tienda, $invitadoPor, $datos) {
             $bloqueada = Tienda::whereKey($tienda->id)->lockForUpdate()->with('suscripcionVigente.plan')->firstOrFail();
-            $limite = $bloqueada->suscripcionVigente?->plan?->limite_usuarios;
-
-            if ($limite !== null && $bloqueada->usuarios()->where('activo', true)->count() >= $limite) {
-                throw new LimitePlanExcedido("Su plan permite {$limite} usuarios activos. Desactive uno o cambie de plan.");
-            }
+            $this->limites->verificarEmpleadoAdicional($bloqueada);
 
             $usuario = new User([
-                'nombre' => $datos['nombre'],
+                'name' => $datos['nombre'],
                 'email' => $datos['email'],
                 'password' => Str::password(40),
             ]);
             $usuario->rol = RolUsuario::from($datos['rol']);
             $usuario->tienda()->associate($bloqueada);
+            $usuario->invitadoPor()->associate($invitadoPor);
             $usuario->save();
 
             $this->auditoria->registrar(EventoAuditoria::UsuarioCreado, $usuario, ['rol' => $usuario->rol], tiendaId: $tienda->id);
@@ -63,20 +62,14 @@ class ServicioUsuarios
     public function actualizar(User $usuario, array $datos): void
     {
         DB::transaction(function () use ($usuario, $datos) {
-            $reactivando = ! $usuario->activo && $datos['activo'];
-
-            if ($reactivando) {
-                $tienda = Tienda::whereKey($usuario->tienda_id)->lockForUpdate()->with('suscripcionVigente.plan')->firstOrFail();
-                $limite = $tienda->suscripcionVigente?->plan?->limite_usuarios;
-
-                if ($limite !== null && $tienda->usuarios()->where('activo', true)->count() >= $limite) {
-                    throw new LimitePlanExcedido("Su plan permite {$limite} usuarios activos.");
-                }
+            if (! $usuario->activo && $datos['activo']) {
+                $bloqueada = Tienda::whereKey($usuario->tienda_id)->lockForUpdate()->with('suscripcionVigente.plan')->firstOrFail();
+                $this->limites->verificarEmpleadoAdicional($bloqueada);
             }
 
-            $usuario->nombre = $datos['nombre'];
+            $usuario->name = $datos['nombre'];
             $usuario->rol = RolUsuario::from($datos['rol']);
-            $usuario->activo = $datos['activo'];
+            $usuario->activo = (bool) $datos['activo'];
             $cambios = array_keys($usuario->getDirty());
 
             if ($cambios === []) {

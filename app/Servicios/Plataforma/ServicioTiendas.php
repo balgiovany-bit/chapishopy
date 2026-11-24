@@ -9,7 +9,9 @@ use App\Enums\RolUsuario;
 use App\Models\Plan;
 use App\Models\Suscripcion;
 use App\Models\Tienda;
+use App\Models\TiendaApariencia;
 use App\Models\User;
+use App\Multitienda\ContextoTienda;
 use App\Notifications\EnlaceDefinirContrasena;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -20,11 +22,14 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Alta y ciclo de vida de las tiendas. Crear una tienda es crear también su
- * dueño y su suscripción, todo en una sola transacción.
+ * dueño, su apariencia y su suscripción, todo en una sola transacción.
  */
 class ServicioTiendas
 {
-    public function __construct(private readonly ServicioAuditoria $auditoria) {}
+    public function __construct(
+        private readonly ServicioAuditoria $auditoria,
+        private readonly ContextoTienda $contexto,
+    ) {}
 
     /**
      * Alta hecha por un administrador de plataforma. El dueño recibe por
@@ -36,7 +41,7 @@ class ServicioTiendas
     {
         $plan = Plan::where('activo', true)->findOrFail($datos['plan_id']);
 
-        [$tienda, $dueno] = $this->crear($datos, $plan, Str::password(40), EventoAuditoria::TiendaCreada);
+        [$tienda, $dueno] = $this->crear($datos, $plan, Str::password(40), EventoAuditoria::TiendaCreada, invitacionAceptada: false);
 
         $token = Password::broker('users')->createToken($dueno);
         $dueno->notify(new EnlaceDefinirContrasena($token, esInvitacion: true));
@@ -53,9 +58,9 @@ class ServicioTiendas
      */
     public function registrar(array $datos): array
     {
-        $plan = Plan::where('activo', true)->where('codigo', config('plataforma.plan_registro'))->firstOrFail();
+        $plan = Plan::where('activo', true)->where('slug', config('plataforma.plan_registro'))->firstOrFail();
 
-        return $this->crear($datos, $plan, $datos['password'], EventoAuditoria::TiendaRegistrada);
+        return $this->crear($datos, $plan, $datos['password'], EventoAuditoria::TiendaRegistrada, invitacionAceptada: true);
     }
 
     public function cambiarEstado(Tienda $tienda, EstadoTienda $estado, string $motivo): void
@@ -77,10 +82,46 @@ class ServicioTiendas
     }
 
     /**
+     * El cobro de la suscripción está simulado: la plataforma cambia plan o
+     * estado a mano. Cada cambio es una fila nueva; la anterior queda en el
+     * historial.
+     */
+    public function cambiarSuscripcion(Tienda $tienda, Plan $plan, EstadoSuscripcion $estado, string $motivo): Suscripcion
+    {
+        return DB::transaction(function () use ($tienda, $plan, $estado, $motivo) {
+            $anterior = Suscripcion::where('tienda_id', $tienda->id)->latest('id')->lockForUpdate()->first();
+
+            if ($anterior !== null && ($anterior->termina_at === null || $anterior->termina_at->isFuture())) {
+                $anterior->forceFill(['termina_at' => now()])->save();
+            }
+
+            $suscripcion = new Suscripcion($this->periodo($plan, $estado) + ['motivo' => $motivo]);
+            $suscripcion->tienda()->associate($tienda);
+            $suscripcion->plan()->associate($plan);
+            $suscripcion->save();
+
+            $this->auditoria->registrar(
+                EventoAuditoria::SuscripcionCambiada,
+                $suscripcion,
+                [
+                    'plan_anterior' => $anterior?->plan_id,
+                    'plan' => $plan->slug,
+                    'estado_anterior' => $anterior?->estado,
+                    'estado' => $estado,
+                    'motivo' => $motivo,
+                ],
+                tiendaId: $tienda->id,
+            );
+
+            return $suscripcion;
+        });
+    }
+
+    /**
      * Cambios de datos generales hechos desde el panel. La tienda es siempre la
      * del contexto, nunca una indicada por la petición.
      *
-     * @param  array{nombre: string, correo_contacto: ?string, telefono: ?string}  $datos
+     * @param  array<string, mixed>  $datos
      */
     public function actualizarDatos(Tienda $tienda, array $datos): void
     {
@@ -99,27 +140,32 @@ class ServicioTiendas
     /**
      * @return array{0: Tienda, 1: User}
      */
-    private function crear(array $datos, Plan $plan, string $password, EventoAuditoria $evento): array
+    private function crear(array $datos, Plan $plan, string $password, EventoAuditoria $evento, bool $invitacionAceptada): array
     {
         try {
-            return DB::transaction(function () use ($datos, $plan, $password, $evento) {
+            return DB::transaction(function () use ($datos, $plan, $password, $evento, $invitacionAceptada) {
+                // Nace en borrador: la vitrina no es pública hasta que se active.
                 $tienda = Tienda::create([
                     'nombre' => $datos['nombre_tienda'],
                     'slug' => $datos['slug'],
-                    'correo_contacto' => $datos['email_dueno'],
+                    'email' => $datos['email_dueno'],
                     'telefono' => $datos['telefono'] ?? null,
                 ]);
 
                 $dueno = new User([
-                    'nombre' => $datos['nombre_dueno'],
+                    'name' => $datos['nombre_dueno'],
                     'email' => $datos['email_dueno'],
                     'password' => $password,
                 ]);
                 $dueno->rol = RolUsuario::Dueno;
+                $dueno->invitacion_aceptada_at = $invitacionAceptada ? now() : null;
                 $dueno->tienda()->associate($tienda);
                 $dueno->save();
 
-                $suscripcion = new Suscripcion($this->periodoInicial($plan));
+                // La apariencia es un modelo operativo: se crea dentro del ámbito de la tienda nueva.
+                $this->contexto->ejecutarEn($tienda, fn () => TiendaApariencia::create([]));
+
+                $suscripcion = new Suscripcion($this->periodo($plan, $this->estadoInicial($plan)));
                 $suscripcion->tienda()->associate($tienda);
                 $suscripcion->plan()->associate($plan);
                 $suscripcion->save();
@@ -127,7 +173,7 @@ class ServicioTiendas
                 $this->auditoria->registrar(
                     $evento,
                     $tienda,
-                    ['slug' => $tienda->slug, 'plan' => $plan->codigo, 'dueno_id' => $dueno->id],
+                    ['slug' => $tienda->slug, 'plan' => $plan->slug, 'dueno_id' => $dueno->id],
                     tiendaId: $tienda->id,
                 );
 
@@ -142,20 +188,24 @@ class ServicioTiendas
         }
     }
 
-    private function periodoInicial(Plan $plan): array
+    /** Un plan de paga empieza en prueba; el gratuito, activo y sin fecha de fin. */
+    private function estadoInicial(Plan $plan): EstadoSuscripcion
     {
-        if ($plan->dias_prueba > 0) {
-            return [
-                'estado' => EstadoSuscripcion::Prueba,
-                'inicia_en' => now(),
-                'vence_en' => now()->addDays($plan->dias_prueba),
-            ];
-        }
+        return $plan->esGratuito() ? EstadoSuscripcion::Activa : EstadoSuscripcion::Prueba;
+    }
 
-        return [
-            'estado' => EstadoSuscripcion::Activa,
-            'inicia_en' => now(),
-            'vence_en' => now()->addMonth(),
-        ];
+    private function periodo(Plan $plan, EstadoSuscripcion $estado): array
+    {
+        $periodo = ['estado' => $estado, 'inicia_at' => now()];
+
+        return $periodo + match ($estado) {
+            EstadoSuscripcion::Prueba => [
+                'prueba_hasta' => $fin = now()->addDays((int) config('plataforma.dias_prueba')),
+                'termina_at' => $fin,
+            ],
+            EstadoSuscripcion::Activa => ['termina_at' => $plan->esGratuito() ? null : now()->addMonth()],
+            EstadoSuscripcion::Cancelada => ['termina_at' => now(), 'cancelada_at' => now()],
+            default => ['termina_at' => now()],
+        };
     }
 }

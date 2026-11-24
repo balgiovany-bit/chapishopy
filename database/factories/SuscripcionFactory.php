@@ -21,8 +21,8 @@ class SuscripcionFactory extends Factory
             'tienda_id' => Tienda::factory(),
             'plan_id' => Plan::factory(),
             'estado' => EstadoSuscripcion::Activa,
-            'inicia_en' => now()->subDays(5),
-            'vence_en' => now()->addMonth(),
+            'inicia_at' => now()->subDays(5),
+            'termina_at' => now()->addMonth(),
         ];
     }
 
@@ -30,8 +30,8 @@ class SuscripcionFactory extends Factory
     {
         return $this->state(fn () => [
             'estado' => EstadoSuscripcion::Activa,
-            'inicia_en' => now()->subMonths(2),
-            'vence_en' => now()->subDay(),
+            'inicia_at' => now()->subMonths(2),
+            'termina_at' => now()->subDay(),
         ]);
     }
 }

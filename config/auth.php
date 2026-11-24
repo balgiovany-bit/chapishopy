@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\AdministradorPlataforma;
+use App\Models\Cliente;
 use App\Models\User;
 
 return [
@@ -14,7 +15,7 @@ return [
     | usuario de un guard no puede autenticarse en otro.
     |
     |   web        -> users                       Dueño y empleados del comercio
-    |   cliente    -> clientes                    Compradores (fase 3, vitrina)
+    |   cliente    -> clientes                    Compradores; ámbito de la tienda de la URL
     |   plataforma -> administradores_plataforma  Administradores del SaaS
     |
     */
@@ -30,6 +31,11 @@ return [
             'provider' => 'users',
         ],
 
+        'cliente' => [
+            'driver' => 'session',
+            'provider' => 'clientes',
+        ],
+
         'plataforma' => [
             'driver' => 'session',
             'provider' => 'administradores_plataforma',
@@ -40,6 +46,12 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => User::class,
+        ],
+
+        // El ámbito de tienda filtra este proveedor: sin tienda activa no encuentra a nadie.
+        'clientes' => [
+            'driver' => 'eloquent',
+            'model' => Cliente::class,
         ],
 
         'administradores_plataforma' => [

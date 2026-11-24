@@ -40,7 +40,7 @@ class AdministradorPlataformaFactory extends Factory
             return [
                 'dos_factores_secreto' => $secreto ?? app(ServicioDosFactores::class)->generarSecreto(),
                 'dos_factores_codigos_recuperacion' => [],
-                'dos_factores_confirmado_en' => now(),
+                'dos_factores_confirmado_at' => now(),
             ];
         });
     }

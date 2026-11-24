@@ -3,14 +3,15 @@
 namespace App\Models;
 
 use App\Enums\EstadoSuscripcion;
+use Carbon\CarbonInterface;
 use Database\Factories\SuscripcionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Relación comercial entre la plataforma y una tienda. La administra la
- * plataforma; la tienda solo la lee a través de Tienda::suscripcionVigente.
+ * Relación comercial entre la plataforma y una tienda: una vigente (la más
+ * reciente) y el historial. La administra la plataforma; la tienda solo la lee.
  */
 class Suscripcion extends Model
 {
@@ -19,15 +20,16 @@ class Suscripcion extends Model
 
     protected $table = 'suscripciones';
 
-    protected $fillable = ['estado', 'inicia_en', 'vence_en', 'cancelada_en'];
+    protected $fillable = ['estado', 'inicia_at', 'termina_at', 'prueba_hasta', 'cancelada_at', 'motivo'];
 
     protected function casts(): array
     {
         return [
             'estado' => EstadoSuscripcion::class,
-            'inicia_en' => 'datetime',
-            'vence_en' => 'datetime',
-            'cancelada_en' => 'datetime',
+            'inicia_at' => 'datetime',
+            'termina_at' => 'datetime',
+            'prueba_hasta' => 'datetime',
+            'cancelada_at' => 'datetime',
         ];
     }
 
@@ -41,22 +43,36 @@ class Suscripcion extends Model
         return $this->belongsTo(Plan::class);
     }
 
-    public function permiteOperar(): bool
-    {
-        if (! $this->estado->permiteOperar()) {
-            return false;
-        }
-
-        return $this->vence_en === null || $this->vence_en->isFuture();
-    }
-
-    /** Estado real: una suscripción activa con la fecha vencida se considera vencida. */
+    /**
+     * Estado real a esta hora, aunque la tarea programada aún no lo haya
+     * guardado: una suscripción con la fecha cumplida está vencida, y una
+     * vencida con la gracia agotada está suspendida.
+     */
     public function estadoEfectivo(): EstadoSuscripcion
     {
-        if ($this->estado->permiteOperar() && ! $this->permiteOperar()) {
-            return EstadoSuscripcion::Vencida;
+        $estado = $this->estado;
+        $fin = $estado === EstadoSuscripcion::Prueba ? ($this->prueba_hasta ?? $this->termina_at) : $this->termina_at;
+
+        if (in_array($estado, [EstadoSuscripcion::Prueba, EstadoSuscripcion::Activa], true) && $fin?->isPast()) {
+            $estado = EstadoSuscripcion::Vencida;
         }
 
-        return $this->estado;
+        if ($estado === EstadoSuscripcion::Vencida
+            && $fin !== null
+            && $fin->copy()->addDays((int) config('plataforma.dias_gracia'))->isPast()) {
+            return EstadoSuscripcion::Suspendida;
+        }
+
+        return $estado;
+    }
+
+    public function permiteOperar(): bool
+    {
+        return $this->estadoEfectivo()->permiteOperar();
+    }
+
+    public function finDeGracia(): ?CarbonInterface
+    {
+        return $this->termina_at?->copy()->addDays((int) config('plataforma.dias_gracia'));
     }
 }

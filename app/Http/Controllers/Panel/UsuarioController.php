@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Excepciones\LimitePlanExcedido;
 use App\Servicios\Panel\ServicioUsuarios;
+use App\Servicios\ServicioLimitesPlan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -22,6 +23,7 @@ class UsuarioController extends Controller
     public function __construct(
         private readonly ContextoTienda $contexto,
         private readonly ServicioUsuarios $usuarios,
+        private readonly ServicioLimitesPlan $limites,
     ) {}
 
     public function index(): View
@@ -30,12 +32,11 @@ class UsuarioController extends Controller
 
         return view('panel.usuarios.index', [
             'usuarios' => $tienda->usuarios()
-                ->select(['id', 'tienda_id', 'nombre', 'email', 'rol', 'activo', 'ultimo_acceso_en', 'dos_factores_confirmado_en'])
-                ->orderBy('rol')
-                ->orderBy('nombre')
+                ->select(['id', 'tienda_id', 'name', 'email', 'rol', 'activo', 'ultimo_acceso_at', 'dos_factores_confirmado_at', 'invitacion_aceptada_at'])
+                ->orderBy('name')
                 ->paginate(15),
-            'limite' => $tienda->suscripcionVigente?->plan?->limite_usuarios,
-            'activos' => $tienda->usuarios()->where('activo', true)->count(),
+            'limite' => $this->limites->planDe($tienda)?->limite_empleados,
+            'empleadosActivos' => $this->limites->empleadosActivos($tienda),
         ]);
     }
 
@@ -47,13 +48,13 @@ class UsuarioController extends Controller
     public function store(GuardarUsuarioRequest $request): RedirectResponse
     {
         try {
-            $usuario = $this->usuarios->crear($this->contexto->tienda(), $request->validated());
+            $usuario = $this->usuarios->crear($this->contexto->tienda(), $request->user(), $request->validated());
         } catch (LimitePlanExcedido $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
 
         return redirect()->route('panel.usuarios.index')
-            ->with('exito', "Invitamos a {$usuario->nombre}. Le llegará un correo para definir su contraseña.");
+            ->with('exito', "Invitamos a {$usuario->name}. Le llegará un correo para definir su contraseña.");
     }
 
     public function edit(User $usuario): View

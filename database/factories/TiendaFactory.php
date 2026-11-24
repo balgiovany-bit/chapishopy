@@ -3,7 +3,10 @@
 namespace Database\Factories;
 
 use App\Enums\EstadoTienda;
+use App\Enums\RegimenFiscal;
 use App\Models\Tienda;
+use App\Models\TiendaApariencia;
+use App\Multitienda\ContextoTienda;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -14,10 +17,16 @@ class TiendaFactory extends Factory
 {
     protected $model = Tienda::class;
 
-    /** Recarga desde la base para tener todas las columnas, como en una petición real. */
+    /**
+     * Como en el alta real, toda tienda nace con su apariencia. Después se
+     * recarga desde la base para tener todas las columnas.
+     */
     public function configure(): static
     {
-        return $this->afterCreating(fn ($modelo) => $modelo->refresh());
+        return $this->afterCreating(function (Tienda $tienda) {
+            app(ContextoTienda::class)->ejecutarEn($tienda, fn () => TiendaApariencia::create([]));
+            $tienda->refresh();
+        });
     }
 
     public function definition(): array
@@ -28,9 +37,15 @@ class TiendaFactory extends Factory
             'nombre' => $nombre,
             'slug' => Str::limit(Str::slug($nombre), 50, '').'-'.Str::lower(Str::random(4)),
             'estado' => EstadoTienda::Activa,
-            'correo_contacto' => fake()->companyEmail(),
+            'email' => fake()->companyEmail(),
+            'regimen_fiscal' => RegimenFiscal::General,
             'telefono' => fake()->numerify('########'),
         ];
+    }
+
+    public function borrador(): static
+    {
+        return $this->state(fn () => ['estado' => EstadoTienda::Borrador]);
     }
 
     public function suspendida(): static

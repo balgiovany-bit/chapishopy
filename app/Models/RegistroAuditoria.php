@@ -8,18 +8,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
- * Bitácora de solo inserción. La escribe ServicioAuditoria; nunca se actualiza
- * ni se borra. Incluye eventos de plataforma sin tienda, por eso no lleva el
- * ámbito de tienda: solo la plataforma la consulta.
+ * Un registro de la tabla auditoria. Solo se inserta, desde ServicioAuditoria;
+ * nunca se actualiza ni se borra. Incluye eventos de plataforma sin tienda, por
+ * eso no lleva el ámbito de tienda: solo la plataforma la consulta.
  */
 class RegistroAuditoria extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $table = 'registros_auditoria';
+    protected $table = 'auditoria';
 
     protected $fillable = [
-        'evento', 'guard', 'actor_id', 'sujeto_tipo', 'sujeto_id', 'datos', 'ip', 'user_agent',
+        'evento', 'actor_tipo', 'actor_id', 'recurso_tipo', 'recurso_id', 'datos', 'ip', 'user_agent',
     ];
 
     protected function casts(): array
@@ -42,9 +42,10 @@ class RegistroAuditoria extends Model
         return $this->belongsTo(Tienda::class)->withTrashed();
     }
 
-    public function administrador(): BelongsTo
+    /** El administrador detrás de una acción hecha bajo impersonación. */
+    public function administradorReal(): BelongsTo
     {
-        return $this->belongsTo(AdministradorPlataforma::class, 'administrador_plataforma_id');
+        return $this->belongsTo(AdministradorPlataforma::class, 'administrador_real_id');
     }
 
     public function impersonacion(): BelongsTo

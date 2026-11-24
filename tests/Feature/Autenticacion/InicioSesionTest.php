@@ -23,7 +23,7 @@ class InicioSesionTest extends TestCase
             ->assertRedirect(route('panel.inicio'));
 
         $this->assertAuthenticatedAs($empleado, 'web');
-        $this->assertNotNull($empleado->refresh()->ultimo_acceso_en);
+        $this->assertNotNull($empleado->refresh()->ultimo_acceso_at);
         $this->assertTrue(RegistroAuditoria::where('evento', EventoAuditoria::InicioSesionExitoso)->where('actor_id', $empleado->id)->exists());
     }
 

@@ -3,7 +3,7 @@
         descripcion="Las personas que pueden entrar al panel de su tienda.">
         <x-slot:acciones>
             @if ($limite !== null)
-                <span class="text-sm text-stone-500">{{ $activos }} de {{ $limite }} activos</span>
+                <span class="text-sm text-stone-500">{{ $empleadosActivos }} de {{ $limite }} empleados activos</span>
             @endif
             <x-boton :href="route('panel.usuarios.create')" icono="mas">Invitar usuario</x-boton>
         </x-slot:acciones>
@@ -36,20 +36,22 @@
                             </td>
                             <td><x-insignia :tono="$usuario->esDueno() ? 'oscuro' : 'neutro'" :punto="false">{{ $usuario->rol->etiqueta() }}</x-insignia></td>
                             <td>
-                                @if ($usuario->activo)
+                                @if (! $usuario->esDueno() && $usuario->invitacion_aceptada_at === null)
+                                    <x-insignia tono="aviso">Invitación pendiente</x-insignia>
+                                @elseif ($usuario->activo)
                                     <x-insignia tono="exito">Activo</x-insignia>
                                 @else
                                     <x-insignia tono="neutro">Inactivo</x-insignia>
                                 @endif
                             </td>
                             <td>
-                                @if ($usuario->dos_factores_confirmado_en)
+                                @if ($usuario->dos_factores_confirmado_at)
                                     <span class="inline-flex items-center gap-1 text-marca-700"><x-icono nombre="escudo" clase="size-4" /> Sí</span>
                                 @else
                                     <span class="text-stone-400">No</span>
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap"><x-fecha :valor="$usuario->ultimo_acceso_en" relativa /></td>
+                            <td class="whitespace-nowrap"><x-fecha :valor="$usuario->ultimo_acceso_at" relativa /></td>
                             <td class="text-right">
                                 @can('update', $usuario)
                                     <x-boton variante="fantasma" chico :href="route('panel.usuarios.edit', $usuario)">Editar</x-boton>

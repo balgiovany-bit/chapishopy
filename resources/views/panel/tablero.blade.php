@@ -5,8 +5,8 @@
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-estadistica etiqueta="Estado de la tienda" :valor="$tienda->estado->etiqueta()" icono="tienda" detalle="Dirección: {{ $tienda->slug }}" />
         <x-estadistica etiqueta="Plan" :valor="$suscripcion?->plan?->nombre ?? 'Sin plan'" icono="capas" tono="acento"
-            :detalle="$suscripcion?->vence_en ? 'Vence el '.$suscripcion->vence_en->timezone(config('app.zona_horaria_visual'))->translatedFormat('j \d\e F') : null" />
-        <x-estadistica etiqueta="Usuarios activos" :valor="$usuariosActivos.($suscripcion?->plan?->limite_usuarios ? ' / '.$suscripcion->plan->limite_usuarios : '')" icono="usuarios" tono="neutro" detalle="Incluye al dueño" />
+            :detalle="$suscripcion?->estadoEfectivo()->etiqueta()" />
+        <x-estadistica etiqueta="Empleados activos" :valor="$empleadosActivos.($suscripcion?->plan?->limite_empleados !== null ? ' / '.$suscripcion->plan->limite_empleados : '')" icono="usuarios" tono="neutro" detalle="Sin contar al dueño" />
         <x-estadistica etiqueta="Pedidos de hoy" valor="—" icono="documento" tono="neutro" detalle="Disponible con el módulo de pedidos" />
     </div>
 
@@ -20,8 +20,8 @@
                 @php
                     $pasos = [
                         ['Proteja su cuenta con verificación en dos pasos', auth()->user()->tieneDosFactoresActivos(), auth()->user()->esDueno() ? route('panel.dos-factores.edit') : null],
-                        ['Complete los datos de contacto de la tienda', filled($tienda->telefono) && filled($tienda->correo_contacto), auth()->user()->esDueno() ? route('panel.tienda.edit') : null],
-                        ['Invite a su equipo', $usuariosActivos > 1, auth()->user()->esDueno() ? route('panel.usuarios.create') : null],
+                        ['Complete los datos fiscales y de contacto', filled($tienda->nit) && filled($tienda->telefono) && filled($tienda->municipio_id), auth()->user()->esDueno() ? route('panel.tienda.edit') : null],
+                        ['Invite a su equipo', $empleadosActivos > 0, auth()->user()->esDueno() ? route('panel.usuarios.create') : null],
                         ['Cargue sus productos y variantes', false, null],
                         ['Configure envíos y cobros', false, null],
                     ];

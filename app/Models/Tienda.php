@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\EstadoTienda;
+use App\Enums\RegimenFiscal;
 use App\Enums\RolUsuario;
 use Database\Factories\TiendaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -23,16 +25,22 @@ class Tienda extends Model
 
     protected $table = 'tiendas';
 
-    protected $fillable = ['nombre', 'slug', 'correo_contacto', 'telefono'];
+    protected $fillable = [
+        'nombre', 'slug', 'nit', 'regimen_fiscal', 'telefono', 'email', 'direccion',
+        'departamento_id', 'municipio_id',
+    ];
 
     protected $attributes = [
-        'estado' => 'ACTIVA',
+        'estado' => 'borrador',
+        'regimen_fiscal' => 'general',
+        'moneda' => 'GTQ',
     ];
 
     protected function casts(): array
     {
         return [
             'estado' => EstadoTienda::class,
+            'regimen_fiscal' => RegimenFiscal::class,
         ];
     }
 
@@ -61,7 +69,22 @@ class Tienda extends Model
         return $this->hasMany(Impersonacion::class);
     }
 
-    public function estaActiva(): bool
+    public function departamento(): BelongsTo
+    {
+        return $this->belongsTo(Departamento::class);
+    }
+
+    public function municipio(): BelongsTo
+    {
+        return $this->belongsTo(Municipio::class);
+    }
+
+    public function estaSuspendida(): bool
+    {
+        return $this->estado === EstadoTienda::Suspendida;
+    }
+
+    public function esPublica(): bool
     {
         return $this->estado === EstadoTienda::Activa;
     }

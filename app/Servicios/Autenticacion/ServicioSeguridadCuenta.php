@@ -46,6 +46,8 @@ class ServicioSeguridadCuenta
             $usuario->forceFill([
                 'password' => $password,
                 'remember_token' => Str::random(60),
+                // El enlace de invitación es el mismo que el de restablecimiento.
+                'invitacion_aceptada_at' => $usuario->invitacion_aceptada_at ?? now(),
             ])->save();
 
             event(new PasswordReset($usuario));
@@ -62,7 +64,7 @@ class ServicioSeguridadCuenta
         if ($usuario->dos_factores_secreto === null) {
             $usuario->forceFill([
                 'dos_factores_secreto' => $this->dosFactores->generarSecreto(),
-                'dos_factores_confirmado_en' => null,
+                'dos_factores_confirmado_at' => null,
                 'dos_factores_codigos_recuperacion' => null,
                 'dos_factores_ultimo_paso' => null,
             ])->save();
@@ -93,7 +95,7 @@ class ServicioSeguridadCuenta
         $codigos = $this->dosFactores->generarCodigosRecuperacion();
 
         $usuario->forceFill([
-            'dos_factores_confirmado_en' => now(),
+            'dos_factores_confirmado_at' => now(),
             'dos_factores_ultimo_paso' => $paso,
             'dos_factores_codigos_recuperacion' => $this->dosFactores->hashesDeCodigos($codigos),
         ])->save();
@@ -138,7 +140,7 @@ class ServicioSeguridadCuenta
 
         $usuario->forceFill([
             'dos_factores_secreto' => null,
-            'dos_factores_confirmado_en' => null,
+            'dos_factores_confirmado_at' => null,
             'dos_factores_codigos_recuperacion' => null,
             'dos_factores_ultimo_paso' => null,
         ])->save();

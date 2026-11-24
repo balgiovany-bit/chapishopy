@@ -23,7 +23,7 @@ class TiendasPlataformaTest extends TestCase
     {
         Notification::fake();
         $admin = $this->crearAdministrador();
-        $plan = Plan::factory()->create(['dias_prueba' => 14]);
+        $plan = Plan::factory()->create(['precio_mensual' => '149.00']);
 
         $this->actingAs($admin, 'plataforma')->post(route('plataforma.tiendas.store'), [
             'nombre_tienda' => 'Café Antigua',
@@ -36,9 +36,10 @@ class TiendasPlataformaTest extends TestCase
         $tienda = Tienda::where('slug', 'cafe-antigua')->sole();
         $dueno = $tienda->usuarios()->sole();
         $this->assertSame(RolUsuario::Dueno, $dueno->rol);
-        $this->assertSame('PRUEBA', $tienda->suscripciones()->sole()->estado->value);
+        $this->assertSame('prueba', $tienda->suscripciones()->sole()->estado->value);
+        $this->assertSame('borrador', $tienda->estado->value);
         Notification::assertSentTo($dueno, EnlaceDefinirContrasena::class, fn ($n) => $n->esInvitacion);
-        $this->assertTrue(RegistroAuditoria::where('evento', EventoAuditoria::TiendaCreada)->where('administrador_plataforma_id', $admin->id)->exists());
+        $this->assertTrue(RegistroAuditoria::where('evento', EventoAuditoria::TiendaCreada)->where('actor_tipo', 'plataforma')->where('actor_id', $admin->id)->exists());
     }
 
     public function test_slugs_reservados_o_repetidos_se_rechazan(): void
@@ -59,16 +60,16 @@ class TiendasPlataformaTest extends TestCase
         $tienda = $this->crearDueno()->tienda;
 
         $this->actingAs($admin, 'plataforma')
-            ->patch(route('plataforma.tiendas.estado', $tienda), ['estado' => 'SUSPENDIDA'])
-            ->assertSessionHasErrors('motivo');
+            ->patch(route('plataforma.tiendas.estado', $tienda), ['estado' => 'suspendida'])
+            ->assertSessionHasErrors('motivo', errorBag: 'estado');
 
         $this->actingAs($admin, 'plataforma')
-            ->patch(route('plataforma.tiendas.estado', $tienda), ['estado' => 'SUSPENDIDA', 'motivo' => 'Falta de pago de dos meses'])
+            ->patch(route('plataforma.tiendas.estado', $tienda), ['estado' => 'suspendida', 'motivo' => 'Falta de pago de dos meses'])
             ->assertRedirect(route('plataforma.tiendas.show', $tienda));
 
         $this->assertSame(EstadoTienda::Suspendida, $tienda->refresh()->estado);
         $registro = RegistroAuditoria::where('evento', EventoAuditoria::TiendaEstadoCambiado)->sole();
-        $this->assertSame('SUSPENDIDA', $registro->datos['nuevo']);
+        $this->assertSame('suspendida', $registro->datos['nuevo']);
     }
 
     public function test_las_pantallas_de_plataforma_cargan_con_diez_tiendas(): void
@@ -97,7 +98,7 @@ class TiendasPlataformaTest extends TestCase
 
     public function test_registro_publico_crea_la_tienda_en_el_plan_de_registro(): void
     {
-        Plan::factory()->create(['codigo' => config('plataforma.plan_registro'), 'dias_prueba' => 14]);
+        Plan::factory()->gratuito()->create(['slug' => config('plataforma.plan_registro')]);
 
         $this->post(route('registro.store'), [
             'nombre_tienda' => 'Textiles Xela',

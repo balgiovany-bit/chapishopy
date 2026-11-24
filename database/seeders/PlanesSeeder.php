@@ -5,46 +5,55 @@ namespace Database\Seeders;
 use App\Models\Plan;
 use Illuminate\Database\Seeder;
 
-/** Catálogo inicial de planes. Seguro de ejecutar en producción: no duplica. */
+/**
+ * Los tres planes del diseño v2. Seguro de ejecutar en producción: no duplica.
+ * Los precios de Emprendedor y Comercio son provisionales: el diseño no los fija.
+ */
 class PlanesSeeder extends Seeder
 {
     public function run(): void
     {
         $planes = [
             [
-                'codigo' => 'emprendedor',
+                'slug' => 'gratis',
+                'nombre' => 'Gratis',
+                'descripcion' => 'Para probar la plataforma con un catálogo pequeño.',
+                'precio_mensual' => '0.00',
+                'limite_productos' => 20,
+                'limite_variantes_producto' => 3,
+                'limite_imagenes_producto' => 2,
+                'limite_empleados' => 1,
+                'comision_porcentaje' => '5.00',
+                'orden' => 1,
+            ],
+            [
+                'slug' => 'emprendedor',
                 'nombre' => 'Emprendedor',
-                'descripcion' => 'Para empezar a vender en línea.',
+                'descripcion' => 'Para comercios que ya venden y quieren crecer en línea.',
                 'precio_mensual' => '149.00',
-                'limite_productos' => 50,
-                'limite_variantes' => 300,
-                'limite_usuarios' => 2,
-                'dias_prueba' => 14,
+                'limite_productos' => 300,
+                'limite_variantes_producto' => 20,
+                'limite_imagenes_producto' => 6,
+                'limite_empleados' => 3,
+                'comision_porcentaje' => '3.00',
+                'orden' => 2,
             ],
             [
-                'codigo' => 'crecimiento',
-                'nombre' => 'Crecimiento',
-                'descripcion' => 'Para comercios con catálogo amplio y equipo.',
-                'precio_mensual' => '349.00',
-                'limite_productos' => 500,
-                'limite_variantes' => 5000,
-                'limite_usuarios' => 6,
-                'dias_prueba' => 0,
-            ],
-            [
-                'codigo' => 'empresa',
-                'nombre' => 'Empresa',
-                'descripcion' => 'Sin límites de catálogo ni de usuarios.',
-                'precio_mensual' => '899.00',
+                'slug' => 'comercio',
+                'nombre' => 'Comercio',
+                'descripcion' => 'Catálogo sin límite y equipo completo.',
+                'precio_mensual' => '449.00',
                 'limite_productos' => null,
-                'limite_variantes' => null,
-                'limite_usuarios' => null,
-                'dias_prueba' => 0,
+                'limite_variantes_producto' => null,
+                'limite_imagenes_producto' => 10,
+                'limite_empleados' => 10,
+                'comision_porcentaje' => '1.50',
+                'orden' => 3,
             ],
         ];
 
         foreach ($planes as $plan) {
-            Plan::updateOrCreate(['codigo' => $plan['codigo']], $plan + ['activo' => true]);
+            Plan::updateOrCreate(['slug' => $plan['slug']], $plan + ['activo' => true]);
         }
     }
 }

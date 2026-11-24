@@ -49,8 +49,8 @@ class ServicioImpersonacion
                 'motivo' => $motivo,
                 'ip' => $request->ip(),
                 'user_agent' => Str::limit((string) $request->userAgent(), 250, ''),
-                'inicia_en' => now(),
-                'expira_en' => now()->addMinutes(Impersonacion::MINUTOS_DURACION),
+                'iniciada_at' => now(),
+                'expira_at' => now()->addMinutes(Impersonacion::MINUTOS_DURACION),
             ]);
             $impersonacion->administrador()->associate($administrador);
             $impersonacion->tienda()->associate($tienda);
@@ -91,7 +91,7 @@ class ServicioImpersonacion
 
         $coherente = $impersonacion !== null
             && $impersonacion->estaVigente()
-            && (int) Auth::guard('plataforma')->id() === (int) $impersonacion->administrador_plataforma_id
+            && (int) Auth::guard('plataforma')->id() === (int) $impersonacion->administrador_id
             && (int) Auth::guard('web')->id() === (int) $impersonacion->usuario_id;
 
         return $coherente ? $impersonacion : null;
@@ -116,14 +116,14 @@ class ServicioImpersonacion
 
         $impersonacion = Impersonacion::find($id);
 
-        if ($impersonacion !== null && $impersonacion->finalizada_en === null) {
+        if ($impersonacion !== null && $impersonacion->terminada_at === null) {
             // Si ya pasó la hora de caducidad, se registra como caducada sin
             // importar quién la cerró.
-            if ($impersonacion->expira_en->isPast()) {
+            if ($impersonacion->expira_at->isPast()) {
                 $motivo = MotivoFinImpersonacion::Caducada;
             }
 
-            $impersonacion->forceFill(['finalizada_en' => now(), 'motivo_fin' => $motivo])->save();
+            $impersonacion->forceFill(['terminada_at' => now(), 'motivo_fin' => $motivo])->save();
 
             $this->auditoria->registrar(
                 $motivo === MotivoFinImpersonacion::Caducada

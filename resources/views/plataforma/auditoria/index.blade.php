@@ -44,9 +44,9 @@
                                 @endif
                             </td>
                             <td class="text-xs">
-                                <span class="block text-stone-800">{{ $registro->guard ? $registro->guard.' #'.$registro->actor_id : 'Anónimo' }}</span>
-                                @if ($registro->administrador)
-                                    <span class="mt-0.5 inline-flex items-center gap-1 text-acento-700"><x-icono nombre="soporte" clase="size-3.5" /> {{ $registro->administrador->nombre }}</span>
+                                <span class="block text-stone-800">{{ $registro->actor_tipo ? $registro->actor_tipo.' #'.($registro->actor_id ?? '—') : 'Anónimo' }}</span>
+                                @if ($registro->administradorReal)
+                                    <span class="mt-0.5 inline-flex items-center gap-1 text-acento-700"><x-icono nombre="soporte" clase="size-3.5" /> {{ $registro->administradorReal->nombre }}</span>
                                 @endif
                                 <span class="block text-stone-400">{{ $registro->ip }}</span>
                             </td>

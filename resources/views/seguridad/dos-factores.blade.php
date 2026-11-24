@@ -26,7 +26,7 @@
                 <div class="flex items-start gap-4">
                     <span class="grid size-11 place-items-center rounded-xl bg-marca-50 text-marca-700 ring-1 ring-marca-100"><x-icono nombre="escudo" clase="size-6" /></span>
                     <div>
-                        <p class="font-semibold text-stone-900">Activa desde <x-fecha :valor="$usuario->dos_factores_confirmado_en" formato="j \d\e F \d\e Y" /></p>
+                        <p class="font-semibold text-stone-900">Activa desde <x-fecha :valor="$usuario->dos_factores_confirmado_at" formato="j \d\e F \d\e Y" /></p>
                         <p class="mt-1 text-sm text-stone-500">Le quedan {{ $usuario->codigosRecuperacionRestantes() }} códigos de recuperación.</p>
                     </div>
                 </div>

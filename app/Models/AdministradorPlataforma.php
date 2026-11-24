@@ -32,13 +32,13 @@ class AdministradorPlataforma extends Authenticatable
         return [
             'password' => 'hashed',
             'activo' => 'boolean',
-            'ultimo_acceso_en' => 'datetime',
+            'ultimo_acceso_at' => 'datetime',
         ];
     }
 
     public function impersonaciones(): HasMany
     {
-        return $this->hasMany(Impersonacion::class);
+        return $this->hasMany(Impersonacion::class, 'administrador_id');
     }
 
     public function exigeDosFactores(): bool

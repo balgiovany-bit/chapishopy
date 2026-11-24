@@ -14,7 +14,7 @@ trait TieneDosFactores
         $this->mergeCasts([
             'dos_factores_secreto' => 'encrypted',
             'dos_factores_codigos_recuperacion' => 'encrypted:array',
-            'dos_factores_confirmado_en' => 'datetime',
+            'dos_factores_confirmado_at' => 'datetime',
             'dos_factores_ultimo_paso' => 'integer',
         ]);
 
@@ -23,7 +23,7 @@ trait TieneDosFactores
 
     public function tieneDosFactoresActivos(): bool
     {
-        return $this->dos_factores_confirmado_en !== null && $this->dos_factores_secreto !== null;
+        return $this->dos_factores_confirmado_at !== null && $this->dos_factores_secreto !== null;
     }
 
     public function codigosRecuperacionRestantes(): int
