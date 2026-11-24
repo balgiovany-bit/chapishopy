@@ -1,9 +1,164 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
 
+/*
+ * Sistema visual de Tienda Universal.
+ * marca  -> jade: confianza, comercio, Guatemala.
+ * acento -> maíz: llamadas a la acción secundarias y avisos.
+ * neutro -> piedra (stone de Tailwind): cálido, sin el azul del gris frío.
+ */
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-marca-50: #effaf5;
+    --color-marca-100: #d8f3e6;
+    --color-marca-200: #b4e6d0;
+    --color-marca-300: #82d2b3;
+    --color-marca-400: #4db790;
+    --color-marca-500: #2a9b76;
+    --color-marca-600: #1b7d5f;
+    --color-marca-700: #17644e;
+    --color-marca-800: #155040;
+    --color-marca-900: #124236;
+    --color-marca-950: #08251e;
+
+    --color-acento-50: #fffaeb;
+    --color-acento-100: #fef0c7;
+    --color-acento-200: #fde08a;
+    --color-acento-300: #fcca4d;
+    --color-acento-400: #fbb324;
+    --color-acento-500: #f5930b;
+    --color-acento-600: #d96e06;
+    --color-acento-700: #b44c09;
+    --color-acento-800: #923b0e;
+    --color-acento-900: #78310f;
+
+    --shadow-suave: 0 1px 2px 0 rgb(28 25 23 / 0.04), 0 1px 3px 0 rgb(28 25 23 / 0.06);
+    --shadow-elevada: 0 10px 30px -12px rgb(28 25 23 / 0.25), 0 4px 10px -6px rgb(28 25 23 / 0.08);
+
+    --animate-aparecer: aparecer 0.25s ease-out both;
+
+    @keyframes aparecer {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+@layer base {
+    html {
+        @apply bg-stone-50 text-stone-900 antialiased;
+        font-feature-settings: 'ss01', 'cv11';
+    }
+
+    ::selection {
+        @apply bg-marca-200 text-marca-950;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-marca-500;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* Botones */
+    .boton {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold
+            transition duration-150 select-none disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .boton-primario {
+        @apply bg-marca-700 text-white shadow-suave hover:bg-marca-800 active:bg-marca-900;
+    }
+    .boton-secundario {
+        @apply bg-white text-stone-800 ring-1 ring-stone-300 ring-inset shadow-suave hover:bg-stone-50;
+    }
+    .boton-peligro {
+        @apply bg-red-600 text-white shadow-suave hover:bg-red-700;
+    }
+    .boton-acento {
+        @apply bg-acento-400 text-stone-950 shadow-suave hover:bg-acento-300;
+    }
+    .boton-fantasma {
+        @apply text-stone-600 hover:bg-stone-100 hover:text-stone-900;
+    }
+    .boton-chico {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    /* Campos */
+    .etiqueta {
+        @apply block text-sm font-medium text-stone-800;
+    }
+    .entrada {
+        @apply mt-1.5 block w-full rounded-lg border-0 bg-white px-3.5 py-2.5 text-sm text-stone-900
+            ring-1 ring-stone-300 ring-inset placeholder:text-stone-400 shadow-suave transition
+            focus:ring-2 focus:ring-marca-600 focus:outline-none;
+    }
+    .entrada-error {
+        @apply ring-red-400 focus:ring-red-500;
+    }
+    .ayuda {
+        @apply mt-1.5 text-xs text-stone-500;
+    }
+    .error-campo {
+        @apply mt-1.5 text-xs font-medium text-red-600;
+    }
+
+    /* Superficies */
+    .tarjeta {
+        @apply rounded-2xl bg-white ring-1 ring-stone-200/80 shadow-suave;
+    }
+
+    /* Tablas */
+    .tabla {
+        @apply min-w-full divide-y divide-stone-200 text-sm;
+    }
+    .tabla th {
+        @apply px-4 py-3 text-left text-xs font-semibold tracking-wide text-stone-500 uppercase;
+    }
+    .tabla td {
+        @apply px-4 py-3.5 align-middle text-stone-700;
+    }
+    .tabla tbody tr {
+        @apply transition hover:bg-stone-50/80;
+    }
+
+    /* Navegación lateral */
+    .enlace-nav {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition;
+    }
+
+    .encabezado-desplazado {
+        @apply bg-white/85 shadow-suave ring-1 ring-stone-200/70 backdrop-blur;
+    }
+
+    /* Tejido decorativo inspirado en los textiles de Guatemala, sin imágenes. */
+    .tejido {
+        background-image:
+            repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 14px),
+            repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 14px);
+    }
+    .franja-tejida {
+        background-image: repeating-linear-gradient(
+            90deg,
+            var(--color-acento-400) 0 18px,
+            var(--color-marca-500) 18px 36px,
+            #b91c1c 36px 54px,
+            var(--color-marca-800) 54px 72px,
+            var(--color-acento-200) 72px 90px
+        );
+    }
 }

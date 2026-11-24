@@ -6,11 +6,18 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            // Un archivo de entrada por módulo: cada vista carga solo el suyo.
+            input: [
+                'resources/css/app.css',
+                'resources/js/inicio/inicio.js',
+                'resources/js/autenticacion/autenticacion.js',
+                'resources/js/panel/panel.js',
+                'resources/js/plataforma/plataforma.js',
+            ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                    weights: [400, 500, 600, 700],
                 }),
             ],
         }),

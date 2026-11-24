@@ -1,0 +1,189 @@
+/**
+ * Comportamientos de interfaz compartidos por todos los módulos.
+ * Se activan con atributos data-*; ninguna función queda global y nunca se
+ * inserta HTML: solo textContent y atributos.
+ */
+
+/** Menú lateral en pantallas chicas: [data-menu-abrir], [data-menu-cerrar], [data-menu]. */
+export function iniciarMenuMovil() {
+    const menu = document.querySelector('[data-menu]');
+    const fondo = document.querySelector('[data-menu-fondo]');
+    if (!menu) {
+        return;
+    }
+
+    const alternar = (abierto) => {
+        menu.dataset.abierto = abierto ? 'si' : 'no';
+        menu.classList.toggle('-translate-x-full', !abierto);
+        fondo?.toggleAttribute('hidden', !abierto);
+        document.body.classList.toggle('overflow-hidden', abierto);
+    };
+
+    document.querySelectorAll('[data-menu-abrir]').forEach((boton) => boton.addEventListener('click', () => alternar(true)));
+    document.querySelectorAll('[data-menu-cerrar]').forEach((boton) => boton.addEventListener('click', () => alternar(false)));
+    fondo?.addEventListener('click', () => alternar(false));
+    document.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Escape' && menu.dataset.abierto === 'si') {
+            alternar(false);
+        }
+    });
+}
+
+/** Menús desplegables: [data-desplegable] con un [data-desplegable-boton] y un [data-desplegable-contenido]. */
+export function iniciarDesplegables() {
+    document.querySelectorAll('[data-desplegable]').forEach((contenedor) => {
+        const boton = contenedor.querySelector('[data-desplegable-boton]');
+        const contenido = contenedor.querySelector('[data-desplegable-contenido]');
+        if (!boton || !contenido) {
+            return;
+        }
+
+        const cerrar = () => {
+            contenido.hidden = true;
+            boton.setAttribute('aria-expanded', 'false');
+        };
+
+        boton.addEventListener('click', (evento) => {
+            evento.stopPropagation();
+            const abrir = contenido.hidden;
+            contenido.hidden = !abrir;
+            boton.setAttribute('aria-expanded', String(abrir));
+        });
+        document.addEventListener('click', (evento) => {
+            if (!contenedor.contains(evento.target)) {
+                cerrar();
+            }
+        });
+        document.addEventListener('keydown', (evento) => evento.key === 'Escape' && cerrar());
+    });
+}
+
+/** Alertas que se cierran: [data-alerta] con un [data-alerta-cerrar]. Las de éxito se van solas. */
+export function iniciarAlertas() {
+    document.querySelectorAll('[data-alerta]').forEach((alerta) => {
+        alerta.querySelector('[data-alerta-cerrar]')?.addEventListener('click', () => alerta.remove());
+        if (alerta.dataset.alerta === 'exito') {
+            window.setTimeout(() => alerta.remove(), 6000);
+        }
+    });
+}
+
+/** Formularios que piden confirmación: <form data-confirmar="¿Seguro?">. */
+export function iniciarConfirmaciones() {
+    document.querySelectorAll('form[data-confirmar]').forEach((formulario) => {
+        formulario.addEventListener('submit', (evento) => {
+            if (!window.confirm(formulario.dataset.confirmar)) {
+                evento.preventDefault();
+            }
+        });
+    });
+}
+
+/** Evita el doble envío: deshabilita los botones del formulario al enviarlo. */
+export function iniciarEnvioUnico() {
+    document.querySelectorAll('form[data-envio-unico]').forEach((formulario) => {
+        formulario.addEventListener('submit', (evento) => {
+            if (evento.defaultPrevented) {
+                return;
+            }
+            formulario.querySelectorAll('button[type="submit"]').forEach((boton) => {
+                boton.disabled = true;
+                if (boton.dataset.textoEnviando) {
+                    boton.textContent = boton.dataset.textoEnviando;
+                }
+            });
+        });
+    });
+}
+
+/** Mostrar u ocultar contraseña: <button data-ver-contrasena="id-del-input">. */
+export function iniciarVerContrasena() {
+    document.querySelectorAll('[data-ver-contrasena]').forEach((boton) => {
+        const campo = document.getElementById(boton.dataset.verContrasena);
+        if (!campo) {
+            return;
+        }
+        boton.addEventListener('click', () => {
+            const visible = campo.type === 'text';
+            campo.type = visible ? 'password' : 'text';
+            boton.setAttribute('aria-pressed', String(!visible));
+            boton.textContent = visible ? 'Mostrar' : 'Ocultar';
+        });
+    });
+}
+
+/** Copiar al portapapeles: <button data-copiar="texto">. */
+export function iniciarCopiar() {
+    document.querySelectorAll('[data-copiar]').forEach((boton) => {
+        const textoOriginal = boton.textContent;
+        boton.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(boton.dataset.copiar);
+                boton.textContent = 'Copiado';
+            } catch {
+                boton.textContent = 'No se pudo copiar';
+            }
+            window.setTimeout(() => {
+                boton.textContent = textoOriginal;
+            }, 2000);
+        });
+    });
+}
+
+/** Convierte un texto libre en una dirección válida: minúsculas, sin tildes, con guiones. */
+export function generarSlug(texto) {
+    return texto
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60)
+        .replace(/-+$/g, '');
+}
+
+/**
+ * Rellena un campo slug a partir de otro mientras el usuario no lo edite a mano.
+ * <input data-slug-origen="nombre_tienda"> en el campo destino, y opcionalmente
+ * un [data-slug-vista] donde se muestra la dirección resultante.
+ */
+export function iniciarSlugAutomatico() {
+    document.querySelectorAll('[data-slug-origen]').forEach((destino) => {
+        const origen = document.getElementById(destino.dataset.slugOrigen);
+        const vista = document.querySelector('[data-slug-vista]');
+        if (!origen) {
+            return;
+        }
+
+        let editadoAMano = destino.value.trim() !== '';
+        const pintar = () => {
+            if (vista) {
+                vista.textContent = destino.value || 'su-tienda';
+            }
+        };
+
+        origen.addEventListener('input', () => {
+            if (!editadoAMano) {
+                destino.value = generarSlug(origen.value);
+                pintar();
+            }
+        });
+        destino.addEventListener('input', () => {
+            editadoAMano = destino.value.trim() !== '';
+            destino.value = generarSlug(destino.value.replace(/\s/g, '-')) + (destino.value.endsWith('-') ? '-' : '');
+            pintar();
+        });
+        pintar();
+    });
+}
+
+/** Activa todo lo común. Cada módulo lo llama una vez. */
+export function iniciarInterfazComun() {
+    iniciarMenuMovil();
+    iniciarDesplegables();
+    iniciarAlertas();
+    iniciarConfirmaciones();
+    iniciarEnvioUnico();
+    iniciarVerContrasena();
+    iniciarCopiar();
+}

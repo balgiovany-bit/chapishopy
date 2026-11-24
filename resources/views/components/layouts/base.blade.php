@@ -1,0 +1,20 @@
+@props(['titulo' => null, 'modulo', 'indexable' => false, 'descripcion' => null])
+<!DOCTYPE html>
+<html lang="es" class="h-full scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#17644e">
+    @unless ($indexable)<meta name="robots" content="noindex, nofollow">@endunless
+    @if ($descripcion)<meta name="description" content="{{ $descripcion }}">@endif
+    <title>{{ $titulo ? $titulo.' · ' : '' }}{{ config('app.name') }}</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    @fonts
+    @vite(['resources/css/app.css', "resources/js/{$modulo}/{$modulo}.js"])
+</head>
+<body {{ $attributes->merge(['class' => 'min-h-full']) }}>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-elevada">Saltar al contenido</a>
+    {{ $slot }}
+</body>
+</html>
