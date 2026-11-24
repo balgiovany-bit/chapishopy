@@ -13,7 +13,8 @@ dónde la implementación difiere y qué queda pendiente de confirmar.
 | --- | --- |
 | 0 · Entorno | Cerrada: Laravel 13 sobre MySQL 8, pruebas en base propia |
 | 1 · Fundación multi-tenant y plataforma | Cerrada y alineada con el diseño v2: `AccesoCruzadoUsuariosTest` (403) e `ImpersonacionTest` (registro y caducidad) |
-| 2 · Catálogo con variantes | Pendiente |
+| 2 · Catálogo con variantes | Cerrada: `CierreFaseDosTest` (dos opciones, seis variantes con foto, la séptima rechazada) y `AccesoCruzadoCatalogoTest` |
+| 3 · Vitrina pública | Pendiente |
 
 ## Puesta en marcha
 

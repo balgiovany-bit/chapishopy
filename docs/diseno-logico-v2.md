@@ -648,9 +648,23 @@ En MySQL dos `NULL` nunca chocan dentro de un índice único. Por eso `UNIQUE(sl
 - `limite_empleados` no cuenta al dueño.
 - La resolución por dominio propio lanza una excepción explícita si se elige, porque la tabla de dominios aún no existe.
 
-### Pendientes de confirmar
+### Decisiones tomadas (25/11/2026, por delegación del responsable)
 
-1. **Unicidad del correo en `users`.** El diseño dice `UNIQUE(tienda_id, email)`; el código mantiene el correo único global porque el inicio de sesión del panel solo pide correo y contraseña. Permitir el mismo correo en dos tiendas exige decidir cómo elige tienda el inicio de sesión y el restablecimiento de contraseña.
-2. **Precios de Emprendedor y Comercio.** El diseño no los fija; los seeders usan Q149 y Q449 como provisionales.
-3. **Códigos INE de municipio.** La columna existe y queda vacía; los nombres vienen de Wikipedia, "Anexo:Municipios de Guatemala".
-4. **Nombres de las tres plantillas.** Provisionales: `clasica`, `moderna`, `minimalista`.
+1. **Correo de `users` único global**, no por tienda: el inicio de sesión y la recuperación de contraseña del panel solo piden correo. Si más adelante una persona debe trabajar en dos tiendas, se agrega la elección de tienda al ingresar y se cambia el índice.
+2. **Precios provisionales** de Emprendedor (Q149) y Comercio (Q449) se mantienen hasta tener precios comerciales.
+3. **Columnas de doble factor en español** (`dos_factores_*`), por la sección 3 de `CLAUDE.md`.
+4. **Rol `administrador`**: gestiona el catálogo igual que el dueño; no administra usuarios, datos de la tienda ni credenciales. El `empleado` consulta el catálogo.
+5. **Plantillas** `clasica`, `moderna`, `minimalista`.
+6. **Sin dependencias nuevas**: el doble factor se configura con la clave o el enlace `otpauth://` (sin QR); sesión, caché y colas siguen en base de datos hasta la fase 9, donde entra Redis.
+7. **Códigos INE de municipio**: quedan vacíos hasta cargar una fuente oficial.
+
+## Anexo: notas de implementación de la fase 2
+
+- **Huella con borrado lógico.** El índice es `UNIQUE(producto_id, huella, vigente)` en lugar de `(producto_id, huella)`, para que una combinación borrada se pueda volver a crear. Igual con `UNIQUE(tienda_id, sku, vigente)` y los slugs de productos y categorías.
+- **`variantes.stock` es `UNSIGNED`**: la base rechaza un stock negativo aunque una ruta futura olvide la regla. Solo lo cambia `ServicioInventario`, con sentencia atómica (`decrement` condicionado a `stock >= cantidad` y revisión de filas afectadas) y su fila en `movimientos_inventario`.
+- **`movimientos_inventario.nota`** se agrega para explicar ajustes manuales; `variante_valores` lleva `id` por convención de Eloquent.
+- **Opciones.** Una opción nueva solo se agrega mientras el producto no tenga variantes combinadas (cambiaría todas las huellas); si tenía su variante única con stock en cero, esa variante se borra. Valores nuevos se agregan siempre. Una opción solo se elimina si ningún registro (ni borrado) usa sus valores, para que el historial siga legible.
+- **Publicar** exige al menos una variante activa. La foto no es obligatoria.
+- **Imágenes.** `AlmacenCloudinary` sube por la API firmada con el cliente HTTP de Laravel (sin paquete). Sin credenciales se usa `AlmacenSimulado`, que no guarda el archivo en ninguna parte. El contenido se valida con `finfo` y `getimagesize`; SVG rechazado; nombre generado (ULID); máximo 5 MB y 6 por petición; límite de imágenes del plan. La imagen de categoría (`imagen_public_id`) queda para la fase 3.
+- **Acceso cruzado en el panel.** Un modelo con ámbito que no se encuentra responde 403, tanto si es de otra tienda como si no existe: no se revela qué ids existen.
+- **Orden de middleware.** La tenencia (`impersonacion`, `tienda.activa`, `tienda.publica`) corre antes de `SubstituteBindings`; si no, `{producto}` se buscaría sin tienda activa. Las pruebas reinician el contexto en cada petición para detectar este tipo de error.
