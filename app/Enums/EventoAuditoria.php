@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Enums;
+
+enum EventoAuditoria: string
+{
+    case InicioSesionExitoso = 'inicio_sesion_exitoso';
+    case InicioSesionFallido = 'inicio_sesion_fallido';
+    case CierreSesion = 'cierre_sesion';
+    case DosFactoresFallido = 'dos_factores_fallido';
+    case DosFactoresActivado = 'dos_factores_activado';
+    case DosFactoresDesactivado = 'dos_factores_desactivado';
+    case CodigosRecuperacionRegenerados = 'codigos_recuperacion_regenerados';
+    case ContrasenaCambiada = 'contrasena_cambiada';
+    case ContrasenaRestablecida = 'contrasena_restablecida';
+    case AccesoDenegado = 'acceso_denegado';
+    case TiendaRegistrada = 'tienda_registrada';
+    case TiendaCreada = 'tienda_creada';
+    case TiendaActualizada = 'tienda_actualizada';
+    case TiendaEstadoCambiado = 'tienda_estado_cambiado';
+    case UsuarioCreado = 'usuario_creado';
+    case UsuarioActualizado = 'usuario_actualizado';
+    case ImpersonacionIniciada = 'impersonacion_iniciada';
+    case ImpersonacionFinalizada = 'impersonacion_finalizada';
+    case ImpersonacionCaducada = 'impersonacion_caducada';
+    case AccionImpersonada = 'accion_impersonada';
+
+    public function etiqueta(): string
+    {
+        return match ($this) {
+            self::InicioSesionExitoso => 'Inicio de sesión',
+            self::InicioSesionFallido => 'Inicio de sesión fallido',
+            self::CierreSesion => 'Cierre de sesión',
+            self::DosFactoresFallido => 'Código de doble factor incorrecto',
+            self::DosFactoresActivado => 'Doble factor activado',
+            self::DosFactoresDesactivado => 'Doble factor desactivado',
+            self::CodigosRecuperacionRegenerados => 'Códigos de recuperación regenerados',
+            self::ContrasenaCambiada => 'Contraseña cambiada',
+            self::ContrasenaRestablecida => 'Contraseña restablecida',
+            self::AccesoDenegado => 'Acceso denegado',
+            self::TiendaRegistrada => 'Tienda registrada',
+            self::TiendaCreada => 'Tienda creada',
+            self::TiendaActualizada => 'Tienda actualizada',
+            self::TiendaEstadoCambiado => 'Estado de tienda cambiado',
+            self::UsuarioCreado => 'Usuario creado',
+            self::UsuarioActualizado => 'Usuario actualizado',
+            self::ImpersonacionIniciada => 'Impersonación iniciada',
+            self::ImpersonacionFinalizada => 'Impersonación finalizada',
+            self::ImpersonacionCaducada => 'Impersonación caducada',
+            self::AccionImpersonada => 'Acción bajo impersonación',
+        };
+    }
+
+    public function tono(): string
+    {
+        return match ($this) {
+            self::InicioSesionFallido, self::DosFactoresFallido, self::AccesoDenegado => 'peligro',
+            self::ImpersonacionIniciada, self::ImpersonacionFinalizada, self::ImpersonacionCaducada, self::AccionImpersonada => 'aviso',
+            self::TiendaEstadoCambiado, self::ContrasenaCambiada, self::ContrasenaRestablecida,
+            self::DosFactoresActivado, self::DosFactoresDesactivado, self::CodigosRecuperacionRegenerados => 'info',
+            default => 'neutro',
+        };
+    }
+}

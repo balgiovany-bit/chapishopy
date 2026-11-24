@@ -2,7 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\RolUsuario;
+use App\Models\Tienda;
 use App\Models\User;
+use App\Servicios\Autenticacion\ServicioDosFactores;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -12,34 +15,45 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
+    /** Contraseña de todas las cuentas de prueba. */
+    public const CONTRASENA = 'Contrasena-Prueba-2026';
+
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'tienda_id' => Tienda::factory(),
+            'nombre' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => static::$password ??= Hash::make(self::CONTRASENA),
+            'rol' => RolUsuario::Empleado,
+            'activo' => true,
             'remember_token' => Str::random(10),
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function dueno(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn () => ['rol' => RolUsuario::Dueno]);
+    }
+
+    public function inactivo(): static
+    {
+        return $this->state(fn () => ['activo' => false]);
+    }
+
+    public function conDosFactores(?string $secreto = null): static
+    {
+        return $this->state(function () use ($secreto) {
+            $servicio = app(ServicioDosFactores::class);
+
+            return [
+                'dos_factores_secreto' => $secreto ?? $servicio->generarSecreto(),
+                'dos_factores_codigos_recuperacion' => [],
+                'dos_factores_confirmado_en' => now(),
+            ];
+        });
     }
 }
