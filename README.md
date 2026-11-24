@@ -4,12 +4,15 @@ Plataforma SaaS multi-tenant de comercio electrónico para Guatemala. Un solo de
 donde cada comercio administra su catálogo, inventario, pedidos y clientes, aislado de los demás
 por `tienda_id`.
 
+El diseño completo está en [docs/diseno-logico-v2.md](docs/diseno-logico-v2.md); su anexo final registra
+dónde la implementación difiere y qué queda pendiente de confirmar.
+
 ## Estado
 
 | Fase | Estado |
 | --- | --- |
 | 0 · Entorno | Cerrada: Laravel 13 sobre MySQL 8, pruebas en base propia |
-| 1 · Fundación multi-tenant y plataforma | Cerrada: `AccesoCruzadoUsuariosTest` (403) e `ImpersonacionTest` (registro y caducidad) |
+| 1 · Fundación multi-tenant y plataforma | Cerrada y alineada con el diseño v2: `AccesoCruzadoUsuariosTest` (403) e `ImpersonacionTest` (registro y caducidad) |
 | 2 · Catálogo con variantes | Pendiente |
 
 ## Puesta en marcha
@@ -22,10 +25,14 @@ npm install
 cp .env.example .env          # ajuste DB_* y SESSION_SECURE_COOKIE
 php artisan key:generate
 php artisan migrate
-php artisan db:seed           # solo en desarrollo: 10 tiendas, 1 administrador
+php artisan db:seed           # solo en desarrollo: 10 tiendas, 1 administrador, 340 municipios
 npm run build                 # o npm run dev mientras desarrolla
 php artisan serve
+php artisan schedule:work     # vence y suspende suscripciones a diario
 ```
+
+En producción solo se cargan los catálogos: `php artisan db:seed --class=PlanesSeeder` y
+`--class=UbicacionesSeeder`.
 
 Las pruebas usan la base `tienda_universal_pruebas` (ver `phpunit.xml`); créela vacía con
 `utf8mb4_unicode_ci` antes de `php artisan test`.
@@ -48,8 +55,11 @@ En producción las cuentas de plataforma se crean con `php artisan plataforma:cr
 | Pieza | Dónde |
 | --- | --- |
 | Ámbito de tienda | `app/Multitienda`: `ContextoTienda` (por petición), `AmbitoTienda` (falla cerrado), trait `PerteneceATienda` |
-| Guards | `web` → `users`, `plataforma` → `administradores_plataforma` (`cliente` llega en la fase 3) |
-| Middleware | `tienda.activa`, `impersonacion`, `dos.factores:{area}`, `sin.impersonacion`, cabeceras de seguridad |
+| Guards | `web` → `users`, `cliente` → `clientes`, `plataforma` → `administradores_plataforma` |
+| Tienda en frentes públicos | `tienda.publica` con estrategia configurable en `plataforma.resolucion_tienda`: `segmento` (`/tienda/{slug}`), `subdominio` o `dominio` |
+| Límites del plan | `ServicioLimitesPlan`, único punto de consulta |
+| Suscripciones | prueba/activa: panel completo; vencida: aviso y gracia; suspendida/cancelada: solo lectura |
+| Middleware | `tienda.activa`, `tienda.publica`, `impersonacion`, `dos.factores:{area}`, `sin.impersonacion`, cabeceras de seguridad |
 | Reglas de negocio | `app/Servicios` |
 | Autorización | `app/Policies` + middleware `can` |
 | Auditoría | `ServicioAuditoria`: solo inserción, descarta secretos |

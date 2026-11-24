@@ -614,3 +614,43 @@ El orden importa porque cada tabla depende de las anteriores:
 Y con las migraciones, las cuatro piezas de código que hacen que todo lo que venga después herede el aislamiento sin pensarlo: el trait que aplica el global scope de tienda, el middleware que resuelve la tienda activa con sus tres estrategias, la configuración de los tres guards, y el primer test de acceso cruzado que debe devolver 403.
 
 Ese test se escribe antes de que haya recursos que proteger, y falla. Está bien que falle: es el que define lo que significa estar listo.
+
+## Anexo: notas de implementación de la fase 1
+
+Este anexo registra dónde el código difiere del texto anterior y por qué. No cambia ninguna decisión cerrada; las marcadas como **pendiente** esperan confirmación.
+
+### Corrección técnica: borrado lógico dentro de la llave única
+
+En MySQL dos `NULL` nunca chocan dentro de un índice único. Por eso `UNIQUE(slug, deleted_at)` **no** impide dos filas vivas con el mismo slug: ambas tienen `deleted_at` nulo y el índice las acepta. La intención del diseño (varios borrados pueden compartir slug, solo uno vivo a la vez) se implementa con una columna generada:
+
+- `vigente TINYINT NULL GENERATED ALWAYS AS (IF(deleted_at IS NULL, 1, NULL)) STORED`
+- `UNIQUE(slug, vigente)` en `tiendas`; en tablas por tienda será `UNIQUE(tienda_id, slug, vigente)`.
+
+`SlugTiendaUnicoTest` lo comprueba. La misma técnica aplica a `categorias`, `productos`, `variantes` y `paginas` en sus fases.
+
+### Columnas que el código agrega a las del diseño
+
+| Tabla | Columnas | Para qué |
+| --- | --- | --- |
+| `planes` | `descripcion` | Texto de la página de planes |
+| `tiendas` | `vigente` | La llave única descrita arriba |
+| `users`, `administradores_plataforma` | `dos_factores_secreto`, `dos_factores_codigos_recuperacion`, `dos_factores_confirmado_at`, `dos_factores_ultimo_paso`, `ultimo_acceso_at`, `remember_token` | Doble factor completo (secreto cifrado, códigos de recuperación como hash, protección contra reutilizar un código). **Pendiente:** el diseño dice `two_factor_secret`; se usó español por la sección 3 de `CLAUDE.md` |
+| `impersonaciones` | `usuario_id`, `user_agent`, `motivo_fin` | A quién se impersonó, desde dónde y cómo terminó (caducada, finalizada, sesión de plataforma cerrada) |
+| `auditoria` | `impersonacion_id`, `user_agent` | Enlazar cada acción con la sesión de soporte que la produjo |
+| `tienda_apariencia` | `id`, `timestamps` | Convención de Eloquent |
+
+### Decisiones de implementación
+
+- `auditoria.actor_tipo` toma el nombre del guard (`web`, `cliente`, `plataforma`) o `sistema` para tareas programadas. `administrador_real_id` solo se llena bajo impersonación; cuando el administrador actúa en su propio panel, aparece como `actor_tipo = plataforma`.
+- `tiendas.estado = suspendida` tiene el mismo efecto que una suscripción suspendida: vitrina apagada y panel en solo lectura. `borrador` deja el panel completo y la vitrina responde 404.
+- El estado de la suscripción se calcula también al leerlo (`Suscripcion::estadoEfectivo()`): una activa con la fecha cumplida se trata como vencida y una vencida sin gracia como suspendida, aunque la tarea `suscripciones:actualizar-estados` todavía no haya corrido.
+- Días de prueba (14) y de gracia (7) viven en `config/plataforma.php`. Un plan de paga empieza en `prueba`; el gratuito, `activa` sin fecha de fin. El registro público usa el plan `gratis`.
+- `limite_empleados` no cuenta al dueño.
+- La resolución por dominio propio lanza una excepción explícita si se elige, porque la tabla de dominios aún no existe.
+
+### Pendientes de confirmar
+
+1. **Unicidad del correo en `users`.** El diseño dice `UNIQUE(tienda_id, email)`; el código mantiene el correo único global porque el inicio de sesión del panel solo pide correo y contraseña. Permitir el mismo correo en dos tiendas exige decidir cómo elige tienda el inicio de sesión y el restablecimiento de contraseña.
+2. **Precios de Emprendedor y Comercio.** El diseño no los fija; los seeders usan Q149 y Q449 como provisionales.
+3. **Códigos INE de municipio.** La columna existe y queda vacía; los nombres vienen de Wikipedia, "Anexo:Municipios de Guatemala".
+4. **Nombres de las tres plantillas.** Provisionales: `clasica`, `moderna`, `minimalista`.
