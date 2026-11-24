@@ -6,5 +6,23 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-    //
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Las pruebas no dependen de haber compilado los recursos con Vite.
+        $this->withoutVite();
+    }
+
+    /**
+     * Cada petición de prueba empieza sin tienda activa ni impersonación, como
+     * en producción. Sin esto, el contexto de una petición anterior seguiría
+     * vivo y ocultaría errores de orden de middleware.
+     */
+    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
+    {
+        $this->app->forgetScopedInstances();
+
+        return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
+    }
 }
