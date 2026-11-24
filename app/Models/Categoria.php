@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Models;
+
+use App\Multitienda\PerteneceATienda;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/** Categoría del catálogo, con un nivel de subcategoría. */
+class Categoria extends Model
+{
+    use PerteneceATienda, SoftDeletes;
+
+    protected $table = 'categorias';
+
+    protected $fillable = ['nombre', 'slug', 'parent_id', 'orden', 'activa'];
+
+    protected function casts(): array
+    {
+        return [
+            'activa' => 'boolean',
+            'orden' => 'integer',
+        ];
+    }
+
+    public function padre(): BelongsTo
+    {
+        return $this->belongsTo(Categoria::class, 'parent_id');
+    }
+
+    public function hijas(): HasMany
+    {
+        return $this->hasMany(Categoria::class, 'parent_id')->orderBy('orden')->orderBy('nombre');
+    }
+
+    public function productos(): HasMany
+    {
+        return $this->hasMany(Producto::class);
+    }
+}

@@ -70,6 +70,12 @@ class User extends Authenticatable
         return $this->rol === RolUsuario::Dueno;
     }
 
+    /** Dueño y administrador modifican el catálogo; el empleado lo consulta. */
+    public function gestionaCatalogo(): bool
+    {
+        return in_array($this->rol, [RolUsuario::Dueno, RolUsuario::Administrador], true);
+    }
+
     public function exigeDosFactores(): bool
     {
         return $this->esDueno();
