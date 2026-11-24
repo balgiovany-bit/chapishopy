@@ -1,0 +1,616 @@
+# Tienda Universal — Diseño Lógico v2 (SaaS multi-tienda)
+
+Documento de diseño de referencia · 24 de noviembre de 2026
+
+## Decisiones cerradas
+
+Ocho decisiones quedaron fijas y de ellas sale todo lo demás. Las cuatro primeras cambian el esquema desde la primera migración, así que ninguna se puede posponer.
+
+| Decisión | Elección | Qué cambia respecto del plan v1 |
+| --- | --- | --- |
+| Quién cobra | Credenciales de pasarela por tienda | El dinero llega directo al comercio. La plataforma no custodia fondos ni liquida. Aparece `credenciales_pasarela` cifrada y el secreto del webhook pasa a ser por tienda |
+| Capa SaaS | Planes, suscripciones y super-administración | Nuevas tablas de plataforma, límites por plan, suspensión por impago e impersonación auditada. El `tienda_id` deja de ser el único eje de autorización |
+| Variantes | Opciones combinatorias | `variantes.nombre` de texto libre se sustituye por `opciones`, `valores_opcion` y `variante_valores`. Habilita el selector Talla × Color y la validación de combinaciones |
+| URL pública | Ruta con slug, resolución abstraída | `/tienda/{slug}` hoy, pero la tienda se resuelve en un solo middleware con tres estrategias intercambiables, para agregar subdominio o dominio propio sin tocar rutas |
+| Alcance comercial | Cupones, devoluciones con NCRE, carrito persistente, contenido y reseñas | El carrito sale de la sesión y pasa a base de datos. `facturas` gana `tipo_dte` y referencia al documento que corrige |
+| Dominio propio | No hay | El HTTPS sale de un subdominio gratuito y los correos reales salen por SMTP con remitente verificado, no por dominio propio |
+| Despliegue Q0 | Oracle Cloud Always Free, VM ARM | Un solo host corre el `docker-compose` completo: Nginx con dos réplicas, MySQL, Redis, worker y scheduler. Los PaaS gratuitos quedan descartados porque suspenden el contenedor |
+| Frontend | Blade y JavaScript Vanilla modular | Sin Livewire ni framework SPA. El panel queda liviano y sin dependencias que haya que justificar |
+
+Una consecuencia de la primera decisión conviene nombrarla aparte, porque define el rol legal del sistema: el vendedor de registro es el comercio, no la plataforma. La factura la emite el NIT del comercio, el dinero entra a su cuenta y Tienda Universal es la infraestructura que lo hace posible. Eso evita que el proyecto se convierta en agregador de pagos, que es una figura regulada.
+
+## Arquitectura de la aplicación
+
+Monolito modular en Laravel: un solo despliegue sirve las vistas con Blade y expone los endpoints internos, con todo el estado fuera del proceso. Eso es lo que permite correr dos réplicas detrás de Nginx sin cambiar una línea de código.
+
+La aplicación tiene cuatro frentes, uno más que el v1, y conviene tratarlos como cuatro aplicaciones que comparten base de datos. Lo que los distingue no es la interfaz, es de dónde sale el `tienda_id`.
+
+**Arquitectura: cuatro frentes, un middleware de tenencia.** Los cuatro frentes entran al mismo middleware, que fija el ámbito de la petición. De ahí el flujo sigue siempre el mismo camino: policies por recurso, servicios de negocio, modelos con ámbito (`where tienda_id = ?`) y MySQL con esquema compartido.
+
+| Frente | De dónde sale el `tienda_id` |
+| --- | --- |
+| Vitrina pública | Del slug de la URL |
+| Cuenta del comprador | De la tienda donde se registró |
+| Panel del comercio | Del usuario en sesión |
+| Panel de plataforma | Sin tienda; la fija al impersonar |
+
+Todas las peticiones pasan por el mismo middleware y ninguna capa consulta sin ámbito de tienda. El panel de plataforma es el único frente que entra sin tienda, y la única forma en que obtiene una es abriendo una sesión de impersonación registrada.
+
+### Las tres estrategias de resolución
+
+Esta es la pieza que hace reversible la decisión del slug. El middleware no sabe de rutas ni de dominios: le pregunta a una estrategia cuál es la tienda de esta petición.
+
+| Estrategia | Cómo identifica | Estado |
+| --- | --- | --- |
+| Por segmento de ruta | `/tienda/mi-comercio` | La que se implementa ahora |
+| Por subdominio | `mi-comercio.dominio.gt` | Lista para cuando haya certificado comodín |
+| Por dominio propio | `mitienda.com`, mapeado en una tabla | Trabajo futuro |
+
+Cambiar de estrategia es cambiar una línea de configuración. Si el slug estuviera leído a mano en veinte controladores, sería un refactor de todo el enrutamiento.
+
+### Capas y responsabilidades
+
+Cada pieza hace una sola cosa, que es lo que permite probar el sistema por partes y lo que evita que la lógica de negocio termine repartida entre vistas y controladores.
+
+| Capa | Responsabilidad | Límite |
+| --- | --- | --- |
+| Rutas | Declarar endpoints y agrupar por middleware | Sin lógica |
+| Middleware | Resolver la tienda activa y el estado de la suscripción | No decide permisos |
+| Form Requests | Validar y autorizar la entrada | No toca la base de datos |
+| Controladores | Orquestar: recibir, delegar, responder | Delgados, sin reglas de negocio |
+| Servicios | Las reglas de negocio: cobrar, facturar, descontar stock, verificar límites del plan | Donde vive lo que importa |
+| Modelos | Datos y relaciones, con el ámbito de tienda aplicado | Sin lógica de proceso |
+| Jobs en cola | Trabajo diferido: documentos fiscales, correos, feeds | Reintentables e idempotentes |
+| Policies | Quién puede hacer qué sobre cada recurso | La segunda barrera del aislamiento |
+
+Los trabajos en cola merecen la misma nota que en el v1, porque sigue siendo cierta: tienen que ser idempotentes, es decir, que ejecutarlos dos veces produzca el mismo resultado que ejecutarlos una. Una cola reintenta cuando algo falla, y un job de facturación que no sea idempotente emite dos documentos por el mismo pedido.
+
+## La capa SaaS
+
+Esta es la capa que el plan v1 no tenía y la que convierte el sistema en un producto: la tienda deja de ser un registro más y pasa a ser un cliente con plan, límites y estado de cuenta.
+
+### Planes y límites
+
+Un plan es un paquete de límites y una comisión. Tres planes bastan para demostrarlo, y los límites viven en columnas, no en código, para que agregar un plan sea insertar una fila.
+
+| Plan | Productos | Variantes por producto | Imágenes por producto | Empleados | Comisión por venta |
+| --- | --- | --- | --- | --- | --- |
+| Gratis | 20 | 3 | 2 | 1 | 5% |
+| Emprendedor | 300 | 20 | 6 | 3 | 3% |
+| Comercio | Sin límite | Sin límite | 10 | 10 | 1.5% |
+
+Los límites se consultan en un solo punto, un servicio que responde si una tienda puede hacer una acción más. Si la verificación queda repartida entre controladores, en tres semanas hay rutas que no la hacen. La comisión se registra por pedido como dato informativo, porque con credenciales por tienda el dinero no pasa por la plataforma y la comisión real se cobraría aparte.
+
+### Suscripciones y estados
+
+Una tienda tiene una suscripción vigente y un historial. El estado gobierna qué puede hacer:
+
+| Estado | Vitrina pública | Panel del comercio |
+| --- | --- | --- |
+| `prueba` | Activa | Completo |
+| `activa` | Activa | Completo |
+| `vencida` | Activa, periodo de gracia | Completo, con aviso |
+| `suspendida` | Apagada con página de aviso | Solo lectura y exportación de datos |
+| `cancelada` | Apagada | Solo exportación, borrado lógico a los 90 días |
+
+Suspendida no es borrada. Los pedidos y las facturas de una tienda suspendida siguen existiendo, porque son documentos tributarios de un tercero y el comprador tiene derecho a su factura aunque el comercio haya dejado de pagar. El cobro de la suscripción es lo único de esta capa que queda simulado: el cambio de estado se puede disparar a mano desde el panel de plataforma.
+
+### Super-administración e impersonación
+
+El administrador de plataforma va en su propia tabla y su propio guard, por la misma razón por la que `users` y `clientes` están separados: si es una bandera en `users`, un error de permisos asciende al empleado de una tienda a dios del sistema.
+
+Ese administrador no tiene `tienda_id`, lo que rompe la regla central del aislamiento, así que la excepción se diseña en lugar de improvisarse. La impersonación funciona así:
+
+1. El administrador abre una sesión de impersonación sobre una tienda y escribe el motivo. Sin motivo no inicia.
+2. Queda una fila en `impersonaciones` con quién, qué tienda, motivo, inicio y fin. Es la tabla que responde la pregunta incómoda de por qué alguien de la plataforma vio datos de un cliente.
+3. Durante la sesión el contexto de tenencia apunta a esa tienda y el global scope funciona igual que para un empleado. No hay una ruta especial que lea datos sin filtro.
+4. La sesión caduca sola a los 30 minutos y el panel muestra una barra visible todo el tiempo, para que nadie olvide dónde está parado.
+5. Toda escritura hecha bajo impersonación se marca en el registro de auditoría con el administrador real, no con el usuario impersonado.
+
+La alternativa, un panel de plataforma que consulta sin ámbito de tienda, es más fácil de programar y es exactamente la puerta por la que se filtran los datos de todos los inquilinos a la vez.
+
+## Reglas transversales del esquema
+
+Doce reglas gobiernan todas las tablas. Las siete primeras vienen del plan v1 y se mantienen; las cinco últimas son nuevas y cierran huecos que el v1 dejaba abiertos.
+
+| # | Regla | Razón |
+| --- | --- | --- |
+| 1 | `tienda_id` en toda tabla operativa, aunque sea deducible | El filtro de aislamiento es siempre la misma condición simple |
+| 2 | El stock vive en las variantes, nunca en el producto | Un solo camino en el código para descontar inventario |
+| 3 | Los precios se congelan en el pedido | Una factura que cambia sola es un problema legal |
+| 4 | El dinero es `DECIMAL(12,2)`, jamás `FLOAT` | Los flotantes pierden centavos en sumas de varios renglones |
+| 5 | Las claves únicas son únicas por tienda, no globales | Dos comercios pueden tener el mismo slug o el mismo SKU |
+| 6 | El inventario lleva libro de movimientos | Permite reconstruir por qué el stock está donde está |
+| 7 | Nada se borra de verdad | Un pedido borrado se lleva su factura, y una factura emitida no desaparece |
+| 8 | Toda operación que mueve dinero o stock lleva llave de idempotencia | Reintentar no debe duplicar el efecto |
+| 9 | Los consecutivos se generan con contador propio, nunca con `MAX + 1` | Dos peticiones simultáneas obtienen el mismo número |
+| 10 | El borrado lógico entra en la llave única | Un producto borrado no debe bloquear su slug para siempre |
+| 11 | Credenciales y secretos de terceros se guardan cifrados | La base de datos no es un lugar seguro para una llave de cobro |
+| 12 | El carrito guarda cantidades, nunca precios | El total se recalcula siempre en el servidor |
+
+### Idempotencia, en los tres puntos donde importa
+
+El plan v1 resolvió bien la del webhook y dejó fuera las otras dos.
+
+1. **Checkout.** El formulario lleva una llave de idempotencia generada al cargar la página. El pedido se crea con esa llave en una columna única por tienda, así que el doble clic o el botón de recargar del navegador choca con el índice en lugar de crear un segundo pedido y descontar el stock dos veces.
+2. **Webhook.** El índice único sobre `webhook_eventos.evento_externo_id`, como ya estaba previsto.
+3. **Facturación.** El índice único sobre `facturas.pedido_id`, que es lo que hace que un reintento de la cola choque en lugar de emitir dos facturas.
+
+### Numeración concurrente
+
+Tres consecutivos del sistema tienen que ser únicos por tienda y ninguno se puede generar leyendo el máximo y sumándole uno: con 150 usuarios simultáneos, dos peticiones leen el mismo máximo.
+
+| Consecutivo | Exigencia | Cómo se genera |
+| --- | --- | --- |
+| Número de pedido | Único por tienda, puede tener huecos | Contador por tienda en su propia fila, incrementado con bloqueo dentro de la transacción del pedido |
+| Número de factura | Único por tienda y serie, **sin huecos** | El mismo contador, pero tomado al momento de certificar, no al crear el pedido, para que un pedido que nunca se factura no deje un hueco |
+| Número de nota de crédito | Único por tienda y serie, sin huecos | Contador independiente del de facturas |
+
+La diferencia entre tolerar huecos y no tolerarlos no es un detalle: en los números de pedido un hueco es cosmético, en la numeración fiscal un hueco es algo que hay que explicarle a la SAT.
+
+### Borrado lógico contra índices únicos
+
+Un índice único sobre `(tienda_id, slug)` más `deleted_at` produce un comportamiento que el comercio percibe como un error del sistema: borra un producto, intenta crear otro con el mismo nombre y el sistema le dice que ya existe, pero no lo ve en ninguna parte. La llave única incluye `deleted_at`, de modo que varios registros borrados pueden compartir slug y solo hay uno vivo a la vez.
+
+## Modelo de datos: plataforma, tenencia e identidad
+
+El esquema queda en 34 tablas, de las cuales cinco son de plataforma y no llevan `tienda_id` porque están por encima de la tenencia.
+
+### Plataforma
+
+| Tabla | Columnas principales | Notas |
+| --- | --- | --- |
+| `planes` | `id`, `nombre`, `slug`, `precio_mensual`, `limite_productos`, `limite_variantes_producto`, `limite_imagenes_producto`, `limite_empleados`, `comision_porcentaje`, `activo`, `orden` | Nulo en un límite significa sin límite. Sin `tienda_id`: es catálogo de plataforma |
+| `suscripciones` | `id`, `tienda_id`, `plan_id`, `estado`, `inicia_at`, `termina_at`, `prueba_hasta`, `cancelada_at`, `motivo` | Una vigente por tienda más el historial. `estado`: `prueba`, `activa`, `vencida`, `suspendida`, `cancelada` |
+| `administradores_plataforma` | `id`, `nombre`, `email` único global, `password`, `two_factor_secret`, `activo` | Tabla y guard propios. Sin `tienda_id` por diseño |
+| `impersonaciones` | `id`, `administrador_id`, `tienda_id`, `motivo`, `iniciada_at`, `expira_at`, `terminada_at`, `ip` | Solo se inserta y se cierra. Es el registro que responde por qué la plataforma vio datos de un cliente |
+| `auditoria` | `id`, `tienda_id` nulo, `actor_tipo`, `actor_id`, `administrador_real_id` nulo, `evento`, `recurso_tipo`, `recurso_id`, `datos` JSON, `ip`, `created_at` | `administrador_real_id` se llena cuando la acción ocurrió bajo impersonación |
+
+### Tenencia
+
+| Tabla | Columnas principales | Notas |
+| --- | --- | --- |
+| `tiendas` | `id`, `nombre`, `slug` único global, `nit`, `regimen_fiscal`, `telefono`, `email`, `direccion`, `departamento_id`, `municipio_id`, `estado`, `moneda`, `deleted_at` | `regimen_fiscal`: `general` o `pequeno_contribuyente`. `estado`: `borrador`, `activa`, `suspendida`. El slug sí es único global: es la identidad pública |
+| `tienda_apariencia` | `tienda_id` único, `logo_public_id`, `banner_public_id`, `color_primario`, `color_secundario`, `plantilla`, `mostrar_marca_plataforma` | Uno a uno con `tiendas`. `plantilla` es un enum de tres layouts, no un nombre de archivo que el comercio escriba |
+| `tienda_configuraciones` | `id`, `tienda_id`, `clave`, `valor` | Lo que varía sin merecer columna: mensaje de agradecimiento, monto mínimo, texto de política de envíos. Único `(tienda_id, clave)` |
+| `credenciales_pasarela` | `id`, `tienda_id`, `proveedor`, `llave_publica`, `llave_secreta`, `secreto_webhook`, `token_webhook` único global, `modo`, `verificada_at`, `activa` | Las tres últimas llaves se guardan cifradas. `token_webhook` es el identificador opaco que va en la URL del webhook de esa tienda |
+
+El `token_webhook` es la pieza que hace posible el cobro con credenciales por tienda, y conviene entender por qué existe. Cada comercio registra en su pasarela una URL distinta, del tipo `/webhooks/recurrente/{token}`. Cuando llega un aviso, ese token identifica la tienda **antes** de verificar nada, y con eso se recupera el secreto correcto para validar la firma HMAC. Sin el token, la alternativa es probar la firma contra los diez secretos hasta que una calce, que es lento y además convierte el endpoint en un oráculo para adivinar secretos.
+
+### Identidad
+
+| Tabla | Columnas principales | Notas |
+| --- | --- | --- |
+| `users` | `id`, `tienda_id`, `name`, `email`, `password`, `rol`, `activo`, `two_factor_secret`, `invitado_por`, `invitacion_aceptada_at` | Dueño y empleados. Único `(tienda_id, email)`. `rol`: `dueno`, `administrador`, `empleado` |
+| `clientes` | `id`, `tienda_id`, `nombre`, `email`, `password`, `telefono`, `nit`, `email_verified_at`, `acepta_marketing` | Compradores. Único `(tienda_id, email)`: la misma persona puede ser cliente de dos tiendas con cuentas separadas |
+| `direcciones_cliente` | `id`, `cliente_id`, `tienda_id`, `nombre_contacto`, `telefono`, `departamento_id`, `municipio_id`, `direccion`, `referencia`, `es_principal` | La referencia importa en Guatemala, donde la dirección formal muchas veces no basta para entregar |
+
+Tres guards, tres tablas, cero posibilidad de escalar de uno a otro: `web` para el personal del comercio, `cliente` para los compradores y `plataforma` para los administradores del SaaS. El rol se queda como columna con enum en lugar de una tabla de permisos granulares, porque con tres roles y policies por recurso alcanza, y una tabla de permisos que nadie configura es complejidad sin beneficio.
+
+## Modelo de datos: catálogo y variantes
+
+El catálogo cambia respecto del v1 en un punto: la variante deja de tener un nombre de texto libre y pasa a ser una combinación de valores de opción. Es lo que permite el selector de Talla × Color, marcar una combinación agotada y evitar que el comercio cree dos veces la misma.
+
+| Tabla | Columnas principales | Notas |
+| --- | --- | --- |
+| `categorias` | `id`, `tienda_id`, `nombre`, `slug`, `parent_id`, `orden`, `activa`, `imagen_public_id` | Único `(tienda_id, slug, deleted_at)`. `parent_id` permite un nivel de subcategoría |
+| `productos` | `id`, `tienda_id`, `categoria_id`, `nombre`, `slug`, `descripcion`, `descripcion_corta`, `activo`, `destacado`, `meta_titulo`, `meta_descripcion`, `deleted_at` | Sin precio ni stock. Los dos campos `meta_` son para SEO de la vitrina |
+| `opciones` | `id`, `producto_id`, `tienda_id`, `nombre`, `orden` | Talla, Color, Material. Máximo tres por producto. Único `(producto_id, nombre)` |
+| `valores_opcion` | `id`, `opcion_id`, `tienda_id`, `valor`, `orden` | S, M, G. Único `(opcion_id, valor)` |
+| `variantes` | `id`, `producto_id`, `tienda_id`, `sku`, `precio`, `precio_comparacion`, `stock`, `peso_gramos`, `imagen_public_id`, `huella`, `activa`, `deleted_at` | Único `(tienda_id, sku, deleted_at)` y único `(producto_id, huella)`. `precio_comparacion` es el precio tachado |
+| `variante_valores` | `variante_id`, `valor_opcion_id`, `tienda_id` | Pivote. Único `(variante_id, valor_opcion_id)` |
+| `imagenes_producto` | `id`, `producto_id`, `tienda_id`, `public_id`, `orden`, `texto_alternativo` | El `public_id` de Cloudinary, no la URL. El texto alternativo es accesibilidad y SEO |
+| `movimientos_inventario` | `id`, `variante_id`, `tienda_id`, `tipo`, `cantidad`, `stock_resultante`, `referencia_tipo`, `referencia_id`, `usuario_id`, `created_at` | Solo se inserta. `tipo`: `entrada`, `venta`, `devolucion`, `ajuste`, `liberacion` |
+
+### La columna `huella` y por qué existe
+
+Una tabla pivote no puede expresar la restricción que de verdad importa aquí: que no haya dos variantes con el mismo conjunto de valores. Un índice único sobre `(variante_id, valor_opcion_id)` impide repetir un valor dentro de una variante, pero no impide crear dos variantes que ambas sean Roja + Mediana.
+
+La solución es materializar la combinación: `huella` guarda los identificadores de los valores ordenados y unidos, por ejemplo `12-47`, y lleva un índice único junto con `producto_id`. Se calcula al guardar la variante, en el mismo servicio, nunca en el controlador. Un producto sin opciones recibe una variante única con huella vacía, con lo que la regla de que el stock vive en las variantes se mantiene sin excepciones.
+
+### Límite de combinaciones
+
+Tres opciones con cinco valores cada una son 125 variantes, cada una con su SKU, su precio y su stock. Eso es un formulario que ningún comercio llena y una tabla que crece rápido en un plan gratuito de un giga. El generador de combinaciones propone la matriz completa pero permite desmarcar las que no existen, y el límite de variantes por producto del plan se verifica antes de guardar.
+
+## Modelo de datos: carrito, pedidos y pagos
+
+El carrito baja a la base de datos. En el v1 vivía en sesión, lo que lo hacía imposible de recuperar entre dispositivos y dejaba sin datos el correo de carrito abandonado.
+
+| Tabla | Columnas principales | Notas |
+| --- | --- | --- |
+| `carritos` | `id`, `tienda_id`, `cliente_id` nulo, `token` único, `estado`, `ultima_actividad_at`, `recordatorio_enviado_at`, `pedido_id` nulo | El `token` identifica al visitante sin cuenta por cookie. `estado`: `activo`, `convertido`, `abandonado` |
+| `carrito_items` | `id`, `carrito_id`, `tienda_id`, `variante_id`, `cantidad` | Único `(carrito_id, variante_id)`. Sin precios, por la regla 12 |
+| `pedidos` | `id`, `tienda_id`, `cliente_id`, `numero`, `llave_idempotencia`, `estado`, `subtotal`, `descuento`, `costo_envio`, `total`, `cupon_id` nulo, `comision_plataforma`, `metodo_entrega`, `departamento_id`, `municipio_id`, `direccion_entrega`, `referencia_entrega`, `nombre_facturacion`, `nit_facturacion`, `courier`, `guia_envio`, `notas`, `stock_liberado_at`, `deleted_at` | Único `(tienda_id, numero)` y único `(tienda_id, llave_idempotencia)`. `nit_facturacion` admite `CF` |
+| `pedido_items` | `id`, `pedido_id`, `tienda_id`, `variante_id`, `nombre_producto`, `descripcion_variante`, `sku`, `cantidad`, `precio_unitario`, `subtotal`, `cantidad_devuelta` | Nombre, descripción de la variante y SKU como texto: si el producto se borra, el pedido sigue legible |
+| `pedido_estados` | `id`, `pedido_id`, `tienda_id`, `estado_anterior`, `estado_nuevo`, `usuario_id` nulo, `nota`, `created_at` | Solo se inserta. Es lo que el comprador ve como seguimiento y lo que responde cuándo cambió qué y quién lo cambió |
+| `pagos` | `id`, `pedido_id`, `tienda_id`, `metodo`, `estado`, `monto`, `moneda`, `referencia_externa`, `payload` JSON, `confirmado_at` | `metodo`: `tarjeta`, `cuotas`, `transferencia`, `contra_entrega`. `moneda` existe para que la verificación contra el webhook la pueda comparar |
+| `comprobantes_transferencia` | `id`, `pago_id`, `tienda_id`, `public_id`, `validado_por`, `validado_at`, `rechazado_motivo` | La imagen que sube el comprador y la validación manual del comercio |
+| `webhook_eventos` | `id`, `tienda_id` nulo, `proveedor`, `evento_externo_id` único, `tipo`, `payload`, `firma_valida`, `procesado_at`, `error` | Gana `tienda_id` respecto del v1, porque ahora el token de la URL permite resolverla antes de procesar |
+
+### Estados del pedido
+
+El flujo normal es `PENDIENTE` → `PAGADO` → `EN_PREPARACION` → `EN_RUTA` → `ENTREGADO`. Hay tres salidas laterales que el v1 no tenía modeladas del todo:
+
+| Estado | Desde dónde se llega | Quién lo provoca |
+| --- | --- | --- |
+| `CANCELADO` | `PENDIENTE`, `PAGADO`, `EN_PREPARACION` | El comercio, el comprador antes de que salga, o la tarea que libera pedidos vencidos |
+| `REVISION` | `PENDIENTE` | El sistema, cuando el pago se aprueba y el stock ya no alcanza. No se cancela solo porque hay dinero de por medio |
+| `DEVUELTO` | `ENTREGADO` | El comercio, al registrar una devolución total. Una devolución parcial deja el pedido en `ENTREGADO` y se refleja en `cantidad_devuelta` del renglón |
+
+El cambio de estado no es una columna que se actualiza y ya: cada transición se valida contra la tabla de transiciones permitidas y deja su fila en `pedido_estados`. Sin esa validación, un pedido puede pasar de `ENTREGADO` a `PENDIENTE` por un clic mal puesto en el panel.
+
+## Modelo de datos: descuentos, devoluciones y facturación
+
+`facturas` se convierte en `documentos_fiscales`, porque ahora el sistema emite dos tipos de documento y una devolución necesita el suyo.
+
+| Tabla | Columnas principales | Notas |
+| --- | --- | --- |
+| `cupones` | `id`, `tienda_id`, `codigo`, `tipo`, `valor`, `monto_minimo`, `inicia_at`, `termina_at`, `limite_usos`, `usos`, `limite_por_cliente`, `activo` | Único `(tienda_id, codigo)`. `tipo`: `porcentaje`, `monto_fijo`, `envio_gratis` |
+| `cupon_usos` | `id`, `cupon_id`, `tienda_id`, `cliente_id`, `pedido_id`, `created_at` | Único `(cupon_id, pedido_id)`. Es lo que hace cumplir el límite por cliente y el límite total sin contar filas de pedidos |
+| `devoluciones` | `id`, `pedido_id`, `tienda_id`, `numero`, `motivo`, `estado`, `monto_reembolsado`, `metodo_reembolso`, `autorizada_por`, `created_at` | Único `(tienda_id, numero)`. `estado`: `solicitada`, `aprobada`, `rechazada`, `completada` |
+| `devolucion_items` | `id`, `devolucion_id`, `pedido_item_id`, `tienda_id`, `cantidad`, `monto`, `reingresa_stock` | No toda devolución reingresa inventario: un producto que volvió dañado se reembolsa pero no se revende |
+| `documentos_fiscales` | `id`, `tienda_id`, `pedido_id`, `devolucion_id` nulo, `tipo_dte`, `principal` nulo, `serie`, `numero`, `uuid_autorizacion`, `fecha_certificacion`, `regimen`, `monto_gravable`, `monto_iva`, `total`, `nit_receptor`, `nombre_receptor`, `documento_origen_id` nulo, `xml`, `pdf_path`, `estado`, `intentos`, `error` | `tipo_dte`: `FACT`, `FPEQ`, `NCRE`. `estado`: `pendiente`, `certificado`, `anulado`, `error` |
+
+### Los tres índices únicos del documento fiscal
+
+La idempotencia del v1 descansaba en un índice único sobre `pedido_id`, que funcionaba mientras hubiera un solo documento por pedido. Con notas de crédito eso ya no se cumple: un pedido puede tener su factura y después una o dos notas de crédito parciales. Tres índices resuelven las tres garantías:
+
+1. **Una sola factura por pedido.** La columna `principal` vale 1 en una factura y nulo en una nota de crédito, con índice único `(pedido_id, principal)`. MySQL permite varios nulos en un índice único, así que el pedido admite una factura y cuantas notas requiera. Es el índice que hace que un reintento de la cola choque en lugar de facturar dos veces.
+2. **Una sola nota de crédito por devolución.** Índice único sobre `devolucion_id`.
+3. **Numeración fiscal sin repetir.** Índice único sobre `(tienda_id, serie, numero)`.
+
+### Cálculo del descuento
+
+El cupón se aplica sobre el subtotal, nunca sobre el total con envío, y el orden de las operaciones queda fijo para que dos cálculos del mismo carrito den siempre el mismo resultado: subtotal de renglones, descuento del cupón, costo de envío (cero si el cupón es de envío gratis o el método es retiro en tienda), y total. El desglose del impuesto se hace al final sobre ese total, porque en Guatemala el precio ya lo lleva incluido, y eso se explica en la sección siguiente.
+
+Un cupón validado al agregarse al carrito se vuelve a validar al crear el pedido. Entre un momento y otro puede haberse agotado, vencido o haber sido desactivado por el comercio, y la validación que cuenta es la de la transacción.
+
+## Modelo de datos: logística, contenido y reseñas
+
+| Tabla | Columnas principales | Notas |
+| --- | --- | --- |
+| `departamentos` | `id`, `nombre`, `codigo` | Catálogo nacional, 22 filas. Sin `tienda_id`: es compartido |
+| `municipios` | `id`, `departamento_id`, `nombre`, `codigo` | Catálogo nacional, unos 340. También compartido |
+| `tarifas_envio` | `id`, `tienda_id`, `departamento_id`, `municipio_id` nulo, `costo`, `dias_estimados`, `monto_envio_gratis` nulo, `activa` | Único `(tienda_id, departamento_id, municipio_id)`. Si `municipio_id` es nulo, la tarifa aplica a todo el departamento |
+| `puntos_retiro` | `id`, `tienda_id`, `nombre`, `departamento_id`, `municipio_id`, `direccion`, `horario`, `activo` | Un pedido con `metodo_entrega` de retiro apunta a uno de estos y lleva costo de envío cero |
+| `paginas` | `id`, `tienda_id`, `titulo`, `slug`, `contenido`, `publicada`, `orden`, `meta_titulo`, `meta_descripcion`, `deleted_at` | Único `(tienda_id, slug, deleted_at)`. El contenido se sanea con lista blanca de etiquetas al guardar, no al mostrar |
+| `resenas` | `id`, `tienda_id`, `producto_id`, `cliente_id`, `pedido_id` nulo, `calificacion`, `comentario`, `estado`, `respuesta_comercio`, `created_at` | Único `(producto_id, cliente_id)`. `pedido_id` presente significa compra verificada. `estado`: `pendiente`, `aprobada`, `rechazada` |
+
+### Resolución de la tarifa de envío
+
+Va de lo específico a lo general, en cuatro pasos y sin inventar nunca un costo por defecto:
+
+1. Si el método de entrega es retiro en punto, el costo es cero y aquí termina.
+2. Busca tarifa activa para ese municipio exacto.
+3. Si no hay, busca la del departamento, es decir la fila con `municipio_id` nulo.
+4. Si tampoco hay, el pedido no se puede completar: el checkout le dice al comprador que esa zona no tiene cobertura y le avisa al comercio que falta configurarla.
+
+Sobre la tarifa resuelta se aplica el envío gratis: si `monto_envio_gratis` está definido y el subtotal después del descuento lo alcanza, el costo baja a cero.
+
+### Las reseñas y la moderación
+
+Una reseña entra en estado pendiente y el comercio la aprueba. No es burocracia: una vitrina con reseñas abiertas sin moderar es un tablón de spam en una semana, y el comercio tiene derecho a no publicar un insulto. Lo que el comercio **no** puede hacer es editar el texto del cliente; puede aprobarlo, rechazarlo o responderlo, y esa asimetría es lo que mantiene las reseñas creíbles.
+
+Solo un cliente con un pedido entregado de ese producto puede reseñarlo. Es una regla más estricta que la de Shopify y simplifica el problema: no hay reseñas anónimas que moderar en masa.
+
+## Fiscalidad guatemalteca
+
+Aquí está la corrección más importante al plan v1. El v1 trataba el régimen de pequeño contribuyente como un IVA de 5% que se desglosa igual que el de 12%, y no funciona así: son documentos distintos y uno de ellos no desglosa impuesto.
+
+### Los dos regímenes producen dos documentos distintos
+
+El régimen general cobra el 12% y le da crédito fiscal al comprador. El de pequeño contribuyente paga [5% sobre ingresos brutos sin deducciones](https://ivacalculator.com/guatemala/regimen-pequeno-contribuyente-iva-5/), y es un pago mensual del comercio a la SAT, no un impuesto que se le desglose al cliente en el documento: esas facturas [no generan crédito fiscal de IVA para sus clientes](https://www.prensalibre.com/?p=22266536). Por eso cada régimen emite su propio tipo de DTE: [el general emite FACT y el pequeño contribuyente emite FPEQ](https://livinginguatemala.com/es/tramites/factura-electronica-fel/).
+
+|  | Régimen general | Pequeño contribuyente |
+| --- | --- | --- |
+| Tipo de DTE | `FACT` | `FPEQ` |
+| Impuesto en el documento | IVA 12% desglosado | Sin desglose de impuesto |
+| `monto_gravable` | Total ÷ 1.12 | Igual al total |
+| `monto_iva` | Total − gravable | 0 |
+| Crédito fiscal para el comprador | Sí | No |
+| El 5% | No aplica | Lo declara y paga el comercio cada mes, fuera del sistema |
+
+### El IVA se desglosa hacia adentro, no se suma encima
+
+En Guatemala el precio al público ya lleva el IVA incluido, así que la factura no suma el impuesto sobre el total: lo separa de lo que el cliente ya pagó. Sobre un total de Q112 en régimen general, el gravable es Q100 y el IVA Q12.
+
+El error que hay que evitar explícitamente es calcular el impuesto como total × 0.12, que sobre Q112 da Q13.44 y produce una factura por un monto distinto al cobrado. La operación correcta es dividir entre 1.12 y restar, con `bcmath` y no con flotantes.
+
+El redondeo se hace una sola vez, al nivel del documento, no renglón por renglón. Redondear cada renglón y luego sumar produce un total que no coincide con el cobrado, por uno o dos centavos, y esa diferencia es exactamente lo que no se le puede explicar a nadie.
+
+### Devoluciones: la Nota de Crédito
+
+Una factura ya certificada no se edita. Para corregirla o revertirla existe la [Nota de Crédito, que sirve para anulaciones, descuentos o devoluciones sobre facturas emitidas](https://sovos.com/es/iva/reglas-fiscales/cumplimiento-del-iva-en-guatemala/). El sistema la emite cuando una devolución queda aprobada, con `tipo_dte` en `NCRE` y `documento_origen_id` apuntando a la factura que corrige. Una devolución parcial emite una nota por el monto devuelto, no por el total del pedido.
+
+El catálogo completo de la SAT tiene diez tipos de DTE, entre ellos [factura, factura cambiaria, factura especial, factura de pequeño contribuyente, notas de crédito y débito, y recibos](https://edicomgroup.com/es/factura-electronica/guatemala). Tienda Universal implementa tres: FACT, FPEQ y NCRE. Los demás no aparecen en un flujo de comercio electrónico al consumidor final.
+
+### Dos valores que no van fijos en el código
+
+El techo de ingresos del régimen de pequeño contribuyente subió con el Decreto 31-2024 y quedó ligado al salario mínimo, de modo que cambia cada año; las fuentes públicas no coinciden en la cifra vigente para 2026, entre [Q465,381.25](https://ivacalculator.com/guatemala/regimen-pequeno-contribuyente-iva-5/) y [Q500,285](https://livinginguatemala.com/es/tramites/pequeno-contribuyente/). Lo mismo vale para la tasa del IVA. Ambos viven en configuración, con su fecha de vigencia, y el valor exacto se confirma en la SAT antes de usarlo para avisarle a un comercio que está por salirse de su régimen.
+
+### Dónde queda la frontera de lo simulado
+
+Igual que en el v1, en un solo punto: el XML se arma con la estructura real del DTE y se guarda completo, pero el `uuid_autorizacion` se genera localmente en lugar de recibirlo de un certificador, porque certificar exige NIT y contrato. Pasar a producción es cambiar la implementación de una interfaz de certificación, no reescribir el módulo.
+
+## Seguridad
+
+Se mantiene todo lo del v1 y se agregan cuatro superficies que la capa SaaS trajo consigo. La decisión que define el alcance sigue en pie: la aplicación nunca recibe, procesa ni guarda números de tarjeta, y eso es lo que la mantiene fuera del alcance más exigente de PCI DSS.
+
+### Aislamiento entre tiendas, ahora con una excepción diseñada
+
+| Capa | Qué hace | Qué pasa si falla sola |
+| --- | --- | --- |
+| Middleware de tenencia | Resuelve la tienda activa y la deja en el contexto | Las demás capas siguen filtrando |
+| Global scope en modelos | Añade `where tienda_id = ?` a toda consulta | Las policies siguen negando el acceso |
+| Policies por recurso | Verifican que el recurso pertenezca a la tienda del usuario | El scope ya habría ocultado la fila |
+| Pruebas automatizadas | Un test por recurso que intenta el acceso cruzado y espera un 403 | Detecta la regresión antes de desplegar |
+
+Las tres reglas que acompañan a esas capas no cambian: el `tienda_id` jamás se lee de la petición en el panel, las rutas anidadas usan vinculación con ámbito, y toda consulta que salte Eloquent queda prohibida salvo revisión explícita.
+
+La novedad es que ahora existe un actor sin `tienda_id`. La regla se formula así: **no hay forma de consultar sin ámbito de tienda; hay forma de cambiar de ámbito**. El administrador de plataforma no tiene consultas privilegiadas, tiene una sesión de impersonación que fija el ámbito a una tienda concreta y queda registrada. Lo único que ve sin ámbito son agregados de plataforma: cuántas tiendas, cuántos pedidos, cuánto facturado, nunca filas de un comercio.
+
+### Credenciales de pasarela de terceros
+
+Es dato nuevo y es el más sensible del sistema: con la llave secreta de un comercio se puede cobrar en su nombre.
+
+| Control | Detalle |
+| --- | --- |
+| Cifrado en reposo | Llave secreta y secreto de webhook cifrados con una llave dedicada de la aplicación, no en claro en la base |
+| Escritura sin lectura | El panel permite reemplazarlas pero nunca las devuelve; muestra los últimos cuatro caracteres y la fecha de verificación |
+| Nunca en registros | Ni en logs, ni en reportes de excepción, ni en el `payload` que se guarda del webhook |
+| Verificación al guardar | Se hace una llamada de prueba a la pasarela antes de marcarlas activas, para que el comercio no descubra en su primera venta que escribió mal una llave |
+| Llave de cifrado aparte | Separada de `APP_KEY`, porque rotar `APP_KEY` por cualquier otra razón no debe dejar ilegíbles las credenciales de diez comercios |
+
+### El webhook por tienda
+
+El token de la URL identifica, no autentica. Es un identificador opaco, no un secreto en el que se pueda confiar: sirve para saber qué secreto usar, y después de eso el control real es el de siempre. Los seis controles del v1 se mantienen y se aplican con el secreto de esa tienda: firma HMAC SHA-256, ventana de tiempo en la firma, índice único de eventos, confirmación contra la API de la pasarela antes de marcar `PAGADO`, verificación de monto y moneda contra el pedido, y el total recalculado en el servidor.
+
+Un control más, propio de la versión multi-tenant: el pedido referido por el evento tiene que pertenecer a la tienda del token. Si no coincide, el evento se registra con error y no se procesa. Sin esa verificación, el dueño de una tienda podría usar su propio token para marcar como pagados los pedidos de otra.
+
+### Personalización sin ejecución de código
+
+Dejar que un comercio personalice su vitrina es dejar que un desconocido meta contenido en la página que verán sus clientes. La regla es que nada de lo que el comercio escribe se interpreta como código:
+
+| Lo que el comercio controla | Cómo se valida |
+| --- | --- |
+| Colores | Expresión regular de color hexadecimal, inyectados como variables CSS, nunca como bloque de estilos |
+| Plantilla | Enum de tres valores que se resuelve a una vista existente, nunca un nombre de archivo que venga de la base |
+| Logo y banner | Validación por contenido real del archivo y almacenamiento en Cloudinary, igual que las fotos de producto |
+| Contenido de páginas | Saneado con lista blanca de etiquetas al guardar. Sin `script`, sin `iframe`, sin atributos de evento |
+| Textos de configuración | Escapados por Blade como cualquier otro dato |
+
+Lo que el comercio no controla en ningún caso es una plantilla Blade, un fragmento de PHP o un bloque de JavaScript propio. Un motor de temas de verdad, con plantillas que el inquilino edita, necesita un lenguaje aislado en caja de arena; eso es un proyecto en sí y aquí sería ejecución remota de código servida en bandeja.
+
+### Abuso entre inquilinos y enumeración
+
+Los límites por plan también son un control de abuso, no solo un modelo de negocio: acotan cuántas imágenes y cuántos registros puede crear una cuenta gratuita. A eso se suma limitación de tasa por tienda en los endpoints caros, búsqueda y carga de imágenes incluidas, para que una tienda no degrade a las otras nueve.
+
+Los enlaces de confirmación de pedido que salen por correo llevan URL firmada con caducidad, en lugar de apuntar a un identificador secuencial. Un comprador sin sesión que recibe el correo puede ver su pedido; nadie puede recorrer pedidos ajenos cambiando el número.
+
+## Flujos críticos
+
+### La compra, de punta a punta
+
+1. El comprador navega el catálogo público de la tienda, servido desde el caché de Redis, con la apariencia y la plantilla de ese comercio.
+2. Agrega variantes al carrito. El carrito vive en base de datos, identificado por cookie si no hay sesión, y guarda identificadores y cantidades, nunca precios.
+3. En el checkout elige envío o retiro, y si es envío, departamento y municipio. El servidor resuelve la tarifa y recalcula el total completo.
+4. Si aplica un código de cupón, se valida contra vigencia, monto mínimo, límite de usos y límite por cliente.
+5. Se crea el pedido en estado `PENDIENTE` y, en la misma transacción, **se descuenta el stock**. La llave de idempotencia del formulario impide que un segundo envío cree un pedido gemelo.
+6. Según el método: la tarjeta va al sandbox de la pasarela del comercio; la transferencia pide subir comprobante; el contra entrega confirma de una vez.
+7. El pago se confirma por webhook y se verifica contra la API de la pasarela. El pedido pasa a `PAGADO`.
+8. Se encolan dos trabajos: la emisión del documento fiscal y el correo de confirmación. El carrito se marca convertido.
+9. El comercio mueve el pedido por los estados logísticos hasta `ENTREGADO`, registrando courier y guía si aplica.
+
+### El descuento atómico de inventario
+
+Sigue siendo el problema técnico de verdad del proyecto y lo que la prueba de carga ataca directamente. Queda una unidad y dos compradores hacen checkout en el mismo instante: si el código lee el stock, comprueba que hay uno y luego descuenta, ambas peticiones leen 1, ambas pasan la comprobación y ambas descuentan. Con 150 usuarios simultáneos sobre el mismo producto eso no es hipotético.
+
+Leer y descontar tienen que ser una sola operación indivisible. Dos mecanismos según el caso:
+
+- **Un solo renglón**: una actualización condicional que descuenta donde el stock sea suficiente, y después revisa cuántas filas resultaron afectadas. Cero filas significa que no había stock y el pedido se rechaza. La comprobación y el descuento ocurren dentro de la misma sentencia.
+- **Varios renglones**: una transacción que bloquea las filas de todas las variantes antes de tocarlas, **siempre en el mismo orden**, ordenadas por identificador. Si una petición bloquea A y luego B mientras otra bloquea B y luego A, la base de datos mata una por interbloqueo. Ordenar elimina esa posibilidad por construcción.
+
+El stock se descuenta al crear el pedido, no al confirmarse el pago, porque entre una cosa y otra pasan minutos y durante esos minutos el producto estaría disponible para alguien más. A cambio, una tarea programada libera el stock de los pedidos que siguen en `PENDIENTE` pasado el plazo, con su movimiento de inventario de tipo `liberacion` y su fecha en `stock_liberado_at`, que es lo que impide liberar dos veces el mismo pedido.
+
+### La certificación del documento fiscal
+
+Se ejecuta en cola, nunca dentro de la petición web: si el certificador tarda, el comprador no debe quedarse mirando una pantalla cargando. El trabajo hace, en orden:
+
+1. Valida el NIT del receptor o asigna `CF` si el comprador no dio uno.
+2. Lee el régimen de la tienda y elige el tipo de DTE: `FACT` o `FPEQ`.
+3. Calcula los montos según ese régimen, con el IVA desglosado hacia adentro en el general y sin desglose en el pequeño contribuyente.
+4. Toma el consecutivo de la serie, dentro de la transacción, para que no queden huecos.
+5. Arma el XML con la estructura del DTE y asigna el UUID de autorización.
+6. Renderiza el PDF con su código QR de verificación y lo envía por correo.
+
+### La devolución
+
+1. El comercio registra la devolución indicando qué renglones y qué cantidades, y si cada uno reingresa a inventario.
+2. Al aprobarla, el stock de los renglones marcados vuelve con su movimiento de tipo `devolucion`, y `cantidad_devuelta` del renglón se incrementa.
+3. Se encola la emisión de la nota de crédito por el monto devuelto, apuntando a la factura original.
+4. El reembolso del dinero queda fuera del sistema: con credenciales por tienda, el comercio lo ejecuta en su panel de la pasarela y el sistema registra el método y el monto. Pretender automatizarlo implicaría que la plataforma mueva fondos ajenos.
+
+### El carrito abandonado
+
+Una tarea programada busca carritos activos sin actividad por más de un día, con cliente identificado y sin recordatorio enviado, y encola un correo. Dos reglas lo mantienen honesto: un solo recordatorio por carrito, registrado en `recordatorio_enviado_at`, y nada de correos a quien no tiene su correo verificado o no aceptó recibirlos.
+
+### Cuando algo falla
+
+| Falla | Comportamiento |
+| --- | --- |
+| El webhook no llega | Una tarea programada consulta a la pasarela los pedidos pendientes recientes y concilia |
+| El webhook llega dos veces | El índice único en `webhook_eventos` descarta el duplicado |
+| El webhook apunta a un pedido de otra tienda | Se registra con error y no se procesa |
+| El pago se aprueba pero el stock ya no alcanza | El pedido pasa a `REVISION` y se notifica al comercio. No se cancela solo: hay dinero de por medio |
+| La certificación falla | El pedido sigue `PAGADO`, el documento queda en `error` y se reintenta. Un fallo de facturación no invalida una venta |
+| El correo no sale | Se reintenta; la factura queda descargable desde la cuenta del comprador de todos modos |
+| Las credenciales de la tienda caducan | Los métodos con tarjeta se ocultan en el checkout y el comercio recibe un aviso. Transferencia y contra entrega siguen funcionando |
+| La suscripción vence | Periodo de gracia, avisos, y al cumplirse el plazo la vitrina se apaga con página de aviso y el panel queda en solo lectura |
+
+## Infraestructura y costo Q0
+
+Un solo host corre todo. La elección de Oracle Cloud Always Free sobre un PaaS gratuito no es preferencia: los planes gratuitos de tipo PaaS suspenden el contenedor por inactividad, y un contenedor suspendido se lleva consigo el worker de colas y el scheduler, que es exactamente donde viven la facturación, los correos y la liberación de stock.
+
+### Los servicios del `docker-compose`
+
+| Servicio | Qué corre | Por qué está separado |
+| --- | --- | --- |
+| `nginx` | Proxy inverso y balanceo | Reparte entre las dos réplicas y termina el TLS |
+| `app1`, `app2` | PHP-FPM con el código | Dos réplicas idénticas y sin estado. Es la prueba de que el estado quedó fuera del proceso |
+| `mysql` | MySQL 8 publicado en `127.0.0.1:3312` | No en `0.0.0.0`: la base no se expone a la red |
+| `redis` | Sesión, caché y colas | Sin esto, el carrito se pierde al rebotar de una réplica a otra |
+| `worker` | `queue:work` con reintentos | Un proceso aparte para que una cola saturada no afecte el tiempo de respuesta de la web |
+| `scheduler` | Las tareas programadas | Libera stock vencido, concilia pagos, envía recordatorios, vence suscripciones |
+
+La sesión en Redis es obligatoria, no una optimización. Con dos réplicas y sesión en archivos, un comprador que agrega al carrito en `app1` y paga en `app2` llega al checkout con el carrito vacío. Las imágenes van a Cloudinary por la misma razón: un archivo escrito en el disco de una réplica no existe para la otra.
+
+### HTTPS sin dominio propio
+
+Sin dominio, Let's Encrypt no emite certificado para una dirección IP. La solución gratuita es un subdominio de un servicio de DNS dinámico como DuckDNS y un certificado por desafío DNS. Da HTTPS real, con candado, desde el teléfono del evaluador.
+
+Y tiene un beneficio inesperado que vale la pena aprovechar: ese mismo método permite emitir un certificado comodín. Es decir, que la opción de subdominio por tienda queda técnicamente disponible sin costo más adelante, y la decisión de abstraer la resolución de tenencia en un middleware se paga sola: cambiar de `/tienda/mi-comercio` a `mi-comercio.tiendauniversal.duckdns.org` es cambiar la estrategia de resolución, no las rutas.
+
+### Correos reales sin dominio propio
+
+Resend sin dominio verificado solo entrega a la propia dirección verificada de la cuenta, lo que no alcanza para que el evaluador reciba su factura en su propio buzón. Dos salidas, ambas gratuitas:
+
+| Opción | Alcance | Límite |
+| --- | --- | --- |
+| SMTP de Gmail con contraseña de aplicación | Entrega a cualquier destinatario | Unos cientos de correos al día. El remitente aparece como la cuenta de Gmail |
+| Proveedor transaccional con remitente único verificado | Entrega a cualquier destinatario | Unos cientos al día en el plan gratuito |
+
+La recomendación es SMTP de Gmail para la demostración, porque se configura en cinco minutos y entrega de verdad. Lo importante del diseño es que esto vive detrás del sistema de correo de Laravel: migrar a Resend con dominio propio en producción es cambiar variables de entorno, no código. Conviene verificar que la cuenta de Gmail admita contraseñas de aplicación antes de depender de ello.
+
+### Respaldos y observabilidad
+
+Una plataforma que guarda pedidos y documentos fiscales de terceros necesita respaldos aunque sea un proyecto académico. Un volcado diario de MySQL al almacenamiento de objetos del mismo tier gratuito, con retención de siete días, más el registro de errores de Laravel y un monitor de disponibilidad gratuito. Nada de esto cuesta y la ausencia de los tres es lo primero que se nota cuando algo se cae.
+
+### Prueba de carga
+
+k6 se corre desde la laptop contra el entorno, no desde el mismo host: un generador de carga que compite por CPU con la aplicación mide su propia saturación. El escenario que importa no es navegar el catálogo, es 150 usuarios peleando por el último artículo del mismo producto. El resultado que se reporta son dos números: cuántos pedidos se crearon y cuánto stock quedó. Si el segundo es negativo, el descuento atómico no funciona, por bonitas que sean las gráficas de latencia.
+
+### Costos reales si esto sale a producción
+
+El desarrollo y la demostración son Q0. Operarlo de verdad tiene estos costos, y hay dos que no se pueden evitar: el certificador FEL y la comisión de la pasarela.
+
+| Concepto | Costo aproximado | Nota |
+| --- | --- | --- |
+| Dominio propio | Q90 a Q150 al año | Desbloquea correo con dominio, subdominio por tienda y certificado comodín |
+| Hosting | Q0 en el tier gratuito de Oracle; US$12 a US$25 al mes en un VPS equivalente | El tier gratuito pide tarjeta solo para verificar identidad y su capacidad varía por región |
+| Certificador FEL con API | [Q100 a Q500 al mes según proveedor y volumen](https://livinginguatemala.com/es/formar-empresa/fel-providers-comparacion/) | Lo paga cada comercio, no la plataforma |
+| Pasarela de pagos | Comisión por transacción, a cotizar directamente | La paga cada comercio con su propia cuenta |
+| Correo transaccional | Q0 hasta unos miles de correos al mes | Con dominio propio verificado |
+| Imágenes | Q0 en el plan gratuito de Cloudinary | Diez tiendas pequeñas caben de sobra |
+
+Un detalle del certificador que conviene tener claro, porque cambia la conversación con un comercio: la SAT ofrece certificación gratuita por su Agencia Virtual, y [la usa la gran mayoría de los contribuyentes](https://ivacalculator.com/guatemala/fel-factura-electronica-dte/). Pero la vía gratuita es manual, y para emitir desde un comercio electrónico se necesita API, que es justamente [lo que diferencia a los certificadores de paga](https://livinginguatemala.com/business-formation/fel-providers-comparison/). Las tarifas citadas son aproximadas y se confirman con cada proveedor.
+
+Y una validación del diferenciador del proyecto, por si hacía falta: [Shopify Payments no está disponible en Guatemala](https://community.shopify.com/t/pagos-en-guatemala/32906), y la forma en que hoy se resuelve la facturación en una tienda Shopify guatemalteca es una aplicación de terceros que [emite el DTE de cada pedido usando la cuenta de certificador del propio comercio](https://apps.shopify.com/facturemos). Es el mismo modelo de credenciales por tienda que eligió este proyecto, lo cual es buena señal.
+
+## APIs y servicios externos
+
+El sistema ya se apoya en cuatro servicios externos: Cloudinary para imágenes, la pasarela para cobros, el correo transaccional y el certificador FEL. Hay cuatro más que mejoran el producto, son gratuitos y entran sin desviar el plan.
+
+| Servicio | Qué aporta | Fase |
+| --- | --- | --- |
+| Consulta de NIT o CUI | El comprador escribe su NIT y el nombre de facturación se llena solo. Menos facturas con el nombre mal escrito | 6 |
+| Mapa y geocodificación con OpenStreetMap | El comprador marca su casa en un mapa además de escribir la referencia. En Guatemala la dirección formal muchas veces no alcanza para entregar | 4 |
+| Feeds de catálogo para Facebook, Instagram y Google | El catálogo de cada tienda se publica como XML y se sincroniza con esos canales. Es la función de Shopify que más vende | 8 |
+| Protección contra bots en formularios | Registro, inicio de sesión y checkout dejan de ser blanco de automatización | 9 |
+
+### El NIT en el checkout, con un cambio reciente que importa
+
+Desde 2025 el CUI del DPI funciona como NIT: la [Resolución SAT-DSI-393-2025 armonizó ambos números](https://livinginguatemala.com/es/tramites/cui-nit-consulta/) y la SAT confirmó que [el receptor puede dar cualquiera de los dos y recibir su factura a nombre suyo](https://agn.gt/?p=428980). Para el checkout eso significa que el campo de facturación tiene que aceptar tres cosas: `CF`, un NIT y un CUI de 13 dígitos.
+
+Y tiene una consecuencia directa en la validación: el software que se integra con FEL debe [admitir NIT de longitud variable, de 8, 9 o 13 dígitos, en lugar de codificar una regla fija de 8](https://lookuptax.com/docs/es/numero-identificacion-fiscal/guia-nit-cui-guatemala). Una validación de ocho dígitos rechazaría hoy a la mayoría de compradores.
+
+Sobre la consulta en sí: la SAT tiene un [portal público y gratuito de consulta CUI-NIT](https://livinginguatemala.com/es/tramites/nit-con-dpi-guatemala/), pero es un portal para personas, no una API documentada para programas. Quien sí ofrece consulta de NIT por API es el certificador, dentro de su servicio de paga. Así que esto se diseña igual que la certificación: una interfaz `ConsultorNit` con dos implementaciones, una local que valida formato y acepta `CF`, y otra que pregunta al certificador en producción. Raspar el portal de la SAT no es opción: se rompe al primer cambio de la página y no es un uso previsto de ese servicio.
+
+La documentación técnica del régimen FEL que publica la SAT es también la fuente para armar el XML del DTE con la estructura real, que es lo que el proyecto hace aunque la certificación quede simulada.
+
+### Lo que queda fuera y por qué
+
+| Servicio | Por qué no |
+| --- | --- |
+| API de WhatsApp para notificaciones | Exige cuenta de empresa verificada ante Meta y tiene costo por mensaje. El enlace `wa.me`, que es gratuito, cubre la necesidad del proyecto |
+| APIs de rastreo de los couriers | Requieren contrato comercial con cada uno. El sistema guarda número de guía y arma el enlace público de rastreo, que logra lo mismo sin integración |
+| Motor de búsqueda dedicado | La búsqueda de texto completo de MySQL alcanza para diez tiendas. Un contenedor más en un host gratuito cuesta más de lo que aporta |
+
+Un principio común a los tres descartes y a los cuatro que sí entran: ningún servicio externo puede quedar en el camino crítico de una compra. Si el mapa no carga, el comprador escribe su dirección igual. Si la consulta de NIT falla, se factura con lo que el comprador escribió. Una tienda que no puede vender porque un tercero está caído es una tienda rota.
+
+## Plan de fases revisado
+
+Once fases en lugar de diez. La capa SaaS entra en la fase 1 y las devoluciones ganan fase propia; el resto conserva el orden del v1, que estaba bien razonado.
+
+| # | Fase | Qué se construye | Está lista cuando |
+| --- | --- | --- | --- |
+| 0 | Entorno | PHP, Laravel, MySQL, repositorio | Laravel responde en el navegador contra MySQL |
+| 1 | Fundación multi-tenant y plataforma | Migraciones base, los tres guards, trait de global scope, policies, borrado lógico, planes, suscripciones, super-admin e impersonación | Un test prueba el acceso cruzado entre tiendas y recibe 403, y otro comprueba que una impersonación queda registrada y caduca |
+| 2 | Catálogo | Categorías, productos, opciones y valores, generador de combinaciones, carga a Cloudinary, panel | Una tienda publica un producto con dos opciones y seis variantes con foto, y el límite del plan rechaza la séptima |
+| 3 | Vitrina pública | Portada por slug, listado, detalle con selector de variantes, buscador, carrito persistente, páginas de contenido, apariencia, caché en Redis | Dos tiendas muestran catálogos y apariencias distintas, y el carrito sobrevive a cerrar el navegador |
+| 4 | Checkout y logística | Departamentos y municipios, tarifas, puntos de retiro, cupones, creación de pedido con descuento atómico e idempotencia | Dos compras simultáneas de la última unidad: una pasa y la otra se rechaza limpiamente. El doble clic no crea dos pedidos |
+| 5 | Pagos | Credenciales por tienda, webhook con token y firma, transferencia con comprobante, contra entrega | Un pago en sandbox mueve el pedido a `PAGADO` sin intervención, y un webhook con firma inválida o de otra tienda se rechaza |
+| 6 | Facturación FEL | Cálculo por régimen, XML del DTE, PDF con QR, cola asíncrona | El comprador descarga su factura con el desglose correcto, probado en los dos regímenes |
+| 7 | Devoluciones | Registro de devolución, reingreso de stock, nota de crédito | Una devolución parcial reingresa el stock marcado y emite una NCRE por el monto devuelto |
+| 8 | Correos y canales | Correo transaccional, carrito abandonado, reseñas, feed XML de catálogo, enlace de WhatsApp | Llega un correo real a una bandeja real con la factura adjunta |
+| 9 | Endurecimiento y carga | `docker-compose` propio, Nginx con dos réplicas, cabeceras de seguridad, límites de tasa, k6 | Reporte de k6 con 150 usuarios simultáneos y el inventario íntegro |
+| 10 | Despliegue y documentación | Oracle Cloud, HTTPS, espejo del repositorio, manual y documento final | El evaluador entra desde su teléfono y completa una compra |
+
+### Por qué este orden
+
+La fase 1 crece respecto del v1 y absorbe la capa SaaS por una razón estructural: el tercer guard cambia la forma de la autenticación, y el estado de la suscripción condiciona middleware que después toca todas las rutas. Agregarlo en la fase 8 significa volver a pasar por cada ruta ya escrita.
+
+Las variantes combinatorias van en la fase 2, antes de la vitrina, porque el selector de la página de producto se construye sobre ese modelo. Al revés se escribe dos veces.
+
+Los pagos siguen después del checkout, porque un webhook necesita un pedido al que referirse. La facturación sigue a los pagos, porque se dispara cuando un pedido queda pagado. Y las devoluciones van después de la facturación, porque una nota de crédito necesita una factura que corregir.
+
+La prueba de carga sigue al final a propósito: medir un sistema a medio construir no dice nada, y el descuento atómico solo se estresa de verdad con el checkout completo.
+
+### Si el tiempo aprieta
+
+Vale la pena tener decidido de antemano qué se sacrifica, porque esa decisión tomada a las dos de la mañana sale mal. La cadena que el evaluador recorre no admite recortes: aislamiento, catálogo con variantes, checkout con envío, descuento atómico, pago por webhook, factura con desglose correcto, correo real.
+
+Lo que sí se puede recortar, en este orden: reseñas, carrito abandonado, puntos de retiro, páginas de contenido, cupones y el feed XML. Ninguno de los seis aparece en el recorrido de evaluación y todos quedan como trabajo futuro legítimo. Las devoluciones son el caso intermedio: no están en el recorrido, pero sin ellas el sistema emite facturas que nunca se pueden corregir, y eso sí se nota en una defensa.
+
+## Riesgos, decisiones abiertas y lo inmediato
+
+### El riesgo que puede tumbar la fase 5
+
+El acceso al sandbox de la pasarela depende de que la pasarela lo conceda, y eso no está bajo control del proyecto: puede exigir alta como comercio, NIT o verificación. Si llega a faltar, la fase 5 se queda sin el único método de pago que demuestra el webhook.
+
+La mitigación se diseña ahora y cuesta poco: el cobro vive detrás de una interfaz con tres implementaciones, la de la pasarela real, la de sandbox y un simulador local que firma sus propios webhooks con el mismo algoritmo. El simulador no es una trampa, es una implementación más de la misma interfaz, y ejercita el código de verificación de firma, idempotencia y conciliación exactamente igual. Conviene conseguir el sandbox cuanto antes, pero el proyecto no puede quedar detenido esperando una respuesta.
+
+### Otros riesgos
+
+| Riesgo | Mitigación |
+| --- | --- |
+| El repositorio institucional no es alcanzable desde la nube | El despliegue tira de un espejo público, no del GitLab interno. Ya estaba previsto como tarea de la fase 10; conviene crear el espejo antes, no al final |
+| La capacidad del tier gratuito de Oracle varía por región y la cuenta pide tarjeta para verificar identidad | Crear la cuenta y la instancia en la fase 1, no en la fase 10. Si no hay capacidad, se intenta en otra región antes de que importe |
+| Las contraseñas de aplicación de la cuenta de correo pueden no estar disponibles | Verificar el envío real en la fase 1, con un correo de prueba, no en la fase 8 |
+| Once fases con un solo desarrollador | El recorte está decidido de antemano, en la sección anterior |
+
+Los tres primeros riesgos tienen la misma forma y la misma lección: son dependencias externas que se descubren tarde. Las tres se prueban en la fase 1 con un experimento de media hora cada una, aunque no se usen hasta el final.
+
+### Decisiones abiertas
+
+Ninguna bloquea la fase 1, pero conviene cerrarlas antes de la fase que las toca.
+
+1. **Productos exentos o con impuestos especiales.** El modelo asume que todo producto tributa al régimen de su tienda. Bebidas alcohólicas, combustibles y productos exentos tienen reglas propias. La propuesta es declararlo fuera de alcance y documentarlo, no modelarlo a medias.
+2. **Una cuenta de comprador por tienda, o una sola para toda la plataforma.** El diseño actual es una por tienda, que es lo que hace Shopify y lo que mantiene el aislamiento limpio. La alternativa, cuenta única de plataforma, es más cómoda para el comprador y rompe la premisa de que los datos de un comercio no se comparten.
+3. **API pública por tienda.** El v1 mencionaba exponer una API sin decir para quién. La propuesta es que no haya API pública en esta versión: el feed XML de catálogo cubre la integración con canales y nada más la necesita.
+4. **Composición de los datos de prueba.** Diez tiendas, unos 50 clientes por tienda e historial de pedidos. Falta definir la mezcla: cuántos productos por tienda, cuántos con variantes, qué reparto de estados de pedido y cuántas tiendas en cada régimen fiscal, porque la demostración de los dos tipos de documento necesita al menos una de cada uno.
+
+### El primer bloque de migraciones
+
+El orden importa porque cada tabla depende de las anteriores:
+
+1. `departamentos` y `municipios`, que no dependen de nada y los necesita casi todo lo demás.
+2. `planes`.
+3. `tiendas`.
+4. `suscripciones`, `tienda_apariencia` y `tienda_configuraciones`.
+5. `administradores_plataforma` e `impersonaciones`.
+6. `users`, `clientes` y `direcciones_cliente`.
+7. `auditoria`.
+
+Y con las migraciones, las cuatro piezas de código que hacen que todo lo que venga después herede el aislamiento sin pensarlo: el trait que aplica el global scope de tienda, el middleware que resuelve la tienda activa con sus tres estrategias, la configuración de los tres guards, y el primer test de acceso cruzado que debe devolver 403.
+
+Ese test se escribe antes de que haya recursos que proteger, y falla. Está bien que falle: es el que define lo que significa estar listo.
