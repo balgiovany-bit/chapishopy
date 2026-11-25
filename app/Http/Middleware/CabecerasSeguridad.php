@@ -44,8 +44,9 @@ class CabecerasSeguridad
         $fuente = ["'self'"];
 
         // Servidor de desarrollo de Vite: inyecta estilos desde JS, así que en
-        // ese caso los estilos en línea se permiten (solo en local).
-        if (Vite::isRunningHot()) {
+        // ese caso los estilos en línea se permiten. Solo en local: un archivo
+        // public/hot olvidado en producción no debe relajar la política.
+        if (app()->isLocal() && Vite::isRunningHot()) {
             $origen = rtrim((string) file_get_contents(Vite::hotFile()));
             $ws = preg_replace('#^http#', 'ws', $origen);
             $script[] = $origen;

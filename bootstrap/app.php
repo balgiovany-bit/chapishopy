@@ -4,7 +4,9 @@ use App\Enums\EventoAuditoria;
 use App\Http\Middleware\BloquearDuranteImpersonacion;
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\ControlarImpersonacion;
+use App\Http\Middleware\EvitarCache;
 use App\Http\Middleware\ExigirDosFactores;
+use App\Http\Middleware\ExigirUtf8Valido;
 use App\Http\Middleware\ForzarHttps;
 use App\Http\Middleware\ResolverTiendaActiva;
 use App\Http\Middleware\ResolverTiendaPublica;
@@ -26,7 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(ForzarHttps::class);
-        $middleware->web(append: [CabecerasSeguridad::class]);
+        // Global, no del grupo web: así también la llevan las respuestas de error que
+        // produce un middleware de ruta (un 404 de tienda.publica, un 403 de tenencia).
+        $middleware->append(CabecerasSeguridad::class);
+        $middleware->append(ExigirUtf8Valido::class);
 
         $middleware->alias([
             'impersonacion' => ControlarImpersonacion::class,
@@ -34,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tienda.publica' => ResolverTiendaPublica::class,
             'dos.factores' => ExigirDosFactores::class,
             'sin.impersonacion' => BloquearDuranteImpersonacion::class,
+            'sin.cache' => EvitarCache::class,
         ]);
 
         // La tenencia se resuelve ANTES de vincular modelos de la ruta: si no,
