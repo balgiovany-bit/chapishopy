@@ -167,10 +167,10 @@ class ServicioPagos
     }
 
     /**
-     * Aprueba un pago y, si el pedido seguía pendiente, lo pasa a PAGADO. Si el
-     * pedido ya no estaba pendiente (por ejemplo, se canceló por vencido), el
-     * pago queda aprobado y el caso se informa: no se cambia solo, hay dinero
-     * de por medio.
+     * Aprueba un pago y, si el pedido seguía pendiente, lo pasa a PAGADO. Si
+     * el pedido ya se había cancelado (por vencido o a mano) y su stock se
+     * liberó, pasa a REVISION: hay dinero de por medio y lo decide la tienda.
+     * En cualquier otro estado el pedido no se toca.
      *
      * @return bool si el pedido quedó pagado
      */
@@ -182,15 +182,20 @@ class ServicioPagos
             'payload' => $payload ?: $pago->payload,
         ])->save();
 
-        $pedido = $pago->pedido;
+        $pedido = Pedido::whereKey($pago->pedido_id)->lockForUpdate()->firstOrFail();
 
-        if (! $pedido->estado->puedePasarA(EstadoPedido::Pagado)) {
-            return false;
+        if ($pedido->estado === EstadoPedido::Pendiente) {
+            $this->estados->cambiar($pedido, EstadoPedido::Pagado, $usuario, $nota);
+
+            return true;
         }
 
-        $this->estados->cambiar($pedido, EstadoPedido::Pagado, $usuario, $nota);
+        if ($pedido->estado === EstadoPedido::Cancelado) {
+            $this->estados->revisarPagoTardio($pedido, $usuario, $nota.' El pago llegó después de que el pedido se canceló y su stock se liberó: '
+                .'márquelo pagado para volver a apartarlo y despacharlo, o cancélelo y reembolse al comprador.');
+        }
 
-        return true;
+        return false;
     }
 
     /** @throws ReglaCheckout */

@@ -10,6 +10,13 @@
     </x-encabezado-pagina>
     <p class="mt-1 text-sm text-stone-500">Recibido el <x-fecha :valor="$pedido->created_at" formato="j \d\e F \d\e Y, H:i" /></p>
 
+    @if ($pedido->estado === App\Enums\EstadoPedido::Revision && $pedido->stock_liberado_at !== null)
+        <x-alerta tipo="aviso" titulo="El pago llegó después de que el pedido se canceló" class="mt-6">
+            El stock de este pedido ya volvió al inventario. Si lo marca pagado, se aparta de nuevo cuando haya existencias;
+            si no puede despacharlo, cancélelo y reembolse al comprador.
+        </x-alerta>
+    @endif
+
     <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
         <div class="space-y-6">
             <section class="tarjeta overflow-hidden">

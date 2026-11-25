@@ -4,6 +4,7 @@ namespace App\Servicios\Pedidos;
 
 use App\Enums\EstadoPedido;
 use App\Enums\EventoAuditoria;
+use App\Enums\TipoMovimientoInventario;
 use App\Models\Pedido;
 use App\Models\PedidoEstado;
 use App\Models\User;
@@ -42,33 +43,80 @@ class ServicioEstadosPedido
                 throw new ReglaCheckout("Un pedido {$this->minusculas($anterior)} no puede pasar a {$this->minusculas($nuevo)}.", 'estado');
             }
 
-            $bloqueado->forceFill(['estado' => $nuevo]);
             if ($courier !== null) {
                 $bloqueado->courier = $courier;
             }
             if ($guia !== null) {
                 $bloqueado->guia_envio = $guia;
             }
-            $bloqueado->save();
 
-            $fila = new PedidoEstado(['estado_anterior' => $anterior, 'estado_nuevo' => $nuevo, 'nota' => $nota]);
-            $fila->pedido()->associate($bloqueado);
-            $fila->usuario()->associate($usuario);
-            $fila->save();
-
-            if (! $nuevo->retieneStock()) {
-                $this->liberarStock($bloqueado, $usuario);
+            // Un pedido en revisión por pago tardío ya no tiene su stock: si sigue adelante, se vuelve a apartar.
+            if ($nuevo->retieneStock() && $bloqueado->stock_liberado_at !== null) {
+                $this->apartarDeNuevo($bloqueado, $usuario);
             }
 
-            $this->auditoria->registrar(EventoAuditoria::PedidoEstadoCambiado, $bloqueado, [
-                'numero' => $bloqueado->numero,
-                'anterior' => $anterior,
-                'nuevo' => $nuevo,
-                'nota' => $nota,
-            ]);
-
-            return $bloqueado;
+            return $this->registrarCambio($bloqueado, $anterior, $nuevo, $usuario, $nota);
         });
+    }
+
+    /**
+     * El pago llegó (o se validó) cuando el pedido ya estaba cancelado y su
+     * stock liberado. No se deja cancelado con el dinero cobrado: pasa a
+     * REVISION para que la tienda decida si lo despacha o lo reembolsa. Es
+     * la única salida de CANCELADO y solo la toma el sistema, nunca el panel.
+     */
+    public function revisarPagoTardio(Pedido $pedido, ?User $usuario, string $nota): Pedido
+    {
+        return DB::transaction(function () use ($pedido, $usuario, $nota) {
+            $bloqueado = Pedido::whereKey($pedido->id)->lockForUpdate()->firstOrFail();
+
+            if ($bloqueado->estado !== EstadoPedido::Cancelado) {
+                return $bloqueado;
+            }
+
+            return $this->registrarCambio($bloqueado, EstadoPedido::Cancelado, EstadoPedido::Revision, $usuario, $nota);
+        });
+    }
+
+    private function registrarCambio(Pedido $bloqueado, EstadoPedido $anterior, EstadoPedido $nuevo, ?User $usuario, ?string $nota): Pedido
+    {
+        $bloqueado->forceFill(['estado' => $nuevo])->save();
+
+        $fila = new PedidoEstado(['estado_anterior' => $anterior, 'estado_nuevo' => $nuevo, 'nota' => $nota]);
+        $fila->pedido()->associate($bloqueado);
+        $fila->usuario()->associate($usuario);
+        $fila->save();
+
+        if (! $nuevo->retieneStock()) {
+            $this->liberarStock($bloqueado, $usuario);
+        }
+
+        $this->auditoria->registrar(EventoAuditoria::PedidoEstadoCambiado, $bloqueado, [
+            'numero' => $bloqueado->numero,
+            'anterior' => $anterior,
+            'nuevo' => $nuevo,
+            'nota' => $nota,
+        ]);
+
+        return $bloqueado;
+    }
+
+    /**
+     * Vuelve a descontar el stock de un pedido que lo había liberado, con el
+     * mismo orden de bloqueo que la compra. Si un renglón no alcanza, la
+     * excepción revierte la transacción entera, renglones anteriores incluidos.
+     *
+     * @throws ReglaCheckout
+     */
+    private function apartarDeNuevo(Pedido $pedido, ?User $usuario): void
+    {
+        foreach ($pedido->items()->with('variante')->orderBy('variante_id')->get() as $item) {
+            if ($item->variante === null || ! $this->inventario->descontar($item->variante, $item->cantidad, TipoMovimientoInventario::Venta, $pedido, $usuario)) {
+                throw new ReglaCheckout("No hay existencias suficientes de «{$item->nombre_producto}» para volver a apartar este pedido.", 'estado');
+            }
+        }
+
+        $pedido->stock_liberado_at = null;
     }
 
     /** Devuelve el stock apartado, una sola vez por pedido. */
