@@ -123,7 +123,7 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 3. Las columnas del doble factor van en español (`dos_factores_*`).
 4. Rol `administrador`: gestiona catálogo y páginas como el dueño; no gestiona usuarios, datos de la tienda, apariencia ni credenciales. `empleado`: solo consulta.
 5. Plantillas de vitrina: `clasica`, `moderna`, `minimalista` (enum `PlantillaVitrina`, resuelto con `componente()`).
-6. Sin código QR para el doble factor y sin Redis hasta la fase 9.
+6. **Doble factor con código QR** (`bacon/bacon-qr-code`, autorizado por el responsable): el QR se genera en el servidor como SVG embebido, nunca con un servicio externo, y la página que lo muestra va con `Cache-Control: no-store`. La clave manual y el enlace `otpauth://` siguen como alternativa. Sin Redis hasta la fase 9. El mismo paquete sirve para el QR del PDF de la factura en la fase 6.
 7. Los códigos INE de municipio quedan vacíos hasta tener una fuente oficial.
 8. **Borrado lógico en las llaves únicas** con la columna generada `vigente`. Toda tabla nueva con borrado lógico y llave única usa este patrón.
 9. En el panel, un modelo con ámbito que no se encuentra responde **403**; en la vitrina, **404**.
@@ -192,7 +192,6 @@ Alcance según el diseño v2:
 | Pendiente | Efecto mientras no esté |
 | --- | --- |
 | Credenciales de Cloudinary en `.env` (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) | Fotos, logos y portadas usan el almacén simulado |
-| Autorizar o no un paquete para el QR del doble factor | El doble factor se configura con la clave o el enlace `otpauth://` |
 | Fuente oficial de códigos INE de municipio | Los códigos quedan vacíos |
 | Precios comerciales definitivos de los planes | Siguen los provisionales |
 | Probar la fase 3 en el navegador | Ver la sección 2: cuentas y URL de prueba |

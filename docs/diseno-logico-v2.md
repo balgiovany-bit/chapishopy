@@ -655,7 +655,7 @@ En MySQL dos `NULL` nunca chocan dentro de un índice único. Por eso `UNIQUE(sl
 3. **Columnas de doble factor en español** (`dos_factores_*`), por la sección 3 de `CLAUDE.md`.
 4. **Rol `administrador`**: gestiona el catálogo igual que el dueño; no administra usuarios, datos de la tienda ni credenciales. El `empleado` consulta el catálogo.
 5. **Plantillas** `clasica`, `moderna`, `minimalista`.
-6. **Sin dependencias nuevas**: el doble factor se configura con la clave o el enlace `otpauth://` (sin QR); sesión, caché y colas siguen en base de datos hasta la fase 9, donde entra Redis.
+6. **Sin dependencias nuevas**: el doble factor se configuraba con la clave o el enlace `otpauth://` (después de la fase 3 se autorizó `bacon/bacon-qr-code` y se agregó el QR); sesión, caché y colas siguen en base de datos hasta la fase 9, donde entra Redis.
 7. **Códigos INE de municipio**: quedan vacíos hasta cargar una fuente oficial.
 
 ## Anexo: notas de implementación de la fase 2
