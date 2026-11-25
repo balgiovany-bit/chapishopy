@@ -25,6 +25,8 @@ enum EventoAuditoria: string
     case ImpersonacionFinalizada = 'impersonacion_finalizada';
     case ImpersonacionCaducada = 'impersonacion_caducada';
     case AccionImpersonada = 'accion_impersonada';
+    case PedidoCreado = 'pedido_creado';
+    case PedidoEstadoCambiado = 'pedido_estado_cambiado';
 
     public function etiqueta(): string
     {
@@ -50,6 +52,8 @@ enum EventoAuditoria: string
             self::ImpersonacionFinalizada => 'Impersonación finalizada',
             self::ImpersonacionCaducada => 'Impersonación caducada',
             self::AccionImpersonada => 'Acción bajo impersonación',
+            self::PedidoCreado => 'Pedido creado',
+            self::PedidoEstadoCambiado => 'Estado de pedido cambiado',
         };
     }
 
@@ -58,7 +62,7 @@ enum EventoAuditoria: string
         return match ($this) {
             self::InicioSesionFallido, self::DosFactoresFallido, self::AccesoDenegado => 'peligro',
             self::ImpersonacionIniciada, self::ImpersonacionFinalizada, self::ImpersonacionCaducada, self::AccionImpersonada => 'aviso',
-            self::TiendaEstadoCambiado, self::SuscripcionCambiada, self::ContrasenaCambiada, self::ContrasenaRestablecida,
+            self::TiendaEstadoCambiado, self::SuscripcionCambiada, self::PedidoEstadoCambiado, self::ContrasenaCambiada, self::ContrasenaRestablecida,
             self::DosFactoresActivado, self::DosFactoresDesactivado, self::CodigosRecuperacionRegenerados => 'info',
             default => 'neutro',
         };
