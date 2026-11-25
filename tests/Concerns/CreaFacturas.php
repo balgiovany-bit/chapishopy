@@ -64,7 +64,7 @@ trait CreaFacturas
 
     protected function documentoDe(Pedido $pedido): ?DocumentoFiscal
     {
-        return $this->enTienda($pedido->tienda, fn () => DocumentoFiscal::where('pedido_id', $pedido->id)->where('principal', 1)->first());
+        return $this->enTienda(Tienda::findOrFail($pedido->tienda_id), fn () => DocumentoFiscal::where('pedido_id', $pedido->id)->where('principal', 1)->first());
     }
 
     protected function xpathDe(DocumentoFiscal $documento): DOMXPath

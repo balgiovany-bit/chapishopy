@@ -263,4 +263,32 @@ class EmisionDocumentoFiscalTest extends TestCase
             ->assertOk()->assertDontSee('Descargar factura');
         $this->get($this->urlFactura($sinNit, $pendiente))->assertNotFound();
     }
+
+    public function test_el_establecimiento_y_el_regimen_de_isr_de_la_tienda_van_en_el_dte(): void
+    {
+        $tienda = $this->crearTiendaFacturable('cafe-antigua');
+        $dueno = $this->duenoDe($tienda);
+
+        $this->actingAs($dueno)->put(route('panel.tienda.update'), [
+            'nombre' => $tienda->nombre,
+            'nit' => $tienda->nit,
+            'regimen_fiscal' => 'general',
+            'codigo_establecimiento' => '3',
+            'escenario_isr' => '2',
+            'direccion' => $tienda->direccion,
+            'departamento_id' => $this->guatemala->id,
+            'municipio_id' => $this->capital->id,
+        ])->assertSessionHasNoErrors();
+        $this->actingAs($dueno)->get(route('panel.tienda.edit'))->assertOk()->assertSee('Código de establecimiento');
+
+        $documento = $this->documentoDe($this->pedidoPagado($tienda));
+        $xpath = $this->xpathDe($documento);
+        $this->assertSame('3', $xpath->evaluate('string(//dte:Emisor/@CodigoEstablecimiento)'));
+        $this->assertSame('2', $xpath->evaluate('string(//dte:Frase[@TipoFrase="1"]/@CodigoEscenario)'));
+        $this->assertStringContainsString('Sujeto a retención definitiva ISR', $this->enTienda($tienda, fn () => app(RenderizadorFactura::class)->html($documento)));
+
+        $this->actingAs($dueno)->put(route('panel.tienda.update'), [
+            'nombre' => $tienda->nombre, 'regimen_fiscal' => 'general', 'escenario_isr' => '3', 'codigo_establecimiento' => '0',
+        ])->assertSessionHasErrors(['escenario_isr', 'codigo_establecimiento']);
+    }
 }
