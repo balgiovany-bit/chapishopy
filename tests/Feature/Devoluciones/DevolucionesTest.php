@@ -304,11 +304,13 @@ class DevolucionesTest extends TestCase
         $tienda = $this->crearTiendaFacturable('cafe-antigua');
         $pedido = $this->pedidoEntregado($tienda, '85.00', 3);
 
-        $this->travel(2)->months();
+        // Se mueve la fecha de la factura y no el reloj: adelantar meses vencería la suscripción de la tienda.
+        $factura = $this->documentoDe($pedido);
+        $this->enTienda($tienda, fn () => $factura->forceFill(['created_at' => now()->subMonthsNoOverflow(2)->setDay(15)])->save());
         $this->registrar($pedido, 1)->assertSessionHasNoErrors();
         $this->aprobar($this->ultimaDevolucion($pedido))->assertSessionHasNoErrors();
 
-        $this->travel(1)->months();
+        $this->enTienda($tienda, fn () => $factura->forceFill(['created_at' => now()->subMonthsNoOverflow(3)->setDay(15)])->save());
         $this->registrar($pedido, 1)->assertSessionHasNoErrors();
         $this->aprobar($this->ultimaDevolucion($pedido))->assertSessionHasNoErrors();
 
