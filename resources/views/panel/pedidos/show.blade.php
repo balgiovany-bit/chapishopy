@@ -1,0 +1,127 @@
+@php($siguientes = $pedido->estado->siguientes())
+<x-layouts.panel :titulo="'Pedido #'.$pedido->numero">
+    <a href="{{ route('panel.pedidos.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+        <x-icono nombre="chevron-izquierda" clase="size-4" /> Pedidos
+    </a>
+    <x-encabezado-pagina class="mt-3" :titulo="'Pedido #'.$pedido->numero">
+        <x-slot:acciones>
+            <x-insignia :tono="$pedido->estado->tono()" class="text-sm">{{ $pedido->estado->etiqueta() }}</x-insignia>
+        </x-slot:acciones>
+    </x-encabezado-pagina>
+    <p class="mt-1 text-sm text-stone-500">Recibido el <x-fecha :valor="$pedido->created_at" formato="j \d\e F \d\e Y, H:i" /></p>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+        <div class="space-y-6">
+            <section class="tarjeta overflow-hidden">
+                <h2 class="border-b border-stone-100 px-6 py-4 text-base font-semibold text-stone-900">Productos</h2>
+                <table class="tabla">
+                    <thead class="bg-stone-50/80">
+                        <tr><th scope="col">Producto</th><th scope="col">SKU</th><th scope="col" class="text-right">Precio</th><th scope="col" class="text-right">Cant.</th><th scope="col" class="text-right">Subtotal</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100">
+                        @foreach ($pedido->items as $item)
+                            <tr>
+                                <td>
+                                    <p class="font-medium text-stone-900">{{ $item->nombre_producto }}</p>
+                                    @if ($item->descripcion_variante)<p class="text-xs text-stone-500">{{ $item->descripcion_variante }}</p>@endif
+                                </td>
+                                <td class="font-mono text-xs">{{ $item->sku }}</td>
+                                <td class="text-right"><x-dinero :monto="$item->precio_unitario" /></td>
+                                <td class="text-right tabular-nums">{{ $item->cantidad }}</td>
+                                <td class="text-right"><x-dinero :monto="$item->subtotal" class="font-medium text-stone-900" /></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                <dl class="space-y-2 border-t border-stone-100 bg-stone-50/60 px-6 py-4 text-sm">
+                    <div class="flex justify-between"><dt class="text-stone-600">Productos</dt><dd><x-dinero :monto="$pedido->subtotal" /></dd></div>
+                    @if (bccomp($pedido->descuento, '0', 2) === 1)
+                        <div class="flex justify-between text-marca-700"><dt>Descuento @if ($pedido->cupon)<span class="font-mono text-xs">({{ $pedido->cupon->codigo }})</span>@endif</dt><dd>-<x-dinero :monto="$pedido->descuento" /></dd></div>
+                    @endif
+                    <div class="flex justify-between"><dt class="text-stone-600">Envío</dt><dd><x-dinero :monto="$pedido->costo_envio" /></dd></div>
+                    <div class="flex justify-between border-t border-stone-200 pt-2 text-base"><dt class="font-semibold">Total</dt><dd><x-dinero :monto="$pedido->total" class="font-bold text-stone-900" /></dd></div>
+                    <div class="flex justify-between text-xs text-stone-500"><dt>Comisión de la plataforma (informativa)</dt><dd><x-dinero :monto="$pedido->comision_plataforma" /></dd></div>
+                </dl>
+            </section>
+
+            <section class="tarjeta p-6">
+                <h2 class="text-base font-semibold text-stone-900">Historial</h2>
+                <ol class="mt-5 space-y-4 border-l-2 border-stone-100 pl-5">
+                    @foreach ($pedido->estados->sortByDesc('id') as $fila)
+                        <li class="relative">
+                            <span class="absolute top-1.5 -left-[27px] size-3 rounded-full bg-white ring-2 {{ $loop->first ? 'ring-marca-600' : 'ring-stone-300' }}" aria-hidden="true"></span>
+                            <p class="text-sm font-semibold text-stone-900">
+                                @if ($fila->estado_anterior){{ $fila->estado_anterior->etiqueta() }} → @endif{{ $fila->estado_nuevo->etiqueta() }}
+                            </p>
+                            <p class="text-xs text-stone-500"><x-fecha :valor="$fila->created_at" formato="j M Y, H:i" /> · {{ $fila->usuario?->nombre ?? 'Sistema' }}</p>
+                            @if ($fila->nota)<p class="mt-1 text-sm text-stone-600">{{ $fila->nota }}</p>@endif
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+        </div>
+
+        <div class="space-y-6">
+            @can('update', $pedido)
+                @if ($siguientes !== [])
+                    <form method="POST" action="{{ route('panel.pedidos.estado', $pedido) }}" class="tarjeta p-6" data-envio-unico>
+                        @csrf
+                        @method('PATCH')
+                        <h2 class="text-base font-semibold text-stone-900">Cambiar estado</h2>
+                        <fieldset class="mt-4 space-y-2">
+                            <legend class="sr-only">Nuevo estado</legend>
+                            @foreach ($siguientes as $estado)
+                                <label class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm ring-1 ring-stone-200 has-checked:bg-marca-50 has-checked:ring-marca-600">
+                                    <input type="radio" name="estado" value="{{ $estado->value }}" class="accent-marca-700" required @checked($loop->first)>
+                                    <span class="{{ $estado === App\Enums\EstadoPedido::Cancelado ? 'text-red-700' : 'text-stone-800' }} font-medium">{{ $estado->accion() }}</span>
+                                </label>
+                            @endforeach
+                        </fieldset>
+                        @error('estado')<p class="error-campo">{{ $message }}</p>@enderror
+                        @if (in_array(App\Enums\EstadoPedido::EnRuta, $siguientes, true))
+                            <div class="mt-4 grid gap-3">
+                                <x-campo nombre="courier" etiqueta="Empresa de envío" :valor="$pedido->courier" maxlength="80" placeholder="Cargo Expreso" />
+                                <x-campo nombre="guia_envio" etiqueta="Número de guía" :valor="$pedido->guia_envio" maxlength="80" />
+                            </div>
+                        @endif
+                        <div class="mt-4">
+                            <label for="campo-nota" class="etiqueta">Nota <span class="font-normal text-stone-400">(la ve el comprador)</span></label>
+                            <textarea id="campo-nota" name="nota" rows="2" maxlength="500" class="entrada">{{ old('nota') }}</textarea>
+                        </div>
+                        <x-boton class="mt-4 w-full" data-texto-enviando="Guardando…">Guardar</x-boton>
+                        <p class="mt-2 text-xs text-stone-500">Cancelar devuelve las existencias al inventario.</p>
+                    </form>
+                @endif
+            @endcan
+
+            <section class="tarjeta p-6 text-sm">
+                <h2 class="text-base font-semibold text-stone-900">Cliente</h2>
+                <p class="mt-3 font-medium text-stone-900">{{ $pedido->cliente?->nombre }}</p>
+                <p class="text-stone-600"><a href="mailto:{{ $pedido->cliente?->email }}" class="hover:underline">{{ $pedido->cliente?->email }}</a></p>
+                @if ($pedido->cliente?->telefono)<p class="text-stone-600"><a href="tel:{{ $pedido->cliente->telefono }}" class="hover:underline">{{ $pedido->cliente->telefono }}</a></p>@endif
+            </section>
+
+            <section class="tarjeta p-6 text-sm">
+                <h2 class="text-base font-semibold text-stone-900">{{ $pedido->metodo_entrega->etiqueta() }}</h2>
+                <p class="mt-3 text-stone-600">
+                    @if ($pedido->puntoRetiro)
+                        <strong class="text-stone-900">{{ $pedido->puntoRetiro->nombre }}</strong><br>{{ $pedido->puntoRetiro->direccion }}
+                    @else
+                        {{ $pedido->direccion_entrega }}<br>{{ $pedido->municipio?->nombre }}, {{ $pedido->departamento?->nombre }}
+                        @if ($pedido->referencia_entrega)<br><span class="text-xs">Referencia: {{ $pedido->referencia_entrega }}</span>@endif
+                    @endif
+                </p>
+                @if ($pedido->guia_envio)<p class="mt-2 text-xs text-stone-500">{{ $pedido->courier }} · guía {{ $pedido->guia_envio }}</p>@endif
+            </section>
+
+            <section class="tarjeta p-6 text-sm">
+                <h2 class="text-base font-semibold text-stone-900">Factura</h2>
+                <p class="mt-3 text-stone-600">{{ $pedido->nombre_facturacion }}<br>NIT {{ $pedido->nit_facturacion }}</p>
+                @if ($pedido->notas)
+                    <h3 class="mt-4 text-xs font-semibold tracking-wide text-stone-500 uppercase">Notas del cliente</h3>
+                    <p class="mt-1 text-stone-700">{{ $pedido->notas }}</p>
+                @endif
+            </section>
+        </div>
+    </div>
+</x-layouts.panel>

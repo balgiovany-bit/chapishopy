@@ -8,6 +8,7 @@ use App\Enums\RolUsuario;
 use App\Models\MovimientoInventario;
 use App\Models\Pedido;
 use App\Models\RegistroAuditoria;
+use App\Models\TarifaEnvio;
 use App\Models\Tienda;
 use App\Models\User;
 use App\Models\Variante;
@@ -36,7 +37,9 @@ class PedidosPanelTest extends TestCase
     /** @return array{0: Pedido, 1: Variante} */
     private function pedidoEn(Tienda $tienda, int $cantidad = 2, int $stock = 10): array
     {
-        $this->crearTarifa($tienda, $this->guatemala, null, '35.00');
+        if ($this->enTienda($tienda, fn () => TarifaEnvio::doesntExist())) {
+            $this->crearTarifa($tienda, $this->guatemala, null, '35.00');
+        }
         $variante = $this->varianteDe($this->crearProductoSimple($tienda, 'Café de altura', '85.00', $stock));
         $this->pagar($tienda, $this->llenarCarrito($tienda, $variante, $cantidad), $this->datosCheckout())->assertRedirect();
         $this->flushSession();
