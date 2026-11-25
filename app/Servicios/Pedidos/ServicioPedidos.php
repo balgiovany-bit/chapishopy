@@ -64,9 +64,14 @@ class ServicioPedidos
      */
     public function crearDesdeCarrito(?string $token, array $datos): Pedido
     {
+        // La contraseña aleatoria del comprador nuevo se cifra con bcrypt (cientos de milisegundos):
+        // se calcula antes de tomar los bloqueos, para no alargar la cola del producto más vendido.
+        // La prueba de carga lo mostró. Si el cliente ya existe, no hace falta.
+        $hashInvitado = Cliente::where('email', mb_strtolower($datos['email']))->exists() ? null : Hash::make(Str::random(48));
+
         // Hasta tres intentos: si MySQL elige esta transacción como víctima de un interbloqueo,
         // se repite entera (todo lo que hace es idempotente por la llave y los bloqueos).
-        return DB::transaction(function () use ($token, $datos) {
+        return DB::transaction(function () use ($token, $datos, $hashInvitado) {
             $carrito = $this->carritoBloqueado($token);
             $llave = $datos['llave_idempotencia'];
 
@@ -86,7 +91,7 @@ class ServicioPedidos
 
             $renglones = $this->renglonesVendibles($carrito);
             $subtotal = Dinero::sumar(...$renglones->map(fn (array $renglon) => $renglon['subtotal'])->all());
-            $cliente = $this->cliente($datos);
+            $cliente = $this->cliente($datos, $hashInvitado);
 
             $aplicado = filled($datos['cupon'] ?? null) ? $this->cupones->aplicar($datos['cupon'], $subtotal, $cliente->id) : null;
             $descuento = $aplicado['descuento'] ?? '0.00';
@@ -245,7 +250,7 @@ class ServicioPedidos
      * cuando exista la cuenta del comprador. No se sobrescriben datos de un
      * cliente que ya existía.
      */
-    private function cliente(array $datos): Cliente
+    private function cliente(array $datos, ?string $hashInvitado): Cliente
     {
         $email = mb_strtolower($datos['email']);
 
@@ -260,7 +265,8 @@ class ServicioPedidos
                 'email' => $email,
                 'telefono' => $datos['telefono'] ?? null,
                 'nit' => $datos['nit'] === 'CF' ? null : $datos['nit'],
-                'password' => Hash::make(Str::random(48)),
+                // Solo si el cliente apareció entre la consulta previa y la transacción falta el hash.
+                'password' => $hashInvitado ?? Hash::make(Str::random(48)),
             ]));
         } catch (UniqueConstraintViolationException) {
             return Cliente::where('email', $email)->firstOrFail();
