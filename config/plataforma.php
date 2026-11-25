@@ -56,6 +56,11 @@ return [
     'dias_enlace_pedido' => (int) env('PLATAFORMA_DIAS_ENLACE_PEDIDO', 30),
 
     /*
+    | Horas sin actividad tras las que un carrito con productos recibe su único recordatorio.
+    */
+    'horas_carrito_abandonado' => (int) env('PLATAFORMA_HORAS_CARRITO_ABANDONADO', 24),
+
+    /*
     | Origen del CDN de imágenes que la CSP permite. Solo ese, no todos.
     */
     'origen_imagenes' => env('PLATAFORMA_ORIGEN_IMAGENES', 'https://res.cloudinary.com'),
