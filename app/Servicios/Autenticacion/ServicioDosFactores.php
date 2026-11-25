@@ -3,6 +3,10 @@
 namespace App\Servicios\Autenticacion;
 
 use App\Models\Concerns\TieneDosFactores;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
@@ -42,6 +46,24 @@ class ServicioDosFactores
             'digits' => self::DIGITOS,
             'period' => self::PERIODO,
         ], '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /**
+     * El enlace de aprovisionamiento como código QR, listo para un <img>.
+     *
+     * Se genera aquí, en el servidor: el QR contiene la clave secreta, así que
+     * nunca se pide a un servicio externo ni se arma en el navegador. Va como
+     * imagen data: (no SVG en línea) para que el marcado no se imprima sin
+     * escapar; la CSP ya permite data: en img-src.
+     */
+    public function codigoQr(string $uri): string
+    {
+        $svg = (new Writer(new ImageRenderer(new RendererStyle(240, 1), new SvgImageBackEnd)))->writeString($uri);
+
+        // Sin la declaración XML: solo el elemento <svg>.
+        $svg = substr($svg, (int) strpos($svg, '<svg'));
+
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
     /** El secreto agrupado de cuatro en cuatro, para escribirlo a mano. */

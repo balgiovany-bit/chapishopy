@@ -62,14 +62,25 @@
                     <li class="flex gap-4">
                         <span class="grid size-7 shrink-0 place-items-center rounded-full bg-marca-700 text-xs font-bold text-white">2</span>
                         <div class="min-w-0 flex-1">
-                            <p class="font-semibold text-stone-900">Agregue su cuenta con esta clave</p>
-                            <p class="mt-1 text-sm text-stone-600">En la aplicación elija “Ingresar clave de configuración” y escriba:</p>
-                            <div class="mt-3 flex flex-wrap items-center gap-2">
-                                <code class="rounded-lg bg-stone-900 px-4 py-2.5 font-mono text-sm font-semibold tracking-wider break-all text-acento-200">{{ $secretoLegible }}</code>
-                                <button type="button" class="boton boton-secundario boton-chico" data-copiar="{{ $secreto }}">Copiar</button>
+                            <p class="font-semibold text-stone-900">Escanee el código con la aplicación</p>
+                            <p class="mt-1 text-sm text-stone-600">En la aplicación toque “Agregar cuenta” o el signo <span class="font-semibold">+</span> y elija “Escanear código QR”.</p>
+                            <div class="mt-4 inline-block rounded-2xl bg-white p-3 ring-1 ring-stone-200 shadow-suave">
+                                {{-- Generado en el servidor: contiene la clave secreta y no sale de la aplicación. --}}
+                                <img src="{{ $qr }}" alt="Código QR para agregar {{ $usuario->email }} a su aplicación autenticadora"
+                                    width="200" height="200" class="size-48 sm:size-52" data-qr-dos-factores>
                             </div>
-                            <p class="mt-3 text-sm text-stone-600">¿Está en su teléfono? <a href="{{ $uri }}" class="font-semibold text-marca-700 underline decoration-marca-300 underline-offset-2 hover:text-marca-800">Abrir en la aplicación</a></p>
-                            <p class="mt-1 text-xs text-stone-500">Tipo: basada en tiempo · Cuenta: {{ $usuario->email }}</p>
+                            <p class="mt-2 text-xs text-stone-500">No comparta ni fotografíe este código: quien lo tenga puede generar sus códigos.</p>
+
+                            <details class="mt-4 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+                                <summary class="cursor-pointer text-sm font-semibold text-stone-800">¿No puede escanear? Escriba la clave</summary>
+                                <p class="mt-3 text-sm text-stone-600">En la aplicación elija “Ingresar clave de configuración” y escriba:</p>
+                                <div class="mt-3 flex flex-wrap items-center gap-2">
+                                    <code class="rounded-lg bg-stone-900 px-4 py-2.5 font-mono text-sm font-semibold tracking-wider break-all text-acento-200">{{ $secretoLegible }}</code>
+                                    <button type="button" class="boton boton-secundario boton-chico" data-copiar="{{ $secreto }}">Copiar</button>
+                                </div>
+                                <p class="mt-3 text-sm text-stone-600">¿Está en su teléfono? <a href="{{ $uri }}" class="font-semibold text-marca-700 underline decoration-marca-300 underline-offset-2 hover:text-marca-800">Abrir en la aplicación</a></p>
+                                <p class="mt-1 text-xs text-stone-500">Tipo: basada en tiempo · Cuenta: {{ $usuario->email }}</p>
+                            </details>
                         </div>
                     </li>
                     <li class="flex gap-4">

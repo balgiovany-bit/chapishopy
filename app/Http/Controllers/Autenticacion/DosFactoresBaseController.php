@@ -8,7 +8,7 @@ use App\Servicios\Autenticacion\ServicioDosFactores;
 use App\Servicios\Autenticacion\ServicioSeguridadCuenta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Http\Response;
 
 /** Configuración del doble factor de la propia cuenta. */
 abstract class DosFactoresBaseController extends Controller
@@ -20,7 +20,7 @@ abstract class DosFactoresBaseController extends Controller
         protected readonly ServicioDosFactores $dosFactores,
     ) {}
 
-    public function edit(Request $request): View
+    public function edit(Request $request): Response
     {
         $usuario = $request->user($this->guard());
         $datos = $this->datosArea() + ['usuario' => $usuario];
@@ -30,9 +30,11 @@ abstract class DosFactoresBaseController extends Controller
             $datos['secretoLegible'] = $this->dosFactores->secretoLegible($secreto);
             $datos['secreto'] = $secreto;
             $datos['uri'] = $this->dosFactores->uriAprovisionamiento($secreto, $usuario->email);
+            $datos['qr'] = $this->dosFactores->codigoQr($datos['uri']);
         }
 
-        return view('seguridad.dos-factores', $datos);
+        // La página puede mostrar la clave secreta: ni el navegador ni un proxy la guardan.
+        return response()->view('seguridad.dos-factores', $datos)->header('Cache-Control', 'no-store, private');
     }
 
     public function store(ActivarDosFactoresRequest $request): RedirectResponse
