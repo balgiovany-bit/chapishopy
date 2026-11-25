@@ -8,6 +8,7 @@ use App\Http\Requests\Panel\CambiarEstadoPedidoRequest;
 use App\Http\Requests\Panel\FiltrarPedidosRequest;
 use App\Models\Pedido;
 use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Pagos\ServicioPagos;
 use App\Servicios\Pedidos\ServicioEstadosPedido;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -15,7 +16,10 @@ use Illuminate\View\View;
 /** Pedidos de la tienda activa: listado, detalle y cambio de estado validado. */
 class PedidoController extends Controller
 {
-    public function __construct(private readonly ServicioEstadosPedido $estados) {}
+    public function __construct(
+        private readonly ServicioEstadosPedido $estados,
+        private readonly ServicioPagos $pagos,
+    ) {}
 
     public function index(FiltrarPedidosRequest $request): View
     {
@@ -50,6 +54,7 @@ class PedidoController extends Controller
             'puntoRetiro',
             'departamento:id,nombre',
             'municipio:id,nombre',
+            'pagos.comprobantes.validador:id,name',
         ]);
 
         return view('panel.pedidos.show', ['pedido' => $pedido]);
@@ -57,15 +62,22 @@ class PedidoController extends Controller
 
     public function cambiarEstado(CambiarEstadoPedidoRequest $request, Pedido $pedido): RedirectResponse
     {
+        $nuevo = EstadoPedido::from($request->validated('estado'));
+
         try {
-            $this->estados->cambiar(
-                $pedido,
-                EstadoPedido::from($request->validated('estado')),
-                $request->user(),
-                $request->validated('nota'),
-                $request->validated('courier'),
-                $request->validated('guia_envio'),
-            );
+            if ($nuevo === EstadoPedido::Pagado) {
+                // El pago pendiente (contra entrega, transferencia) se aprueba junto con el pedido.
+                $this->pagos->marcarPagadoPorComercio($pedido, $request->user(), $request->validated('nota'));
+            } else {
+                $this->estados->cambiar(
+                    $pedido,
+                    $nuevo,
+                    $request->user(),
+                    $request->validated('nota'),
+                    $request->validated('courier'),
+                    $request->validated('guia_envio'),
+                );
+            }
         } catch (ReglaCheckout $e) {
             return back()->withErrors([$e->campo => $e->getMessage()]);
         }

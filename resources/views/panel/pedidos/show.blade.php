@@ -94,6 +94,47 @@
                 @endif
             @endcan
 
+            @foreach ($pedido->pagos as $pago)
+                <section class="tarjeta p-6 text-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-base font-semibold text-stone-900">Pago</h2>
+                        <x-insignia :tono="$pago->estado->tono()">{{ $pago->estado->etiqueta() }}</x-insignia>
+                    </div>
+                    <p class="mt-3 text-stone-700">{{ $pago->metodo->etiqueta() }} · <x-dinero :monto="$pago->monto" /></p>
+                    @if ($pago->referencia_externa)<p class="mt-1 font-mono text-xs break-all text-stone-500">{{ $pago->referencia_externa }}</p>@endif
+                    @if ($pago->confirmado_at)<p class="mt-1 text-xs text-stone-500">Confirmado <x-fecha :valor="$pago->confirmado_at" formato="j M Y, H:i" /></p>@endif
+
+                    @foreach ($pago->comprobantes->sortByDesc('id') as $comprobante)
+                        <div class="mt-4 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+                            <a href="{{ app(App\Servicios\Catalogo\Imagenes\AlmacenImagenes::class)->url($comprobante->public_id, 1400) }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg bg-white ring-1 ring-stone-200">
+                                <x-imagen :public-id="$comprobante->public_id" :ancho="500" alt="Comprobante de transferencia" class="max-h-64 w-full object-contain" />
+                            </a>
+                            <p class="mt-2 text-xs text-stone-500">Subido <x-fecha :valor="$comprobante->created_at" relativa /></p>
+                            @if ($comprobante->validado_at)
+                                <p class="mt-1 text-xs font-medium text-marca-700">Validado por {{ $comprobante->validador?->nombre }}</p>
+                            @elseif ($comprobante->rechazado_motivo)
+                                <p class="mt-1 text-xs font-medium text-red-700">Rechazado: {{ $comprobante->rechazado_motivo }}</p>
+                            @else
+                                @can('update', $pedido)
+                                    <form method="POST" action="{{ route('panel.comprobantes.validar', [$pedido, $comprobante]) }}" class="mt-3" data-confirmar="¿Verificó en su banco que el dinero llegó? El pedido quedará pagado.">
+                                        @csrf
+                                        <x-boton chico class="w-full" icono="check">Validar comprobante</x-boton>
+                                    </form>
+                                    <form method="POST" action="{{ route('panel.comprobantes.rechazar', [$pedido, $comprobante]) }}" class="mt-2 flex gap-2">
+                                        @csrf
+                                        <label for="motivo-{{ $comprobante->id }}" class="sr-only">Motivo del rechazo</label>
+                                        <input id="motivo-{{ $comprobante->id }}" name="motivo" required minlength="3" maxlength="255" placeholder="Motivo del rechazo" class="entrada mt-0 py-1.5 text-xs">
+                                        <x-boton variante="secundario" chico>Rechazar</x-boton>
+                                    </form>
+                                    @error('motivo')<p class="error-campo">{{ $message }}</p>@enderror
+                                @endcan
+                            @endif
+                        </div>
+                    @endforeach
+                    @error('comprobante')<p class="error-campo">{{ $message }}</p>@enderror
+                </section>
+            @endforeach
+
             <section class="tarjeta p-6 text-sm">
                 <h2 class="text-base font-semibold text-stone-900">Cliente</h2>
                 <p class="mt-3 font-medium text-stone-900">{{ $pedido->cliente?->nombre }}</p>

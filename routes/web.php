@@ -142,6 +142,16 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::get('{pedido}', 'show')->middleware('can:view,pedido')->name('show');
                 Route::patch('{pedido}/estado', 'cambiarEstado')->middleware('can:update,pedido')->name('estado');
             });
+            Route::prefix('pedidos/{pedido}/comprobantes/{comprobante}')->name('comprobantes.')->middleware('can:update,pedido')
+                ->controller(Panel\ComprobanteController::class)->group(function () {
+                    Route::post('validar', 'validar')->name('validar');
+                    Route::post('rechazar', 'rechazar')->name('rechazar');
+                });
+
+            // Cobros: solo el dueño (lo decide TiendaPolicy). Las credenciales, además, fuera de una sesión de soporte.
+            Route::get('pagos', [Panel\PagoController::class, 'edit'])->name('pagos.edit');
+            Route::put('pagos/metodos', [Panel\PagoController::class, 'guardarMetodos'])->name('pagos.metodos');
+            Route::put('pagos/credenciales', [Panel\PagoController::class, 'guardarCredenciales'])->middleware('sin.impersonacion')->name('pagos.credenciales');
 
             Route::prefix('envios')->controller(Panel\EnvioController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.TarifaEnvio::class)->name('envios.index');

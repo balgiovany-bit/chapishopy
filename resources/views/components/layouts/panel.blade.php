@@ -68,7 +68,12 @@
                         <x-enlace-nav :href="route('panel.categorias.index')" icono="etiqueta" :activo="request()->routeIs('panel.categorias.*')">Categorías</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.pedidos.index')" icono="bolsa" :activo="request()->routeIs('panel.pedidos.*')">Pedidos</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.envios.index')" icono="camion" :activo="request()->routeIs('panel.envios.*', 'panel.tarifas.*', 'panel.puntos-retiro.*')">Envíos</x-enlace-nav>
-                        <x-enlace-nav :href="route('panel.cupones.index')" icono="tarjeta" :activo="request()->routeIs('panel.cupones.*')">Cupones</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.cupones.index')" icono="etiqueta" :activo="request()->routeIs('panel.cupones.*')">Cupones</x-enlace-nav>
+                        @if ($tienda)
+                            @can('update', $tienda)
+                                <x-enlace-nav :href="route('panel.pagos.edit')" icono="tarjeta" :activo="request()->routeIs('panel.pagos.*')">Cobros</x-enlace-nav>
+                            @endcan
+                        @endif
                         <x-enlace-nav href="#" icono="usuario" proximamente>Clientes</x-enlace-nav>
                     </div>
                 </div>
