@@ -9,6 +9,7 @@ use App\Http\Controllers\RegistroTiendaController;
 use App\Http\Controllers\Vitrina;
 use App\Models\Categoria;
 use App\Models\Cupon;
+use App\Models\DocumentoFiscal;
 use App\Models\Pagina;
 use App\Models\Pedido;
 use App\Models\Producto;
@@ -68,6 +69,7 @@ $rutasVitrina = function () {
             Route::get('/', 'show')->name('pedido.show');
             Route::post('comprobante', 'subirComprobante')->middleware('throttle:imagenes-vitrina')->name('pedido.comprobante');
             Route::get('pagar', 'pagarConTarjeta')->middleware('throttle:checkout')->name('pedido.pagar');
+            Route::get('factura', 'factura')->middleware('throttle:checkout')->name('pedido.factura');
         });
     });
 };
@@ -147,6 +149,14 @@ Route::prefix('panel')->name('panel.')->group(function () {
                     Route::post('validar', 'validar')->name('validar');
                     Route::post('rechazar', 'rechazar')->name('rechazar');
                 });
+
+            // Facturación: todo el equipo consulta y descarga; dueño y administrador reintentan.
+            Route::prefix('documentos')->name('documentos.')->controller(Panel\DocumentoFiscalController::class)->group(function () {
+                Route::get('/', 'index')->middleware('can:viewAny,'.DocumentoFiscal::class)->name('index');
+                Route::get('{documento}/pdf', 'pdf')->middleware('can:view,documento')->name('pdf');
+                Route::get('{documento}/xml', 'xml')->middleware('can:view,documento')->name('xml');
+                Route::post('{documento}/reintentar', 'reintentar')->middleware('can:update,documento')->name('reintentar');
+            });
 
             // Cobros: solo el dueño (lo decide TiendaPolicy). Las credenciales, además, fuera de una sesión de soporte.
             Route::get('pagos', [Panel\PagoController::class, 'edit'])->name('pagos.edit');

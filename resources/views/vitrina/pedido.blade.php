@@ -133,7 +133,13 @@
             <div class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
                 <h2 class="text-base font-semibold text-stone-900">Factura</h2>
                 <p class="mt-3 text-sm text-stone-600">{{ $pedido->nombre_facturacion }}<br>NIT: {{ $pedido->nit_facturacion }}</p>
-                <p class="mt-2 text-xs text-stone-500">La factura electrónica se emite cuando se confirma el pago.</p>
+                @if ($urlFactura)
+                    <a href="{{ $urlFactura }}" class="boton boton-tienda mt-4"><x-icono nombre="documento" clase="size-4.5" /> Descargar factura</a>
+                @elseif ($pedido->estado->fuePagado())
+                    <p class="mt-2 text-xs text-stone-500">Su factura electrónica se está emitiendo. Vuelva a esta página en unos minutos para descargarla.</p>
+                @else
+                    <p class="mt-2 text-xs text-stone-500">La factura electrónica se emite cuando se confirma el pago.</p>
+                @endif
             </div>
         </section>
 

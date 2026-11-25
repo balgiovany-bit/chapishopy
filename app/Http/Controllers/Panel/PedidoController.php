@@ -55,6 +55,7 @@ class PedidoController extends Controller
             'departamento:id,nombre',
             'municipio:id,nombre',
             'pagos.comprobantes.validador:id,name',
+            'documentoFiscal',
         ]);
 
         return view('panel.pedidos.show', ['pedido' => $pedido]);

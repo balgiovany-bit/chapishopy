@@ -142,6 +142,40 @@
                 </section>
             @endforeach
 
+            @if ($documento = $pedido->documentoFiscal)
+                <section class="tarjeta p-6 text-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-base font-semibold text-stone-900">Factura</h2>
+                        <x-insignia :tono="$documento->estado->tono()">{{ $documento->estado->etiqueta() }}</x-insignia>
+                    </div>
+                    <p class="mt-3 text-stone-700">{{ $documento->tipo_dte->etiqueta() }} · <x-dinero :monto="$documento->total" /></p>
+                    @if ($documento->certificado())
+                        <p class="mt-1 text-stone-600">Serie {{ $documento->serieSat() }} · número {{ $documento->numeroSat() }}</p>
+                        <p class="mt-1 font-mono text-xs break-all text-stone-500">{{ $documento->uuid_autorizacion }}</p>
+                        <div class="mt-4 flex gap-2">
+                            <x-boton :href="route('panel.documentos.pdf', $documento)" chico icono="documento">PDF</x-boton>
+                            <x-boton :href="route('panel.documentos.xml', $documento)" variante="secundario" chico>XML</x-boton>
+                        </div>
+                    @elseif ($documento->estado === App\Enums\EstadoDocumentoFiscal::Error)
+                        <p class="mt-2 text-red-700">{{ $documento->error }}</p>
+                        <p class="mt-1 text-xs text-stone-500">{{ $documento->intentos }} {{ $documento->intentos === 1 ? 'intento' : 'intentos' }}</p>
+                        @can('update', $documento)
+                            <form method="POST" action="{{ route('panel.documentos.reintentar', $documento) }}" class="mt-3">
+                                @csrf
+                                <x-boton chico class="w-full" icono="reanudar">Reintentar emisión</x-boton>
+                            </form>
+                        @endcan
+                    @else
+                        <p class="mt-2 text-xs text-stone-500">La emisión está en proceso.</p>
+                    @endif
+                </section>
+            @elseif ($pedido->estado->fuePagado())
+                <section class="tarjeta p-6 text-sm">
+                    <h2 class="text-base font-semibold text-stone-900">Factura</h2>
+                    <p class="mt-2 text-xs text-stone-500">La emisión está en cola.</p>
+                </section>
+            @endif
+
             <section class="tarjeta p-6 text-sm">
                 <h2 class="text-base font-semibold text-stone-900">Cliente</h2>
                 <p class="mt-3 font-medium text-stone-900">{{ $pedido->cliente?->nombre }}</p>

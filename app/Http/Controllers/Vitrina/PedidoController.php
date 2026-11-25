@@ -7,10 +7,12 @@ use App\Http\Controllers\Vitrina\Concerns\EnlacePedido;
 use App\Http\Requests\Vitrina\SubirComprobanteRequest;
 use App\Models\Pedido;
 use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Fiscal\RenderizadorFactura;
 use App\Servicios\Pagos\ServicioMetodosPago;
 use App\Servicios\Pagos\ServicioPagos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
@@ -25,11 +27,12 @@ class PedidoController extends Controller
     public function __construct(
         private readonly ServicioPagos $pagos,
         private readonly ServicioMetodosPago $metodos,
+        private readonly RenderizadorFactura $facturas,
     ) {}
 
     public function show(int $numero): View
     {
-        $pedido = $this->pedido($numero)->load(['items', 'estados', 'puntoRetiro', 'municipio:id,nombre', 'departamento:id,nombre', 'pagos.comprobantes']);
+        $pedido = $this->pedido($numero)->load(['items', 'estados', 'puntoRetiro', 'municipio:id,nombre', 'departamento:id,nombre', 'pagos.comprobantes', 'documentoFiscal:id,tienda_id,pedido_id,principal,tipo_dte,estado']);
 
         return view('vitrina.pedido', [
             'pedido' => $pedido,
@@ -37,6 +40,21 @@ class PedidoController extends Controller
             'instrucciones' => $this->metodos->instruccionesTransferencia(),
             'urlComprobante' => $this->enlacePedido($pedido, 'vitrina.pedido.comprobante'),
             'urlPagar' => $this->enlacePedido($pedido, 'vitrina.pedido.pagar'),
+            'urlFactura' => $pedido->documentoFiscal?->certificado() ? $this->enlacePedido($pedido, 'vitrina.pedido.factura') : null,
+        ]);
+    }
+
+    /** El PDF de la factura, solo cuando el documento ya está certificado. */
+    public function factura(int $numero): Response
+    {
+        $documento = $this->pedido($numero)->documentoFiscal;
+
+        abort_unless($documento?->certificado(), 404);
+
+        return response($this->facturas->pdf($documento), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$this->facturas->nombreArchivo($documento).'"',
+            'Cache-Control' => 'no-store, private',
         ]);
     }
 
