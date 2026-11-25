@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\TipoCupon;
+use App\Models\CredencialPasarela;
 use App\Models\Cupon;
 use App\Models\Departamento;
 use App\Models\Municipio;
@@ -10,9 +11,12 @@ use App\Models\PuntoRetiro;
 use App\Models\TarifaEnvio;
 use App\Models\Tienda;
 use App\Multitienda\ContextoTienda;
+use App\Servicios\Pagos\ServicioCredencialesPasarela;
+use App\Servicios\Pagos\ServicioMetodosPago;
 use App\Servicios\Pedidos\ServicioCupones;
 use App\Servicios\Pedidos\ServicioEnvios;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -39,7 +43,7 @@ class VentasSeeder extends Seeder
 
         $contexto = app(ContextoTienda::class);
 
-        Tienda::with('municipio')->orderBy('id')->get()->each(function (Tienda $tienda) use ($contexto) {
+        Tienda::with(['municipio', 'dueno'])->orderBy('id')->get()->each(function (Tienda $tienda) use ($contexto) {
             $contexto->ejecutarEn($tienda, function () use ($tienda) {
                 $envios = app(ServicioEnvios::class);
 
@@ -76,6 +80,15 @@ class VentasSeeder extends Seeder
                         'horario' => 'Lunes a sábado de 9:00 a 18:00',
                         'activo' => true,
                     ]);
+                }
+
+                // Cobros: transferencia, contra entrega y el simulador de pasarela para pagar con tarjeta.
+                $metodos = app(ServicioMetodosPago::class);
+                if (blank($metodos->instruccionesTransferencia())) {
+                    $metodos->guardar("Banco Industrial, cuenta monetaria 000-123456-7\nA nombre de {$tienda->nombre}", true);
+                }
+                if (config('pasarela.simulador') && filled(config('pasarela.llave_cifrado')) && CredencialPasarela::doesntExist()) {
+                    app(ServicioCredencialesPasarela::class)->guardar('simulador', 'pk_sim_'.Str::random(16), 'sk_sim_'.Str::random(32), $tienda->dueno);
                 }
 
                 $cupones = app(ServicioCupones::class);
