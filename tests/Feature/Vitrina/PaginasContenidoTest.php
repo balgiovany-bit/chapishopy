@@ -14,9 +14,9 @@ use Tests\Concerns\CreaEscenarios;
 use Tests\TestCase;
 
 /**
- * Páginas de contenido: el HTML se sanea con lista blanca al guardar (es la
- * única salida sin escapar de la vitrina), el slug es único por tienda con
- * borrado lógico y el acceso cruzado recibe 403 en el panel.
+ * Páginas de contenido: se escriben en Markdown y se renderizan con el HTML
+ * de entrada escapado (es la única salida sin escapar de la vitrina), el slug
+ * es único por tienda con borrado lógico y el acceso cruzado recibe 403.
  */
 class PaginasContenidoTest extends TestCase
 {
@@ -27,7 +27,7 @@ class PaginasContenidoTest extends TestCase
         $this->actingAs($this->duenoDe($tienda))
             ->post(route('panel.paginas.store'), $datos + [
                 'titulo' => 'Quiénes somos',
-                'contenido' => '<p>Somos una familia cafetalera.</p>',
+                'contenido' => 'Somos una familia **cafetalera**.',
                 'publicada' => '1',
             ])
             ->assertSessionHasNoErrors();
@@ -38,38 +38,82 @@ class PaginasContenidoTest extends TestCase
         return $this->enTienda($tienda, fn () => Pagina::latest('id')->firstOrFail());
     }
 
-    public function test_el_contenido_se_sanea_al_guardar(): void
+    public function test_el_contenido_se_guarda_en_markdown_y_el_html_escrito_se_muestra_como_texto(): void
     {
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
         $this->crearTiendaPublica(['slug' => 'otra']);
+        $escrito = "## Historia\n\nDesde **1950**. <script>alert(1)</script> <img src=x onerror=alert(1)>\n\n"
+            .'[truco](javascript:alert(1)) y [nuestra finca](https://cafe.example/finca)';
 
-        $pagina = $this->crearPagina($tienda, [
-            'contenido' => '<h2 onclick="robar()">Historia</h2><script>alert(1)</script>'
-                .'<p style="background:url(x)">Desde <strong>1950</strong> <img src=x onerror=alert(1)></p>'
-                .'<a href="javascript:alert(1)">truco</a> <a href="https://cafe.example/finca">finca</a>'
-                .'<iframe src="https://malo.example"></iframe>',
-        ]);
+        $pagina = $this->crearPagina($tienda, ['contenido' => $escrito]);
 
-        $this->assertSame(
-            '<h2>Historia</h2><p>Desde <strong>1950</strong> </p>truco <a href="https://cafe.example/finca" rel="nofollow noopener noreferrer">finca</a>',
-            $pagina->contenido,
-        );
+        // Se guarda tal como lo escribió el comercio: no hay nada que sanear al guardar.
+        $this->assertSame($escrito, $pagina->contenido);
 
         $this->get(route('vitrina.pagina', ['tienda' => 'cafe-antigua', 'pagina' => $pagina->slug]))
             ->assertOk()
+            ->assertSee('<h2>Historia</h2>', false)
             ->assertSee('<strong>1950</strong>', false)
-            ->assertDontSee('<script', false)
-            ->assertDontSee('onerror', false);
+            ->assertSee('&lt;script&gt;', false)
+            ->assertSee('href="https://cafe.example/finca"', false)
+            ->assertDontSee('<script>alert', false)
+            ->assertDontSee('<img src=x', false)
+            ->assertDontSee('href="javascript:', false);
     }
 
-    public function test_el_texto_sin_etiquetas_se_convierte_en_parrafos(): void
+    public function test_los_parrafos_y_saltos_de_linea_se_respetan(): void
     {
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
         $this->crearTiendaPublica(['slug' => 'otra']);
 
-        $pagina = $this->crearPagina($tienda, ['contenido' => "Enviamos a toda Guatemala.\nDe lunes a viernes.\n\nPolítica de cambios: 8 días & < 3 usos"]);
+        $pagina = $this->crearPagina($tienda, ['contenido' => "Enviamos a toda Guatemala.\n\nPolítica de cambios: 8 días & < 3 usos"]);
 
-        $this->assertSame('<p>Enviamos a toda Guatemala.<br>De lunes a viernes.</p><p>Política de cambios: 8 días &amp; &lt; 3 usos</p>', $pagina->contenido);
+        $this->get(route('vitrina.pagina', ['tienda' => 'cafe-antigua', 'pagina' => $pagina->slug]))
+            ->assertSee('<p>Enviamos a toda Guatemala.</p>', false)
+            ->assertSee('<p>Política de cambios: 8 días &amp; &lt; 3 usos</p>', false);
+    }
+
+    public function test_la_vista_previa_renderiza_sin_guardar_y_solo_para_quien_edita(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+
+        $this->actingAs($this->duenoDe($tienda))
+            ->post(route('panel.paginas.vista-previa'), ['titulo' => 'Envíos', 'contenido' => '**Rápido** <script>x</script>'])
+            ->assertOk()
+            ->assertSee('<strong>Rápido</strong>', false)
+            ->assertSee('&lt;script&gt;', false)
+            ->assertDontSee('<script>x', false);
+
+        $this->enTienda($tienda, fn () => $this->assertSame(0, Pagina::count()));
+
+        $this->actingAs($this->crearEmpleado($tienda))
+            ->post(route('panel.paginas.vista-previa'), ['titulo' => 'x', 'contenido' => 'x'])
+            ->assertForbidden();
+    }
+
+    public function test_la_migracion_convierte_a_markdown_las_paginas_guardadas_en_html(): void
+    {
+        $cafe = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $textiles = $this->crearTiendaPublica(['slug' => 'textiles-xela']);
+        $antiguas = collect([$cafe, $textiles])->map(fn (Tienda $tienda) => $this->enTienda($tienda, function () {
+            $pagina = new Pagina(['titulo' => 'Envíos', 'contenido' => 'x', 'publicada' => true]);
+            $pagina->slug = 'envios';
+            $pagina->contenido = '<h2>Envíos</h2><p>A <strong>toda</strong> Guatemala.</p><ul><li>Capital</li></ul>';
+            $pagina->save();
+
+            return $pagina;
+        }));
+        $this->enTienda($cafe, fn () => $antiguas[0]->delete());
+
+        (require database_path('migrations/2026_11_28_000001_convertir_paginas_a_markdown.php'))->up();
+
+        foreach ([[$cafe, $antiguas[0]], [$textiles, $antiguas[1]]] as [$tienda, $pagina]) {
+            $this->enTienda($tienda, fn () => $this->assertSame(
+                "## Envíos\n\nA **toda** Guatemala.\n\n- Capital",
+                Pagina::withTrashed()->find($pagina->id)->contenido,
+            ));
+        }
     }
 
     public function test_solo_las_paginas_publicadas_se_ven_en_la_vitrina(): void
@@ -137,9 +181,9 @@ class PaginasContenidoTest extends TestCase
         $empleado = $this->crearEmpleado($tienda);
 
         $this->actingAs($administrador)->put(route('panel.paginas.update', $pagina->id), [
-            'titulo' => 'Quiénes somos', 'contenido' => '<p>Actualizado</p>', 'publicada' => '1',
+            'titulo' => 'Quiénes somos', 'contenido' => 'Contenido *actualizado*', 'publicada' => '1',
         ])->assertRedirect();
-        $this->enTienda($tienda, fn () => $this->assertSame('<p>Actualizado</p>', Pagina::find($pagina->id)->contenido));
+        $this->enTienda($tienda, fn () => $this->assertSame('Contenido *actualizado*', Pagina::find($pagina->id)->contenido));
 
         $this->actingAs($empleado)->get(route('panel.paginas.index'))->assertOk();
         $this->actingAs($empleado)->get(route('panel.paginas.create'))->assertForbidden();
