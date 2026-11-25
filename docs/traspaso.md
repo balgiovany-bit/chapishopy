@@ -1,12 +1,12 @@
 # Tienda Universal — Traspaso de contexto
 
 Documento para retomar el trabajo en otra conversación sin perder el rumbo.
-Estado al **25/11/2026**, rama `main` sincronizada con `origin/main`, fase 4 cerrada.
+Estado al **25/11/2026**, rama `main` con commits locales de la fase 5 aún sin subir (push pendiente de autorización), fase 5 cerrada.
 
 **Antes de escribir código, lea en este orden:**
 
 1. `CLAUDE.md` (raíz): las once reglas inviolables, las capas, los filtros de seguridad y el plan de fases. Manda sobre todo lo demás.
-2. `docs/diseno-logico-v2.md`: el diseño completo (34 tablas, flujos, decisiones). **Lea sus tres anexos al final**: registran dónde el código difiere del texto y las decisiones ya tomadas.
+2. `docs/diseno-logico-v2.md`: el diseño completo (34 tablas, flujos, decisiones). **Lea sus anexos al final** (fases 1 a 5): registran dónde el código difiere del texto y las decisiones ya tomadas.
 3. Este documento: lo hecho, lo aprendido y lo que sigue.
 
 ---
@@ -66,8 +66,9 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 | 2 | Catálogo con variantes | ✅ Cerrada | `CierreFaseDosTest`, `AccesoCruzadoCatalogoTest` |
 | 3 | Vitrina pública | ✅ Cerrada | `CierreFaseTresTest` (dos tiendas con catálogo y apariencia distintos; el carrito sobrevive a cerrar el navegador), `AccesoCruzadoCarritoTest` |
 | 4 | Checkout y logística | ✅ Cerrada | `ConcurrenciaUltimaUnidadTest` (dos procesos compran la última unidad: uno pasa, otro se rechaza; el doble clic crea un pedido), `CheckoutTest`, `PedidosPanelTest` |
-| 5 | Pagos | ⏳ **Siguiente** | — |
-| 6–10 | FEL, devoluciones, correos, carga, despliegue | Pendientes | — |
+| 5 | Pagos | ✅ Cerrada (con simulador; pasarela real pendiente) | `CierreFaseCincoTest` (tarjeta en el simulador → `PAGADO` sin intervención), `WebhookPasarelaTest` (firma inválida, de otra tienda, fuera de ventana, duplicado, monto alterado), `PagoTardioTest` |
+| 6 | Facturación FEL | ⏳ **Siguiente** | — |
+| 7–10 | Devoluciones, correos, carga, despliegue | Pendientes | — |
 
 ## 4. Lo que ya existe
 
@@ -134,7 +135,10 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 13. **Servicios sin estado de tienda.** Ningún servicio se registra como singleton ni guarda una `Tienda` como propiedad (`ServiciosSinEstadoDeTiendaTest` lo vigila). La tienda se recibe como parámetro o se lee del contexto vigente.
 14. **Jobs de cola (regla para la fase 6 en adelante).** Un job recibe `int $tiendaId` y los ids que necesite, nunca modelos con ámbito (al deserializarlos se consultarían sin tienda). En `handle()` carga la tienda y ejecuta todo dentro de `ContextoTienda::ejecutarEn($tienda, ...)`; no depende del contexto de la petición que lo despachó. El worker reinicia las instancias *scoped* antes de cada trabajo. Cada job se prueba con dos trabajos de tiendas distintas procesados en secuencia.
 15. **Contador propio** en la tabla `contadores` (autorizada): número de pedido hoy; series de factura y notas de crédito en las fases 6 y 7, con otra clave.
-16. **Estados de pedido:** dueño y administrador los cambian; el empleado consulta. Hasta la fase 5, el comercio marca `PAGADO` a mano.
+16. **Estados de pedido:** dueño y administrador los cambian; el empleado consulta. Marcar `PAGADO` a mano aprueba el pago pendiente (contra entrega, transferencia sin comprobante).
+17. **Pasarela:** solo existe el simulador (`proveedor = simulador`). La pasarela real entra como otra implementación de `PasarelaPagos`, sin tocar el webhook. `token_webhook = {tienda_id}.{aleatorio}`; la llave única de `webhook_eventos` es `(tienda_id, proveedor, evento_externo_id)` y el id se fija solo tras procesar (anexo de la fase 5).
+18. **Pago tardío:** pedido `CANCELADO` que recibe su pago → `REVISION` (solo el sistema). Desde ahí, `PAGADO` vuelve a apartar el stock o falla; `CANCELADO` no lo libera dos veces.
+19. **NIT y teléfono** se validan con algoritmo propio (no hay API pública y gratuita de SAT ni RENAP): NIT módulo 11, CUI con verificador, `CF`; teléfono de 8 dígitos 2–7. La consulta del nombre por NIT a la SAT queda para la fase 6, con el certificador FEL.
 
 ## 6. Trampas aprendidas (evitan horas de depuración)
 
@@ -152,6 +156,9 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **CSP.** Nada de `style=""` ni `on*` en línea (una prueba lo verifica en la vitrina). Clases de Tailwind literales. Colores dinámicos: variables CSS en `<style nonce>` o `element.style.setProperty` desde JS.
 - **Concurrencia real:** el script `tests/Concurrencia/comprar.php` corre en procesos hijos contra la base de pruebas (se niega a correr contra otra). Esas pruebas usan `DatabaseTruncation`: los hijos solo ven datos confirmados.
 - **`curl` en Windows** pasa los argumentos por la página de códigos de la consola: una "ó" llega como Latin-1 y la aplicación responde 400 (a propósito). Para probar a mano, codifique en la URL (`L%C3%B3pez`).
+- **Blade:** un `@php(...)` corto escrito **antes** de un bloque `@php ... @endphp` en la misma vista hace que el compilador empareje el corto con el `@endphp` del bloque y la vista no compila. Si una vista necesita un bloque, use la forma de bloque también arriba.
+- **Cola en desarrollo:** `QUEUE_CONNECTION=database`. Sin `php artisan queue:work`, el webhook del simulador nunca llega y el pedido con tarjeta se queda pendiente.
+- **Llaves en pruebas:** `tests/TestCase.php` genera `pasarela.llave_cifrado` en cada corrida. No ponga llaves en `phpunit.xml` ni en el código.
 - **Herramientas en Windows.** Escriba archivos con la herramienta de archivos: los scripts de Python escriben CRLF y los heredocs pierden barras invertidas. Para capturas, Edge headless (`msedge --headless=new --screenshot`) tiene un viewport mínimo de 496 px. Para detener un servidor de prueba, pare solo el PID que escucha en ese puerto.
 
 ## 7. Forma de trabajo acordada con el usuario
@@ -165,35 +172,39 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **Diseño.** Lo que se aparte del documento se anota en su anexo.
 - **El usuario delega:** "decida usted y continúe; solo deme el reporte". Pregunte solo lo de la sección 10 de `CLAUDE.md` que no esté resuelto aquí.
 
-## 8. Lo que falta: Fase 5, pagos (siguiente)
+## 8. Lo que falta: Fase 6, facturación FEL (siguiente)
 
-**Criterio de cierre:** un pago en sandbox mueve el pedido a `PAGADO` sin intervención, y un webhook con firma inválida o de otra tienda se rechaza.
+**Criterio de cierre:** factura descargable con desglose correcto, probada en los dos regímenes.
 
-Alcance según el diseño v2 y `CLAUDE.md` §6 (webhooks):
+Alcance según el diseño v2 y `CLAUDE.md`:
 
-1. **Tablas:** `credenciales_pasarela` (llave secreta y secreto de webhook **cifrados con una llave propia, distinta de `APP_KEY`**; `token_webhook` único global), `pagos`, `comprobantes_transferencia` y `webhook_eventos` (`evento_externo_id` único).
-2. **Interfaz de cobro con tres implementaciones:** pasarela real, sandbox y un **simulador local** que firma sus webhooks con el mismo algoritmo (diseño, "El riesgo que puede tumbar la fase 5").
-3. **Webhook `/webhooks/{proveedor}/{token}`** con los siete controles en orden: token que identifica (no autentica), HMAC SHA-256 con el secreto de esa tienda, ventana de tiempo, evento único, pedido de la tienda del token, confirmación contra la API antes de `PAGADO` y verificación de monto y moneda.
-4. **Transferencia con comprobante** (imagen por `AlmacenImagenes` e `ImagenSegura`) validada a mano por el comercio, y **contra entrega**.
-5. **Pago aprobado sin stock** → `REVISION` (el stock ya se apartó al crear el pedido, así que solo ocurre si el pedido se liberó antes de pagar).
-6. **Panel:** credenciales de pasarela (solo el dueño; se reemplazan pero nunca se muestran, solo los últimos cuatro caracteres), validación de comprobantes, y métodos de pago en el checkout.
-7. **Ajustar** `plataforma.minutos_pedido_pendiente` por método de pago (corto para tarjeta, largo para transferencia).
-8. **Pruebas primero:** firma inválida, firma de otra tienda, evento repetido, monto alterado, pedido de otra tienda, reintento del webhook.
+1. **Pruebas primero:** desglose FACT (gravable = total ÷ 1.12, IVA = total − gravable, redondeo único al nivel del documento) y FPEQ (`monto_iva` en 0); idempotencia de la emisión; aislamiento entre tiendas; un job por tienda procesado en secuencia con otra.
+2. **Emisión por cola** al pasar el pedido a `PAGADO` (por webhook, comprobante o a mano), con llave de idempotencia; el job recibe ids (regla 14 de la sección 5).
+3. **Series** de factura con `ServicioContadores` (otra clave en `contadores`).
+4. **XML del DTE y PDF con QR** (`bacon/bacon-qr-code` ya está). **Preguntar antes** de tocar el cálculo de impuestos o la estructura del XML (`CLAUDE.md` §10) y antes de agregar un paquete de PDF.
+5. Certificador: igual que la pasarela, detrás de una interfaz con un simulador mientras no haya acceso real.
 
-## 8.1 Lo que se cerró en la fase 4
+## 8.1 Lo que se cerró en la fase 5
+
+- **Tablas:** `credenciales_pasarela`, `pagos`, `comprobantes_transferencia`, `webhook_eventos`.
+- **Servicios** en `app/Servicios/Pagos/`: `ServicioPagos` (pago con el pedido, cobro con tarjeta, comprobantes, aprobación), `ServicioMetodosPago`, `ServicioCredencialesPasarela`, `ProcesadorWebhook` (los siete controles), `Pasarelas/` (interfaz, registro de proveedores y simulador). Cast `App\Casts\CifradoPasarela`; job `EnviarWebhookSimulado`.
+- **Rutas:** `webhooks.pasarela` (`routes/webhooks.php`, sin sesión ni CSRF, `throttle:webhooks`); `vitrina.pedido.comprobante|pagar` (firmadas); `pasarela-simulada.show|resolver`; `panel.pagos.edit|metodos|credenciales` y `panel.comprobantes.validar|rechazar`.
+- **Checkout:** sección de pago con los métodos que la tienda habilitó; NIT, CUI y teléfono de Guatemala validados; los 22 departamentos.
+- **Datos de ejemplo:** `VentasSeeder` agrega tarifa general en los 22 departamentos, instrucciones de transferencia, contra entrega y credenciales del simulador.
+- **Prueba en vivo (25/11/2026):** checkout con tarjeta → página del simulador → aprobar → webhook firmado por la cola → pedido `Pagado`.
+
+## 8.2 Lo que se cerró en la fase 4
 
 - **Tablas:** `contadores`, `tarifas_envio`, `puntos_retiro`, `cupones`, `cupon_usos`, `pedidos`, `pedido_items`, `pedido_estados`; llave foránea `carritos.pedido_id`.
 - **Servicios** en `app/Servicios/Pedidos/`: `ServicioPedidos` (creación atómica y cotización), `ServicioEnvios`, `ServicioCupones`, `ServicioEstadosPedido`; además `ServicioContadores` y `Dinero` (bcmath con redondeo único).
 - **Vitrina:** `vitrina.checkout.show|store|cotizar` y `vitrina.pedido.show` (firmada). **Panel:** `panel.pedidos.*`, `panel.envios.index`, `panel.tarifas.*`, `panel.puntos-retiro.*`, `panel.cupones.*`. Tarea `pedidos:liberar-vencidos` cada diez minutos.
 - **Seguridad:** cabeceras globales (también en errores), `sin.cache` en las áreas con datos personales, `ExigirUtf8Valido`.
-- **Datos de ejemplo:** `VentasSeeder` (tarifas en Guatemala, Sacatepéquez, Quetzaltenango y Escuintla; un punto de retiro; cupones `BIENVENIDA10` y `ENVIOGRATIS`).
 - **Prueba de cierre:** `ConcurrenciaUltimaUnidadTest` (dos procesos reales; la última unidad y el doble clic).
 
 ## 9. Fases siguientes (resumen del diseño)
 
 | Fase | Contenido |
 | --- | --- |
-| 6 | FEL: FACT con IVA desglosado hacia adentro (÷ 1.12), FPEQ sin desglose; XML del DTE, PDF con QR, cola idempotente |
 | 7 | Devoluciones con NCRE |
 | 8 | Correos reales, carrito abandonado, reseñas, feed XML |
 | 9 | docker-compose con Nginx y dos réplicas, Redis, k6 con 150 usuarios (las cabeceras de seguridad ya se hicieron en la fase 4) |
@@ -206,14 +217,16 @@ Alcance según el diseño v2 y `CLAUDE.md` §6 (webhooks):
 | Credenciales de Cloudinary en `.env` (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) | Fotos, logos y portadas usan el almacén simulado |
 | Fuente oficial de códigos INE de municipio | Los códigos quedan vacíos |
 | Precios comerciales definitivos de los planes | Siguen los provisionales |
+| Acceso al sandbox de una pasarela real (Recurrente u otra) | Solo se cobra con el simulador |
+| Autorizar el push de los commits de la fase 5 | Quedan solo en local |
 
 ## 11. Historial de commits (más reciente arriba)
 
-Ver `git log --oneline`. La fase 3 empieza en `d75c3df` y la fase 4 en `55d8af0 Agregar pruebas de la fase 4: checkout, concurrencia y cabeceras (aún fallan)`.
+Ver `git log --oneline`. La fase 3 empieza en `d75c3df` la fase 4 en `55d8af0 Agregar pruebas de la fase 4: checkout, concurrencia y cabeceras (aún fallan)` y la fase 5 en `f187e6e Agregar pruebas de la fase 5: pagos (aún fallan)`.
 
 ## 12. Mensaje sugerido para abrir el nuevo chat
 
 > Retomamos el proyecto Tienda Universal en `C:\dev\tienda-universal`. Lea `CLAUDE.md`,
 > `docs/diseno-logico-v2.md` (incluidos sus anexos) y `docs/traspaso.md` antes de hacer nada.
-> Las fases 0 a 4 están cerradas. Continúe con la fase 5 (pagos) siguiendo la
+> Las fases 0 a 5 están cerradas. Continúe con la fase 6 (facturación FEL) siguiendo la
 > sección 8 del traspaso: pruebas primero, un commit por cambio, y al final deme el reporte.
