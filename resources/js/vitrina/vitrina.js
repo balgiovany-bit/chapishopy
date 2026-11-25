@@ -1,4 +1,4 @@
-import { iniciarAlertas, iniciarDesplegables, iniciarEnvioUnico } from '../comun/interfaz.js';
+import { iniciarAlertas, iniciarDesplegables, iniciarEnvioUnico, iniciarMunicipiosPorDepartamento } from '../comun/interfaz.js';
 
 /**
  * Vitrina pública. Todo funciona sin JavaScript (formularios normales y un
@@ -226,7 +226,112 @@ function iniciarAgregarAlCarrito() {
     });
 }
 
+/**
+ * Checkout: muestra la sección del método de entrega elegido (la otra se
+ * deshabilita para que sus campos no viajen) y pide al servidor los totales
+ * cada vez que cambia la zona, el punto o el cupón. Los montos que llegan son
+ * solo para mostrar; el pedido los vuelve a calcular al confirmarse.
+ */
+function iniciarCheckout() {
+    const formulario = document.querySelector('form[data-checkout]');
+    if (!formulario) {
+        return;
+    }
+
+    const secciones = {
+        envio: formulario.querySelector('[data-seccion-envio]'),
+        retiro: formulario.querySelector('[data-seccion-retiro]'),
+    };
+    const salida = (nombre) => formulario.querySelector(`[data-resumen="${nombre}"]`);
+    const filaDescuento = formulario.querySelector('[data-fila-descuento]');
+    const errores = {
+        cupon: formulario.querySelector('[data-error-campo="cupon"]'),
+        municipio_id: formulario.querySelector('[data-error-campo="municipio_id"]'),
+        punto_retiro_id: formulario.querySelector('[data-error-campo="municipio_id"]'),
+    };
+    let solicitud = 0;
+
+    const metodoElegido = () => formulario.querySelector('[data-metodo]:checked')?.value ?? '';
+
+    const mostrarSeccion = () => {
+        const metodo = metodoElegido();
+        Object.entries(secciones).forEach(([nombre, seccion]) => {
+            if (!seccion) {
+                return;
+            }
+            const activa = nombre === metodo;
+            seccion.hidden = !activa;
+            seccion.querySelectorAll('input, select, textarea').forEach((campo) => {
+                campo.disabled = !activa;
+            });
+        });
+    };
+
+    const cotizar = async () => {
+        const datos = new FormData(formulario);
+        const parametros = new URLSearchParams();
+        ['metodo_entrega', 'departamento_id', 'municipio_id', 'punto_retiro_id', 'cupon'].forEach((campo) => {
+            const valor = datos.get(campo);
+            if (valor) {
+                parametros.set(campo, String(valor));
+            }
+        });
+
+        const numero = ++solicitud;
+        try {
+            const respuesta = await fetch(`${formulario.dataset.cotizacionUrl}?${parametros.toString()}`, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+            if (!respuesta.ok || numero !== solicitud) {
+                return;
+            }
+            const cotizacion = await respuesta.json();
+
+            const hayDescuento = cotizacion.descuento && cotizacion.descuento !== '0.00';
+            if (filaDescuento) {
+                filaDescuento.hidden = !hayDescuento;
+            }
+            if (hayDescuento) {
+                salida('descuento').textContent = formatearMonto(cotizacion.descuento);
+            }
+            salida('envio').textContent = cotizacion.envio === null ? 'Elija la entrega' : cotizacion.envio === '0.00' ? 'Gratis' : formatearMonto(cotizacion.envio);
+            salida('total').textContent = cotizacion.total === null ? '—' : formatearMonto(cotizacion.total);
+            salida('dias').textContent = cotizacion.dias ? `Entrega estimada: ${cotizacion.dias} ${cotizacion.dias === 1 ? 'día hábil' : 'días hábiles'}.` : '';
+
+            Object.values(errores).forEach((elemento) => elemento && (elemento.hidden = true));
+            Object.entries(cotizacion.errores ?? {}).forEach(([campo, mensaje]) => {
+                const destino = errores[campo];
+                if (destino) {
+                    destino.textContent = mensaje;
+                    destino.hidden = false;
+                }
+            });
+        } catch {
+            // Sin cotización en vivo el formulario sigue funcionando: el servidor calcula al confirmar.
+        }
+    };
+
+    formulario.querySelectorAll('[data-metodo]').forEach((radio) => radio.addEventListener('change', () => {
+        mostrarSeccion();
+        cotizar();
+    }));
+    formulario.querySelectorAll('[data-cotizar]').forEach((campo) => campo.addEventListener('change', cotizar));
+    formulario.querySelector('[data-aplicar-cupon]')?.addEventListener('click', cotizar);
+    formulario.querySelector('#campo-cupon')?.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Enter') {
+            evento.preventDefault();
+            cotizar();
+        }
+    });
+
+    mostrarSeccion();
+    cotizar();
+}
+
 iniciarAgregarAlCarrito();
+iniciarCheckout();
+iniciarMunicipiosPorDepartamento();
 iniciarDesplegables();
 iniciarAlertas();
 iniciarEnvioUnico();

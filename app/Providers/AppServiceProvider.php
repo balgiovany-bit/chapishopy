@@ -116,6 +116,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('busqueda:ip:'.$request->ip()),
             Limit::perMinute(600)->by('busqueda:tienda:'.($request->route('tienda') ?? $request->getHost())),
         ]);
+        RateLimiter::for('checkout', fn (Request $request) => [
+            Limit::perMinute(10)->by('checkout:ip:'.$request->ip()),
+            Limit::perMinute(300)->by('checkout:tienda:'.($request->route('tienda') ?? $request->getHost())),
+        ]);
         RateLimiter::for('carrito', fn (Request $request) => [
             Limit::perMinute(60)->by('carrito:ip:'.$request->ip()),
             Limit::perMinute(1200)->by('carrito:tienda:'.($request->route('tienda') ?? $request->getHost())),

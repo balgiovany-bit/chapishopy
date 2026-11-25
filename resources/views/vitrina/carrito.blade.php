@@ -78,8 +78,12 @@
                     @if ($resumen->hayAvisos())
                         <p class="mt-4 text-xs font-medium text-acento-800">Algunos productos necesitan atención antes de continuar.</p>
                     @endif
-                    <button type="button" disabled class="boton boton-tienda mt-6 w-full py-3">Finalizar compra</button>
-                    <p class="mt-2 text-center text-xs text-stone-500">El pago en línea se habilita muy pronto.</p>
+                    @if ($resumen->hayAvisos() || $resumen->unidades === 0)
+                        <button type="button" disabled class="boton boton-tienda mt-6 w-full py-3">Finalizar compra</button>
+                        <p class="mt-2 text-center text-xs text-stone-500">Resuelva los avisos de su carrito para continuar.</p>
+                    @else
+                        <a href="{{ route('vitrina.checkout.show') }}" class="boton boton-tienda mt-6 w-full py-3">Finalizar compra <x-icono nombre="flecha-derecha" clase="size-4.5" /></a>
+                    @endif
                     <a href="{{ route('vitrina.portada') }}" class="mt-4 block text-center text-sm font-medium text-tienda-tinta hover:underline">Seguir comprando</a>
                 </aside>
             </div>

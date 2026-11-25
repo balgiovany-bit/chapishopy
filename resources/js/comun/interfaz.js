@@ -177,6 +177,35 @@ export function iniciarSlugAutomatico() {
     });
 }
 
+/**
+ * Municipios dependientes del departamento: <select data-departamento-selector="id-del-select-de-municipios">.
+ * Solo filtra la lista; el servidor valida que el municipio pertenezca al departamento.
+ */
+export function iniciarMunicipiosPorDepartamento() {
+    document.querySelectorAll('[data-departamento-selector]').forEach((departamento) => {
+        const municipio = document.getElementById(departamento.dataset.departamentoSelector);
+        if (!municipio) {
+            return;
+        }
+
+        const filtrar = () => {
+            const elegido = departamento.value;
+            municipio.querySelectorAll('option[data-departamento]').forEach((opcion) => {
+                const visible = elegido !== '' && opcion.dataset.departamento === elegido;
+                opcion.hidden = !visible;
+                opcion.disabled = !visible;
+            });
+            const seleccionada = municipio.selectedOptions[0];
+            if (seleccionada && seleccionada.disabled) {
+                municipio.value = '';
+            }
+        };
+
+        departamento.addEventListener('change', filtrar);
+        filtrar();
+    });
+}
+
 /** Activa todo lo común. Cada módulo lo llama una vez. */
 export function iniciarInterfazComun() {
     iniciarMenuMovil();

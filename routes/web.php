@@ -7,8 +7,12 @@ use App\Http\Controllers\Plataforma;
 use App\Http\Controllers\RegistroTiendaController;
 use App\Http\Controllers\Vitrina;
 use App\Models\Categoria;
+use App\Models\Cupon;
 use App\Models\Pagina;
+use App\Models\Pedido;
 use App\Models\Producto;
+use App\Models\PuntoRetiro;
+use App\Models\TarifaEnvio;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -41,13 +45,26 @@ $rutasVitrina = function () {
     Route::get('buscar', [Vitrina\CatalogoController::class, 'buscar'])->middleware('throttle:busqueda')->name('buscar');
     Route::get('paginas/{pagina}', [Vitrina\CatalogoController::class, 'pagina'])->name('pagina');
 
-    Route::prefix('carrito')->name('carrito.')->controller(Vitrina\CarritoController::class)->group(function () {
-        Route::get('/', 'show')->name('show');
-        Route::middleware('throttle:carrito')->group(function () {
-            Route::post('items', 'agregar')->name('agregar');
-            Route::patch('items/{item}', 'actualizar')->whereNumber('item')->name('actualizar');
-            Route::delete('items/{item}', 'quitar')->whereNumber('item')->name('quitar');
+    // Lo que muestra datos de un comprador no se guarda en caché.
+    Route::middleware('sin.cache')->group(function () {
+        Route::prefix('carrito')->name('carrito.')->controller(Vitrina\CarritoController::class)->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::middleware('throttle:carrito')->group(function () {
+                Route::post('items', 'agregar')->name('agregar');
+                Route::patch('items/{item}', 'actualizar')->whereNumber('item')->name('actualizar');
+                Route::delete('items/{item}', 'quitar')->whereNumber('item')->name('quitar');
+            });
         });
+
+        Route::prefix('checkout')->name('checkout.')->controller(Vitrina\CheckoutController::class)->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::post('/', 'store')->middleware('throttle:checkout')->name('store');
+            Route::get('cotizacion', 'cotizar')->middleware('throttle:carrito')->name('cotizar');
+        });
+
+        // Enlace firmado con caducidad: nadie recorre pedidos ajenos cambiando el número.
+        Route::get('pedidos/{numero}', [Vitrina\PedidoController::class, 'show'])
+            ->whereNumber('numero')->middleware('signed')->name('pedido.show');
     });
 };
 
@@ -81,7 +98,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
         Route::post('contrasena/restablecer', [Panel\ContrasenaController::class, 'actualizar'])->middleware('throttle:contrasena')->name('contrasena.actualizar');
     });
 
-    Route::middleware(['auth:web', 'auth.session', 'impersonacion'])->group(function () {
+    Route::middleware(['auth:web', 'auth.session', 'impersonacion', 'sin.cache'])->group(function () {
         Route::post('salir', [Panel\SesionController::class, 'destroy'])->name('salir');
         Route::post('impersonacion/finalizar', [Panel\ImpersonacionController::class, 'destroy'])->name('impersonacion.finalizar');
 
@@ -100,6 +117,31 @@ Route::prefix('panel')->name('panel.')->group(function () {
             Route::put('tienda', [Panel\TiendaController::class, 'update'])->name('tienda.update');
             Route::post('tienda/publicar', [Panel\TiendaController::class, 'publicar'])->name('tienda.publicar');
             Route::post('tienda/ocultar', [Panel\TiendaController::class, 'ocultar'])->name('tienda.ocultar');
+
+            // Ventas: pedidos, envíos y cupones.
+            Route::prefix('pedidos')->name('pedidos.')->controller(Panel\PedidoController::class)->group(function () {
+                Route::get('/', 'index')->middleware('can:viewAny,'.Pedido::class)->name('index');
+                Route::get('{pedido}', 'show')->middleware('can:view,pedido')->name('show');
+                Route::patch('{pedido}/estado', 'cambiarEstado')->middleware('can:update,pedido')->name('estado');
+            });
+
+            Route::prefix('envios')->controller(Panel\EnvioController::class)->group(function () {
+                Route::get('/', 'index')->middleware('can:viewAny,'.TarifaEnvio::class)->name('envios.index');
+                Route::post('tarifas', 'guardarTarifa')->middleware('can:create,'.TarifaEnvio::class)->name('tarifas.store');
+                Route::get('tarifas/{tarifa}/editar', 'editarTarifa')->middleware('can:update,tarifa')->name('tarifas.edit');
+                Route::put('tarifas/{tarifa}', 'actualizarTarifa')->middleware('can:update,tarifa')->name('tarifas.update');
+                Route::post('puntos', 'guardarPunto')->middleware('can:create,'.PuntoRetiro::class)->name('puntos-retiro.store');
+                Route::get('puntos/{punto}/editar', 'editarPunto')->middleware('can:update,punto')->name('puntos-retiro.edit');
+                Route::put('puntos/{punto}', 'actualizarPunto')->middleware('can:update,punto')->name('puntos-retiro.update');
+            });
+
+            Route::prefix('cupones')->name('cupones.')->controller(Panel\CuponController::class)->group(function () {
+                Route::get('/', 'index')->middleware('can:viewAny,'.Cupon::class)->name('index');
+                Route::get('crear', 'create')->middleware('can:create,'.Cupon::class)->name('create');
+                Route::post('/', 'store')->middleware('can:create,'.Cupon::class)->name('store');
+                Route::get('{cupon}/editar', 'edit')->middleware('can:update,cupon')->name('edit');
+                Route::put('{cupon}', 'update')->middleware('can:update,cupon')->name('update');
+            });
 
             // Vitrina: apariencia (solo el dueño, lo decide la policy) y páginas de contenido.
             Route::get('apariencia', [Panel\AparienciaController::class, 'edit'])->name('apariencia.edit');
@@ -183,7 +225,7 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
         Route::post('ingresar/verificacion', [Plataforma\DesafioDosFactoresController::class, 'store'])->middleware('throttle:dos-factores')->name('desafio.store');
     });
 
-    Route::middleware(['auth:plataforma', 'auth.session', 'dos.factores:plataforma'])->group(function () {
+    Route::middleware(['auth:plataforma', 'auth.session', 'dos.factores:plataforma', 'sin.cache'])->group(function () {
         Route::post('salir', [Plataforma\SesionController::class, 'destroy'])->name('salir');
         Route::get('/', Plataforma\TableroController::class)->name('inicio');
 

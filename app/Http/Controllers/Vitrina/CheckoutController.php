@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers\Vitrina;
+
+use App\Enums\MetodoEntrega;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Vitrina\CheckoutRequest;
+use App\Http\Requests\Vitrina\CotizarCheckoutRequest;
+use App\Models\Departamento;
+use App\Models\Municipio;
+use App\Models\PuntoRetiro;
+use App\Models\TarifaEnvio;
+use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Pedidos\ServicioPedidos;
+use App\Servicios\Vitrina\ServicioCarrito;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+/**
+ * Checkout de la vitrina. Los montos que se muestran son informativos: el
+ * pedido los recalcula en el servidor al crearse.
+ */
+class CheckoutController extends Controller
+{
+    public function __construct(
+        private readonly ServicioCarrito $carritos,
+        private readonly ServicioPedidos $pedidos,
+    ) {}
+
+    public function show(Request $request): View|RedirectResponse
+    {
+        $resumen = $this->carritos->resumen($this->carritos->buscar($this->token($request)));
+
+        if ($resumen->estaVacio()) {
+            return redirect()->route('vitrina.carrito.show')->with('info', 'Agregue productos a su carrito para comprar.');
+        }
+
+        if ($resumen->hayAvisos()) {
+            return redirect()->route('vitrina.carrito.show')->with('error', 'Algunos productos de su carrito necesitan atención antes de continuar.');
+        }
+
+        // Solo los departamentos donde la tienda tiene cobertura.
+        $conCobertura = TarifaEnvio::where('activa', true)->distinct()->pluck('departamento_id');
+
+        return view('vitrina.checkout', [
+            'resumen' => $resumen,
+            // Una llave nueva por carga del formulario: el doble clic reusa la misma.
+            'llave' => old('llave_idempotencia', (string) Str::uuid()),
+            'departamentos' => Departamento::whereIn('id', $conCobertura)->orderBy('nombre')->get(['id', 'nombre']),
+            'municipios' => Municipio::whereIn('departamento_id', $conCobertura)->orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
+            'puntos' => PuntoRetiro::where('activo', true)->with('municipio:id,nombre')->orderBy('nombre')->get(),
+            'metodos' => MetodoEntrega::cases(),
+        ]);
+    }
+
+    public function store(CheckoutRequest $request): RedirectResponse
+    {
+        try {
+            $pedido = $this->pedidos->crearDesdeCarrito($this->token($request), $request->datosPedido());
+        } catch (ReglaCheckout $e) {
+            return back()->withInput()->withErrors([$e->campo => $e->getMessage()]);
+        }
+
+        return redirect()->to(URL::temporarySignedRoute(
+            'vitrina.pedido.show',
+            now()->addDays((int) config('plataforma.dias_enlace_pedido')),
+            ['numero' => $pedido->numero],
+        ))->with('exito', '¡Gracias! Recibimos su pedido. Guarde este enlace para consultar su estado.');
+    }
+
+    /** Totales en vivo para el formulario. Solo lectura. */
+    public function cotizar(CotizarCheckoutRequest $request): JsonResponse
+    {
+        $resumen = $this->carritos->resumen($this->carritos->buscar($this->token($request)));
+
+        $cotizacion = $this->pedidos->cotizar(
+            $resumen->subtotal,
+            $request->validated('metodo_entrega'),
+            $request->integer('departamento_id') ?: null,
+            $request->integer('municipio_id') ?: null,
+            $request->integer('punto_retiro_id') ?: null,
+            $request->validated('cupon'),
+        );
+
+        return response()->json($cotizacion);
+    }
+
+    private function token(Request $request): ?string
+    {
+        $token = $request->cookie($this->carritos->nombreCookie());
+
+        return is_string($token) ? $token : null;
+    }
+}
