@@ -3,6 +3,7 @@
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\Panel;
 use App\Http\Controllers\Panel\Catalogo;
+use App\Http\Controllers\PasarelaSimuladaController;
 use App\Http\Controllers\Plataforma;
 use App\Http\Controllers\RegistroTiendaController;
 use App\Http\Controllers\Vitrina;
@@ -63,8 +64,11 @@ $rutasVitrina = function () {
         });
 
         // Enlace firmado con caducidad: nadie recorre pedidos ajenos cambiando el número.
-        Route::get('pedidos/{numero}', [Vitrina\PedidoController::class, 'show'])
-            ->whereNumber('numero')->middleware('signed')->name('pedido.show');
+        Route::prefix('pedidos/{numero}')->whereNumber('numero')->middleware('signed')->controller(Vitrina\PedidoController::class)->group(function () {
+            Route::get('/', 'show')->name('pedido.show');
+            Route::post('comprobante', 'subirComprobante')->middleware('throttle:imagenes-vitrina')->name('pedido.comprobante');
+            Route::get('pagar', 'pagarConTarjeta')->middleware('throttle:checkout')->name('pedido.pagar');
+        });
     });
 };
 
@@ -76,6 +80,20 @@ $grupoVitrina->where(['tienda' => '[a-z0-9]+(?:-[a-z0-9]+)*'])
     ->middleware('tienda.publica')
     ->name('vitrina.')
     ->group($rutasVitrina);
+
+/*
+|--------------------------------------------------------------------------
+| Pasarela simulada
+|--------------------------------------------------------------------------
+| La "página de la pasarela" del simulador. Solo existe con
+| config('pasarela.simulador'); el controlador responde 404 si no.
+*/
+
+Route::prefix('pasarela-simulada/{referencia}')->name('pasarela-simulada.')->middleware(['sin.cache', 'throttle:checkout'])
+    ->controller(PasarelaSimuladaController::class)->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('/', 'resolver')->name('resolver');
+    });
 
 /*
 |--------------------------------------------------------------------------

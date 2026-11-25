@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\EstadoPedido;
+use App\Enums\MetodoPago;
 use App\Models\Pedido;
 use App\Models\Tienda;
 use App\Multitienda\ContextoTienda;
@@ -25,13 +26,20 @@ class LiberarPedidosVencidos extends Command
 
     public function handle(ContextoTienda $contexto, ServicioEstadosPedido $estados): int
     {
-        $limite = now()->subMinutes((int) config('plataforma.minutos_pedido_pendiente'));
+        // Cada método vence a su ritmo: la tarjeta en minutos, la transferencia en horas,
+        // y el contra entrega nunca solo (se paga al recibir).
+        $limiteTransferencia = now()->subMinutes((int) config('plataforma.minutos_pedido_pendiente'));
+        $limiteTarjeta = now()->subMinutes((int) config('pasarela.minutos_pago_tarjeta'));
         $liberados = 0;
 
-        Tienda::orderBy('id')->each(function (Tienda $tienda) use ($contexto, $estados, $limite, &$liberados) {
-            $contexto->ejecutarEn($tienda, function () use ($estados, $limite, &$liberados) {
+        Tienda::orderBy('id')->each(function (Tienda $tienda) use ($contexto, $estados, $limiteTransferencia, $limiteTarjeta, &$liberados) {
+            $contexto->ejecutarEn($tienda, function () use ($estados, $limiteTransferencia, $limiteTarjeta, &$liberados) {
                 Pedido::where('estado', EstadoPedido::Pendiente)
-                    ->where('created_at', '<', $limite)
+                    ->where(fn ($vencidos) => $vencidos
+                        ->where(fn ($q) => $q->where('created_at', '<', $limiteTransferencia)->whereHas('pagos', fn ($pago) => $pago->where('metodo', MetodoPago::Transferencia)))
+                        ->orWhere(fn ($q) => $q->where('created_at', '<', $limiteTarjeta)->whereHas('pagos', fn ($pago) => $pago->where('metodo', MetodoPago::Tarjeta)))
+                        // Pedidos anteriores a los pagos (sin pago registrado): el plazo general.
+                        ->orWhere(fn ($q) => $q->where('created_at', '<', $limiteTransferencia)->whereDoesntHave('pagos')))
                     ->orderBy('id')
                     ->each(function (Pedido $pedido) use ($estados, &$liberados) {
                         try {

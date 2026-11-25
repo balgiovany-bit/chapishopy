@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Vitrina;
 
 use App\Enums\MetodoEntrega;
+use App\Enums\MetodoPago;
 use App\Http\Requests\Solicitud;
 use App\Rules\NitGuatemala;
 use App\Rules\TelefonoGuatemala;
@@ -54,6 +55,8 @@ class CheckoutRequest extends Solicitud
             'nombre_facturacion' => ['required', 'string', 'max:120'],
             'cupon' => ['nullable', 'string', 'max:40'],
             'notas' => ['nullable', 'string', 'max:500'],
+            // Que el método esté habilitado en esta tienda lo decide ServicioPagos.
+            'metodo_pago' => ['required', Rule::enum(MetodoPago::class)],
         ];
     }
 
@@ -89,7 +92,7 @@ class CheckoutRequest extends Solicitud
     {
         return $this->safe()->only([
             'llave_idempotencia', 'nombre', 'email', 'telefono', 'metodo_entrega', 'departamento_id', 'municipio_id',
-            'direccion', 'referencia', 'punto_retiro_id', 'nit', 'nombre_facturacion', 'cupon', 'notas',
+            'direccion', 'referencia', 'punto_retiro_id', 'nit', 'nombre_facturacion', 'cupon', 'notas', 'metodo_pago',
         ]) + ['departamento_id' => null, 'municipio_id' => null, 'punto_retiro_id' => null];
     }
 }

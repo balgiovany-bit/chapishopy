@@ -1,4 +1,6 @@
-@php($estilo = $tema->plantilla->value)
+@php
+    $estilo = $tema->plantilla->value;
+@endphp
 <x-layouts.vitrina :titulo="'Pedido #'.$pedido->numero">
     <div class="mx-auto max-w-3xl px-5 sm:px-8">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -8,6 +10,64 @@
             </div>
             <x-insignia :tono="$pedido->estado->tono()" class="text-sm">{{ $pedido->estado->etiqueta() }}</x-insignia>
         </div>
+
+        {{-- Pago --}}
+        @if ($pago)
+            @php
+                $comprobantes = $pago->comprobantes;
+                $enRevision = $comprobantes->first(fn ($comprobante) => $comprobante->enRevision());
+                $rechazado = $comprobantes->filter(fn ($comprobante) => $comprobante->rechazado_motivo !== null)->last();
+                $pendiente = $pago->estado === App\Enums\EstadoPago::Pendiente && $pedido->estado === App\Enums\EstadoPedido::Pendiente;
+            @endphp
+            <section class="mt-8 rounded-2xl bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-pago">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 id="titulo-pago" class="text-base font-semibold text-stone-900">Pago: {{ $pago->metodo->etiqueta() }}</h2>
+                    <x-insignia :tono="$pago->estado->tono()">{{ $pago->estado->etiqueta() }}</x-insignia>
+                </div>
+
+                @if ($pago->metodo === App\Enums\MetodoPago::Transferencia && $pendiente)
+                    @if ($instrucciones)
+                        <div class="mt-4 rounded-xl bg-stone-50 p-4 text-sm text-stone-700 ring-1 ring-stone-200">
+                            <p class="font-semibold text-stone-900">Transfiera o deposite <x-dinero :monto="$pago->monto" /> a:</p>
+                            <p class="mt-1 whitespace-pre-line">{{ $instrucciones }}</p>
+                            <p class="mt-2 text-xs text-stone-500">Escriba el número de pedido #{{ $pedido->numero }} en la descripción.</p>
+                        </div>
+                    @endif
+
+                    @if ($enRevision)
+                        <p class="mt-4 text-sm text-stone-600">Recibimos su comprobante el <x-fecha :valor="$enRevision->created_at" formato="j M, H:i" />. La tienda lo está revisando.</p>
+                    @else
+                        @if ($rechazado)
+                            <x-alerta tipo="aviso" titulo="La tienda no pudo validar su comprobante" class="mt-4">{{ $rechazado->rechazado_motivo }}</x-alerta>
+                        @endif
+                        <form method="POST" action="{{ $urlComprobante }}" enctype="multipart/form-data" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" data-envio-unico>
+                            @csrf
+                            <div class="flex-1">
+                                <label for="campo-comprobante" class="etiqueta">Foto del comprobante</label>
+                                <input id="campo-comprobante" type="file" name="comprobante" accept="image/jpeg,image/png,image/webp" required
+                                    class="mt-1.5 block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">
+                                @error('comprobante')<p class="error-campo">{{ $message }}</p>@enderror
+                            </div>
+                            <button type="submit" class="boton boton-tienda" data-texto-enviando="Subiendo…">Subir comprobante</button>
+                        </form>
+                    @endif
+                @elseif ($pago->metodo === App\Enums\MetodoPago::Tarjeta && ($pendiente || $pago->estado === App\Enums\EstadoPago::Rechazado) && $pedido->estado === App\Enums\EstadoPedido::Pendiente)
+                    <p class="mt-3 text-sm text-stone-600">
+                        @if ($pago->estado === App\Enums\EstadoPago::Rechazado)
+                            La pasarela no aprobó el pago. Puede intentarlo de nuevo con la misma u otra tarjeta.
+                        @else
+                            Si ya pagó, la confirmación llega en unos momentos. Si no completó el pago, puede hacerlo ahora.
+                        @endif
+                    </p>
+                    <a href="{{ $urlPagar }}" class="boton boton-tienda mt-4"><x-icono nombre="tarjeta" clase="size-4.5" /> Pagar con tarjeta</a>
+                @elseif ($pago->metodo === App\Enums\MetodoPago::ContraEntrega && $pendiente)
+                    <p class="mt-3 text-sm text-stone-600">Pague <x-dinero :monto="$pago->monto" /> al recibir o recoger su pedido.</p>
+                @elseif ($pago->estado === App\Enums\EstadoPago::Aprobado)
+                    <p class="mt-3 text-sm text-stone-600">Pago confirmado el <x-fecha :valor="$pago->confirmado_at" formato="j M Y, H:i" />.</p>
+                @endif
+                @error('pago')<p class="error-campo">{{ $message }}</p>@enderror
+            </section>
+        @endif
 
         {{-- Seguimiento --}}
         <section class="mt-8 rounded-2xl bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-seguimiento">

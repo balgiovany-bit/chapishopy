@@ -6,6 +6,7 @@ use App\Enums\EstadoCarrito;
 use App\Enums\EstadoPedido;
 use App\Enums\EventoAuditoria;
 use App\Enums\MetodoEntrega;
+use App\Enums\MetodoPago;
 use App\Enums\TipoMovimientoInventario;
 use App\Models\Carrito;
 use App\Models\Cliente;
@@ -22,6 +23,7 @@ use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Catalogo\ServicioInventario;
 use App\Servicios\Dinero;
 use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Pagos\ServicioPagos;
 use App\Servicios\ServicioContadores;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
@@ -50,10 +52,11 @@ class ServicioPedidos
         private readonly ServicioContadores $contadores,
         private readonly ServicioInventario $inventario,
         private readonly ServicioAuditoria $auditoria,
+        private readonly ServicioPagos $pagos,
     ) {}
 
     /**
-     * @param  array{llave_idempotencia: string, nombre: string, email: string, telefono?: ?string, metodo_entrega: string, departamento_id?: ?int, municipio_id?: ?int, punto_retiro_id?: ?int, direccion?: ?string, referencia?: ?string, nit: string, nombre_facturacion: string, cupon?: ?string, notas?: ?string}  $datos
+     * @param  array{llave_idempotencia: string, nombre: string, email: string, telefono?: ?string, metodo_entrega: string, departamento_id?: ?int, municipio_id?: ?int, punto_retiro_id?: ?int, direccion?: ?string, referencia?: ?string, nit: string, nombre_facturacion: string, metodo_pago: string, cupon?: ?string, notas?: ?string}  $datos
      *
      * @throws ReglaCheckout
      */
@@ -105,6 +108,9 @@ class ServicioPedidos
             if ($aplicado !== null) {
                 $this->cupones->registrarUso($aplicado['cupon'], $pedido);
             }
+
+            // El pago nace con el pedido, por su total; si el método no está disponible, todo se revierte.
+            $this->pagos->crearParaPedido($pedido, MetodoPago::from($datos['metodo_pago']));
 
             $estado = new PedidoEstado(['estado_anterior' => null, 'estado_nuevo' => EstadoPedido::Pendiente, 'nota' => 'Pedido recibido.']);
             $estado->pedido()->associate($pedido);

@@ -100,9 +100,35 @@
                     </div>
                 </section>
 
+                {{-- Pago --}}
+                <section class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+                    <h2 class="text-base font-semibold text-stone-900">3. Pago</h2>
+                    @if ($metodosPago === [])
+                        <p class="mt-3 text-sm text-red-700">Esta tienda todavía no configuró cómo recibir pagos. Escríbale para coordinar.</p>
+                    @else
+                        <fieldset class="mt-5 space-y-2">
+                            <legend class="sr-only">Método de pago</legend>
+                            @foreach ($metodosPago as $metodoPago)
+                                <label class="flex cursor-pointer gap-3 rounded-xl p-4 ring-1 ring-stone-200 transition has-checked:bg-tienda/5 has-checked:ring-2 has-checked:ring-tienda">
+                                    <input type="radio" name="metodo_pago" value="{{ $metodoPago->value }}" class="mt-1 accent-(--color-tienda)" required
+                                        @checked(old('metodo_pago', $metodosPago[0]->value) === $metodoPago->value)>
+                                    <span class="text-sm">
+                                        <span class="flex items-center gap-2 font-semibold text-stone-900">
+                                            <x-icono :nombre="match ($metodoPago->value) { 'tarjeta' => 'tarjeta', 'transferencia' => 'documento', default => 'camion' }" clase="size-5 text-tienda-tinta" />
+                                            {{ $metodoPago->etiqueta() }}
+                                        </span>
+                                        <span class="mt-0.5 block text-stone-600">{{ $metodoPago->descripcion() }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </fieldset>
+                    @endif
+                    @error('metodo_pago')<p class="error-campo">{{ $message }}</p>@enderror
+                </section>
+
                 {{-- Factura --}}
                 <section class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-                    <h2 class="text-base font-semibold text-stone-900">3. Factura</h2>
+                    <h2 class="text-base font-semibold text-stone-900">4. Factura</h2>
                     <div class="mt-5 grid gap-5 sm:grid-cols-2">
                         <x-campo nombre="nit" etiqueta="NIT" :valor="old('nit', 'CF')" requerido maxlength="15" ayuda="Deje CF si no necesita factura a su nombre." />
                         <x-campo nombre="nombre_facturacion" etiqueta="Nombre en la factura" maxlength="120" ayuda="Si lo deja vacío, usamos su nombre o «Consumidor final»." />
@@ -152,7 +178,7 @@
                 </button>
                 <p class="mt-3 text-xs leading-relaxed text-stone-500">
                     Precios con IVA incluido. El total final lo calcula la tienda al confirmar, con los precios y existencias de ese momento.
-                    La tienda le contactará para coordinar el pago.
+                    Con tarjeta, al confirmar le llevamos a la página segura de la pasarela.
                 </p>
             </aside>
         </form>

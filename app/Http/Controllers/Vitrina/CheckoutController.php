@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Vitrina;
 
 use App\Enums\MetodoEntrega;
+use App\Enums\MetodoPago;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Vitrina\Concerns\EnlacePedido;
 use App\Http\Requests\Vitrina\CheckoutRequest;
 use App\Http\Requests\Vitrina\CotizarCheckoutRequest;
 use App\Models\Departamento;
@@ -11,14 +13,16 @@ use App\Models\Municipio;
 use App\Models\PuntoRetiro;
 use App\Models\TarifaEnvio;
 use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Pagos\ServicioMetodosPago;
+use App\Servicios\Pagos\ServicioPagos;
 use App\Servicios\Pedidos\ServicioPedidos;
 use App\Servicios\Vitrina\ServicioCarrito;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Checkout de la vitrina. Los montos que se muestran son informativos: el
@@ -26,9 +30,13 @@ use Illuminate\View\View;
  */
 class CheckoutController extends Controller
 {
+    use EnlacePedido;
+
     public function __construct(
         private readonly ServicioCarrito $carritos,
         private readonly ServicioPedidos $pedidos,
+        private readonly ServicioPagos $pagos,
+        private readonly ServicioMetodosPago $metodosPago,
     ) {}
 
     public function show(Request $request): View|RedirectResponse
@@ -55,6 +63,7 @@ class CheckoutController extends Controller
             'municipios' => Municipio::orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
             'puntos' => PuntoRetiro::where('activo', true)->with('municipio:id,nombre')->orderBy('nombre')->get(),
             'metodos' => MetodoEntrega::cases(),
+            'metodosPago' => $this->metodosPago->disponibles(),
         ]);
     }
 
@@ -66,11 +75,20 @@ class CheckoutController extends Controller
             return back()->withInput()->withErrors([$e->campo => $e->getMessage()]);
         }
 
-        return redirect()->to(URL::temporarySignedRoute(
-            'vitrina.pedido.show',
-            now()->addDays((int) config('plataforma.dias_enlace_pedido')),
-            ['numero' => $pedido->numero],
-        ))->with('exito', '¡Gracias! Recibimos su pedido. Guarde este enlace para consultar su estado.');
+        $enlace = $this->enlacePedido($pedido);
+
+        if ($request->validated('metodo_pago') === MetodoPago::Tarjeta->value) {
+            // El comprador escribe su tarjeta en la página de la pasarela, nunca aquí.
+            try {
+                return redirect()->away($this->pagos->iniciarCobroTarjeta($pedido, $enlace));
+            } catch (Throwable $error) {
+                report($error);
+
+                return redirect()->to($enlace)->with('error', 'Recibimos su pedido, pero no pudimos abrir la pasarela de pago. Intente pagar desde aquí.');
+            }
+        }
+
+        return redirect()->to($enlace)->with('exito', '¡Gracias! Recibimos su pedido. Guarde este enlace para consultar su estado.');
     }
 
     /** Totales en vivo para el formulario. Solo lectura. */
