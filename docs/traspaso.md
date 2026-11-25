@@ -1,7 +1,7 @@
 # Tienda Universal — Traspaso de contexto
 
 Documento para retomar el trabajo en otra conversación sin perder el rumbo.
-Estado al **24/11/2026**, rama `main` sincronizada con `origin/main`, fase 3 cerrada.
+Estado al **25/11/2026**, rama `main` sincronizada con `origin/main`, fase 4 cerrada.
 
 **Antes de escribir código, lea en este orden:**
 
@@ -39,7 +39,7 @@ Sin React, Vue, Alpine, Livewire ni jQuery. **Ningún paquete nuevo sin autoriza
 Comandos:
 
 ```bash
-php artisan test                  # 210 pruebas en verde al cierre de la fase 3
+php artisan test                  # 248 pruebas en verde al cierre de la fase 4
 vendor/bin/pint                   # formato
 composer audit && npm audit       # antes de cada entrega
 npm run build                     # recursos; las pruebas NO lo necesitan (withoutVite)
@@ -65,8 +65,9 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 | 1 | Fundación multi-tenant y plataforma | ✅ Cerrada y alineada con el diseño v2 | `AccesoCruzadoUsuariosTest` (403), `ImpersonacionTest` (registro y caducidad) |
 | 2 | Catálogo con variantes | ✅ Cerrada | `CierreFaseDosTest`, `AccesoCruzadoCatalogoTest` |
 | 3 | Vitrina pública | ✅ Cerrada | `CierreFaseTresTest` (dos tiendas con catálogo y apariencia distintos; el carrito sobrevive a cerrar el navegador), `AccesoCruzadoCarritoTest` |
-| 4 | Checkout y logística | ⏳ **Siguiente** | — |
-| 5–10 | Pagos, FEL, devoluciones, correos, carga, despliegue | Pendientes | — |
+| 4 | Checkout y logística | ✅ Cerrada | `ConcurrenciaUltimaUnidadTest` (dos procesos compran la última unidad: uno pasa, otro se rechaza; el doble clic crea un pedido), `CheckoutTest`, `PedidosPanelTest` |
+| 5 | Pagos | ⏳ **Siguiente** | — |
+| 6–10 | FEL, devoluciones, correos, carga, despliegue | Pendientes | — |
 
 ## 4. Lo que ya existe
 
@@ -132,6 +133,8 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 12. **Caché:** `cache.serializable_classes` es lista blanca; si la vitrina empieza a guardar otra clase, agréguela ahí (las pruebas fallan si no). Toda llave lleva la tienda, leída del contexto vigente en cada llamada (`AislamientoCacheVitrinaTest`).
 13. **Servicios sin estado de tienda.** Ningún servicio se registra como singleton ni guarda una `Tienda` como propiedad (`ServiciosSinEstadoDeTiendaTest` lo vigila). La tienda se recibe como parámetro o se lee del contexto vigente.
 14. **Jobs de cola (regla para la fase 6 en adelante).** Un job recibe `int $tiendaId` y los ids que necesite, nunca modelos con ámbito (al deserializarlos se consultarían sin tienda). En `handle()` carga la tienda y ejecuta todo dentro de `ContextoTienda::ejecutarEn($tienda, ...)`; no depende del contexto de la petición que lo despachó. El worker reinicia las instancias *scoped* antes de cada trabajo. Cada job se prueba con dos trabajos de tiendas distintas procesados en secuencia.
+15. **Contador propio** en la tabla `contadores` (autorizada): número de pedido hoy; series de factura y notas de crédito en las fases 6 y 7, con otra clave.
+16. **Estados de pedido:** dueño y administrador los cambian; el empleado consulta. Hasta la fase 5, el comercio marca `PAGADO` a mano.
 
 ## 6. Trampas aprendidas (evitan horas de depuración)
 
@@ -147,6 +150,8 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **Dinero.** Siempre como cadena con `bcmath`. Para mostrar, `<x-dinero>`; en JS solo se formatea texto, sin flotantes.
 - **Prohibido:** SQL crudo, `DB::table`, `whereRaw`, `orderByRaw`, `DB::raw`, `withoutGlobalScopes`. Un `grep` lo verifica antes de cada commit.
 - **CSP.** Nada de `style=""` ni `on*` en línea (una prueba lo verifica en la vitrina). Clases de Tailwind literales. Colores dinámicos: variables CSS en `<style nonce>` o `element.style.setProperty` desde JS.
+- **Concurrencia real:** el script `tests/Concurrencia/comprar.php` corre en procesos hijos contra la base de pruebas (se niega a correr contra otra). Esas pruebas usan `DatabaseTruncation`: los hijos solo ven datos confirmados.
+- **`curl` en Windows** pasa los argumentos por la página de códigos de la consola: una "ó" llega como Latin-1 y la aplicación responde 400 (a propósito). Para probar a mano, codifique en la URL (`L%C3%B3pez`).
 - **Herramientas en Windows.** Escriba archivos con la herramienta de archivos: los scripts de Python escriben CRLF y los heredocs pierden barras invertidas. Para capturas, Edge headless (`msedge --headless=new --screenshot`) tiene un viewport mínimo de 496 px. Para detener un servidor de prueba, pare solo el PID que escucha en ese puerto.
 
 ## 7. Forma de trabajo acordada con el usuario
@@ -160,31 +165,38 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **Diseño.** Lo que se aparte del documento se anota en su anexo.
 - **El usuario delega:** "decida usted y continúe; solo deme el reporte". Pregunte solo lo de la sección 10 de `CLAUDE.md` que no esté resuelto aquí.
 
-## 8. Lo que falta: Fase 4, checkout y logística (siguiente)
+## 8. Lo que falta: Fase 5, pagos (siguiente)
 
-**Criterio de cierre:** dos compras simultáneas de la última unidad: una pasa y la otra se rechaza limpiamente. El doble clic no crea dos pedidos.
+**Criterio de cierre:** un pago en sandbox mueve el pedido a `PAGADO` sin intervención, y un webhook con firma inválida o de otra tienda se rechaza.
 
-Alcance según el diseño v2:
+Alcance según el diseño v2 y `CLAUDE.md` §6 (webhooks):
 
-1. **Tablas:** `tarifas_envio` (`UNIQUE(tienda_id, departamento_id, municipio_id)`; con `municipio_id` nulo, ojo: dos NULL no chocan en MySQL, use el patrón de columna generada), `puntos_retiro`, `cupones` y `cupon_usos`, `pedidos` (con `llave_idempotencia` única por tienda y `numero` por contador propio), `pedido_items` (precio, nombre y SKU congelados), `pedido_estados`, y un contador por tienda. Agregar la llave foránea `carritos.pedido_id`.
-2. **Resolución de tarifa** de lo específico a lo general, sin costo por defecto (sección "Resolución de la tarifa de envío" del diseño).
-3. **Cupones** sobre el subtotal, revalidados dentro de la transacción del pedido.
-4. **Creación del pedido:** una transacción que bloquea las variantes **ordenadas por id**, descuenta con `ServicioInventario::descontar()` (ya atómico), congela precios, toma el número del contador con bloqueo, registra `pedido_estados` y marca el carrito `convertido`. Total recalculado en el servidor desde el carrito (`ServicioCarrito::resumen()` ya da el subtotal vigente).
-5. **Idempotencia:** llave generada al cargar el checkout; el índice único hace chocar el doble clic.
-6. **Liberación de stock** de pedidos `PENDIENTE` vencidos (tarea programada, movimiento `liberacion`, `stock_liberado_at`).
-7. **Pantallas:** checkout en la vitrina (envío o retiro, departamento y municipio, NIT o CF), panel de pedidos con transiciones validadas, tarifas y puntos de retiro. Habilitar el botón "Finalizar compra" del carrito.
-8. **Pruebas primero:** concurrencia real de la última unidad (dos procesos o conexiones), doble envío con la misma llave, acceso cruzado de pedidos, cupón agotado entre el carrito y el pedido.
-9. **Cabeceras de seguridad adelantadas de la fase 9 a la fase 4** (decisión del responsable). La vitrina pública ya muestra contenido escrito por los comercios (páginas, nombres, descripciones), así que la CSP deja de ser endurecimiento final y pasa a ser defensa activa. `CabecerasSeguridad` ya envía CSP con nonce, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y HSTS sobre HTTPS; en la fase 4 se revisa la política completa (directivas y orígenes mínimos, `img-src` limitado al CDN configurado, `form-action` hacia la pasarela cuando llegue la fase 5) y se agregan pruebas que verifiquen las cabeceras en las respuestas de la vitrina, del panel y de la plataforma.
+1. **Tablas:** `credenciales_pasarela` (llave secreta y secreto de webhook **cifrados con una llave propia, distinta de `APP_KEY`**; `token_webhook` único global), `pagos`, `comprobantes_transferencia` y `webhook_eventos` (`evento_externo_id` único).
+2. **Interfaz de cobro con tres implementaciones:** pasarela real, sandbox y un **simulador local** que firma sus webhooks con el mismo algoritmo (diseño, "El riesgo que puede tumbar la fase 5").
+3. **Webhook `/webhooks/{proveedor}/{token}`** con los siete controles en orden: token que identifica (no autentica), HMAC SHA-256 con el secreto de esa tienda, ventana de tiempo, evento único, pedido de la tienda del token, confirmación contra la API antes de `PAGADO` y verificación de monto y moneda.
+4. **Transferencia con comprobante** (imagen por `AlmacenImagenes` e `ImagenSegura`) validada a mano por el comercio, y **contra entrega**.
+5. **Pago aprobado sin stock** → `REVISION` (el stock ya se apartó al crear el pedido, así que solo ocurre si el pedido se liberó antes de pagar).
+6. **Panel:** credenciales de pasarela (solo el dueño; se reemplazan pero nunca se muestran, solo los últimos cuatro caracteres), validación de comprobantes, y métodos de pago en el checkout.
+7. **Ajustar** `plataforma.minutos_pedido_pendiente` por método de pago (corto para tarjeta, largo para transferencia).
+8. **Pruebas primero:** firma inválida, firma de otra tienda, evento repetido, monto alterado, pedido de otra tienda, reintento del webhook.
+
+## 8.1 Lo que se cerró en la fase 4
+
+- **Tablas:** `contadores`, `tarifas_envio`, `puntos_retiro`, `cupones`, `cupon_usos`, `pedidos`, `pedido_items`, `pedido_estados`; llave foránea `carritos.pedido_id`.
+- **Servicios** en `app/Servicios/Pedidos/`: `ServicioPedidos` (creación atómica y cotización), `ServicioEnvios`, `ServicioCupones`, `ServicioEstadosPedido`; además `ServicioContadores` y `Dinero` (bcmath con redondeo único).
+- **Vitrina:** `vitrina.checkout.show|store|cotizar` y `vitrina.pedido.show` (firmada). **Panel:** `panel.pedidos.*`, `panel.envios.index`, `panel.tarifas.*`, `panel.puntos-retiro.*`, `panel.cupones.*`. Tarea `pedidos:liberar-vencidos` cada diez minutos.
+- **Seguridad:** cabeceras globales (también en errores), `sin.cache` en las áreas con datos personales, `ExigirUtf8Valido`.
+- **Datos de ejemplo:** `VentasSeeder` (tarifas en Guatemala, Sacatepéquez, Quetzaltenango y Escuintla; un punto de retiro; cupones `BIENVENIDA10` y `ENVIOGRATIS`).
+- **Prueba de cierre:** `ConcurrenciaUltimaUnidadTest` (dos procesos reales; la última unidad y el doble clic).
 
 ## 9. Fases siguientes (resumen del diseño)
 
 | Fase | Contenido |
 | --- | --- |
-| 5 | Credenciales de pasarela cifradas con llave propia; webhook con token, HMAC y los siete controles; simulador de pasarela |
 | 6 | FEL: FACT con IVA desglosado hacia adentro (÷ 1.12), FPEQ sin desglose; XML del DTE, PDF con QR, cola idempotente |
 | 7 | Devoluciones con NCRE |
 | 8 | Correos reales, carrito abandonado, reseñas, feed XML |
-| 9 | docker-compose con Nginx y dos réplicas, Redis, k6 con 150 usuarios (las cabeceras de seguridad se adelantaron a la fase 4) |
+| 9 | docker-compose con Nginx y dos réplicas, Redis, k6 con 150 usuarios (las cabeceras de seguridad ya se hicieron en la fase 4) |
 | 10 | Despliegue en Oracle Cloud y documentación |
 
 ## 10. Pendientes del usuario
@@ -194,15 +206,14 @@ Alcance según el diseño v2:
 | Credenciales de Cloudinary en `.env` (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) | Fotos, logos y portadas usan el almacén simulado |
 | Fuente oficial de códigos INE de municipio | Los códigos quedan vacíos |
 | Precios comerciales definitivos de los planes | Siguen los provisionales |
-| Probar la fase 3 en el navegador | Ver la sección 2: cuentas y URL de prueba |
 
 ## 11. Historial de commits (más reciente arriba)
 
-Ver `git log --oneline`. La fase 3 son los commits desde `d75c3df Agregar pruebas de la fase 3: vitrina pública (aún fallan)`.
+Ver `git log --oneline`. La fase 3 empieza en `d75c3df` y la fase 4 en `55d8af0 Agregar pruebas de la fase 4: checkout, concurrencia y cabeceras (aún fallan)`.
 
 ## 12. Mensaje sugerido para abrir el nuevo chat
 
 > Retomamos el proyecto Tienda Universal en `C:\dev\tienda-universal`. Lea `CLAUDE.md`,
 > `docs/diseno-logico-v2.md` (incluidos sus anexos) y `docs/traspaso.md` antes de hacer nada.
-> Las fases 0 a 3 están cerradas. Continúe con la fase 4 (checkout y logística) siguiendo la
+> Las fases 0 a 4 están cerradas. Continúe con la fase 5 (pagos) siguiendo la
 > sección 8 del traspaso: pruebas primero, un commit por cambio, y al final deme el reporte.
