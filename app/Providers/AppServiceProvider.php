@@ -116,9 +116,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('vista-previa', fn (Request $request) => Limit::perMinute(30)->by('vista-previa:'.$request->user()?->getAuthIdentifier()));
         // Vitrina: por visitante y por tienda. El límite por tienda evita que una degrade a las demás.
         // Corre antes de resolver la tienda, así que se identifica por el slug o el host, sin consultar.
+        // Los de la vitrina salen de config/plataforma.php: la prueba de carga los sube porque todos sus usuarios comparten una IP.
+        $limite = fn (string $clave) => (int) config('plataforma.limites.'.$clave);
         RateLimiter::for('busqueda', fn (Request $request) => [
-            Limit::perMinute(30)->by('busqueda:ip:'.$request->ip()),
-            Limit::perMinute(600)->by('busqueda:tienda:'.($request->route('tienda') ?? $request->getHost())),
+            Limit::perMinute($limite('busqueda_ip'))->by('busqueda:ip:'.$request->ip()),
+            Limit::perMinute($limite('busqueda_tienda'))->by('busqueda:tienda:'.($request->route('tienda') ?? $request->getHost())),
         ]);
         // Comprobantes que sube el comprador: por visitante y por tienda.
         RateLimiter::for('imagenes-vitrina', fn (Request $request) => [
@@ -131,12 +133,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(300)->by('webhook:ip:'.$request->ip()),
         ]);
         RateLimiter::for('checkout', fn (Request $request) => [
-            Limit::perMinute(10)->by('checkout:ip:'.$request->ip()),
-            Limit::perMinute(300)->by('checkout:tienda:'.($request->route('tienda') ?? $request->getHost())),
+            Limit::perMinute($limite('checkout_ip'))->by('checkout:ip:'.$request->ip()),
+            Limit::perMinute($limite('checkout_tienda'))->by('checkout:tienda:'.($request->route('tienda') ?? $request->getHost())),
         ]);
         RateLimiter::for('carrito', fn (Request $request) => [
-            Limit::perMinute(60)->by('carrito:ip:'.$request->ip()),
-            Limit::perMinute(1200)->by('carrito:tienda:'.($request->route('tienda') ?? $request->getHost())),
+            Limit::perMinute($limite('carrito_ip'))->by('carrito:ip:'.$request->ip()),
+            Limit::perMinute($limite('carrito_tienda'))->by('carrito:tienda:'.($request->route('tienda') ?? $request->getHost())),
         ]);
     }
 }

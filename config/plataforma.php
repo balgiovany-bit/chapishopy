@@ -65,4 +65,18 @@ return [
     */
     'origen_imagenes' => env('PLATAFORMA_ORIGEN_IMAGENES', 'https://res.cloudinary.com'),
 
+    /*
+    | Límites de tasa de la vitrina, por minuto: por visitante (IP) y por tienda.
+    | En producción se quedan en estos valores. La prueba de carga los sube
+    | (docker-compose.carga.yml) porque sus 150 usuarios salen de una sola IP.
+    */
+    'limites' => [
+        'busqueda_ip' => (int) env('PLATAFORMA_LIMITE_BUSQUEDA_IP', 30),
+        'busqueda_tienda' => (int) env('PLATAFORMA_LIMITE_BUSQUEDA_TIENDA', 600),
+        'checkout_ip' => (int) env('PLATAFORMA_LIMITE_CHECKOUT_IP', 10),
+        'checkout_tienda' => (int) env('PLATAFORMA_LIMITE_CHECKOUT_TIENDA', 300),
+        'carrito_ip' => (int) env('PLATAFORMA_LIMITE_CARRITO_IP', 60),
+        'carrito_tienda' => (int) env('PLATAFORMA_LIMITE_CARRITO_TIENDA', 1200),
+    ],
+
 ];
