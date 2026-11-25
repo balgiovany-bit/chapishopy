@@ -23,6 +23,13 @@ abstract class TestCase extends BaseTestCase
     {
         $this->app->forgetScopedInstances();
 
+        // Laravel guarda el controlador en la ruta: sin esto, la segunda
+        // petición reutilizaría servicios con el contexto de la primera. En
+        // producción cada petición construye el suyo (Octane hace lo mismo).
+        foreach ($this->app['router']->getRoutes() as $ruta) {
+            $ruta->flushController();
+        }
+
         return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
     }
 }

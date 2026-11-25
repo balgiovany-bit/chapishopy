@@ -83,8 +83,9 @@ class CarritoPersistenteTest extends TestCase
             ->assertSee('Café de altura')
             ->assertSee('Q255.00');
 
-        // Sin la cookie es otro visitante: carrito vacío.
+        // Sin la cookie es otro visitante: carrito vacío. (withCookie persiste entre peticiones de la prueba.)
         $this->flushSession();
+        $this->defaultCookies = [];
         $this->get(route('vitrina.carrito.show', ['tienda' => 'cafe-antigua']))
             ->assertOk()
             ->assertDontSee('Café de altura')

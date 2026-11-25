@@ -32,6 +32,9 @@ class PaginasContenidoTest extends TestCase
             ])
             ->assertSessionHasNoErrors();
 
+        // La redirección consumiría el aviso "Página creada"; aquí no se sigue, así que se descarta.
+        $this->flushSession();
+
         return $this->enTienda($tienda, fn () => Pagina::latest('id')->firstOrFail());
     }
 
