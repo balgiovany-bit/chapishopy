@@ -39,7 +39,7 @@ Sin React, Vue, Alpine, Livewire ni jQuery. **Ningún paquete nuevo sin autoriza
 Comandos:
 
 ```bash
-php artisan test                  # 199 pruebas en verde al cierre de la fase 3
+php artisan test                  # 202 pruebas en verde al cierre de la fase 3
 vendor/bin/pint                   # formato
 composer audit && npm audit       # antes de cada entrega
 npm run build                     # recursos; las pruebas NO lo necesitan (withoutVite)
@@ -127,7 +127,7 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 8. **Borrado lógico en las llaves únicas** con la columna generada `vigente`. Toda tabla nueva con borrado lógico y llave única usa este patrón.
 9. En el panel, un modelo con ámbito que no se encuentra responde **403**; en la vitrina, **404**.
 10. Una tienda nace en `borrador`. El dueño la publica desde el panel con al menos un producto visible; la plataforma suspende y reactiva.
-11. **Saneador de HTML propio** (el usuario eligió no agregar paquete). Única salida `{!! !!}`: `vitrina/pagina.blade.php`.
+11. **Páginas de contenido: decisión revertida, en revisión.** Hoy usan el saneador propio `SaneadorHtml` (única salida `{!! !!}`: `vitrina/pagina.blade.php`). El responsable decidió reemplazarlo por Markdown renderizado con el HTML en línea desactivado; la propuesta espera su aprobación y **bloquea el inicio de la fase 4**.
 12. **Caché:** `cache.serializable_classes` es lista blanca; si la vitrina empieza a guardar otra clase, agréguela ahí (las pruebas fallan si no).
 
 ## 6. Trampas aprendidas (evitan horas de depuración)
@@ -171,6 +171,7 @@ Alcance según el diseño v2:
 6. **Liberación de stock** de pedidos `PENDIENTE` vencidos (tarea programada, movimiento `liberacion`, `stock_liberado_at`).
 7. **Pantallas:** checkout en la vitrina (envío o retiro, departamento y municipio, NIT o CF), panel de pedidos con transiciones validadas, tarifas y puntos de retiro. Habilitar el botón "Finalizar compra" del carrito.
 8. **Pruebas primero:** concurrencia real de la última unidad (dos procesos o conexiones), doble envío con la misma llave, acceso cruzado de pedidos, cupón agotado entre el carrito y el pedido.
+9. **Cabeceras de seguridad adelantadas de la fase 9 a la fase 4** (decisión del responsable). La vitrina pública ya muestra contenido escrito por los comercios (páginas, nombres, descripciones), así que la CSP deja de ser endurecimiento final y pasa a ser defensa activa. `CabecerasSeguridad` ya envía CSP con nonce, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y HSTS sobre HTTPS; en la fase 4 se revisa la política completa (directivas y orígenes mínimos, `img-src` limitado al CDN configurado, `form-action` hacia la pasarela cuando llegue la fase 5) y se agregan pruebas que verifiquen las cabeceras en las respuestas de la vitrina, del panel y de la plataforma.
 
 ## 9. Fases siguientes (resumen del diseño)
 
@@ -180,7 +181,7 @@ Alcance según el diseño v2:
 | 6 | FEL: FACT con IVA desglosado hacia adentro (÷ 1.12), FPEQ sin desglose; XML del DTE, PDF con QR, cola idempotente |
 | 7 | Devoluciones con NCRE |
 | 8 | Correos reales, carrito abandonado, reseñas, feed XML |
-| 9 | docker-compose con Nginx y dos réplicas, Redis, k6 con 150 usuarios |
+| 9 | docker-compose con Nginx y dos réplicas, Redis, k6 con 150 usuarios (las cabeceras de seguridad se adelantaron a la fase 4) |
 | 10 | Despliegue en Oracle Cloud y documentación |
 
 ## 10. Pendientes del usuario
