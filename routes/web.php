@@ -9,6 +9,7 @@ use App\Http\Controllers\RegistroTiendaController;
 use App\Http\Controllers\Vitrina;
 use App\Models\Categoria;
 use App\Models\Cupon;
+use App\Models\Devolucion;
 use App\Models\DocumentoFiscal;
 use App\Models\Pagina;
 use App\Models\Pedido;
@@ -70,6 +71,7 @@ $rutasVitrina = function () {
             Route::post('comprobante', 'subirComprobante')->middleware('throttle:imagenes-vitrina')->name('pedido.comprobante');
             Route::get('pagar', 'pagarConTarjeta')->middleware('throttle:checkout')->name('pedido.pagar');
             Route::get('factura', 'factura')->middleware('throttle:checkout')->name('pedido.factura');
+            Route::get('notas/{documento}', 'notaDeCredito')->whereNumber('documento')->middleware('throttle:checkout')->name('pedido.nota');
         });
     });
 };
@@ -148,6 +150,16 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 ->controller(Panel\ComprobanteController::class)->group(function () {
                     Route::post('validar', 'validar')->name('validar');
                     Route::post('rechazar', 'rechazar')->name('rechazar');
+                });
+
+            // Devoluciones: todo el equipo consulta; dueño y administrador registran, aprueban y reembolsan.
+            Route::get('devoluciones', [Panel\DevolucionController::class, 'index'])->middleware('can:viewAny,'.Devolucion::class)->name('devoluciones.index');
+            Route::post('pedidos/{pedido}/devoluciones', [Panel\DevolucionController::class, 'store'])->middleware('can:update,pedido')->name('devoluciones.store');
+            Route::prefix('devoluciones/{devolucion}')->name('devoluciones.')->middleware('can:update,devolucion')
+                ->controller(Panel\DevolucionController::class)->group(function () {
+                    Route::post('aprobar', 'aprobar')->name('aprobar');
+                    Route::post('rechazar', 'rechazar')->name('rechazar');
+                    Route::post('reembolso', 'reembolso')->name('reembolso');
                 });
 
             // Facturación: todo el equipo consulta y descarga; dueño y administrador reintentan.

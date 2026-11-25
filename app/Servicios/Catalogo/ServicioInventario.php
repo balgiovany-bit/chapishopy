@@ -67,6 +67,19 @@ class ServicioInventario
      * (cancelado o vencido). El llamador garantiza que ocurre una sola vez
      * por pedido (pedidos.stock_liberado_at).
      */
+    /** Unidades devueltas por el comprador que vuelven a venderse. La variante puede estar dada de baja. */
+    public function reingresar(Variante $variante, int $cantidad, Model $referencia, ?User $usuario = null): void
+    {
+        if ($cantidad <= 0) {
+            throw new ReglaCatalogo('La cantidad a reingresar debe ser mayor que cero.');
+        }
+
+        DB::transaction(function () use ($variante, $cantidad, $referencia, $usuario) {
+            Variante::withTrashed()->whereKey($variante->id)->increment('stock', $cantidad);
+            $this->registrar($variante, TipoMovimientoInventario::Devolucion, $cantidad, $usuario, null, $referencia);
+        });
+    }
+
     public function liberar(Variante $variante, int $cantidad, Model $referencia, ?User $usuario = null): void
     {
         if ($cantidad <= 0) {

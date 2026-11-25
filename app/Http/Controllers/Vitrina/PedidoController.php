@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Vitrina;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Vitrina\Concerns\EnlacePedido;
 use App\Http\Requests\Vitrina\SubirComprobanteRequest;
+use App\Models\DocumentoFiscal;
 use App\Models\Pedido;
 use App\Servicios\Excepciones\ReglaCheckout;
 use App\Servicios\Fiscal\RenderizadorFactura;
 use App\Servicios\Pagos\ServicioMetodosPago;
 use App\Servicios\Pagos\ServicioPagos;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -41,14 +43,29 @@ class PedidoController extends Controller
             'urlComprobante' => $this->enlacePedido($pedido, 'vitrina.pedido.comprobante'),
             'urlPagar' => $this->enlacePedido($pedido, 'vitrina.pedido.pagar'),
             'urlFactura' => $pedido->documentoFiscal?->certificado() ? $this->enlacePedido($pedido, 'vitrina.pedido.factura') : null,
+            'notas' => $pedido->notasDeCredito()->where('estado', 'certificado')->get(['id', 'tienda_id', 'pedido_id', 'tipo_dte', 'total', 'fecha_certificacion'])
+                ->map(fn (DocumentoFiscal $nota) => [
+                    'total' => $nota->total,
+                    'fecha' => $nota->fecha_certificacion,
+                    'url' => URL::temporarySignedRoute('vitrina.pedido.nota', now()->addDays((int) config('plataforma.dias_enlace_pedido')), ['numero' => $pedido->numero, 'documento' => $nota->id]),
+                ]),
         ]);
     }
 
     /** El PDF de la factura, solo cuando el documento ya está certificado. */
     public function factura(int $numero): Response
     {
-        $documento = $this->pedido($numero)->documentoFiscal;
+        return $this->descarga($this->pedido($numero)->documentoFiscal);
+    }
 
+    /** El PDF de una nota de crédito de este pedido (nunca de otro, ni la factura por esta vía). */
+    public function notaDeCredito(int $numero, int $documento): Response
+    {
+        return $this->descarga($this->pedido($numero)->notasDeCredito()->whereKey($documento)->first());
+    }
+
+    private function descarga(?DocumentoFiscal $documento): Response
+    {
         abort_unless($documento?->certificado(), 404);
 
         return response($this->facturas->pdf($documento), 200, [

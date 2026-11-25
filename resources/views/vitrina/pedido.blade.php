@@ -140,6 +140,12 @@
                 @else
                     <p class="mt-2 text-xs text-stone-500">La factura electrónica se emite cuando se confirma el pago.</p>
                 @endif
+                @foreach ($notas as $nota)
+                    <p class="mt-3 text-sm text-stone-600">
+                        <a href="{{ $nota['url'] }}" class="font-medium text-tienda-tinta underline-offset-2 hover:underline">Nota de crédito por <x-dinero :monto="$nota['total']" /></a>
+                        <span class="text-xs text-stone-500">· <x-fecha :valor="$nota['fecha']" formato="j M Y" /></span>
+                    </p>
+                @endforeach
             </div>
         </section>
 

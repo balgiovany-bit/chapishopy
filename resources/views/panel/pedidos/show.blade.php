@@ -1,4 +1,6 @@
-@php($siguientes = $pedido->estado->siguientes())
+@php
+    $siguientes = $pedido->estado->siguientes();
+@endphp
 <x-layouts.panel :titulo="'Pedido #'.$pedido->numero">
     <a href="{{ route('panel.pedidos.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Pedidos
@@ -50,6 +52,122 @@
                     <div class="flex justify-between text-xs text-stone-500"><dt>Comisión de la plataforma (informativa)</dt><dd><x-dinero :monto="$pedido->comision_plataforma" /></dd></div>
                 </dl>
             </section>
+
+            @php
+                $nombres = $pedido->items->keyBy('id');
+                $quedan = $pedido->items->sum(fn ($item) => $item->cantidad - $item->cantidad_devuelta);
+                $puedeRegistrar = $pedido->estado === App\Enums\EstadoPedido::Entregado && ($quedan > 0 || $envioDevolvible);
+            @endphp
+            @if ($pedido->devoluciones->isNotEmpty() || $puedeRegistrar)
+                <section class="tarjeta p-6" aria-labelledby="titulo-devoluciones">
+                    <h2 id="titulo-devoluciones" class="text-base font-semibold text-stone-900">Devoluciones</h2>
+
+                    @foreach ($pedido->devoluciones as $devolucion)
+                        <div class="mt-4 rounded-xl bg-stone-50 p-4 text-sm ring-1 ring-stone-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="font-semibold text-stone-900">#{{ $devolucion->numero }} · <x-dinero :monto="$devolucion->total()" /></p>
+                                <x-insignia :tono="$devolucion->estado->tono()">{{ $devolucion->estado->etiqueta() }}</x-insignia>
+                            </div>
+                            <p class="mt-1 text-stone-600">{{ $devolucion->motivo }}</p>
+                            <ul class="mt-2 space-y-0.5 text-xs text-stone-600">
+                                @foreach ($devolucion->items as $renglon)
+                                    <li>{{ $renglon->cantidad }} × {{ $nombres[$renglon->pedido_item_id]?->nombre_producto }} · <x-dinero :monto="$renglon->monto" />{{ $renglon->reingresa_stock ? '' : ' · no reingresa al inventario' }}</li>
+                                @endforeach
+                                @if (bccomp($devolucion->monto_envio, '0', 2) === 1)<li>Envío · <x-dinero :monto="$devolucion->monto_envio" /></li>@endif
+                            </ul>
+                            @if ($devolucion->notaDeCredito?->certificado())
+                                <p class="mt-2 text-xs"><a href="{{ route('panel.documentos.pdf', $devolucion->notaDeCredito) }}" class="font-medium text-marca-700 hover:underline">Nota de crédito {{ $devolucion->notaDeCredito->serieSat() }}-{{ $devolucion->notaDeCredito->numeroSat() }}</a></p>
+                            @elseif ($devolucion->notaDeCredito)
+                                <p class="mt-2 text-xs text-stone-500">Nota de crédito: {{ mb_strtolower($devolucion->notaDeCredito->estado->etiqueta()) }}.</p>
+                            @endif
+                            @if ($devolucion->metodo_reembolso)
+                                <p class="mt-1 text-xs text-stone-500">Reembolso: {{ $devolucion->metodo_reembolso->etiqueta() }} · <x-dinero :monto="$devolucion->monto_reembolsado" /></p>
+                            @endif
+
+                            @can('update', $devolucion)
+                                @if ($devolucion->estado === App\Enums\EstadoDevolucion::Solicitada)
+                                    <div class="mt-3 flex flex-wrap gap-2">
+                                        <form method="POST" action="{{ route('panel.devoluciones.aprobar', $devolucion) }}" data-confirmar="¿Recibió la mercadería? Se actualizará el inventario y se emitirá la nota de crédito.">
+                                            @csrf
+                                            <x-boton chico icono="check">Aprobar</x-boton>
+                                        </form>
+                                        <form method="POST" action="{{ route('panel.devoluciones.rechazar', $devolucion) }}">
+                                            @csrf
+                                            <x-boton variante="secundario" chico>Rechazar</x-boton>
+                                        </form>
+                                    </div>
+                                @elseif ($devolucion->estado === App\Enums\EstadoDevolucion::Aprobada)
+                                    <form method="POST" action="{{ route('panel.devoluciones.reembolso', $devolucion) }}" class="mt-3 grid gap-2 sm:grid-cols-[1fr_8rem_auto] sm:items-end">
+                                        @csrf
+                                        <div>
+                                            <label for="metodo-{{ $devolucion->id }}" class="etiqueta">Reembolsó por</label>
+                                            <select id="metodo-{{ $devolucion->id }}" name="metodo_reembolso" class="entrada">
+                                                @foreach (App\Enums\MetodoReembolso::cases() as $metodo)
+                                                    <option value="{{ $metodo->value }}">{{ $metodo->etiqueta() }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="monto-{{ $devolucion->id }}" class="etiqueta">Monto</label>
+                                            <input id="monto-{{ $devolucion->id }}" name="monto_reembolsado" value="{{ $devolucion->total() }}" inputmode="decimal" class="entrada" required>
+                                        </div>
+                                        <x-boton variante="secundario" chico>Registrar reembolso</x-boton>
+                                    </form>
+                                @endif
+                            @endcan
+                        </div>
+                    @endforeach
+                    @error('devolucion')<p class="error-campo mt-3">{{ $message }}</p>@enderror
+                    @error('monto_reembolsado')<p class="error-campo mt-3">{{ $message }}</p>@enderror
+
+                    @if ($puedeRegistrar)
+                        @can('update', $pedido)
+                            <details class="mt-5" @if ($errors->has('items') || $errors->has('motivo') || $errors->has('devolver_envio')) open @endif>
+                                <summary class="cursor-pointer text-sm font-semibold text-marca-700">Registrar una devolución</summary>
+                                <form method="POST" action="{{ route('panel.devoluciones.store', $pedido) }}" class="mt-4 space-y-4">
+                                    @csrf
+                                    <table class="tabla">
+                                        <thead class="bg-stone-50/80"><tr><th scope="col">Producto</th><th scope="col" class="text-right">Devuelve</th><th scope="col">Reingresa al inventario</th></tr></thead>
+                                        <tbody class="divide-y divide-stone-100">
+                                            @foreach ($pedido->items as $item)
+                                                @php($disponible = $item->cantidad - $item->cantidad_devuelta)
+                                                <tr>
+                                                    <td>
+                                                        <p class="font-medium text-stone-900">{{ $item->nombre_producto }}</p>
+                                                        <p class="text-xs text-stone-500">{{ $disponible }} de {{ $item->cantidad }} por devolver</p>
+                                                    </td>
+                                                    <td class="text-right">
+                                                        <label for="devolver-{{ $item->id }}" class="sr-only">Unidades de {{ $item->nombre_producto }} que vuelven</label>
+                                                        <input id="devolver-{{ $item->id }}" type="number" name="items[{{ $item->id }}][cantidad]" value="{{ old('items.'.$item->id.'.cantidad', 0) }}" min="0" max="{{ $disponible }}" class="entrada mt-0 w-20 text-right" @disabled($disponible === 0)>
+                                                    </td>
+                                                    <td>
+                                                        <input type="hidden" name="items[{{ $item->id }}][reingresa]" value="0">
+                                                        <label class="inline-flex items-center gap-2 text-sm text-stone-700">
+                                                            <input type="checkbox" name="items[{{ $item->id }}][reingresa]" value="1" class="accent-marca-700" @checked(old('items.'.$item->id.'.reingresa', '1') === '1') @disabled($disponible === 0)>
+                                                            Sí, se puede vender
+                                                        </label>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                    @error('items')<p class="error-campo">{{ $message }}</p>@enderror
+                                    @if ($envioDevolvible)
+                                        <label class="inline-flex items-center gap-2 text-sm text-stone-700">
+                                            <input type="hidden" name="devolver_envio" value="0">
+                                            <input type="checkbox" name="devolver_envio" value="1" class="accent-marca-700" @checked(old('devolver_envio') === '1')>
+                                            Devolver también el envío (<x-dinero :monto="$pedido->costo_envio" />)
+                                        </label>
+                                    @endif
+                                    @error('devolver_envio')<p class="error-campo">{{ $message }}</p>@enderror
+                                    <x-campo nombre="motivo" etiqueta="Motivo" requerido maxlength="255" placeholder="Talla equivocada, producto dañado…" />
+                                    <x-boton icono="check">Registrar devolución</x-boton>
+                                </form>
+                            </details>
+                        @endcan
+                    @endif
+                </section>
+            @endif
 
             <section class="tarjeta p-6">
                 <h2 class="text-base font-semibold text-stone-900">Historial</h2>

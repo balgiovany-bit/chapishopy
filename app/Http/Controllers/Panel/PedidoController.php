@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\CambiarEstadoPedidoRequest;
 use App\Http\Requests\Panel\FiltrarPedidosRequest;
 use App\Models\Pedido;
+use App\Servicios\Devoluciones\ServicioDevoluciones;
 use App\Servicios\Excepciones\ReglaCheckout;
 use App\Servicios\Pagos\ServicioPagos;
 use App\Servicios\Pedidos\ServicioEstadosPedido;
@@ -19,6 +20,7 @@ class PedidoController extends Controller
     public function __construct(
         private readonly ServicioEstadosPedido $estados,
         private readonly ServicioPagos $pagos,
+        private readonly ServicioDevoluciones $devoluciones,
     ) {}
 
     public function index(FiltrarPedidosRequest $request): View
@@ -56,9 +58,14 @@ class PedidoController extends Controller
             'municipio:id,nombre',
             'pagos.comprobantes.validador:id,name',
             'documentoFiscal',
+            'devoluciones.items',
+            'devoluciones.notaDeCredito',
         ]);
 
-        return view('panel.pedidos.show', ['pedido' => $pedido]);
+        return view('panel.pedidos.show', [
+            'pedido' => $pedido,
+            'envioDevolvible' => $this->devoluciones->envioDevolvible($pedido),
+        ]);
     }
 
     public function cambiarEstado(CambiarEstadoPedidoRequest $request, Pedido $pedido): RedirectResponse
