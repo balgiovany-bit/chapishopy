@@ -12,6 +12,10 @@ abstract class TestCase extends BaseTestCase
 
         // Las pruebas no dependen de haber compilado los recursos con Vite.
         $this->withoutVite();
+
+        // Llave de cifrado de pasarela generada en cada corrida: ninguna llave,
+        // ni siquiera de pruebas, queda escrita en el repositorio.
+        config(['pasarela.llave_cifrado' => 'base64:'.base64_encode(random_bytes(32))]);
     }
 
     /**

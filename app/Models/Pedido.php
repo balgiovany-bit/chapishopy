@@ -56,6 +56,11 @@ class Pedido extends Model
         return $this->hasMany(PedidoEstado::class)->orderBy('id');
     }
 
+    public function pagos(): HasMany
+    {
+        return $this->hasMany(Pago::class)->orderBy('id');
+    }
+
     public function cupon(): BelongsTo
     {
         return $this->belongsTo(Cupon::class);
