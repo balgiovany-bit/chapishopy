@@ -64,6 +64,8 @@ class ServicioPedidos
      */
     public function crearDesdeCarrito(?string $token, array $datos): Pedido
     {
+        // Hasta tres intentos: si MySQL elige esta transacción como víctima de un interbloqueo,
+        // se repite entera (todo lo que hace es idempotente por la llave y los bloqueos).
         return DB::transaction(function () use ($token, $datos) {
             $carrito = $this->carritoBloqueado($token);
             $llave = $datos['llave_idempotencia'];
@@ -127,7 +129,7 @@ class ServicioPedidos
             ServicioCorreos::encolar(TipoCorreo::AvisoNuevoPedido, $pedido->tienda_id, $pedido->id);
 
             return $pedido;
-        });
+        }, 3);
     }
 
     /**

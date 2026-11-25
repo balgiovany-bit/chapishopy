@@ -16,6 +16,28 @@ class ServicioContadores
 {
     public const PEDIDOS = 'pedidos';
 
+    /**
+     * Los contadores que toda tienda usa. Se crean con la tienda (asegurar()):
+     * si se crearan con el primer pedido, compras simultáneas competirían por
+     * insertar la misma fila con bloqueos de rango y se interbloquearían, como
+     * mostró la prueba de carga.
+     */
+    public const CLAVES_DE_TIENDA = [
+        self::PEDIDOS,
+        'devoluciones',
+        'documentos_fiscales:FACT',
+        'documentos_fiscales:FPEQ',
+        'documentos_fiscales:NCRE',
+    ];
+
+    /** Crea los contadores que falten de la tienda activa, sin tocar los que ya existen. */
+    public function asegurar(): void
+    {
+        foreach (self::CLAVES_DE_TIENDA as $clave) {
+            Contador::firstOrCreate(['clave' => $clave]);
+        }
+    }
+
     public function siguiente(string $clave): int
     {
         if (DB::transactionLevel() === 0) {

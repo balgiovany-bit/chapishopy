@@ -16,6 +16,7 @@ use App\Multitienda\ContextoTienda;
 use App\Notifications\EnlaceDefinirContrasena;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Excepciones\ReglaContenido;
+use App\Servicios\ServicioContadores;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -198,7 +199,10 @@ class ServicioTiendas
                 $dueno->save();
 
                 // La apariencia es un modelo operativo: se crea dentro del ámbito de la tienda nueva.
-                $this->contexto->ejecutarEn($tienda, fn () => TiendaApariencia::create([]));
+                $this->contexto->ejecutarEn($tienda, function () {
+                    TiendaApariencia::create([]);
+                    app(ServicioContadores::class)->asegurar();
+                });
 
                 $suscripcion = new Suscripcion($this->periodo($plan, $this->estadoInicial($plan)));
                 $suscripcion->tienda()->associate($tienda);
