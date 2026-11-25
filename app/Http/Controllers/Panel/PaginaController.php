@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\GuardarPaginaRequest;
+use App\Http\Requests\Panel\VistaPreviaPaginaRequest;
 use App\Models\Pagina;
+use App\Servicios\Contenido\RenderizadorMarkdown;
 use App\Servicios\Contenido\ServicioPaginas;
 use App\Servicios\Excepciones\ReglaContenido;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +58,15 @@ class PaginaController extends Controller
         }
 
         return redirect()->route('panel.paginas.edit', $pagina)->with('exito', 'Página guardada.');
+    }
+
+    /** Se abre en otra pestaña con el mismo renderizador de la vitrina. */
+    public function vistaPrevia(VistaPreviaPaginaRequest $request, RenderizadorMarkdown $markdown): View
+    {
+        return view('panel.paginas.vista-previa', [
+            'titulo' => $request->validated('titulo') ?: 'Sin título',
+            'html' => $markdown->html($request->validated('contenido')),
+        ]);
     }
 
     public function destroy(Pagina $pagina): RedirectResponse

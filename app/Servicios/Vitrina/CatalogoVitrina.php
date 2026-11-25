@@ -8,6 +8,7 @@ use App\Models\Producto;
 use App\Models\Variante;
 use App\Multitienda\ContextoTienda;
 use App\Multitienda\Excepciones\SinTiendaActiva;
+use App\Servicios\Contenido\RenderizadorMarkdown;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,7 +31,10 @@ class CatalogoVitrina
 
     private const TERMINOS_MAXIMOS = 6;
 
-    public function __construct(private readonly CacheVitrina $cache) {}
+    public function __construct(
+        private readonly CacheVitrina $cache,
+        private readonly RenderizadorMarkdown $markdown,
+    ) {}
 
     /**
      * @return array{destacados: Collection<int, Producto>, novedades: Collection<int, Producto>, categorias: Collection<int, Categoria>}
@@ -166,9 +170,20 @@ class CatalogoVitrina
         return $this->recordar('paginas', fn () => Pagina::publicadas()->get(['id', 'tienda_id', 'titulo', 'slug', 'orden']));
     }
 
-    public function pagina(string $slug): ?Pagina
+    /**
+     * Página publicada con su Markdown ya renderizado. Se renderiza al
+     * mostrar (y se guarda en caché), no al guardar: un ajuste del
+     * renderizador alcanza a todas las páginas existentes.
+     *
+     * @return array{pagina: Pagina, html: string}|null
+     */
+    public function pagina(string $slug): ?array
     {
-        return $this->recordar('pagina:'.$slug, fn () => Pagina::where('publicada', true)->where('slug', $slug)->first());
+        return $this->recordar('pagina:'.$slug, function () use ($slug) {
+            $pagina = Pagina::where('publicada', true)->where('slug', $slug)->first();
+
+            return $pagina === null ? null : ['pagina' => $pagina, 'html' => $this->markdown->html($pagina->contenido)];
+        });
     }
 
     /**

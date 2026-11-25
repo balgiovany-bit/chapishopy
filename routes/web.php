@@ -109,6 +109,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Pagina::class)->name('index');
                 Route::get('crear', 'create')->middleware('can:create,'.Pagina::class)->name('create');
                 Route::post('/', 'store')->middleware('can:create,'.Pagina::class)->name('store');
+                Route::post('vista-previa', 'vistaPrevia')->middleware(['can:create,'.Pagina::class, 'throttle:vista-previa'])->name('vista-previa');
                 Route::get('{pagina}/editar', 'edit')->middleware('can:update,pagina')->name('edit');
                 Route::put('{pagina}', 'update')->middleware('can:update,pagina')->name('update');
                 Route::delete('{pagina}', 'destroy')->middleware('can:delete,pagina')->name('destroy');

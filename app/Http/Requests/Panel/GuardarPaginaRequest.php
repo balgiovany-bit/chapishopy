@@ -5,8 +5,8 @@ namespace App\Http\Requests\Panel;
 use App\Http\Requests\Solicitud;
 
 /**
- * Página de contenido. El HTML no se valida aquí: lo sanea el servicio con
- * lista blanca al guardar. Aquí solo se acota su tamaño.
+ * Página de contenido en Markdown. No hay HTML que validar: al mostrarse, el
+ * renderizador escapa cualquier etiqueta. Aquí solo se acota su tamaño.
  */
 class GuardarPaginaRequest extends Solicitud
 {

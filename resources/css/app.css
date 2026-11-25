@@ -172,8 +172,8 @@
     }
 
     /*
-     * Contenido de las páginas de la tienda. Solo cubre las etiquetas que deja
-     * pasar SaneadorHtml.
+     * Contenido de las páginas de la tienda: lo que produce RenderizadorMarkdown
+     * (títulos, párrafos, listas, enlaces, citas, código y tachado).
      */
     .contenido-pagina {
         @apply max-w-none text-base leading-relaxed text-stone-700;
@@ -181,8 +181,15 @@
     .contenido-pagina > * + * {
         @apply mt-4;
     }
+    .contenido-pagina h1,
     .contenido-pagina h2 {
         @apply mt-10 text-2xl font-bold tracking-tight text-stone-900;
+    }
+    .contenido-pagina code {
+        @apply rounded bg-stone-100 px-1.5 py-0.5 font-mono text-sm text-stone-800;
+    }
+    .contenido-pagina pre {
+        @apply overflow-x-auto rounded-xl bg-stone-100 p-4 text-sm;
     }
     .contenido-pagina h3 {
         @apply mt-8 text-xl font-semibold text-stone-900;

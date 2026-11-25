@@ -8,8 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Página de contenido de la vitrina. El contenido se guarda ya saneado por
- * ServicioPaginas: es la única salida que la vitrina imprime sin escapar.
+ * Página de contenido de la vitrina. El contenido es Markdown tal como lo
+ * escribió el comercio; RenderizadorMarkdown lo convierte con todo HTML
+ * escapado, y esa es la única salida que la vitrina imprime sin escapar.
  */
 class Pagina extends Model
 {

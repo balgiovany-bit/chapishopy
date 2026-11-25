@@ -5,9 +5,10 @@
         <div class="contenido-pagina mt-8">
             {{--
                 Única salida sin escapar de la vitrina, autorizada por CLAUDE.md §6:
-                el contenido se saneó con lista blanca al guardarse (SaneadorHtml).
+                es la salida de RenderizadorMarkdown, que escapa todo HTML escrito
+                por el comercio y bloquea los enlaces inseguros.
             --}}
-            {!! $pagina->contenido !!}
+            {!! $html !!}
         </div>
     </article>
 </x-layouts.vitrina>

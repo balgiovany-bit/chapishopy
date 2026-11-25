@@ -57,6 +57,6 @@ class CatalogoController extends Controller
         $encontrada = $this->catalogo->pagina($pagina);
         abort_if($encontrada === null, 404);
 
-        return view('vitrina.pagina', ['pagina' => $encontrada]);
+        return view('vitrina.pagina', $encontrada);
     }
 }

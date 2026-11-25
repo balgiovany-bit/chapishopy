@@ -2,9 +2,9 @@
 import '../panel/panel.js';
 
 /**
- * Barra de formato del contenido de una página: envuelve la selección del
- * <textarea> con etiquetas de la lista blanca. Solo edita texto; lo que se
- * guarda lo sanea el servidor.
+ * Barra de formato del contenido de una página: inserta sintaxis Markdown
+ * alrededor de la selección del <textarea>. Solo edita texto; el servidor
+ * lo renderiza con el HTML escapado.
  */
 function iniciarBarraFormato() {
     document.querySelectorAll('[data-barra-formato]').forEach((barra) => {
@@ -27,20 +27,23 @@ function iniciarBarraFormato() {
         barra.querySelectorAll('[data-formato]').forEach((boton) => {
             boton.addEventListener('click', () => {
                 switch (boton.dataset.formato) {
-                    case 'h2':
-                        envolver('<h2>', '</h2>\n', 'Título');
+                    case 'h2': {
+                        // Un título va en su propia línea, separado del texto anterior.
+                        const antes = campo.selectionStart > 0 && campo.value[campo.selectionStart - 1] !== '\n' ? '\n\n' : '';
+                        envolver(`${antes}## `, '\n\n', 'Título');
                         break;
+                    }
                     case 'strong':
-                        envolver('<strong>', '</strong>', 'texto');
+                        envolver('**', '**', 'texto');
                         break;
                     case 'em':
-                        envolver('<em>', '</em>', 'texto');
+                        envolver('*', '*', 'texto');
                         break;
                     case 'ul': {
                         const lineas = (campo.value.slice(campo.selectionStart, campo.selectionEnd) || 'Primer punto\nSegundo punto')
                             .split('\n')
                             .filter((linea) => linea.trim() !== '');
-                        const lista = `<ul>\n${lineas.map((linea) => `  <li>${linea.trim()}</li>`).join('\n')}\n</ul>\n`;
+                        const lista = `\n${lineas.map((linea) => `- ${linea.trim().replace(/^[-*]\s+/, '')}`).join('\n')}\n\n`;
                         campo.setRangeText(lista, campo.selectionStart, campo.selectionEnd, 'end');
                         campo.focus();
                         break;
@@ -48,8 +51,9 @@ function iniciarBarraFormato() {
                     case 'a': {
                         const direccion = window.prompt('Dirección del enlace (https://…, mailto: o tel:)', 'https://');
                         if (direccion && /^(https?:\/\/|mailto:|tel:)/i.test(direccion.trim())) {
-                            // Las comillas se escapan para no romper el atributo.
-                            envolver(`<a href="${direccion.trim().replace(/"/g, '&quot;')}">`, '</a>', 'texto del enlace');
+                            // Espacios y paréntesis romperían la sintaxis del enlace.
+                            const destino = direccion.trim().replace(/\s/g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29');
+                            envolver('[', `](${destino})`, 'texto del enlace');
                         }
                         break;
                     }

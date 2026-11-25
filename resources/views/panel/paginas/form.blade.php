@@ -4,7 +4,7 @@
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Páginas
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="$nueva ? 'Nueva página' : $pagina->titulo"
-        :descripcion="$nueva ? 'Escriba el texto como en un correo. Puede usar la barra para dar formato.' : '/paginas/'.$pagina->slug">
+        :descripcion="$nueva ? 'Escriba el texto como en un correo. La barra de formato le ayuda con títulos, negritas, listas y enlaces.' : '/paginas/'.$pagina->slug">
         @if (! $nueva && $pagina->publicada && ($tiendaActiva?->esPublica() ?? false))
             <x-slot:acciones>
                 <x-boton variante="secundario" icono="flecha-externa" :href="route('vitrina.pagina', ['tienda' => $tiendaActiva->slug, 'pagina' => $pagina->slug])" target="_blank" rel="noopener">Ver en la vitrina</x-boton>
@@ -20,7 +20,7 @@
                 <x-campo nombre="titulo" etiqueta="Título" :valor="$pagina->titulo" requerido maxlength="120" placeholder="Envíos y entregas" />
 
                 <div>
-                    <label for="campo-contenido" class="etiqueta">Contenido</label>
+                    <label for="campo-contenido" class="etiqueta">Contenido <span class="font-normal text-stone-400">(Markdown)</span></label>
                     <div class="mt-1.5 overflow-hidden rounded-lg ring-1 ring-stone-300 focus-within:ring-2 focus-within:ring-marca-600 {{ $errors->has('contenido') ? 'ring-red-400' : '' }}">
                         <div class="flex flex-wrap gap-1 border-b border-stone-200 bg-stone-50 px-2 py-1.5" role="toolbar" aria-label="Formato" data-barra-formato="campo-contenido" hidden>
                             <button type="button" data-formato="h2" class="rounded-md px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-white hover:shadow-suave">Título</button>
@@ -36,8 +36,12 @@
                     @error('contenido')
                         <p id="contenido-error" class="error-campo">{{ $message }}</p>
                     @else
-                        <p id="contenido-ayuda" class="ayuda">Texto simple o HTML básico: títulos, párrafos, negritas, listas y enlaces. Por seguridad, cualquier otra etiqueta (scripts, imágenes, estilos) se elimina al guardar.</p>
+                        <p id="contenido-ayuda" class="ayuda">Deje una línea en blanco entre párrafos. Use la barra o la guía de la derecha para dar formato. Si escribe etiquetas HTML, se mostrarán como texto.</p>
                     @enderror
+                    <button type="submit" formaction="{{ route('panel.paginas.vista-previa') }}" formtarget="_blank" formnovalidate
+                        class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-marca-700 hover:text-marca-800">
+                        <x-icono nombre="ojo" clase="size-4" /> Vista previa en otra pestaña
+                    </button>
                 </div>
 
                 <div class="grid gap-5 sm:grid-cols-2">
@@ -66,6 +70,26 @@
         </form>
 
         <div class="space-y-6">
+            <aside class="tarjeta p-5 text-sm text-stone-600">
+                <h2 class="font-semibold text-stone-900">Guía rápida de formato</h2>
+                <dl class="mt-3 space-y-2.5">
+                    @foreach ([
+                        ['## Envíos', 'Un título'],
+                        ['**importante**', 'Negrita'],
+                        ['*nota*', 'Cursiva'],
+                        ['- Capital', 'Un punto de una lista'],
+                        ['1. Primer paso', 'Lista numerada'],
+                        ['[nuestro sitio](https://…)', 'Un enlace'],
+                        ['> Calidad garantizada', 'Una cita'],
+                    ] as [$sintaxis, $resultado])
+                        <div class="flex items-baseline justify-between gap-3">
+                            <dt><code class="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-xs text-stone-800">{{ $sintaxis }}</code></dt>
+                            <dd class="text-right text-xs text-stone-500">{{ $resultado }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </aside>
+
             <aside class="tarjeta p-5 text-sm text-stone-600">
                 <h2 class="font-semibold text-stone-900">Ideas de páginas</h2>
                 <ul class="mt-3 list-disc space-y-1.5 pl-5">

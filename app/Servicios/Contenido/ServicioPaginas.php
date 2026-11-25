@@ -11,15 +11,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Páginas de contenido de la tienda activa. El HTML se sanea aquí, al
- * guardar: lo que llega a la base ya pasó por la lista blanca.
+ * Páginas de contenido de la tienda activa. El contenido es Markdown y se
+ * guarda tal como lo escribe el comercio: no hay HTML que sanear, porque
+ * RenderizadorMarkdown escapa todo HTML al mostrarlo.
  */
 class ServicioPaginas
 {
-    public function __construct(
-        private readonly SaneadorHtml $saneador,
-        private readonly ContextoTienda $contexto,
-    ) {}
+    public function __construct(private readonly ContextoTienda $contexto) {}
 
     /**
      * @param  array{titulo: string, slug?: ?string, contenido: string, publicada?: bool, orden?: ?int, meta_titulo?: ?string, meta_descripcion?: ?string}  $datos
@@ -71,7 +69,7 @@ class ServicioPaginas
     {
         return [
             'titulo' => $datos['titulo'],
-            'contenido' => $this->saneador->sanear((string) $datos['contenido']),
+            'contenido' => trim(str_replace(["\r\n", "\r"], "\n", (string) $datos['contenido'])),
             'publicada' => (bool) ($datos['publicada'] ?? false),
             'orden' => (int) ($datos['orden'] ?? 0),
             'meta_titulo' => $datos['meta_titulo'] ?? null,
