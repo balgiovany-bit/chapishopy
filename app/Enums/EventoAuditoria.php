@@ -32,6 +32,8 @@ enum EventoAuditoria: string
     case ComprobanteRechazado = 'comprobante_rechazado';
     case PagoConfirmado = 'pago_confirmado';
     case WebhookRechazado = 'webhook_rechazado';
+    case DocumentoFiscalEmitido = 'documento_fiscal_emitido';
+    case DocumentoFiscalReintentado = 'documento_fiscal_reintentado';
 
     public function etiqueta(): string
     {
@@ -64,6 +66,8 @@ enum EventoAuditoria: string
             self::ComprobanteRechazado => 'Comprobante de transferencia rechazado',
             self::PagoConfirmado => 'Pago confirmado por la pasarela',
             self::WebhookRechazado => 'Webhook de pasarela rechazado',
+            self::DocumentoFiscalEmitido => 'Documento fiscal emitido',
+            self::DocumentoFiscalReintentado => 'Emisión de documento fiscal reintentada',
         };
     }
 
@@ -71,7 +75,8 @@ enum EventoAuditoria: string
     {
         return match ($this) {
             self::InicioSesionFallido, self::DosFactoresFallido, self::AccesoDenegado, self::WebhookRechazado => 'peligro',
-            self::CredencialesPasarelaCambiadas, self::ComprobanteValidado, self::ComprobanteRechazado, self::PagoConfirmado => 'info',
+            self::CredencialesPasarelaCambiadas, self::ComprobanteValidado, self::ComprobanteRechazado, self::PagoConfirmado,
+            self::DocumentoFiscalEmitido, self::DocumentoFiscalReintentado => 'info',
             self::ImpersonacionIniciada, self::ImpersonacionFinalizada, self::ImpersonacionCaducada, self::AccionImpersonada => 'aviso',
             self::TiendaEstadoCambiado, self::SuscripcionCambiada, self::PedidoEstadoCambiado, self::ContrasenaCambiada, self::ContrasenaRestablecida,
             self::DosFactoresActivado, self::DosFactoresDesactivado, self::CodigosRecuperacionRegenerados => 'info',

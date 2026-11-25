@@ -5,6 +5,7 @@ namespace App\Servicios\Pedidos;
 use App\Enums\EstadoPedido;
 use App\Enums\EventoAuditoria;
 use App\Enums\TipoMovimientoInventario;
+use App\Jobs\EmitirDocumentoFiscal;
 use App\Models\Pedido;
 use App\Models\PedidoEstado;
 use App\Models\User;
@@ -89,6 +90,11 @@ class ServicioEstadosPedido
 
         if (! $nuevo->retieneStock()) {
             $this->liberarStock($bloqueado, $usuario);
+        }
+
+        // Pagado: la factura se emite en la cola, solo si la transacción del cambio se confirma.
+        if ($nuevo === EstadoPedido::Pagado) {
+            EmitirDocumentoFiscal::dispatch($bloqueado->tienda_id, $bloqueado->id)->afterCommit();
         }
 
         $this->auditoria->registrar(EventoAuditoria::PedidoEstadoCambiado, $bloqueado, [

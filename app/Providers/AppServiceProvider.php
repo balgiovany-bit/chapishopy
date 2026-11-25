@@ -20,6 +20,8 @@ use App\Multitienda\Resolucion\PorSubdominio;
 use App\Servicios\Catalogo\Imagenes\AlmacenCloudinary;
 use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
 use App\Servicios\Catalogo\Imagenes\AlmacenSimulado;
+use App\Servicios\Fiscal\Certificacion\Certificador;
+use App\Servicios\Fiscal\Certificacion\CertificadorSimulado;
 use App\Servicios\Vitrina\CacheVitrina;
 use App\View\Composers\CompositorVitrina;
 use Carbon\Carbon;
@@ -49,6 +51,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Cloudinary si hay credenciales; si no (desarrollo y pruebas), el almacén simulado.
+        // Certificación FEL simulada hasta tener contrato con un certificador (config/fel.php).
+        $this->app->bind(Certificador::class, CertificadorSimulado::class);
         $this->app->bind(AlmacenImagenes::class, fn () => filled(config('services.cloudinary.cloud_name'))
             ? new AlmacenCloudinary
             : new AlmacenSimulado);
