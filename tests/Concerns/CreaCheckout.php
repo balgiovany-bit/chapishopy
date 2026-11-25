@@ -10,7 +10,9 @@ use App\Models\Producto;
 use App\Models\PuntoRetiro;
 use App\Models\TarifaEnvio;
 use App\Models\Tienda;
+use App\Models\TiendaConfiguracion;
 use App\Models\Variante;
+use App\Servicios\Pagos\ServicioCredencialesPasarela;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -109,7 +111,27 @@ trait CreaCheckout
             'referencia' => 'Portón negro',
             'nit' => 'CF',
             'nombre_facturacion' => 'Consumidor final',
+            'metodo_pago' => 'contra_entrega',
         ];
+    }
+
+    /** Habilita el pago por transferencia con sus instrucciones. */
+    protected function habilitarTransferencia(Tienda $tienda, string $instrucciones = 'Banco Industrial, cuenta monetaria 123-456789-0 a nombre de la tienda.'): void
+    {
+        $this->enTienda($tienda, fn () => TiendaConfiguracion::updateOrCreate(
+            ['clave' => 'pago_transferencia_instrucciones'],
+            ['valor' => $instrucciones],
+        ));
+    }
+
+    /** Credenciales del simulador de pasarela, verificadas y activas. Devuelve [credencial, secreto del webhook]. */
+    protected function habilitarSimulador(Tienda $tienda): array
+    {
+        return $this->enTienda($tienda, function () use ($tienda) {
+            $credencial = app(ServicioCredencialesPasarela::class)->guardar('simulador', 'pk_sim_'.Str::random(12), 'sk_sim_'.Str::random(24), $this->duenoDe($tienda));
+
+            return [$credencial, $credencial->secreto_webhook];
+        });
     }
 
     protected function pagar(Tienda $tienda, string $token, array $datos): TestResponse

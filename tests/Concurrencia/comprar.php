@@ -45,6 +45,7 @@ try {
         'punto_retiro_id' => (int) getenv('PUNTO_RETIRO_ID'),
         'nit' => 'CF',
         'nombre_facturacion' => 'Consumidor final',
+        'metodo_pago' => 'contra_entrega',
     ]));
 
     echo json_encode(['resultado' => 'pedido', 'pedido' => $pedido->id]).PHP_EOL;

@@ -35,13 +35,13 @@ class PedidosPanelTest extends TestCase
     }
 
     /** @return array{0: Pedido, 1: Variante} */
-    private function pedidoEn(Tienda $tienda, int $cantidad = 2, int $stock = 10): array
+    private function pedidoEn(Tienda $tienda, int $cantidad = 2, int $stock = 10, string $metodoPago = 'contra_entrega'): array
     {
         if ($this->enTienda($tienda, fn () => TarifaEnvio::doesntExist())) {
             $this->crearTarifa($tienda, $this->guatemala, null, '35.00');
         }
         $variante = $this->varianteDe($this->crearProductoSimple($tienda, 'Café de altura', '85.00', $stock));
-        $this->pagar($tienda, $this->llenarCarrito($tienda, $variante, $cantidad), $this->datosCheckout())->assertRedirect();
+        $this->pagar($tienda, $this->llenarCarrito($tienda, $variante, $cantidad), $this->datosCheckout(['metodo_pago' => $metodoPago]))->assertRedirect();
         $this->flushSession();
 
         return [$this->pedidosDe($tienda)->last(), $variante];
@@ -134,17 +134,21 @@ class PedidosPanelTest extends TestCase
     {
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
         $this->crearTiendaPublica(['slug' => 'otra']);
+        $this->habilitarTransferencia($tienda);
         config(['plataforma.minutos_pedido_pendiente' => 60]);
-        [$vencido, $variante] = $this->pedidoEn($tienda, cantidad: 2, stock: 10);
-        [$reciente] = $this->pedidoEn($tienda, cantidad: 1, stock: 10);
-        $this->enTienda($tienda, fn () => Pedido::whereKey($vencido->id)->update(['created_at' => now()->subMinutes(61)]));
+        [$vencido, $variante] = $this->pedidoEn($tienda, cantidad: 2, stock: 10, metodoPago: 'transferencia');
+        [$reciente] = $this->pedidoEn($tienda, cantidad: 1, stock: 10, metodoPago: 'transferencia');
+        // Contra entrega se paga al recibir: no vence solo aunque sea viejo.
+        [$contraEntrega] = $this->pedidoEn($tienda, cantidad: 1, stock: 10, metodoPago: 'contra_entrega');
+        $this->enTienda($tienda, fn () => Pedido::whereIn('id', [$vencido->id, $contraEntrega->id])->update(['created_at' => now()->subMinutes(61)]));
 
         $this->artisan('pedidos:liberar-vencidos')->assertSuccessful();
         $this->artisan('pedidos:liberar-vencidos')->assertSuccessful();
 
-        $this->enTienda($tienda, function () use ($vencido, $reciente) {
+        $this->enTienda($tienda, function () use ($vencido, $reciente, $contraEntrega) {
             $this->assertSame(EstadoPedido::Cancelado, Pedido::find($vencido->id)->estado);
             $this->assertSame(EstadoPedido::Pendiente, Pedido::find($reciente->id)->estado);
+            $this->assertSame(EstadoPedido::Pendiente, Pedido::find($contraEntrega->id)->estado);
         });
         $this->assertSame(10, $this->stock($tienda, $variante));
     }
