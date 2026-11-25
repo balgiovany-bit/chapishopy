@@ -82,6 +82,21 @@ class CalculadoraFiscalTest extends TestCase
         $this->assertSame('54.00', $this->sumar($calculo['renglones'], 'total'));
     }
 
+    public function test_la_nota_de_credito_respeta_el_descuento_fijo_de_cada_renglon(): void
+    {
+        // Sin descuento de documento (null): cada renglón trae el suyo, el que le tocó en la factura.
+        $calculo = app(CalculadoraFiscal::class)->calcular(RegimenFiscal::General, [
+            $this->renglon('10.00') + ['descuento' => '0.33'],
+            $this->renglon('35.00', 1, 'S', false) + ['descuento' => '0.00'],
+        ], null, now());
+
+        $this->assertSame(['0.33', '0.00'], array_column($calculo['renglones'], 'descuento'));
+        $this->assertSame(['9.67', '35.00'], array_column($calculo['renglones'], 'total'));
+        $this->assertSame('44.67', $calculo['total']);
+        $this->assertSame('0.33', $calculo['descuento']);
+        $this->assertSame('44.67', $this->sumar($calculo['renglones'], 'total'));
+    }
+
     public function test_fpeq_no_desglosa_impuesto(): void
     {
         $calculo = $this->calcular(RegimenFiscal::PequenoContribuyente, [

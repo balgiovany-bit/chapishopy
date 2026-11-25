@@ -10,6 +10,7 @@ use App\Models\Tienda;
 use App\Rules\NitGuatemala;
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
@@ -60,6 +61,31 @@ trait CreaFacturas
         $this->flushSession();
 
         return $pedido;
+    }
+
+    /** Pedido pagado y llevado por los estados logísticos hasta ENTREGADO. */
+    protected function pedidoEntregado(Tienda $tienda, string $precio = '85.00', int $cantidad = 3, array $datos = []): Pedido
+    {
+        $pedido = $this->pedidoPagado($tienda, $precio, $cantidad, $datos);
+        $dueno = $this->duenoDe($tienda);
+
+        foreach ([
+            ['estado' => 'EN_PREPARACION'],
+            ['estado' => 'EN_RUTA', 'courier' => 'Cargo Expreso', 'guia_envio' => 'CE-1'],
+            ['estado' => 'ENTREGADO'],
+        ] as $paso) {
+            $this->actingAs($dueno)->patch(route('panel.pedidos.estado', $pedido), $paso)->assertSessionHasNoErrors();
+        }
+        $this->flushSession();
+
+        return $pedido;
+    }
+
+    /** Notas de crédito del pedido, de la más antigua a la más reciente. */
+    protected function notasDe(Pedido $pedido): Collection
+    {
+        return $this->enTienda(Tienda::findOrFail($pedido->tienda_id), fn () => DocumentoFiscal::where('pedido_id', $pedido->id)
+            ->where('tipo_dte', 'NCRE')->orderBy('id')->get());
     }
 
     protected function documentoDe(Pedido $pedido): ?DocumentoFiscal
