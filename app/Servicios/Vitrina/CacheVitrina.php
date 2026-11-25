@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 /**
  * Caché del catálogo público, por tienda.
@@ -39,8 +40,16 @@ class CacheVitrina
         DB::afterCommit(fn () => $this->nuevaVersion($tiendaId));
     }
 
+    /**
+     * Toda llave empieza con la tienda: la caché va por delante de las
+     * consultas y no tiene ámbito, así que el aislamiento depende de esto.
+     */
     private function llave(int $tiendaId, string $clave): string
     {
+        if ($tiendaId <= 0) {
+            throw new InvalidArgumentException('Una llave de caché de la vitrina exige una tienda válida.');
+        }
+
         $version = Cache::rememberForever($this->llaveVersion($tiendaId), fn () => Str::random(10));
 
         return "vitrina:{$tiendaId}:{$version}:{$clave}";

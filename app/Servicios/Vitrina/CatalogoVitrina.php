@@ -7,6 +7,7 @@ use App\Models\Pagina;
 use App\Models\Producto;
 use App\Models\Variante;
 use App\Multitienda\ContextoTienda;
+use App\Multitienda\Excepciones\SinTiendaActiva;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,10 +30,7 @@ class CatalogoVitrina
 
     private const TERMINOS_MAXIMOS = 6;
 
-    public function __construct(
-        private readonly ContextoTienda $contexto,
-        private readonly CacheVitrina $cache,
-    ) {}
+    public function __construct(private readonly CacheVitrina $cache) {}
 
     /**
      * @return array{destacados: Collection<int, Producto>, novedades: Collection<int, Producto>, categorias: Collection<int, Categoria>}
@@ -217,8 +215,16 @@ class CatalogoVitrina
         return ['path' => request()->url(), 'pageName' => 'pagina'];
     }
 
+    /**
+     * La tienda de la llave se lee del contexto vigente en cada llamada, de la
+     * misma fuente que usa el ámbito de las consultas (AmbitoTienda). Así la
+     * llave y los datos que se guardan bajo ella nunca pueden ser de tiendas
+     * distintas, aunque este servicio sobreviva a la petición que lo creó.
+     */
     private function recordar(string $clave, \Closure $calcular): mixed
     {
-        return $this->cache->recordar((int) $this->contexto->id(), $clave, $calcular);
+        $tiendaId = app(ContextoTienda::class)->id() ?? throw new SinTiendaActiva('la caché de la vitrina');
+
+        return $this->cache->recordar($tiendaId, $clave, $calcular);
     }
 }
