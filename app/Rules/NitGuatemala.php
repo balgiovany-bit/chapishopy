@@ -75,6 +75,10 @@ class NitGuatemala implements ValidationRule
     /** 8 dígitos, verificador (pesos 2 a 9, módulo 11), departamento y municipio. */
     public static function esCuiValido(string $cui): bool
     {
+        if (preg_match('/^\d{13}$/', $cui) !== 1) {
+            return false;
+        }
+
         $suma = 0;
         foreach (str_split(substr($cui, 0, 8)) as $posicion => $digito) {
             $suma += (int) $digito * ($posicion + 2);

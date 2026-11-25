@@ -51,6 +51,14 @@ class IdentificacionesGuatemalaTest extends TestCase
         $this->assertSame($esperado, $this->pasa(new NitGuatemala, $valor));
     }
 
+    public function test_las_comprobaciones_publicas_no_fallan_con_cualquier_texto(): void
+    {
+        foreach (['', '1', '1000000K', 'ABCDEFGHIJKLM', '24000000501011'] as $valor) {
+            $this->assertFalse(NitGuatemala::esCuiValido($valor), $valor);
+        }
+        $this->assertFalse(NitGuatemala::esNitValido(''));
+    }
+
     public function test_cf_se_acepta_solo_cuando_se_permite(): void
     {
         $this->assertTrue($this->pasa(new NitGuatemala(permitirConsumidorFinal: true), 'CF'));
