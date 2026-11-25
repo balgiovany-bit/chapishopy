@@ -1,0 +1,207 @@
+<?php
+
+namespace App\Servicios\Pagos;
+
+use App\Enums\EstadoPago;
+use App\Enums\EstadoPedido;
+use App\Enums\EventoAuditoria;
+use App\Enums\MetodoPago;
+use App\Models\ComprobanteTransferencia;
+use App\Models\Pago;
+use App\Models\Pedido;
+use App\Models\User;
+use App\Servicios\Auditoria\ServicioAuditoria;
+use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
+use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Pagos\Pasarelas\ProveedoresPasarela;
+use App\Servicios\Pedidos\ServicioEstadosPedido;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Throwable;
+
+/**
+ * Ciclo del pago de un pedido. El monto sale siempre del total del pedido,
+ * calculado en el servidor. Un pago solo se aprueba por la pasarela
+ * confirmada contra su API (ProcesadorWebhook) o por el comercio: el
+ * comprobante de una transferencia, o el cobro contra entrega.
+ */
+class ServicioPagos
+{
+    public function __construct(
+        private readonly ServicioMetodosPago $metodos,
+        private readonly ProveedoresPasarela $proveedores,
+        private readonly ServicioEstadosPedido $estados,
+        private readonly AlmacenImagenes $almacen,
+        private readonly ServicioAuditoria $auditoria,
+    ) {}
+
+    /**
+     * Se llama dentro de la transacción que crea el pedido.
+     *
+     * @throws ReglaCheckout
+     */
+    public function crearParaPedido(Pedido $pedido, MetodoPago $metodo): Pago
+    {
+        if (! $this->metodos->disponible($metodo)) {
+            throw new ReglaCheckout('Ese método de pago no está disponible en esta tienda.', 'metodo_pago');
+        }
+
+        $pago = new Pago(['metodo' => $metodo]);
+        $pago->forceFill(['estado' => EstadoPago::Pendiente, 'monto' => $pedido->total, 'moneda' => 'GTQ']);
+        $pago->pedido()->associate($pedido);
+        $pago->save();
+
+        return $pago;
+    }
+
+    /**
+     * Crea el cobro en la pasarela y devuelve la dirección a la que se envía
+     * al comprador. Fuera de la transacción del pedido: es una llamada de red.
+     *
+     * @throws ReglaCheckout
+     */
+    public function iniciarCobroTarjeta(Pedido $pedido, string $urlRetorno): string
+    {
+        $anterior = Pago::where('pedido_id', $pedido->id)->where('metodo', MetodoPago::Tarjeta)->latest('id')->first();
+
+        // Tarjeta rechazada: el comprador reintenta con un pago nuevo mientras el pedido siga pendiente.
+        $pago = $anterior?->estado === EstadoPago::Rechazado && $pedido->estado === EstadoPedido::Pendiente
+            ? $this->crearParaPedido($pedido, MetodoPago::Tarjeta)
+            : $this->pagoPendiente($pedido, MetodoPago::Tarjeta);
+        $credencial = $this->metodos->credencialDeTarjeta() ?? throw new ReglaCheckout('El pago con tarjeta no está disponible en este momento.', 'metodo_pago');
+        $pasarela = $this->proveedores->para($credencial->proveedor) ?? throw new ReglaCheckout('El pago con tarjeta no está disponible en este momento.', 'metodo_pago');
+
+        $cobro = $pasarela->iniciarCobro($credencial, $pago, $urlRetorno);
+        $pago->forceFill(['proveedor' => $credencial->proveedor, 'referencia_externa' => $cobro['referencia']])->save();
+
+        return $cobro['url'];
+    }
+
+    /**
+     * El comprador sube la foto de su comprobante. Fuera de la transacción la
+     * subida; si algo falla después, el archivo se borra del almacén.
+     *
+     * @throws ReglaCheckout
+     */
+    public function subirComprobante(Pedido $pedido, UploadedFile $archivo): ComprobanteTransferencia
+    {
+        $pago = $this->pagoPendiente($pedido, MetodoPago::Transferencia);
+
+        if ($pago->comprobantes()->whereNull('validado_at')->whereNull('rechazado_motivo')->exists()) {
+            throw new ReglaCheckout('Ya recibimos su comprobante y la tienda lo está revisando.', 'comprobante');
+        }
+
+        $publicId = $this->almacen->subir($archivo, 'tiendas/'.$pedido->tienda_id.'/comprobantes');
+
+        try {
+            $comprobante = new ComprobanteTransferencia(['public_id' => $publicId]);
+            $comprobante->pago()->associate($pago);
+            $comprobante->save();
+
+            return $comprobante;
+        } catch (Throwable $error) {
+            $this->almacen->eliminar($publicId);
+
+            throw $error;
+        }
+    }
+
+    /** @throws ReglaCheckout */
+    public function validarComprobante(ComprobanteTransferencia $comprobante, User $usuario): void
+    {
+        DB::transaction(function () use ($comprobante, $usuario) {
+            $bloqueado = ComprobanteTransferencia::whereKey($comprobante->id)->lockForUpdate()->firstOrFail();
+
+            if (! $bloqueado->enRevision()) {
+                throw new ReglaCheckout('Ese comprobante ya fue revisado.', 'comprobante');
+            }
+
+            $bloqueado->forceFill(['validado_por' => $usuario->id, 'validado_at' => now()])->save();
+            $pago = Pago::with('pedido')->findOrFail($bloqueado->pago_id);
+            $this->aprobar($pago, $usuario, 'Transferencia verificada por la tienda.');
+
+            $this->auditoria->registrar(EventoAuditoria::ComprobanteValidado, $bloqueado, ['pedido' => $pago->pedido->numero, 'monto' => $pago->monto]);
+        });
+    }
+
+    /** @throws ReglaCheckout */
+    public function rechazarComprobante(ComprobanteTransferencia $comprobante, User $usuario, string $motivo): void
+    {
+        DB::transaction(function () use ($comprobante, $usuario, $motivo) {
+            $bloqueado = ComprobanteTransferencia::whereKey($comprobante->id)->lockForUpdate()->firstOrFail();
+
+            if (! $bloqueado->enRevision()) {
+                throw new ReglaCheckout('Ese comprobante ya fue revisado.', 'comprobante');
+            }
+
+            $bloqueado->forceFill(['validado_por' => $usuario->id, 'rechazado_motivo' => $motivo])->save();
+            $this->auditoria->registrar(EventoAuditoria::ComprobanteRechazado, $bloqueado, ['motivo' => $motivo]);
+        });
+    }
+
+    /**
+     * El comercio marca el pedido como pagado (contra entrega cobrado, o una
+     * transferencia que verificó por su cuenta): el pago pendiente se aprueba.
+     *
+     * @throws ReglaCheckout
+     */
+    public function marcarPagadoPorComercio(Pedido $pedido, User $usuario, ?string $nota): void
+    {
+        DB::transaction(function () use ($pedido, $usuario, $nota) {
+            $actual = Pedido::whereKey($pedido->id)->lockForUpdate()->firstOrFail();
+
+            if (! $actual->estado->puedePasarA(EstadoPedido::Pagado)) {
+                throw new ReglaCheckout('Un pedido '.mb_strtolower($actual->estado->etiqueta()).' no puede pasar a pagado.', 'estado');
+            }
+
+            $pago = Pago::with('pedido')->where('pedido_id', $pedido->id)->where('estado', EstadoPago::Pendiente)->lockForUpdate()->latest('id')->first();
+
+            if ($pago === null) {
+                $this->estados->cambiar($pedido, EstadoPedido::Pagado, $usuario, $nota);
+
+                return;
+            }
+
+            $this->aprobar($pago, $usuario, $nota ?: 'Pago registrado por la tienda.');
+        });
+    }
+
+    /**
+     * Aprueba un pago y, si el pedido seguía pendiente, lo pasa a PAGADO. Si el
+     * pedido ya no estaba pendiente (por ejemplo, se canceló por vencido), el
+     * pago queda aprobado y el caso se informa: no se cambia solo, hay dinero
+     * de por medio.
+     *
+     * @return bool si el pedido quedó pagado
+     */
+    public function aprobar(Pago $pago, ?User $usuario, string $nota, array $payload = []): bool
+    {
+        $pago->forceFill([
+            'estado' => EstadoPago::Aprobado,
+            'confirmado_at' => now(),
+            'payload' => $payload ?: $pago->payload,
+        ])->save();
+
+        $pedido = $pago->pedido;
+
+        if (! $pedido->estado->puedePasarA(EstadoPedido::Pagado)) {
+            return false;
+        }
+
+        $this->estados->cambiar($pedido, EstadoPedido::Pagado, $usuario, $nota);
+
+        return true;
+    }
+
+    /** @throws ReglaCheckout */
+    private function pagoPendiente(Pedido $pedido, MetodoPago $metodo): Pago
+    {
+        $pago = Pago::where('pedido_id', $pedido->id)->where('metodo', $metodo)->latest('id')->first();
+
+        if ($pago === null || $pago->estado !== EstadoPago::Pendiente || $pedido->estado !== EstadoPedido::Pendiente) {
+            throw new ReglaCheckout('Este pedido ya no tiene un pago pendiente por '.mb_strtolower($metodo->etiqueta()).'.', 'pago');
+        }
+
+        return $pago;
+    }
+}

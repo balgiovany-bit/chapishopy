@@ -18,6 +18,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -25,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Webhooks de pasarelas: sin sesión, cookies ni CSRF (los envía un servidor, no un navegador).
+        then: fn () => Route::group([], base_path('routes/webhooks.php')),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(ForzarHttps::class);

@@ -27,6 +27,11 @@ enum EventoAuditoria: string
     case AccionImpersonada = 'accion_impersonada';
     case PedidoCreado = 'pedido_creado';
     case PedidoEstadoCambiado = 'pedido_estado_cambiado';
+    case CredencialesPasarelaCambiadas = 'credenciales_pasarela_cambiadas';
+    case ComprobanteValidado = 'comprobante_validado';
+    case ComprobanteRechazado = 'comprobante_rechazado';
+    case PagoConfirmado = 'pago_confirmado';
+    case WebhookRechazado = 'webhook_rechazado';
 
     public function etiqueta(): string
     {
@@ -54,13 +59,19 @@ enum EventoAuditoria: string
             self::AccionImpersonada => 'Acción bajo impersonación',
             self::PedidoCreado => 'Pedido creado',
             self::PedidoEstadoCambiado => 'Estado de pedido cambiado',
+            self::CredencialesPasarelaCambiadas => 'Credenciales de pasarela cambiadas',
+            self::ComprobanteValidado => 'Comprobante de transferencia validado',
+            self::ComprobanteRechazado => 'Comprobante de transferencia rechazado',
+            self::PagoConfirmado => 'Pago confirmado por la pasarela',
+            self::WebhookRechazado => 'Webhook de pasarela rechazado',
         };
     }
 
     public function tono(): string
     {
         return match ($this) {
-            self::InicioSesionFallido, self::DosFactoresFallido, self::AccesoDenegado => 'peligro',
+            self::InicioSesionFallido, self::DosFactoresFallido, self::AccesoDenegado, self::WebhookRechazado => 'peligro',
+            self::CredencialesPasarelaCambiadas, self::ComprobanteValidado, self::ComprobanteRechazado, self::PagoConfirmado => 'info',
             self::ImpersonacionIniciada, self::ImpersonacionFinalizada, self::ImpersonacionCaducada, self::AccionImpersonada => 'aviso',
             self::TiendaEstadoCambiado, self::SuscripcionCambiada, self::PedidoEstadoCambiado, self::ContrasenaCambiada, self::ContrasenaRestablecida,
             self::DosFactoresActivado, self::DosFactoresDesactivado, self::CodigosRecuperacionRegenerados => 'info',

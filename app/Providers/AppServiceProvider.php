@@ -116,6 +116,16 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('busqueda:ip:'.$request->ip()),
             Limit::perMinute(600)->by('busqueda:tienda:'.($request->route('tienda') ?? $request->getHost())),
         ]);
+        // Comprobantes que sube el comprador: por visitante y por tienda.
+        RateLimiter::for('imagenes-vitrina', fn (Request $request) => [
+            Limit::perMinute(10)->by('imagenes-vitrina:ip:'.$request->ip()),
+            Limit::perMinute(120)->by('imagenes-vitrina:tienda:'.($request->route('tienda') ?? $request->getHost())),
+        ]);
+        // Webhooks: por token (cada tienda tiene el suyo) y por IP.
+        RateLimiter::for('webhooks', fn (Request $request) => [
+            Limit::perMinute(120)->by('webhook:token:'.$request->route('token')),
+            Limit::perMinute(300)->by('webhook:ip:'.$request->ip()),
+        ]);
         RateLimiter::for('checkout', fn (Request $request) => [
             Limit::perMinute(10)->by('checkout:ip:'.$request->ip()),
             Limit::perMinute(300)->by('checkout:tienda:'.($request->route('tienda') ?? $request->getHost())),
