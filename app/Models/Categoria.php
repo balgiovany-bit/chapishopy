@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Multitienda\PerteneceATienda;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -38,5 +39,18 @@ class Categoria extends Model
     public function productos(): HasMany
     {
         return $this->hasMany(Producto::class);
+    }
+
+    /**
+     * Activa y, si es subcategoría, con su categoría superior activa.
+     *
+     * @param  Builder<Categoria>  $consulta
+     */
+    public function scopeVisiblesEnVitrina(Builder $consulta): void
+    {
+        $consulta->where('activa', true)
+            ->where(fn (Builder $nivel) => $nivel
+                ->whereNull('parent_id')
+                ->orWhereHas('padre', fn (Builder $padre) => $padre->where('activa', true)));
     }
 }

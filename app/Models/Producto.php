@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Multitienda\PerteneceATienda;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -43,9 +44,65 @@ class Producto extends Model
         return $this->hasMany(Variante::class);
     }
 
+    /** Las que se venden: activas y vivas, en orden estable. */
+    public function variantesActivas(): HasMany
+    {
+        return $this->hasMany(Variante::class)->where('activa', true)->orderBy('id');
+    }
+
     public function imagenes(): HasMany
     {
         return $this->hasMany(ImagenProducto::class)->orderBy('orden')->orderBy('id');
+    }
+
+    /**
+     * Lo que la vitrina puede mostrar: publicado, con al menos una variante
+     * activa y sin una categoría (o categoría superior) apagada.
+     *
+     * @param  Builder<Producto>  $consulta
+     */
+    public function scopeVisiblesEnVitrina(Builder $consulta): void
+    {
+        $consulta->where('activo', true)
+            ->whereHas('variantes', fn (Builder $variantes) => $variantes->where('activa', true))
+            ->where(fn (Builder $sinCategoriaApagada) => $sinCategoriaApagada
+                ->whereNull('categoria_id')
+                ->orWhereHas('categoria', fn (Builder $categoria) => $categoria->visiblesEnVitrina()));
+    }
+
+    /** Precio más bajo entre las variantes activas. Requiere variantesActivas cargada; no consulta. */
+    public function precioDesde(): ?string
+    {
+        return $this->varianteMasBarata()?->precio;
+    }
+
+    /** Precio tachado de la variante más barata, si es mayor que su precio. No consulta. */
+    public function precioComparacionDesde(): ?string
+    {
+        $variante = $this->varianteMasBarata();
+
+        return $variante?->precio_comparacion !== null && bccomp($variante->precio_comparacion, $variante->precio, 2) === 1
+            ? $variante->precio_comparacion
+            : null;
+    }
+
+    /** Si los precios de las variantes activas difieren ("desde Q..."). No consulta. */
+    public function tienePreciosDistintos(): bool
+    {
+        return $this->variantesActivas->pluck('precio')->unique()->count() > 1;
+    }
+
+    /** Ninguna variante activa tiene existencias. No consulta. */
+    public function agotado(): bool
+    {
+        return $this->variantesActivas->every(fn (Variante $variante) => $variante->stock <= 0);
+    }
+
+    private function varianteMasBarata(): ?Variante
+    {
+        return $this->variantesActivas->reduce(
+            fn (?Variante $menor, Variante $variante) => $menor === null || bccomp($variante->precio, $menor->precio, 2) === -1 ? $variante : $menor,
+        );
     }
 
     public function tieneOpciones(): bool

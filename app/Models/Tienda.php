@@ -69,6 +69,12 @@ class Tienda extends Model
         return $this->hasMany(Impersonacion::class);
     }
 
+    /** Uno a uno. Lleva ámbito de tienda: se carga con el contexto ya fijado. */
+    public function apariencia(): HasOne
+    {
+        return $this->hasOne(TiendaApariencia::class);
+    }
+
     public function departamento(): BelongsTo
     {
         return $this->belongsTo(Departamento::class);
