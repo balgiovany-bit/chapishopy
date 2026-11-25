@@ -57,6 +57,16 @@ class VentasSeeder extends Seeder
                     ]);
                 }
 
+                // El resto del país, con una tarifa general por departamento.
+                Departamento::orderBy('codigo')->get(['id'])->each(function (Departamento $departamento) use ($envios) {
+                    if (TarifaEnvio::where('departamento_id', $departamento->id)->whereNull('municipio_id')->doesntExist()) {
+                        $envios->guardarTarifa(null, [
+                            'departamento_id' => $departamento->id, 'municipio_id' => null,
+                            'costo' => '60.00', 'dias_estimados' => 4, 'monto_envio_gratis' => '600.00', 'activa' => true,
+                        ]);
+                    }
+                });
+
                 if ($tienda->municipio !== null && PuntoRetiro::doesntExist()) {
                     $envios->guardarPunto(null, [
                         'nombre' => 'Local de '.$tienda->nombre,

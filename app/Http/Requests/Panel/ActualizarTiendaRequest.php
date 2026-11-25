@@ -5,6 +5,8 @@ namespace App\Http\Requests\Panel;
 use App\Enums\RegimenFiscal;
 use App\Http\Requests\Solicitud;
 use App\Multitienda\ContextoTienda;
+use App\Rules\NitGuatemala;
+use App\Rules\TelefonoGuatemala;
 use Illuminate\Validation\Rule;
 
 /**
@@ -26,10 +28,11 @@ class ActualizarTiendaRequest extends Solicitud
         parent::prepareForValidation();
 
         // El NIT se escribe con o sin guion; se guarda sin separadores y con la K en mayúscula.
-        $nit = $this->input('nit');
-        if (is_string($nit)) {
-            $this->merge(['nit' => strtoupper(str_replace(['-', ' '], '', $nit)) ?: null]);
-        }
+        // El teléfono, sin código de país ni separadores.
+        $this->merge([
+            'nit' => NitGuatemala::normalizar($this->input('nit')),
+            'telefono' => TelefonoGuatemala::normalizar($this->input('telefono')),
+        ]);
     }
 
     public function rules(): array
@@ -37,9 +40,9 @@ class ActualizarTiendaRequest extends Solicitud
         return [
             'nombre' => ['required', 'string', 'min:2', 'max:120'],
             'email' => ['nullable', 'string', 'email', 'max:255'],
-            'telefono' => ['nullable', 'string', 'regex:/^\+?[0-9 ]{8,20}$/'],
-            // NIT de longitud variable (el CUI de 13 dígitos también sirve como NIT).
-            'nit' => ['nullable', 'string', 'regex:/^[0-9]{5,12}[0-9K]$/'],
+            'telefono' => ['nullable', 'string', new TelefonoGuatemala],
+            // El NIT del comercio emite sus facturas: dígito verificador o CUI válido. Nunca CF.
+            'nit' => ['nullable', 'string', new NitGuatemala],
             'regimen_fiscal' => ['required', Rule::enum(RegimenFiscal::class)],
             'direccion' => ['nullable', 'string', 'max:255'],
             'departamento_id' => ['nullable', 'required_with:municipio_id', 'integer', Rule::exists('departamentos', 'id')],
@@ -53,8 +56,6 @@ class ActualizarTiendaRequest extends Solicitud
     public function messages(): array
     {
         return [
-            'telefono.regex' => 'Escriba un teléfono de 8 dígitos o con código de país.',
-            'nit.regex' => 'Escriba un NIT válido (solo números, puede terminar en K) o un CUI de 13 dígitos.',
             'municipio_id.exists' => 'El municipio no pertenece al departamento elegido.',
         ];
     }

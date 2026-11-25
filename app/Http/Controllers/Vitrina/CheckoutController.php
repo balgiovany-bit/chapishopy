@@ -43,15 +43,16 @@ class CheckoutController extends Controller
             return redirect()->route('vitrina.carrito.show')->with('error', 'Algunos productos de su carrito necesitan atención antes de continuar.');
         }
 
-        // Solo los departamentos donde la tienda tiene cobertura.
-        $conCobertura = TarifaEnvio::where('activa', true)->distinct()->pluck('departamento_id');
+        // Se muestran los 22 departamentos; los que no tienen tarifa aparecen marcados y no se eligen.
+        $conCobertura = TarifaEnvio::where('activa', true)->distinct()->pluck('departamento_id')->flip();
 
         return view('vitrina.checkout', [
             'resumen' => $resumen,
             // Una llave nueva por carga del formulario: el doble clic reusa la misma.
             'llave' => old('llave_idempotencia', (string) Str::uuid()),
-            'departamentos' => Departamento::whereIn('id', $conCobertura)->orderBy('nombre')->get(['id', 'nombre']),
-            'municipios' => Municipio::whereIn('departamento_id', $conCobertura)->orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
+            'departamentos' => Departamento::orderBy('nombre')->get(['id', 'nombre']),
+            'conCobertura' => $conCobertura,
+            'municipios' => Municipio::orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
             'puntos' => PuntoRetiro::where('activo', true)->with('municipio:id,nombre')->orderBy('nombre')->get(),
             'metodos' => MetodoEntrega::cases(),
         ]);

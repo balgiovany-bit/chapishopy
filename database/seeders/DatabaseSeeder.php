@@ -15,6 +15,7 @@ use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Models\User;
 use App\Multitienda\ContextoTienda;
+use App\Rules\NitGuatemala;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -66,7 +67,7 @@ class DatabaseSeeder extends Seeder
             $tienda = Tienda::factory()->create([
                 'nombre' => $nombre,
                 'slug' => $slug,
-                'nit' => (string) (1000000 + $indice * 7919).'K',
+                'nit' => ($base = (string) (1000000 + $indice * 7919)).NitGuatemala::verificadorDe($base),
                 'regimen_fiscal' => $indice % 2 === 0 ? RegimenFiscal::General : RegimenFiscal::PequenoContribuyente,
                 'departamento_id' => $municipio->departamento_id,
                 'municipio_id' => $municipio->id,

@@ -39,7 +39,7 @@ class TiendaFactory extends Factory
             'estado' => EstadoTienda::Activa,
             'email' => fake()->companyEmail(),
             'regimen_fiscal' => RegimenFiscal::General,
-            'telefono' => fake()->numerify('########'),
+            'telefono' => fake()->numerify('2#######'),
         ];
     }
 

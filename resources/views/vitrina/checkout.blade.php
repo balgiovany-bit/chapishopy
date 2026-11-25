@@ -1,6 +1,7 @@
 @php
     $estilo = $tema->plantilla->value;
-    $metodoActual = old('metodo_entrega', $puntos->isNotEmpty() && $departamentos->isEmpty() ? 'retiro' : 'envio');
+    $hayEnvio = $conCobertura->isNotEmpty();
+    $metodoActual = old('metodo_entrega', $puntos->isNotEmpty() && ! $hayEnvio ? 'retiro' : 'envio');
 @endphp
 <x-layouts.vitrina titulo="Finalizar compra">
     <div class="mx-auto max-w-6xl px-5 sm:px-8">
@@ -36,7 +37,7 @@
                         <legend class="sr-only">Método de entrega</legend>
                         <div class="grid gap-3 sm:grid-cols-2">
                             @foreach ($metodos as $metodo)
-                                @php($disponible = $metodo->value === 'envio' ? $departamentos->isNotEmpty() : $puntos->isNotEmpty())
+                                @php($disponible = $metodo->value === 'envio' ? $hayEnvio : $puntos->isNotEmpty())
                                 <label class="relative {{ $disponible ? 'cursor-pointer' : 'cursor-not-allowed opacity-50' }}">
                                     <input type="radio" name="metodo_entrega" value="{{ $metodo->value }}" class="peer sr-only" data-metodo
                                         @checked($metodoActual === $metodo->value) @disabled(! $disponible)>
@@ -60,7 +61,8 @@
                                 <select id="campo-departamento" name="departamento_id" class="entrada-tienda mt-1.5" data-departamento-selector="campo-municipio" data-cotizar @disabled($metodoActual !== 'envio')>
                                     <option value="">Elija…</option>
                                     @foreach ($departamentos as $departamento)
-                                        <option value="{{ $departamento->id }}" @selected((string) old('departamento_id') === (string) $departamento->id)>{{ $departamento->nombre }}</option>
+                                        @php($cubierto = $conCobertura->has($departamento->id))
+                                        <option value="{{ $departamento->id }}" @selected((string) old('departamento_id') === (string) $departamento->id) @disabled(! $cubierto)>{{ $departamento->nombre }}{{ $cubierto ? '' : ' (sin envío por ahora)' }}</option>
                                     @endforeach
                                 </select>
                                 @error('departamento_id')<p class="error-campo">{{ $message }}</p>@enderror

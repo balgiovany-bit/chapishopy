@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidaSlugTienda;
+use App\Rules\TelefonoGuatemala;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -13,6 +14,12 @@ class RegistrarTiendaRequest extends Solicitud
 
     protected array $camposEnMinusculas = ['email_dueno', 'slug'];
 
+    protected function prepareForValidation(): void
+    {
+        parent::prepareForValidation();
+        $this->merge(['telefono' => TelefonoGuatemala::normalizar($this->input('telefono'))]);
+    }
+
     public function rules(): array
     {
         return [
@@ -20,7 +27,7 @@ class RegistrarTiendaRequest extends Solicitud
             'slug' => $this->reglasSlug(),
             'nombre_dueno' => ['required', 'string', 'min:2', 'max:120'],
             'email_dueno' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
-            'telefono' => ['nullable', 'string', 'regex:/^\+?[0-9 ]{8,20}$/'],
+            'telefono' => ['nullable', 'string', new TelefonoGuatemala],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'terminos' => ['accepted'],
         ];
@@ -30,7 +37,6 @@ class RegistrarTiendaRequest extends Solicitud
     {
         return $this->mensajesSlug() + [
             'email_dueno.unique' => 'Ya existe una cuenta con ese correo. Ingrese al panel o use otro.',
-            'telefono.regex' => 'Escriba un teléfono de 8 dígitos o con código de país.',
             'terminos.accepted' => 'Debe aceptar las condiciones del servicio.',
         ];
     }

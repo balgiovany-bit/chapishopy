@@ -4,6 +4,8 @@ namespace App\Http\Requests\Vitrina;
 
 use App\Enums\MetodoEntrega;
 use App\Http\Requests\Solicitud;
+use App\Rules\NitGuatemala;
+use App\Rules\TelefonoGuatemala;
 use Illuminate\Validation\Rule;
 
 /**
@@ -20,13 +22,13 @@ class CheckoutRequest extends Solicitud
     {
         parent::prepareForValidation();
 
-        // El NIT se escribe con o sin guion; "cf" vale como consumidor final.
-        $nit = $this->input('nit');
-        $nit = is_string($nit) ? strtoupper(str_replace(['-', ' '], '', $nit)) : $nit;
+        // El NIT se escribe con o sin guion; "cf", "c/f" o vacío valen como consumidor final.
+        $nit = NitGuatemala::normalizar($this->input('nit')) ?? 'CF';
 
         $this->merge([
-            'nit' => $nit === '' || $nit === null ? 'CF' : $nit,
-            'nombre_facturacion' => $this->input('nombre_facturacion') ?: ($nit === 'CF' || $nit === '' || $nit === null ? 'Consumidor final' : $this->input('nombre')),
+            'nit' => $nit,
+            'telefono' => TelefonoGuatemala::normalizar($this->input('telefono')),
+            'nombre_facturacion' => $this->input('nombre_facturacion') ?: ($nit === 'CF' ? 'Consumidor final' : $this->input('nombre')),
         ]);
     }
 
@@ -38,7 +40,7 @@ class CheckoutRequest extends Solicitud
             'llave_idempotencia' => ['required', 'uuid'],
             'nombre' => ['required', 'string', 'min:2', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255'],
-            'telefono' => ['required', 'string', 'regex:/^\+?[0-9 ]{8,20}$/'],
+            'telefono' => ['required', 'string', new TelefonoGuatemala],
             'metodo_entrega' => ['required', Rule::enum(MetodoEntrega::class)],
             'departamento_id' => ['nullable', $envio, 'integer', Rule::exists('departamentos', 'id')],
             'municipio_id' => [
@@ -48,7 +50,7 @@ class CheckoutRequest extends Solicitud
             'direccion' => ['nullable', $envio, 'string', 'max:255'],
             'referencia' => ['nullable', 'string', 'max:255'],
             'punto_retiro_id' => ['nullable', 'required_if:metodo_entrega,'.MetodoEntrega::Retiro->value, 'integer'],
-            'nit' => ['required', 'string', 'regex:/^(CF|[0-9]{5,12}[0-9K])$/'],
+            'nit' => ['required', 'string', new NitGuatemala(permitirConsumidorFinal: true)],
             'nombre_facturacion' => ['required', 'string', 'max:120'],
             'cupon' => ['nullable', 'string', 'max:40'],
             'notas' => ['nullable', 'string', 'max:500'],
@@ -58,8 +60,6 @@ class CheckoutRequest extends Solicitud
     public function messages(): array
     {
         return [
-            'telefono.regex' => 'Escriba un teléfono de 8 dígitos o con código de país.',
-            'nit.regex' => 'Escriba un NIT válido (solo números, puede terminar en K) o deje CF.',
             'municipio_id.exists' => 'El municipio no pertenece al departamento elegido.',
             'departamento_id.required_if' => 'Elija el departamento de entrega.',
             'municipio_id.required_if' => 'Elija el municipio de entrega.',
