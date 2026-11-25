@@ -14,6 +14,8 @@ export default defineConfig({
                 'resources/js/panel/panel.js',
                 'resources/js/plataforma/plataforma.js',
                 'resources/js/catalogo/catalogo.js',
+                'resources/js/vitrina/vitrina.js',
+                'resources/js/contenido/contenido.js',
             ],
             refresh: true,
             fonts: [

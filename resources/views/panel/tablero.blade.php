@@ -1,13 +1,18 @@
+@php
+    $usuario = auth()->user();
+    $esDueno = $usuario->esDueno();
+    $puedeCatalogo = $usuario->gestionaCatalogo();
+@endphp
 <x-layouts.panel titulo="Inicio">
-    <x-encabezado-pagina :antetitulo="$tienda->nombre" titulo="Hola, {{ explode(' ', auth()->user()->nombre)[0] }}"
-        descripcion="Este es el resumen de su tienda. Los módulos de catálogo, pedidos y cobros se habilitan en las próximas etapas." />
+    <x-encabezado-pagina :antetitulo="$tienda->nombre" titulo="Hola, {{ explode(' ', $usuario->nombre)[0] }}"
+        descripcion="Este es el resumen de su tienda. Pedidos, cobros y facturación se habilitan en las próximas etapas." />
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-estadistica etiqueta="Estado de la tienda" :valor="$tienda->estado->etiqueta()" icono="tienda" detalle="Dirección: {{ $tienda->slug }}" />
         <x-estadistica etiqueta="Plan" :valor="$suscripcion?->plan?->nombre ?? 'Sin plan'" icono="capas" tono="acento"
             :detalle="$suscripcion?->estadoEfectivo()->etiqueta()" />
+        <x-estadistica etiqueta="Productos en la vitrina" :valor="(string) $productosEnVitrina" icono="cubo" tono="neutro" detalle="Visibles para sus compradores" />
         <x-estadistica etiqueta="Empleados activos" :valor="$empleadosActivos.($suscripcion?->plan?->limite_empleados !== null ? ' / '.$suscripcion->plan->limite_empleados : '')" icono="usuarios" tono="neutro" detalle="Sin contar al dueño" />
-        <x-estadistica etiqueta="Pedidos de hoy" valor="—" icono="documento" tono="neutro" detalle="Disponible con el módulo de pedidos" />
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -19,10 +24,12 @@
             <ol class="divide-y divide-stone-100">
                 @php
                     $pasos = [
-                        ['Proteja su cuenta con verificación en dos pasos', auth()->user()->tieneDosFactoresActivos(), auth()->user()->esDueno() ? route('panel.dos-factores.edit') : null],
-                        ['Complete los datos fiscales y de contacto', filled($tienda->nit) && filled($tienda->telefono) && filled($tienda->municipio_id), auth()->user()->esDueno() ? route('panel.tienda.edit') : null],
-                        ['Invite a su equipo', $empleadosActivos > 0, auth()->user()->esDueno() ? route('panel.usuarios.create') : null],
-                        ['Cargue sus productos y variantes', false, null],
+                        ['Proteja su cuenta con verificación en dos pasos', $usuario->tieneDosFactoresActivos(), $esDueno ? route('panel.dos-factores.edit') : null],
+                        ['Complete los datos fiscales y de contacto', filled($tienda->nit) && filled($tienda->telefono) && filled($tienda->municipio_id), $esDueno ? route('panel.tienda.edit') : null],
+                        ['Publique sus productos', $productosEnVitrina > 0, $puedeCatalogo ? route('panel.productos.index') : null],
+                        ['Dé a su vitrina sus colores y su logo', $aparienciaPersonalizada, $esDueno ? route('panel.apariencia.edit') : null],
+                        ['Escriba sus páginas de envíos y devoluciones', $paginasPublicadas > 0, $puedeCatalogo ? route('panel.paginas.create') : null],
+                        ['Abra su tienda al público', $tienda->esPublica(), null],
                         ['Configure envíos y cobros', false, null],
                     ];
                 @endphp
@@ -36,7 +43,7 @@
                         <span class="flex-1 text-sm {{ $hecho ? 'text-stone-400 line-through' : 'font-medium text-stone-800' }}">{{ $texto }}</span>
                         @if (! $hecho && $enlace)
                             <a href="{{ $enlace }}" class="inline-flex items-center gap-1 text-sm font-semibold text-marca-700 hover:text-marca-800">Ir <x-icono nombre="flecha-derecha" clase="size-4" /></a>
-                        @elseif (! $hecho)
+                        @elseif (! $hecho && $texto === 'Configure envíos y cobros')
                             <x-insignia tono="neutro" :punto="false">Pronto</x-insignia>
                         @endif
                     </li>
@@ -47,10 +54,36 @@
         <section class="relative overflow-hidden rounded-2xl bg-marca-900 p-6 text-white">
             <div class="tejido absolute inset-0" aria-hidden="true"></div>
             <div class="relative">
-                <x-icono nombre="mundo" clase="size-8 text-acento-300" />
+                <div class="flex items-start justify-between gap-3">
+                    <x-icono nombre="mundo" clase="size-8 text-acento-300" />
+                    <x-insignia :tono="$tienda->estado->tono()">{{ $tienda->esPublica() ? 'Abierta al público' : $tienda->estado->etiqueta() }}</x-insignia>
+                </div>
                 <h2 class="mt-4 text-lg font-semibold">Su vitrina pública</h2>
-                <p class="mt-2 text-sm leading-relaxed text-marca-100/80">Sus clientes comprarán en la dirección de su tienda. La vitrina se activa cuando cargue su catálogo.</p>
-                <p class="mt-5 rounded-lg bg-white/10 px-4 py-3 font-mono text-sm text-acento-100 ring-1 ring-white/15">{{ $tienda->slug }}</p>
+                @if ($tienda->esPublica())
+                    <p class="mt-2 text-sm leading-relaxed text-marca-100/80">Sus clientes ya pueden ver su catálogo y armar su carrito en esta dirección.</p>
+                @elseif ($tienda->estaSuspendida())
+                    <p class="mt-2 text-sm leading-relaxed text-marca-100/80">La plataforma suspendió la tienda: la vitrina muestra un aviso. Comuníquese con soporte.</p>
+                @else
+                    <p class="mt-2 text-sm leading-relaxed text-marca-100/80">Su tienda está en preparación y nadie más la ve. Cuando tenga al menos un producto publicado, ábrala al público.</p>
+                @endif
+                <p class="mt-5 truncate rounded-lg bg-white/10 px-4 py-3 font-mono text-sm text-acento-100 ring-1 ring-white/15">{{ route('vitrina.portada', ['tienda' => $tienda->slug]) }}</p>
+
+                <div class="mt-5 flex flex-wrap gap-2">
+                    @if ($tienda->esPublica())
+                        <x-boton variante="acento" icono="flecha-externa" :href="route('vitrina.portada', ['tienda' => $tienda->slug])" target="_blank" rel="noopener">Ver mi tienda</x-boton>
+                        @if ($esDueno)
+                            <form method="POST" action="{{ route('panel.tienda.ocultar') }}" data-confirmar="¿Ocultar su vitrina? Los compradores verán que la tienda no existe hasta que la vuelva a publicar.">
+                                @csrf
+                                <button type="submit" class="boton bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/15">Ocultar</button>
+                            </form>
+                        @endif
+                    @elseif (! $tienda->estaSuspendida() && $esDueno)
+                        <form method="POST" action="{{ route('panel.tienda.publicar') }}" data-envio-unico>
+                            @csrf
+                            <x-boton variante="acento" icono="reanudar" data-texto-enviando="Publicando…">Abrir mi tienda al público</x-boton>
+                        </form>
+                    @endif
+                </div>
             </div>
         </section>
     </div>

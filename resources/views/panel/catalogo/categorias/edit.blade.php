@@ -5,7 +5,7 @@
     <x-encabezado-pagina class="mt-3" :titulo="$categoria->nombre" :descripcion="'/'.$categoria->slug" />
 
     <div class="mt-8 grid max-w-3xl gap-6">
-        <form method="POST" action="{{ route('panel.categorias.update', $categoria) }}" class="tarjeta" data-envio-unico>
+        <form method="POST" action="{{ route('panel.categorias.update', $categoria) }}" enctype="multipart/form-data" class="tarjeta" data-envio-unico>
             @csrf
             @method('PUT')
             <div class="space-y-5 p-6">
@@ -29,6 +29,27 @@
                     <input type="checkbox" name="activa" value="1" class="size-4 rounded accent-marca-700" @checked(old('activa', $categoria->activa))>
                     Visible en la vitrina
                 </label>
+
+                <div class="flex flex-col gap-4 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200 sm:flex-row sm:items-center">
+                    <div class="size-20 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-stone-200">
+                        <x-imagen :public-id="$categoria->imagen_public_id" :ancho="200" :alt="$categoria->nombre" class="size-full" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <label for="campo-imagen" class="etiqueta">Imagen en la vitrina <span class="font-normal text-stone-400">(opcional)</span></label>
+                        <input id="campo-imagen" type="file" name="imagen" accept="image/jpeg,image/png,image/webp"
+                            class="mt-1.5 block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-stone-700">
+                        @error('imagen')
+                            <p class="error-campo">{{ $message }}</p>
+                        @else
+                            <p class="ayuda">JPG, PNG o WebP de hasta 5 MB. Se muestra en la portada de su tienda.</p>
+                        @enderror
+                        @if ($categoria->imagen_public_id)
+                            <label class="mt-2 flex items-center gap-2 text-xs text-stone-600">
+                                <input type="checkbox" name="quitar_imagen" value="1" class="size-4 rounded accent-marca-700"> Quitar la imagen
+                            </label>
+                        @endif
+                    </div>
+                </div>
             </div>
             <div class="flex justify-end gap-3 border-t border-stone-100 bg-stone-50/60 px-6 py-4">
                 <x-boton variante="secundario" :href="route('panel.categorias.index')">Cancelar</x-boton>

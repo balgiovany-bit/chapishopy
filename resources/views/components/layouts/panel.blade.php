@@ -73,6 +73,23 @@
                 </div>
 
                 <div>
+                    <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">Vitrina</p>
+                    <div class="space-y-1">
+                        @if ($tienda)
+                            @can('update', $tienda)
+                                <x-enlace-nav :href="route('panel.apariencia.edit')" icono="pincel" :activo="request()->routeIs('panel.apariencia.*')">Apariencia</x-enlace-nav>
+                            @endcan
+                        @endif
+                        @can('viewAny', App\Models\Pagina::class)
+                            <x-enlace-nav :href="route('panel.paginas.index')" icono="documento" :activo="request()->routeIs('panel.paginas.*')">Páginas</x-enlace-nav>
+                        @endcan
+                        @if ($tienda?->esPublica())
+                            <x-enlace-nav :href="route('vitrina.portada', ['tienda' => $tienda->slug])" icono="flecha-externa" target="_blank" rel="noopener">Ver mi tienda</x-enlace-nav>
+                        @endif
+                    </div>
+                </div>
+
+                <div>
                     <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">Administración</p>
                     <div class="space-y-1">
                         @can('viewAny', App\Models\User::class)

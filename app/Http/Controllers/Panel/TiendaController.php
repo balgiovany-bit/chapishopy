@@ -8,6 +8,7 @@ use App\Http\Requests\Panel\ActualizarTiendaRequest;
 use App\Models\Departamento;
 use App\Models\Municipio;
 use App\Multitienda\ContextoTienda;
+use App\Servicios\Excepciones\ReglaContenido;
 use App\Servicios\Plataforma\ServicioTiendas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -43,5 +44,33 @@ class TiendaController extends Controller
         ]));
 
         return redirect()->route('panel.tienda.edit')->with('exito', 'Datos de la tienda guardados.');
+    }
+
+    public function publicar(): RedirectResponse
+    {
+        $tienda = $this->contexto->tienda();
+        $this->authorize('update', $tienda);
+
+        try {
+            $this->tiendas->publicarDesdePanel($tienda);
+        } catch (ReglaContenido $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('exito', 'Su tienda está abierta al público.');
+    }
+
+    public function ocultar(): RedirectResponse
+    {
+        $tienda = $this->contexto->tienda();
+        $this->authorize('update', $tienda);
+
+        try {
+            $this->tiendas->ocultarDesdePanel($tienda);
+        } catch (ReglaContenido $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('exito', 'Su vitrina quedó oculta. Puede volver a publicarla cuando quiera.');
     }
 }

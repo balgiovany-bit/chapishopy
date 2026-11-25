@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Catalogo;
 
 use App\Http\Requests\Solicitud;
+use App\Rules\ImagenSegura;
 
 class GuardarCategoriaRequest extends Solicitud
 {
@@ -13,7 +14,7 @@ class GuardarCategoriaRequest extends Solicitud
     protected function prepareForValidation(): void
     {
         parent::prepareForValidation();
-        $this->merge(['activa' => $this->boolean('activa')]);
+        $this->merge(['activa' => $this->boolean('activa'), 'quitar_imagen' => $this->boolean('quitar_imagen')]);
     }
 
     public function rules(): array
@@ -24,11 +25,23 @@ class GuardarCategoriaRequest extends Solicitud
             'parent_id' => ['nullable', 'integer', $this->categoriaDeLaTienda()],
             'orden' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'activa' => ['boolean'],
+            // Misma validación por contenido que las fotos de producto; SVG no.
+            'imagen' => ['nullable', 'file', 'max:'.SubirImagenesRequest::KB_POR_ARCHIVO, 'mimes:jpg,jpeg,png,webp', new ImagenSegura],
+            'quitar_imagen' => ['boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'slug.regex' => 'La dirección solo admite minúsculas, números y guiones.',
+            'imagen.mimes' => 'La imagen debe ser JPG, PNG o WebP.',
+            'imagen.max' => 'La imagen debe pesar como máximo 5 MB.',
         ];
     }
 
     public function attributes(): array
     {
-        return ['parent_id' => 'la categoría superior', 'orden' => 'el orden', 'slug' => 'la dirección'];
+        return ['parent_id' => 'la categoría superior', 'orden' => 'el orden', 'slug' => 'la dirección', 'imagen' => 'la imagen'];
     }
 }

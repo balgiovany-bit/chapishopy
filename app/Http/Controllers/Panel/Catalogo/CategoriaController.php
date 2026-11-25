@@ -30,6 +30,10 @@ class CategoriaController extends Controller
     {
         try {
             $categoria = $this->categorias->crear($request->validated());
+
+            if ($request->hasFile('imagen')) {
+                $this->categorias->cambiarImagen($categoria, $request->file('imagen'));
+            }
         } catch (ReglaCatalogo $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
@@ -49,6 +53,12 @@ class CategoriaController extends Controller
     {
         try {
             $this->categorias->actualizar($categoria, $request->validated());
+
+            if ($request->hasFile('imagen')) {
+                $this->categorias->cambiarImagen($categoria, $request->file('imagen'));
+            } elseif ($request->boolean('quitar_imagen') && $categoria->imagen_public_id !== null) {
+                $this->categorias->cambiarImagen($categoria, null);
+            }
         } catch (ReglaCatalogo $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
