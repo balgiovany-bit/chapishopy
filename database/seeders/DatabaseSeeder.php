@@ -119,6 +119,6 @@ class DatabaseSeeder extends Seeder
             });
         }
 
-        $this->call([CatalogoSeeder::class, VitrinaSeeder::class]);
+        $this->call([CatalogoSeeder::class, VitrinaSeeder::class, VentasSeeder::class]);
     }
 }
