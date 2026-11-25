@@ -1,7 +1,7 @@
 # Tienda Universal — Traspaso de contexto
 
 Documento para retomar el trabajo en otra conversación sin perder el rumbo.
-Estado al **24/11/2026**, rama `main`, fase 3 cerrada (el push a `origin` lo autoriza el usuario).
+Estado al **24/11/2026**, rama `main` sincronizada con `origin/main`, fase 3 cerrada.
 
 **Antes de escribir código, lea en este orden:**
 
@@ -39,7 +39,7 @@ Sin React, Vue, Alpine, Livewire ni jQuery. **Ningún paquete nuevo sin autoriza
 Comandos:
 
 ```bash
-php artisan test                  # 202 pruebas en verde al cierre de la fase 3
+php artisan test                  # 210 pruebas en verde al cierre de la fase 3
 vendor/bin/pint                   # formato
 composer audit && npm audit       # antes de cada entrega
 npm run build                     # recursos; las pruebas NO lo necesitan (withoutVite)
@@ -108,8 +108,9 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 | `CacheVitrina` | Caché por tienda con versión; `invalidar($tiendaId)` |
 | `ServicioCarrito` | Agregar, cambiar cantidad, quitar, contar y resumen con `bcmath`. Cookie `carrito_{tienda_id}` |
 | `TemaVitrina` | Apariencia ya validada → variables CSS con contraste calculado |
-| `SaneadorHtml` | Lista blanca sobre `Dom\HTMLDocument` (PHP 8.4), sin paquete |
-| `ServicioPaginas`, `ServicioApariencia` | Páginas saneadas al guardar; apariencia con logo y portada |
+| `RenderizadorMarkdown` | Markdown de las páginas con `league/commonmark`: HTML escapado, enlaces inseguros bloqueados, límites, imágenes como texto |
+| `ServicioPaginas`, `ServicioApariencia` | Páginas guardadas en Markdown tal cual; apariencia con logo y portada |
+| `ConversorHtmlMarkdown` | Solo para la migración que pasó las páginas antiguas de HTML a Markdown |
 
 - **Vitrina:** rutas `vitrina.*` (`portada`, `categoria`, `producto`, `buscar` con `throttle:busqueda`, `pagina`, `carrito.show|agregar|actualizar|quitar` con `throttle:carrito`). Controladores en `app/Http/Controllers/Vitrina/`. Layout `x-layouts.vitrina` + tres plantillas en `components/vitrina/plantillas/`. `CompositorVitrina` agrega categorías, páginas y unidades del carrito. JS en `resources/js/vitrina/vitrina.js`.
 - **Panel:** `panel.apariencia.*` (solo dueño, `TiendaPolicy::update`), `panel.paginas.*` (`PaginaPolicy`: dueño y administrador gestionan, empleado consulta), `panel.tienda.publicar|ocultar`, imagen de categoría. JS en `resources/js/contenido/contenido.js`. El tablero muestra el avance real y abre u oculta la vitrina.
@@ -127,8 +128,10 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 8. **Borrado lógico en las llaves únicas** con la columna generada `vigente`. Toda tabla nueva con borrado lógico y llave única usa este patrón.
 9. En el panel, un modelo con ámbito que no se encuentra responde **403**; en la vitrina, **404**.
 10. Una tienda nace en `borrador`. El dueño la publica desde el panel con al menos un producto visible; la plataforma suspende y reactiva.
-11. **Páginas de contenido: decisión revertida, en revisión.** Hoy usan el saneador propio `SaneadorHtml` (única salida `{!! !!}`: `vitrina/pagina.blade.php`). El responsable decidió reemplazarlo por Markdown renderizado con el HTML en línea desactivado; la propuesta espera su aprobación y **bloquea el inicio de la fase 4**.
-12. **Caché:** `cache.serializable_classes` es lista blanca; si la vitrina empieza a guardar otra clase, agréguela ahí (las pruebas fallan si no).
+11. **Páginas en Markdown** (decisión del responsable, ya aplicada). Se guardan tal como las escribe el comercio y se muestran con `RenderizadorMarkdown`; es la única salida `{!! !!}` de la vitrina (`vitrina/pagina.blade.php` y la vista previa del panel). Nunca `Str::markdown()` sin configurar: sus valores por defecto permiten HTML y `javascript:`. `league/commonmark` está declarado en `composer.json`.
+12. **Caché:** `cache.serializable_classes` es lista blanca; si la vitrina empieza a guardar otra clase, agréguela ahí (las pruebas fallan si no). Toda llave lleva la tienda, leída del contexto vigente en cada llamada (`AislamientoCacheVitrinaTest`).
+13. **Servicios sin estado de tienda.** Ningún servicio se registra como singleton ni guarda una `Tienda` como propiedad (`ServiciosSinEstadoDeTiendaTest` lo vigila). La tienda se recibe como parámetro o se lee del contexto vigente.
+14. **Jobs de cola (regla para la fase 6 en adelante).** Un job recibe `int $tiendaId` y los ids que necesite, nunca modelos con ámbito (al deserializarlos se consultarían sin tienda). En `handle()` carga la tienda y ejecuta todo dentro de `ContextoTienda::ejecutarEn($tienda, ...)`; no depende del contexto de la petición que lo despachó. El worker reinicia las instancias *scoped* antes de cada trabajo. Cada job se prueba con dos trabajos de tiendas distintas procesados en secuencia.
 
 ## 6. Trampas aprendidas (evitan horas de depuración)
 
@@ -192,7 +195,7 @@ Alcance según el diseño v2:
 | Autorizar o no un paquete para el QR del doble factor | El doble factor se configura con la clave o el enlace `otpauth://` |
 | Fuente oficial de códigos INE de municipio | Los códigos quedan vacíos |
 | Precios comerciales definitivos de los planes | Siguen los provisionales |
-| Push a `origin` de los commits de la fase 3 | Quedan solo en el repositorio local |
+| Probar la fase 3 en el navegador | Ver la sección 2: cuentas y URL de prueba |
 
 ## 11. Historial de commits (más reciente arriba)
 

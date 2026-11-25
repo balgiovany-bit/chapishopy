@@ -138,8 +138,10 @@ Ningún cambio se da por terminado sin que todos estos apliquen donde correspond
 ### Salida
 
 - Blade escapa por defecto. `{!! !!}` está **prohibido** sobre cualquier dato que venga de un usuario
-  o de la base de datos. La única excepción es el contenido de `paginas`, que se sanea con lista
-  blanca de etiquetas **al guardar**, no al mostrar.
+  o de la base de datos. La única excepción es el contenido de `paginas`: se guarda en **Markdown**
+  y se imprime solo como salida de `RenderizadorMarkdown`, configurado con `html_input = escape` y
+  `allow_unsafe_links = false`. El comercio no escribe HTML, así que no hay HTML que sanear. Nunca se
+  usa `Str::markdown()` sin esa configuración: sus valores por defecto permiten HTML y `javascript:`.
 - Nunca se expone el mensaje interno de una excepción al usuario final. Se registra con `report()` y
   se responde con un mensaje genérico.
 
