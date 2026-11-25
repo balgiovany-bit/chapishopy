@@ -9,6 +9,8 @@ use App\Models\Departamento;
 use App\Models\Municipio;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Excepciones\ReglaContenido;
+use App\Servicios\Fiscal\FrasesFel;
+use App\Servicios\Fiscal\ServicioDatosFiscales;
 use App\Servicios\Plataforma\ServicioTiendas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -19,6 +21,7 @@ class TiendaController extends Controller
     public function __construct(
         private readonly ContextoTienda $contexto,
         private readonly ServicioTiendas $tiendas,
+        private readonly ServicioDatosFiscales $datosFiscales,
     ) {}
 
     public function edit(): View
@@ -29,6 +32,8 @@ class TiendaController extends Controller
         return view('panel.tienda.edit', [
             'tienda' => $tienda,
             'regimenes' => RegimenFiscal::cases(),
+            'escenariosIsr' => FrasesFel::ESCENARIOS_ISR,
+            'escenarioIsr' => $this->datosFiscales->escenarioIsr(),
             'departamentos' => Departamento::orderBy('codigo')->get(['id', 'nombre']),
             'municipios' => Municipio::orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
         ]);
@@ -39,9 +44,18 @@ class TiendaController extends Controller
         $tienda = $this->contexto->tienda();
         $this->authorize('update', $tienda);
 
-        $this->tiendas->actualizarDatos($tienda, $request->safe()->only([
-            'nombre', 'email', 'telefono', 'nit', 'regimen_fiscal', 'direccion', 'departamento_id', 'municipio_id',
-        ]));
+        $datos = $request->safe()->only([
+            'nombre', 'email', 'telefono', 'nit', 'regimen_fiscal', 'codigo_establecimiento', 'direccion', 'departamento_id', 'municipio_id',
+        ]);
+        // Los datos del emisor del DTE son opcionales en el formulario: si no llegan, se conservan.
+        if (($datos['codigo_establecimiento'] ?? null) === null) {
+            unset($datos['codigo_establecimiento']);
+        }
+        $this->tiendas->actualizarDatos($tienda, $datos);
+
+        if ($request->validated('escenario_isr') !== null) {
+            $this->datosFiscales->guardarEscenarioIsr((int) $request->validated('escenario_isr'));
+        }
 
         return redirect()->route('panel.tienda.edit')->with('exito', 'Datos de la tienda guardados.');
     }

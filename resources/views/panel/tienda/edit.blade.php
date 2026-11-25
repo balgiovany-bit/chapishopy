@@ -41,6 +41,20 @@
                         </div>
                         @error('regimen_fiscal')<p class="error-campo">{{ $message }}</p>@enderror
                     </fieldset>
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <x-campo nombre="codigo_establecimiento" etiqueta="Código de establecimiento" tipo="number" :valor="$tienda->codigo_establecimiento" min="1" max="9999"
+                            ayuda="El número del establecimiento en su RTU de la SAT. Casi siempre es 1." />
+                        <div>
+                            <label for="campo-escenario-isr" class="etiqueta">Régimen de ISR</label>
+                            <select id="campo-escenario-isr" name="escenario_isr" class="entrada">
+                                @foreach ($escenariosIsr as $valor => $descripcion)
+                                    <option value="{{ $valor }}" @selected((int) old('escenario_isr', $escenarioIsr) === $valor)>{{ $descripcion }}</option>
+                                @endforeach
+                            </select>
+                            <p class="mt-1.5 text-xs text-stone-500">Va como frase en sus facturas del régimen general.</p>
+                            @error('escenario_isr')<p class="error-campo">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
                 </div>
             </section>
 

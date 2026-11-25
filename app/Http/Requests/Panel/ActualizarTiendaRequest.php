@@ -7,6 +7,7 @@ use App\Http\Requests\Solicitud;
 use App\Multitienda\ContextoTienda;
 use App\Rules\NitGuatemala;
 use App\Rules\TelefonoGuatemala;
+use App\Servicios\Fiscal\FrasesFel;
 use Illuminate\Validation\Rule;
 
 /**
@@ -44,6 +45,9 @@ class ActualizarTiendaRequest extends Solicitud
             // El NIT del comercio emite sus facturas: dígito verificador o CUI válido. Nunca CF.
             'nit' => ['nullable', 'string', new NitGuatemala],
             'regimen_fiscal' => ['required', Rule::enum(RegimenFiscal::class)],
+            // Datos del emisor en el DTE: establecimiento registrado en la SAT y régimen de ISR (frase 1).
+            'codigo_establecimiento' => ['nullable', 'integer', 'between:1,9999'],
+            'escenario_isr' => ['nullable', 'integer', Rule::in(array_keys(FrasesFel::ESCENARIOS_ISR))],
             'direccion' => ['nullable', 'string', 'max:255'],
             'departamento_id' => ['nullable', 'required_with:municipio_id', 'integer', Rule::exists('departamentos', 'id')],
             'municipio_id' => [
@@ -66,6 +70,8 @@ class ActualizarTiendaRequest extends Solicitud
             'email' => 'el correo de contacto',
             'nit' => 'el NIT',
             'regimen_fiscal' => 'el régimen fiscal',
+            'codigo_establecimiento' => 'el código de establecimiento',
+            'escenario_isr' => 'el régimen de ISR',
             'direccion' => 'la dirección',
             'departamento_id' => 'el departamento',
             'municipio_id' => 'el municipio',
