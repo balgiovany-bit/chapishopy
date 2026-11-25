@@ -27,6 +27,9 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        // IPv4 explícito: sin esto Vite puede escuchar en [::1], y la CSP no admite
+        // direcciones IPv6 literales, así que el navegador bloquearía sus scripts y estilos.
+        host: '127.0.0.1',
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

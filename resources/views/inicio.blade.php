@@ -35,7 +35,7 @@
                 <div class="overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 shadow-elevada">
                     <div class="flex items-center gap-1.5 border-b border-stone-100 bg-stone-50 px-4 py-3">
                         <span class="size-2.5 rounded-full bg-red-300"></span><span class="size-2.5 rounded-full bg-acento-300"></span><span class="size-2.5 rounded-full bg-marca-300"></span>
-                        <span class="ml-3 rounded-md bg-white px-3 py-1 font-mono text-[11px] text-stone-400 ring-1 ring-stone-200">{{ parse_url(config('app.url'), PHP_URL_HOST) }}/cafe-antigua</span>
+                        <span class="ml-3 rounded-md bg-white px-3 py-1 font-mono text-[11px] text-stone-400 ring-1 ring-stone-200">{{ parse_url(config('app.url'), PHP_URL_HOST) }}/tienda/cafe-antigua</span>
                     </div>
                     <div class="grid grid-cols-[120px_1fr]">
                         <div class="space-y-1.5 border-r border-stone-100 p-3">
