@@ -62,6 +62,23 @@ class ServicioInventario
         });
     }
 
+    /**
+     * Devuelve al inventario lo que apartó un pedido que no se completó
+     * (cancelado o vencido). El llamador garantiza que ocurre una sola vez
+     * por pedido (pedidos.stock_liberado_at).
+     */
+    public function liberar(Variante $variante, int $cantidad, Model $referencia, ?User $usuario = null): void
+    {
+        if ($cantidad <= 0) {
+            throw new ReglaCatalogo('La cantidad a liberar debe ser mayor que cero.');
+        }
+
+        DB::transaction(function () use ($variante, $cantidad, $referencia, $usuario) {
+            Variante::withTrashed()->whereKey($variante->id)->increment('stock', $cantidad);
+            $this->registrar($variante, TipoMovimientoInventario::Liberacion, $cantidad, $usuario, null, $referencia);
+        });
+    }
+
     /** Lleva el stock a un valor contado a mano; el movimiento guarda la diferencia. */
     public function ajustarA(Variante $variante, int $nuevoStock, ?User $usuario = null, ?string $nota = null): void
     {
@@ -91,7 +108,7 @@ class ServicioInventario
         ?Model $referencia = null,
     ): void {
         // Dentro de la misma transacción: la fila sigue bloqueada por la actualización.
-        $resultante = (int) Variante::whereKey($variante->id)->value('stock');
+        $resultante = (int) Variante::withTrashed()->whereKey($variante->id)->value('stock');
 
         $movimiento = new MovimientoInventario([
             'tipo' => $tipo,

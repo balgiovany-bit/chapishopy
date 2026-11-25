@@ -7,10 +7,13 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Monto en quetzales para DECIMAL(12,2): hasta diez enteros y dos decimales,
- * mayor que cero. Se compara con bcmath, nunca con float.
+ * mayor que cero (o mayor o igual, si se permite cero: un envío sin costo).
+ * Se compara con bcmath, nunca con float.
  */
 class Monto implements ValidationRule
 {
+    public function __construct(private readonly bool $permitirCero = false) {}
+
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) && ! is_int($value)) {
@@ -27,8 +30,8 @@ class Monto implements ValidationRule
             return;
         }
 
-        if (bccomp($texto, '0', 2) <= 0) {
-            $fail(':Attribute debe ser mayor que cero.');
+        if ($this->permitirCero ? bccomp($texto, '0', 2) < 0 : bccomp($texto, '0', 2) <= 0) {
+            $fail($this->permitirCero ? ':Attribute no puede ser negativo.' : ':Attribute debe ser mayor que cero.');
         }
     }
 }

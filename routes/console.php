@@ -8,3 +8,6 @@ use Illuminate\Support\Facades\Schedule;
 */
 
 Schedule::command('suscripciones:actualizar-estados')->dailyAt('06:05')->withoutOverlapping();
+
+// Devuelve el stock de los pedidos que no se pagaron a tiempo.
+Schedule::command('pedidos:liberar-vencidos')->everyTenMinutes()->withoutOverlapping();

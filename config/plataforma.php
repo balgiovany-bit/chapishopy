@@ -43,6 +43,19 @@ return [
     'cache_vitrina_minutos' => (int) env('PLATAFORMA_CACHE_VITRINA_MINUTOS', 10),
 
     /*
+    | Minutos que un pedido puede seguir PENDIENTE antes de que la tarea
+    | pedidos:liberar-vencidos lo cancele y devuelva su stock. Hasta que la
+    | fase 5 confirme pagos en línea, el plazo es amplio (48 horas) para dar
+    | tiempo a transferencias y pagos contra entrega coordinados por el comercio.
+    */
+    'minutos_pedido_pendiente' => (int) env('PLATAFORMA_MINUTOS_PEDIDO_PENDIENTE', 2880),
+
+    /*
+    | Días que vale el enlace firmado con el que el comprador consulta su pedido.
+    */
+    'dias_enlace_pedido' => (int) env('PLATAFORMA_DIAS_ENLACE_PEDIDO', 30),
+
+    /*
     | Origen del CDN de imágenes que la CSP permite. Solo ese, no todos.
     */
     'origen_imagenes' => env('PLATAFORMA_ORIGEN_IMAGENES', 'https://res.cloudinary.com'),
