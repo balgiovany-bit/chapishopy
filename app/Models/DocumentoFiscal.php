@@ -48,6 +48,11 @@ class DocumentoFiscal extends Model
         return $this->belongsTo(self::class, 'documento_origen_id');
     }
 
+    public function devolucion(): BelongsTo
+    {
+        return $this->belongsTo(Devolucion::class);
+    }
+
     public function certificado(): bool
     {
         return $this->estado === EstadoDocumentoFiscal::Certificado;

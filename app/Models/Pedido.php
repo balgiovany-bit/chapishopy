@@ -62,6 +62,17 @@ class Pedido extends Model
         return $this->hasMany(Pago::class)->orderBy('id');
     }
 
+    public function devoluciones(): HasMany
+    {
+        return $this->hasMany(Devolucion::class)->orderBy('id');
+    }
+
+    /** Notas de crédito (NCRE) del pedido: por devoluciones o por cancelación. */
+    public function notasDeCredito(): HasMany
+    {
+        return $this->hasMany(DocumentoFiscal::class)->where('tipo_dte', 'NCRE')->orderBy('id');
+    }
+
     /** La factura del pedido (FACT o FPEQ); las notas de crédito no son principales. */
     public function documentoFiscal(): HasOne
     {
