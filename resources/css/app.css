@@ -37,6 +37,20 @@
     --color-acento-800: #923b0e;
     --color-acento-900: #78310f;
 
+    /*
+     * Colores de cada tienda en su vitrina. Estos son los valores por defecto;
+     * la vitrina los reemplaza con un <style nonce> generado de la apariencia
+     * ya validada (TemaVitrina). -texto es el color legible encima, -tinta el
+     * del texto sobre blanco.
+     */
+    --color-tienda: #17644e;
+    --color-tienda-texto: #ffffff;
+    --color-tienda-tinta: #17644e;
+    --color-tienda-secundario: #fbb324;
+    --color-tienda-secundario-texto: #1c1917;
+
+    --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+
     --shadow-suave: 0 1px 2px 0 rgb(28 25 23 / 0.04), 0 1px 3px 0 rgb(28 25 23 / 0.06);
     --shadow-elevada: 0 10px 30px -12px rgb(28 25 23 / 0.25), 0 4px 10px -6px rgb(28 25 23 / 0.08);
 
@@ -143,6 +157,53 @@
 
     .encabezado-desplazado {
         @apply bg-white/85 shadow-suave ring-1 ring-stone-200/70 backdrop-blur;
+    }
+
+    /* Vitrina: botones con los colores de la tienda. */
+    .boton-tienda {
+        @apply bg-tienda text-tienda-texto shadow-suave hover:brightness-110 active:brightness-95;
+    }
+    .boton-tienda-secundario {
+        @apply bg-tienda-secundario text-tienda-secundario-texto shadow-suave hover:brightness-105;
+    }
+    .entrada-tienda {
+        @apply block w-full rounded-lg border-0 bg-white px-3.5 py-2.5 text-sm text-stone-900 ring-1 ring-stone-300 ring-inset
+            placeholder:text-stone-400 transition focus:ring-2 focus:ring-tienda focus:outline-none;
+    }
+
+    /*
+     * Contenido de las páginas de la tienda. Solo cubre las etiquetas que deja
+     * pasar SaneadorHtml.
+     */
+    .contenido-pagina {
+        @apply max-w-none text-base leading-relaxed text-stone-700;
+    }
+    .contenido-pagina > * + * {
+        @apply mt-4;
+    }
+    .contenido-pagina h2 {
+        @apply mt-10 text-2xl font-bold tracking-tight text-stone-900;
+    }
+    .contenido-pagina h3 {
+        @apply mt-8 text-xl font-semibold text-stone-900;
+    }
+    .contenido-pagina h4 {
+        @apply mt-6 text-base font-semibold text-stone-900;
+    }
+    .contenido-pagina ul {
+        @apply list-disc space-y-1.5 pl-6;
+    }
+    .contenido-pagina ol {
+        @apply list-decimal space-y-1.5 pl-6;
+    }
+    .contenido-pagina a {
+        @apply font-medium text-tienda-tinta underline underline-offset-4 hover:no-underline;
+    }
+    .contenido-pagina blockquote {
+        @apply border-l-4 border-tienda pl-4 text-stone-600 italic;
+    }
+    .contenido-pagina hr {
+        @apply my-8 border-stone-200;
     }
 
     /* Tejido decorativo inspirado en los textiles de Guatemala, sin imágenes. */

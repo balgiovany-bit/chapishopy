@@ -1,0 +1,153 @@
+@php
+    $estilo = $tema->plantilla->value;
+    $almacen = app(App\Servicios\Catalogo\Imagenes\AlmacenImagenes::class);
+    $variantes = $selector['variantes'];
+    $conOpciones = $selector['opciones'] !== [];
+    // Variante inicial: la primera disponible, o la primera si todas están agotadas.
+    $inicial = collect($variantes)->firstWhere('disponible', true) ?? $variantes[0];
+    $todoAgotado = collect($variantes)->every(fn ($variante) => ! $variante['disponible']);
+    $imagenes = $producto->imagenes;
+@endphp
+<x-layouts.vitrina :titulo="$producto->meta_titulo ?: $producto->nombre" :descripcion="$producto->meta_descripcion ?: $producto->descripcion_corta"
+    :canonica="route('vitrina.producto', ['producto' => $producto->slug])">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <nav aria-label="Ruta" class="text-sm text-stone-500">
+            <ol class="flex flex-wrap items-center gap-1.5">
+                <li><a href="{{ route('vitrina.portada') }}" class="hover:text-stone-900">Inicio</a></li>
+                @if ($producto->categoria)
+                    <li aria-hidden="true"><x-icono nombre="chevron-derecha" clase="size-3.5" /></li>
+                    <li><a href="{{ route('vitrina.categoria', ['categoria' => $producto->categoria->slug]) }}" class="hover:text-stone-900">{{ $producto->categoria->nombre }}</a></li>
+                @endif
+                <li aria-hidden="true"><x-icono nombre="chevron-derecha" clase="size-3.5" /></li>
+                <li class="truncate font-medium text-stone-800" aria-current="page">{{ $producto->nombre }}</li>
+            </ol>
+        </nav>
+
+        <div class="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
+            {{-- Galería --}}
+            <div data-galeria>
+                <div class="overflow-hidden bg-stone-100 {{ $estilo === 'moderna' ? 'rounded-3xl' : ($estilo === 'minimalista' ? '' : 'rounded-2xl') }} {{ $estilo === 'minimalista' ? 'aspect-3/4' : 'aspect-square' }}">
+                    @if ($imagenes->isNotEmpty())
+                        <img data-galeria-principal src="{{ $almacen->url($imagenes->first()->public_id, 1200) }}" alt="{{ $imagenes->first()->texto_alternativo ?: $producto->nombre }}"
+                            class="size-full object-cover" decoding="async">
+                    @else
+                        <x-imagen :public-id="null" class="size-full" />
+                    @endif
+                </div>
+                @if ($imagenes->count() > 1)
+                    <div class="mt-4 grid grid-cols-5 gap-3">
+                        @foreach ($imagenes as $indice => $imagen)
+                            <button type="button" data-galeria-miniatura data-src="{{ $almacen->url($imagen->public_id, 1200) }}" data-alt="{{ $imagen->texto_alternativo ?: $producto->nombre }}"
+                                aria-label="Ver foto {{ $indice + 1 }}" aria-pressed="{{ $indice === 0 ? 'true' : 'false' }}"
+                                class="aspect-square overflow-hidden rounded-xl bg-stone-100 ring-2 ring-transparent transition aria-pressed:ring-tienda">
+                                <x-imagen :public-id="$imagen->public_id" :ancho="200" alt="" class="size-full" />
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            {{-- Compra --}}
+            <div class="lg:py-2">
+                <h1 class="{{ $estilo === 'minimalista' ? 'font-serif text-3xl sm:text-4xl' : 'text-3xl font-bold tracking-tight sm:text-4xl' }} text-stone-900 text-balance">{{ $producto->nombre }}</h1>
+
+                <div class="mt-4 flex flex-wrap items-baseline gap-3" aria-live="polite">
+                    <x-dinero :monto="$inicial['precio']" class="text-2xl font-bold text-tienda-tinta" data-precio />
+                    <x-dinero :monto="$inicial['precio_comparacion'] ?? '0.00'" class="text-base text-stone-400 line-through" data-precio-comparacion :hidden="$inicial['precio_comparacion'] === null" />
+                    <span class="text-xs text-stone-500">IVA incluido</span>
+                </div>
+
+                @if ($producto->descripcion_corta)
+                    <p class="mt-5 text-base leading-relaxed text-stone-600">{{ $producto->descripcion_corta }}</p>
+                @endif
+
+                <form method="POST" action="{{ route('vitrina.carrito.agregar') }}" class="mt-8 space-y-6" data-agregar-carrito data-envio-unico>
+                    @csrf
+                    <div data-selector-variantes>
+                        <script type="application/json" data-selector-datos>@json($selector)</script>
+
+                        @if ($conOpciones)
+                            {{-- Con JavaScript: botones por opción. La combinación se busca por su huella. --}}
+                            <div data-selector-botones hidden class="space-y-5">
+                                @foreach ($selector['opciones'] as $opcion)
+                                    <fieldset>
+                                        <legend class="text-sm font-semibold text-stone-900">{{ $opcion['nombre'] }}: <span data-opcion-elegida="{{ $opcion['id'] }}" class="font-normal text-stone-600"></span></legend>
+                                        <div class="mt-2.5 flex flex-wrap gap-2">
+                                            @foreach ($opcion['valores'] as $valor)
+                                                <label class="relative">
+                                                    <input type="radio" class="peer sr-only" name="opcion_{{ $opcion['id'] }}" value="{{ $valor['id'] }}"
+                                                        data-valor-opcion data-opcion="{{ $opcion['id'] }}" data-etiqueta="{{ $valor['valor'] }}"
+                                                        @checked(in_array($valor['id'], $inicial['valores'], true))>
+                                                    <span class="inline-flex min-w-12 cursor-pointer items-center justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-stone-800 ring-1 ring-stone-300 transition select-none
+                                                        hover:ring-stone-500 peer-checked:bg-tienda peer-checked:text-tienda-texto peer-checked:ring-tienda peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tienda
+                                                        peer-data-agotado:text-stone-400 peer-data-agotado:line-through peer-data-agotado:peer-checked:text-tienda-texto/80">{{ $valor['valor'] }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </fieldset>
+                                @endforeach
+                            </div>
+
+                            {{-- Sin JavaScript: una lista con todas las combinaciones. --}}
+                            <div data-selector-lista>
+                                <label for="variante" class="text-sm font-semibold text-stone-900">Opción</label>
+                                <select id="variante" name="variante_id" data-variante-select class="entrada-tienda mt-2">
+                                    @foreach ($variantes as $variante)
+                                        <option value="{{ $variante['id'] }}" @selected((int) old('variante_id', $inicial['id']) === $variante['id']) @disabled(! $variante['disponible'])>
+                                            {{ $variante['descripcion'] }}{{ $variante['disponible'] ? '' : ' (agotada)' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @else
+                            <input type="hidden" name="variante_id" value="{{ $inicial['id'] }}" data-variante-select>
+                        @endif
+
+                        @error('variante_id')<p class="error-campo">{{ $message }}</p>@enderror
+                    </div>
+
+                    <p data-estado-variante class="text-sm font-medium {{ $inicial['disponible'] ? 'text-tienda-tinta' : 'text-red-600' }}">
+                        {{ $inicial['disponible'] ? 'Disponible' : 'Agotado' }}
+                    </p>
+
+                    <div class="flex flex-wrap items-end gap-3">
+                        <div>
+                            <label for="cantidad" class="text-sm font-semibold text-stone-900">Cantidad</label>
+                            <div class="mt-2 flex items-center rounded-lg bg-white ring-1 ring-stone-300" data-cantidad>
+                                <button type="button" data-cantidad-menos class="grid size-11 place-items-center text-stone-600 hover:text-stone-900" aria-label="Quitar uno"><x-icono nombre="menos" clase="size-4" /></button>
+                                <input id="cantidad" type="number" name="cantidad" value="{{ old('cantidad', 1) }}" min="1" max="{{ App\Models\CarritoItem::CANTIDAD_MAXIMA }}" inputmode="numeric"
+                                    class="w-14 border-0 bg-transparent p-0 text-center text-sm font-semibold tabular-nums focus:ring-0 focus:outline-none">
+                                <button type="button" data-cantidad-mas class="grid size-11 place-items-center text-stone-600 hover:text-stone-900" aria-label="Agregar uno"><x-icono nombre="mas" clase="size-4" /></button>
+                            </div>
+                        </div>
+                        <button type="submit" data-boton-agregar @disabled($todoAgotado)
+                            class="boton boton-tienda h-12 flex-1 px-6 text-base {{ $estilo === 'moderna' ? 'rounded-full' : ($estilo === 'minimalista' ? 'rounded-none tracking-wide uppercase' : '') }}">
+                            <x-icono nombre="bolsa" clase="size-5" /> <span data-texto-agregar>{{ $todoAgotado ? 'Agotado' : 'Agregar al carrito' }}</span>
+                        </button>
+                    </div>
+                    @error('cantidad')<p class="error-campo">{{ $message }}</p>@enderror
+                </form>
+
+                <ul class="mt-8 space-y-2.5 border-t border-stone-200 pt-6 text-sm text-stone-600">
+                    <li class="flex items-center gap-2.5"><x-icono nombre="camion" clase="size-5 text-tienda-tinta" /> Envíos a toda Guatemala; el costo se calcula al finalizar la compra.</li>
+                    <li class="flex items-center gap-2.5"><x-icono nombre="escudo" clase="size-5 text-tienda-tinta" /> Precio con IVA incluido y factura electrónica.</li>
+                </ul>
+
+                @if ($producto->descripcion)
+                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-descripcion">
+                        <h2 id="titulo-descripcion" class="text-sm font-semibold text-stone-900">Descripción</h2>
+                        {{-- Texto escapado; los saltos de línea se respetan con whitespace-pre-line, sin HTML. --}}
+                        <p class="mt-3 text-sm leading-relaxed whitespace-pre-line text-stone-600">{{ $producto->descripcion }}</p>
+                    </section>
+                @endif
+            </div>
+        </div>
+
+        @if ($relacionados->isNotEmpty())
+            <section class="mt-20" aria-labelledby="titulo-relacionados">
+                <h2 id="titulo-relacionados" class="{{ $estilo === 'minimalista' ? 'text-center font-serif text-2xl' : 'text-xl font-bold tracking-tight' }} text-stone-900">También le puede interesar</h2>
+                <x-vitrina.rejilla :productos="$relacionados" :estilo="$estilo" class="mt-6" />
+            </section>
+        @endif
+    </div>
+</x-layouts.vitrina>

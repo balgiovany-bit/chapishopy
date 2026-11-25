@@ -4,8 +4,11 @@ namespace App\Http\Middleware;
 
 use App\Multitienda\ContextoTienda;
 use App\Multitienda\Resolucion\EstrategiaResolucion;
+use App\Multitienda\Resolucion\PorSegmentoRuta;
+use App\Servicios\Vitrina\TemaVitrina;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -40,7 +43,14 @@ class ResolverTiendaPublica
         abort_unless($tienda->esPublica(), Response::HTTP_NOT_FOUND);
 
         $this->contexto->establecer($tienda);
+
+        // La apariencia lleva ámbito de tienda: se carga ya con el contexto fijado.
+        $tienda->load('apariencia');
         View::share('tiendaPublica', $tienda);
+        View::share('tema', TemaVitrina::desde($tienda->apariencia));
+
+        // route('vitrina.*') dentro de la vitrina no necesita repetir la tienda.
+        URL::defaults([PorSegmentoRuta::PARAMETRO => $tienda->slug]);
 
         return $next($request);
     }

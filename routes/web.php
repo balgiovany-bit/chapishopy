@@ -5,7 +5,9 @@ use App\Http\Controllers\Panel;
 use App\Http\Controllers\Panel\Catalogo;
 use App\Http\Controllers\Plataforma;
 use App\Http\Controllers\RegistroTiendaController;
+use App\Http\Controllers\Vitrina;
 use App\Models\Categoria;
+use App\Models\Pagina;
 use App\Models\Producto;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +24,41 @@ Route::middleware('guest:web')->group(function () {
     Route::get('registro', [RegistroTiendaController::class, 'create'])->name('registro.create');
     Route::post('registro', [RegistroTiendaController::class, 'store'])->middleware('throttle:registro')->name('registro.store');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Vitrina pública de cada tienda
+|--------------------------------------------------------------------------
+| La tienda sale de la URL (middleware tienda.publica) según la estrategia
+| de plataforma.resolucion_tienda. Cambiar a subdominio es cambiar esa
+| configuración: las rutas y los controladores son los mismos.
+*/
+
+$rutasVitrina = function () {
+    Route::get('/', [Vitrina\CatalogoController::class, 'portada'])->name('portada');
+    Route::get('categoria/{categoria}', [Vitrina\CatalogoController::class, 'categoria'])->name('categoria');
+    Route::get('producto/{producto}', [Vitrina\CatalogoController::class, 'producto'])->name('producto');
+    Route::get('buscar', [Vitrina\CatalogoController::class, 'buscar'])->middleware('throttle:busqueda')->name('buscar');
+    Route::get('paginas/{pagina}', [Vitrina\CatalogoController::class, 'pagina'])->name('pagina');
+
+    Route::prefix('carrito')->name('carrito.')->controller(Vitrina\CarritoController::class)->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::middleware('throttle:carrito')->group(function () {
+            Route::post('items', 'agregar')->name('agregar');
+            Route::patch('items/{item}', 'actualizar')->whereNumber('item')->name('actualizar');
+            Route::delete('items/{item}', 'quitar')->whereNumber('item')->name('quitar');
+        });
+    });
+};
+
+$grupoVitrina = config('plataforma.resolucion_tienda') === 'subdominio'
+    ? Route::domain('{tienda}.'.config('plataforma.dominio_base'))
+    : Route::prefix('tienda/{tienda}');
+
+$grupoVitrina->where(['tienda' => '[a-z0-9]+(?:-[a-z0-9]+)*'])
+    ->middleware('tienda.publica')
+    ->name('vitrina.')
+    ->group($rutasVitrina);
 
 /*
 |--------------------------------------------------------------------------
@@ -61,6 +98,21 @@ Route::prefix('panel')->name('panel.')->group(function () {
 
             Route::get('tienda', [Panel\TiendaController::class, 'edit'])->name('tienda.edit');
             Route::put('tienda', [Panel\TiendaController::class, 'update'])->name('tienda.update');
+            Route::post('tienda/publicar', [Panel\TiendaController::class, 'publicar'])->name('tienda.publicar');
+            Route::post('tienda/ocultar', [Panel\TiendaController::class, 'ocultar'])->name('tienda.ocultar');
+
+            // Vitrina: apariencia (solo el dueño, lo decide la policy) y páginas de contenido.
+            Route::get('apariencia', [Panel\AparienciaController::class, 'edit'])->name('apariencia.edit');
+            Route::put('apariencia', [Panel\AparienciaController::class, 'update'])->middleware('throttle:imagenes')->name('apariencia.update');
+
+            Route::prefix('paginas')->name('paginas.')->controller(Panel\PaginaController::class)->group(function () {
+                Route::get('/', 'index')->middleware('can:viewAny,'.Pagina::class)->name('index');
+                Route::get('crear', 'create')->middleware('can:create,'.Pagina::class)->name('create');
+                Route::post('/', 'store')->middleware('can:create,'.Pagina::class)->name('store');
+                Route::get('{pagina}/editar', 'edit')->middleware('can:update,pagina')->name('edit');
+                Route::put('{pagina}', 'update')->middleware('can:update,pagina')->name('update');
+                Route::delete('{pagina}', 'destroy')->middleware('can:delete,pagina')->name('destroy');
+            });
 
             // Catálogo. Las rutas anidadas usan scopeBindings: /productos/A/variantes/{de B} no existe.
             Route::prefix('categorias')->name('categorias.')->controller(Catalogo\CategoriaController::class)->group(function () {

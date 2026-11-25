@@ -25,6 +25,9 @@ class PorSubdominio implements EstrategiaResolucion
             return null;
         }
 
+        // Si la ruta declara el subdominio como parámetro, deja de ser parte de la firma de los controladores.
+        $request->route()?->forgetParameter(PorSegmentoRuta::PARAMETRO);
+
         return Tienda::where('slug', $slug)->first();
     }
 }
