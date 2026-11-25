@@ -131,6 +131,12 @@
                 <ul class="mt-8 space-y-2.5 border-t border-stone-200 pt-6 text-sm text-stone-600">
                     <li class="flex items-center gap-2.5"><x-icono nombre="camion" clase="size-5 text-tienda-tinta" /> Envíos a toda Guatemala; el costo se calcula al finalizar la compra.</li>
                     <li class="flex items-center gap-2.5"><x-icono nombre="escudo" clase="size-5 text-tienda-tinta" /> Precio con IVA incluido y factura electrónica.</li>
+                    @if ($whatsapp)
+                        <li class="flex items-center gap-2.5">
+                            <x-icono nombre="telefono" clase="size-5 text-tienda-tinta" />
+                            <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="font-medium text-tienda-tinta underline-offset-2 hover:underline">Preguntar por WhatsApp</a>
+                        </li>
+                    @endif
                 </ul>
 
                 @if ($producto->descripcion)
@@ -142,6 +148,29 @@
                 @endif
             </div>
         </div>
+
+        @if ($resenas['total'] > 0)
+            <section class="mt-16 max-w-3xl" aria-labelledby="titulo-resenas">
+                <div class="flex flex-wrap items-baseline gap-3">
+                    <h2 id="titulo-resenas" class="{{ $estilo === 'minimalista' ? 'font-serif text-2xl' : 'text-xl font-bold tracking-tight' }} text-stone-900">Opiniones de compradores</h2>
+                    <p class="text-sm text-stone-600"><span class="font-semibold text-stone-900">{{ $resenas['promedio'] }}</span> de 5 · {{ $resenas['total'] }} {{ $resenas['total'] === 1 ? 'opinión' : 'opiniones' }} de compras verificadas</p>
+                </div>
+                <ul class="mt-6 divide-y divide-stone-200">
+                    @foreach ($resenas['resenas'] as $resena)
+                        <li class="py-5">
+                            <p class="text-sm font-semibold text-stone-900">
+                                <span class="text-tienda-tinta" aria-label="{{ $resena['calificacion'] }} de 5">{{ str_repeat('★', $resena['calificacion']) }}<span class="text-stone-300">{{ str_repeat('★', 5 - $resena['calificacion']) }}</span></span>
+                                · {{ $resena['autor'] }}
+                            </p>
+                            <p class="mt-2 text-sm leading-relaxed whitespace-pre-line text-stone-700">{{ $resena['comentario'] }}</p>
+                            @if ($resena['respuesta'])
+                                <p class="mt-3 rounded-lg bg-stone-50 px-4 py-3 text-sm text-stone-600 ring-1 ring-stone-200"><span class="font-semibold text-stone-900">Respuesta de la tienda:</span> {{ $resena['respuesta'] }}</p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
 
         @if ($relacionados->isNotEmpty())
             <section class="mt-20" aria-labelledby="titulo-relacionados">

@@ -15,6 +15,7 @@ use App\Models\Pagina;
 use App\Models\Pedido;
 use App\Models\Producto;
 use App\Models\PuntoRetiro;
+use App\Models\Resena;
 use App\Models\TarifaEnvio;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,7 @@ $rutasVitrina = function () {
     Route::get('producto/{producto}', [Vitrina\CatalogoController::class, 'producto'])->name('producto');
     Route::get('buscar', [Vitrina\CatalogoController::class, 'buscar'])->middleware('throttle:busqueda')->name('buscar');
     Route::get('paginas/{pagina}', [Vitrina\CatalogoController::class, 'pagina'])->name('pagina');
+    Route::get('feed.xml', Vitrina\FeedController::class)->middleware('throttle:busqueda')->name('feed');
 
     // Lo que muestra datos de un comprador no se guarda en caché.
     Route::middleware('sin.cache')->group(function () {
@@ -71,6 +73,7 @@ $rutasVitrina = function () {
             Route::post('comprobante', 'subirComprobante')->middleware('throttle:imagenes-vitrina')->name('pedido.comprobante');
             Route::get('pagar', 'pagarConTarjeta')->middleware('throttle:checkout')->name('pedido.pagar');
             Route::get('factura', 'factura')->middleware('throttle:checkout')->name('pedido.factura');
+            Route::post('resenas', 'resenar')->middleware('throttle:checkout')->name('pedido.resena');
             Route::get('notas/{documento}', 'notaDeCredito')->whereNumber('documento')->middleware('throttle:checkout')->name('pedido.nota');
         });
     });
@@ -160,6 +163,15 @@ Route::prefix('panel')->name('panel.')->group(function () {
                     Route::post('aprobar', 'aprobar')->name('aprobar');
                     Route::post('rechazar', 'rechazar')->name('rechazar');
                     Route::post('reembolso', 'reembolso')->name('reembolso');
+                });
+
+            // Reseñas: todo el equipo las ve; dueño y administrador las moderan.
+            Route::get('resenas', [Panel\ResenaController::class, 'index'])->middleware('can:viewAny,'.Resena::class)->name('resenas.index');
+            Route::prefix('resenas/{resena}')->name('resenas.')->middleware('can:update,resena')
+                ->controller(Panel\ResenaController::class)->group(function () {
+                    Route::post('aprobar', 'aprobar')->name('aprobar');
+                    Route::post('rechazar', 'rechazar')->name('rechazar');
+                    Route::post('responder', 'responder')->name('responder');
                 });
 
             // Facturación: todo el equipo consulta y descarga; dueño y administrador reintentan.

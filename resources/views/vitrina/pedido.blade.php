@@ -149,6 +149,41 @@
             </div>
         </section>
 
+        @if ($porCalificar->isNotEmpty() || $errors->has('resena'))
+            <section class="mt-6 rounded-2xl bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-calificar">
+                <h2 id="titulo-calificar" class="text-base font-semibold text-stone-900">Califique su compra</h2>
+                <p class="mt-1 text-sm text-stone-600">Su opinión ayuda a otros compradores. La tienda la revisa antes de publicarla.</p>
+                @error('resena')<x-alerta tipo="aviso" class="mt-4">{{ $message }}</x-alerta>@enderror
+                @foreach ($porCalificar as $producto)
+                    <form method="POST" action="{{ $urlResena }}" class="mt-5 space-y-3 border-t border-stone-100 pt-5" data-envio-unico>
+                        @csrf
+                        <input type="hidden" name="producto_id" value="{{ $producto->id }}">
+                        <p class="text-sm font-semibold text-stone-900">{{ $producto->nombre }}</p>
+                        <fieldset>
+                            <legend class="sr-only">Calificación de {{ $producto->nombre }}</legend>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach ([5, 4, 3, 2, 1] as $estrellas)
+                                    <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm ring-1 ring-stone-200 has-checked:bg-stone-900 has-checked:text-white">
+                                        <input type="radio" name="calificacion" value="{{ $estrellas }}" class="sr-only" required @checked($estrellas === 5)>
+                                        {{ $estrellas }} ★
+                                    </label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                        <label for="comentario-{{ $producto->id }}" class="sr-only">Comentario sobre {{ $producto->nombre }}</label>
+                        <textarea id="comentario-{{ $producto->id }}" name="comentario" rows="3" required minlength="3" maxlength="1000" class="entrada" placeholder="¿Qué le pareció?"></textarea>
+                        <button type="submit" class="boton boton-tienda" data-texto-enviando="Enviando…">Enviar opinión</button>
+                    </form>
+                @endforeach
+            </section>
+        @endif
+
+        @if ($whatsapp)
+            <p class="mt-6 text-center text-sm">
+                <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="font-medium text-tienda-tinta underline-offset-2 hover:underline">¿Dudas? Escriba a la tienda por WhatsApp</a>
+            </p>
+        @endif
+
         <p class="mt-8 text-center text-sm text-stone-500">Guarde la dirección de esta página para volver a consultar su pedido.</p>
     </div>
 </x-layouts.vitrina>

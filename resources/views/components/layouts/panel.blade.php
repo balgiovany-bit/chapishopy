@@ -88,6 +88,7 @@
                                 <x-enlace-nav :href="route('panel.apariencia.edit')" icono="pincel" :activo="request()->routeIs('panel.apariencia.*')">Apariencia</x-enlace-nav>
                             @endcan
                         @endif
+                        <x-enlace-nav :href="route('panel.resenas.index')" icono="destellos" :activo="request()->routeIs('panel.resenas.*')">Reseñas</x-enlace-nav>
                         @can('viewAny', App\Models\Pagina::class)
                             <x-enlace-nav :href="route('panel.paginas.index')" icono="documento" :activo="request()->routeIs('panel.paginas.*')">Páginas</x-enlace-nav>
                         @endcan

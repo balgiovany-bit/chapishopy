@@ -4,13 +4,18 @@ namespace App\Http\Controllers\Vitrina;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Vitrina\Concerns\EnlacePedido;
+use App\Http\Requests\Vitrina\ResenaRequest;
 use App\Http\Requests\Vitrina\SubirComprobanteRequest;
 use App\Models\DocumentoFiscal;
 use App\Models\Pedido;
+use App\Multitienda\ContextoTienda;
 use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Excepciones\ReglaResena;
 use App\Servicios\Fiscal\RenderizadorFactura;
 use App\Servicios\Pagos\ServicioMetodosPago;
 use App\Servicios\Pagos\ServicioPagos;
+use App\Servicios\Vitrina\EnlaceWhatsApp;
+use App\Servicios\Vitrina\ServicioResenas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
@@ -30,6 +35,8 @@ class PedidoController extends Controller
         private readonly ServicioPagos $pagos,
         private readonly ServicioMetodosPago $metodos,
         private readonly RenderizadorFactura $facturas,
+        private readonly ServicioResenas $resenas,
+        private readonly ContextoTienda $contexto,
     ) {}
 
     public function show(int $numero): View
@@ -43,6 +50,9 @@ class PedidoController extends Controller
             'urlComprobante' => $this->enlacePedido($pedido, 'vitrina.pedido.comprobante'),
             'urlPagar' => $this->enlacePedido($pedido, 'vitrina.pedido.pagar'),
             'urlFactura' => $pedido->documentoFiscal?->certificado() ? $this->enlacePedido($pedido, 'vitrina.pedido.factura') : null,
+            'porCalificar' => $this->resenas->porCalificar($pedido),
+            'urlResena' => $this->enlacePedido($pedido, 'vitrina.pedido.resena'),
+            'whatsapp' => EnlaceWhatsApp::para($this->contexto->tienda(), "Hola, le escribo por mi pedido #{$pedido->numero}."),
             'notas' => $pedido->notasDeCredito()->where('estado', 'certificado')->get(['id', 'tienda_id', 'pedido_id', 'tipo_dte', 'total', 'fecha_certificacion'])
                 ->map(fn (DocumentoFiscal $nota) => [
                     'total' => $nota->total,
@@ -50,6 +60,20 @@ class PedidoController extends Controller
                     'url' => URL::temporarySignedRoute('vitrina.pedido.nota', now()->addDays((int) config('plataforma.dias_enlace_pedido')), ['numero' => $pedido->numero, 'documento' => $nota->id]),
                 ]),
         ]);
+    }
+
+    /** Reseña de un producto recibido: el enlace firmado del pedido entregado es la prueba de compra. */
+    public function resenar(ResenaRequest $request, int $numero): RedirectResponse
+    {
+        $pedido = $this->pedido($numero);
+
+        try {
+            $this->resenas->crearDesdePedido($pedido, (int) $request->validated('producto_id'), (int) $request->validated('calificacion'), $request->validated('comentario'));
+        } catch (ReglaResena $e) {
+            return redirect()->to($this->enlacePedido($pedido))->withErrors(['resena' => $e->getMessage()]);
+        }
+
+        return redirect()->to($this->enlacePedido($pedido))->with('exito', 'Gracias por su opinión. La tienda la publicará después de revisarla.');
     }
 
     /** El PDF de la factura, solo cuando el documento ya está certificado. */

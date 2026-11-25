@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Vitrina;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vitrina\ConsultaVitrinaRequest;
+use App\Multitienda\ContextoTienda;
 use App\Servicios\Vitrina\CatalogoVitrina;
+use App\Servicios\Vitrina\EnlaceWhatsApp;
+use App\Servicios\Vitrina\ServicioResenas;
 use Illuminate\View\View;
 
 /**
@@ -13,7 +16,11 @@ use Illuminate\View\View;
  */
 class CatalogoController extends Controller
 {
-    public function __construct(private readonly CatalogoVitrina $catalogo) {}
+    public function __construct(
+        private readonly CatalogoVitrina $catalogo,
+        private readonly ServicioResenas $resenas,
+        private readonly ContextoTienda $contexto,
+    ) {}
 
     public function portada(): View
     {
@@ -36,8 +43,12 @@ class CatalogoController extends Controller
         $ficha = $this->catalogo->producto($producto);
         abort_if($ficha === null, 404);
 
+        $tienda = $this->contexto->tienda();
+
         return view('vitrina.producto', $ficha + [
             'selector' => $this->catalogo->selector($ficha['producto']),
+            'resenas' => $this->resenas->publicadas($ficha['producto']),
+            'whatsapp' => EnlaceWhatsApp::para($tienda, "Hola, me interesa «{$ficha['producto']->nombre}»: ".route('vitrina.producto', ['producto' => $ficha['producto']->slug])),
         ]);
     }
 
