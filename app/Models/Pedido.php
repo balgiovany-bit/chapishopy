@@ -8,6 +8,7 @@ use App\Multitienda\PerteneceATienda;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -59,6 +60,12 @@ class Pedido extends Model
     public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class)->orderBy('id');
+    }
+
+    /** La factura del pedido (FACT o FPEQ); las notas de crédito no son principales. */
+    public function documentoFiscal(): HasOne
+    {
+        return $this->hasOne(DocumentoFiscal::class)->where('principal', 1);
     }
 
     public function cupon(): BelongsTo

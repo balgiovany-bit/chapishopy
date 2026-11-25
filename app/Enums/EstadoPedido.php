@@ -38,6 +38,12 @@ enum EstadoPedido: string
     }
 
     /** Estados en los que el stock del pedido sigue apartado. */
+    /** El pedido ya se cobró: es lo que habilita su factura. */
+    public function fuePagado(): bool
+    {
+        return in_array($this, [self::Pagado, self::EnPreparacion, self::EnRuta, self::Entregado, self::Devuelto], true);
+    }
+
     public function retieneStock(): bool
     {
         return ! in_array($this, [self::Cancelado, self::Devuelto], true);

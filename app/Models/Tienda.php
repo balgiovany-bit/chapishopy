@@ -26,13 +26,14 @@ class Tienda extends Model
     protected $table = 'tiendas';
 
     protected $fillable = [
-        'nombre', 'slug', 'nit', 'regimen_fiscal', 'telefono', 'email', 'direccion',
+        'nombre', 'slug', 'nit', 'regimen_fiscal', 'codigo_establecimiento', 'telefono', 'email', 'direccion',
         'departamento_id', 'municipio_id',
     ];
 
     protected $attributes = [
         'estado' => 'borrador',
         'regimen_fiscal' => 'general',
+        'codigo_establecimiento' => 1,
         'moneda' => 'GTQ',
     ];
 
@@ -41,6 +42,7 @@ class Tienda extends Model
         return [
             'estado' => EstadoTienda::class,
             'regimen_fiscal' => RegimenFiscal::class,
+            'codigo_establecimiento' => 'integer',
         ];
     }
 
