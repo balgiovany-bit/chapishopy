@@ -1,0 +1,92 @@
+# Tienda Universal: Nginx delante de dos réplicas de PHP-FPM, más el worker de
+# colas, el scheduler, MySQL 8 y Redis. Un solo host corre todo (diseño,
+# "Infraestructura y costo Q0").
+#
+#   cp .env.docker.example .env.docker      # y complete las llaves (ver el archivo)
+#   docker compose build
+#   docker compose up -d
+#   docker compose run --rm app1 php artisan migrate --force
+#
+# La prueba de carga agrega docker-compose.carga.yml (ver docs/prueba-de-carga.md).
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: app
+  image: tienda-universal/app:latest
+  env_file: .env.docker
+  restart: unless-stopped
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  networks: [interna]
+
+services:
+  app1:
+    <<: *app
+
+  app2:
+    <<: *app
+
+  # Documentos fiscales, correos y webhooks simulados. Se reinicia solo si pasa de 256 MB.
+  worker:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "redis", "--tries=5", "--sleep=1", "--max-time=3600", "--memory=256"]
+
+  # Liberación de pedidos vencidos, recordatorios de carrito, suscripciones.
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: web
+    image: tienda-universal/web:latest
+    restart: unless-stopped
+    depends_on: [app1, app2]
+    ports:
+      - "${PUERTO_WEB:-8088}:80"
+    networks: [interna]
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-tienda_universal}
+      MYSQL_USER: ${DB_USERNAME:-tienda}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en el entorno de docker compose}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Defina DB_ROOT_PASSWORD en el entorno de docker compose}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max-connections=300"]
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [interna]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [interna]
+
+volumes:
+  mysql:
+  redis:
+
+networks:
+  interna:

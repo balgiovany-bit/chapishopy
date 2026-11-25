@@ -25,3 +25,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Entorno de docker compose y resultados de la prueba de carga
+.env.docker
+storage/carga/

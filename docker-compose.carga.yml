@@ -1,0 +1,43 @@
+# Ajustes para la prueba de carga local (docs/prueba-de-carga.md). Se usa junto
+# con docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.carga.yml up -d
+#
+# - APP_ENV=carga: sin redirección a HTTPS (no hay certificado en local) y con
+#   el sembrado de datos de carga permitido. APP_DEBUG sigue en false.
+# - Límites de tasa de la vitrina altos: los 150 usuarios de k6 salen de una
+#   sola IP. Los límites por tienda se conservan proporcionales.
+
+x-carga: &carga
+  environment:
+    APP_ENV: carga
+    APP_URL: http://web
+    SESSION_SECURE_COOKIE: "false"
+    MAIL_MAILER: log
+    PLATAFORMA_LIMITE_BUSQUEDA_IP: "100000"
+    PLATAFORMA_LIMITE_CHECKOUT_IP: "100000"
+    PLATAFORMA_LIMITE_CARRITO_IP: "100000"
+    PLATAFORMA_LIMITE_CHECKOUT_TIENDA: "100000"
+    PLATAFORMA_LIMITE_CARRITO_TIENDA: "100000"
+    PLATAFORMA_LIMITE_BUSQUEDA_TIENDA: "100000"
+
+services:
+  app1:
+    <<: *carga
+  app2:
+    <<: *carga
+  worker:
+    <<: *carga
+  scheduler:
+    <<: *carga
+
+  k6:
+    image: grafana/k6:latest
+    profiles: ["carga"]
+    depends_on: [web]
+    volumes:
+      - ./tests/carga:/scripts:ro
+      - ./storage/carga:/resultados
+    environment:
+      BASE: http://web
+    networks: [interna]
