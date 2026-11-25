@@ -4,14 +4,46 @@ namespace App\Servicios\Catalogo;
 
 use App\Models\Categoria;
 use App\Models\Producto;
+use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
 use App\Servicios\Excepciones\ReglaCatalogo;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Throwable;
 
 /** Categorías con un solo nivel de subcategoría. */
 class ServicioCategorias
 {
+    public function __construct(private readonly AlmacenImagenes $almacen) {}
+
+    /**
+     * Imagen de la categoría para la vitrina: misma validación y mismo almacén
+     * que las fotos de producto. Sin archivo, se quita. La anterior se borra
+     * del almacén al confirmar.
+     */
+    public function cambiarImagen(Categoria $categoria, ?UploadedFile $archivo): void
+    {
+        $nueva = $archivo === null ? null : $this->almacen->subir($archivo, 'tiendas/'.$categoria->tienda_id.'/categorias');
+        $anterior = $categoria->imagen_public_id;
+
+        try {
+            DB::transaction(function () use ($categoria, $nueva, $anterior) {
+                $categoria->forceFill(['imagen_public_id' => $nueva])->save();
+
+                if ($anterior !== null) {
+                    DB::afterCommit(fn () => $this->almacen->eliminar($anterior));
+                }
+            });
+        } catch (Throwable $error) {
+            if ($nueva !== null) {
+                $this->almacen->eliminar($nueva);
+            }
+
+            throw $error;
+        }
+    }
+
     /**
      * @param  array{nombre: string, slug?: ?string, parent_id?: ?int, orden?: int, activa?: bool}  $datos
      */

@@ -7,6 +7,7 @@ use App\Enums\EstadoTienda;
 use App\Enums\EventoAuditoria;
 use App\Enums\RolUsuario;
 use App\Models\Plan;
+use App\Models\Producto;
 use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Models\TiendaApariencia;
@@ -14,6 +15,7 @@ use App\Models\User;
 use App\Multitienda\ContextoTienda;
 use App\Notifications\EnlaceDefinirContrasena;
 use App\Servicios\Auditoria\ServicioAuditoria;
+use App\Servicios\Excepciones\ReglaContenido;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -79,6 +81,39 @@ class ServicioTiendas
             ['anterior' => $anterior, 'nuevo' => $estado, 'motivo' => $motivo],
             tiendaId: $tienda->id,
         );
+    }
+
+    /**
+     * El dueño abre su vitrina. Solo desde borrador (una suspendida la
+     * reactiva la plataforma) y con al menos un producto que se pueda ver.
+     *
+     * @throws ReglaContenido
+     */
+    public function publicarDesdePanel(Tienda $tienda): void
+    {
+        if ($tienda->estado !== EstadoTienda::Borrador) {
+            throw new ReglaContenido($tienda->estaSuspendida()
+                ? 'La tienda está suspendida por la plataforma; comuníquese con soporte.'
+                : 'La tienda ya está publicada.');
+        }
+
+        $tieneQueVender = $this->contexto->ejecutarEn($tienda, fn () => Producto::visiblesEnVitrina()->exists());
+
+        if (! $tieneQueVender) {
+            throw new ReglaContenido('Publique al menos un producto antes de abrir su tienda.');
+        }
+
+        $this->cambiarEstado($tienda, EstadoTienda::Activa, 'Publicada por el comercio desde su panel.');
+    }
+
+    /** El dueño cierra su vitrina temporalmente: vuelve a borrador. */
+    public function ocultarDesdePanel(Tienda $tienda): void
+    {
+        if ($tienda->estado !== EstadoTienda::Activa) {
+            throw new ReglaContenido('Solo se puede ocultar una tienda publicada.');
+        }
+
+        $this->cambiarEstado($tienda, EstadoTienda::Borrador, 'Ocultada por el comercio desde su panel.');
     }
 
     /**

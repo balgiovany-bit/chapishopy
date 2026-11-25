@@ -1,5 +1,14 @@
 <?php
 
+use App\Models\Categoria;
+use App\Models\ImagenProducto;
+use App\Models\Opcion;
+use App\Models\Pagina;
+use App\Models\Producto;
+use App\Models\ValorOpcion;
+use App\Models\Variante;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Str;
 
 return [
@@ -36,7 +45,9 @@ return [
 
         'array' => [
             'driver' => 'array',
-            'serialize' => false,
+            // Las pruebas usan este store: serializa como los reales, para que
+            // una clase fuera de serializable_classes falle aquí y no en producción.
+            'serialize' => true,
         ],
 
         'database' => [
@@ -131,6 +142,18 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    // Lista blanca, no "todas": solo lo que la caché de la vitrina guarda
+    // (CatalogoVitrina). Cualquier otra clase se rechaza al leer.
+    'serializable_classes' => [
+        Collection::class,
+        Pivot::class,
+        Categoria::class,
+        ImagenProducto::class,
+        Opcion::class,
+        Pagina::class,
+        Producto::class,
+        ValorOpcion::class,
+        Variante::class,
+    ],
 
 ];

@@ -2,6 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\Categoria;
+use App\Models\ImagenProducto;
+use App\Models\Opcion;
+use App\Models\Pagina;
+use App\Models\Producto;
+use App\Models\TiendaApariencia;
+use App\Models\ValorOpcion;
+use App\Models\Variante;
+use App\Models\VarianteValor;
 use App\Multitienda\ContextoImpersonacion;
 use App\Multitienda\ContextoTienda;
 use App\Multitienda\Resolucion\EstrategiaResolucion;
@@ -11,6 +20,8 @@ use App\Multitienda\Resolucion\PorSubdominio;
 use App\Servicios\Catalogo\Imagenes\AlmacenCloudinary;
 use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
 use App\Servicios\Catalogo\Imagenes\AlmacenSimulado;
+use App\Servicios\Vitrina\CacheVitrina;
+use App\View\Composers\CompositorVitrina;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +29,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -59,6 +71,30 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('partials.paginacion');
 
         $this->configurarLimitesDeTasa();
+        $this->invalidarVitrinaAlEditarCatalogo();
+
+        View::composer('components.layouts.vitrina', CompositorVitrina::class);
+    }
+
+    /**
+     * Todo lo que la vitrina muestra invalida su caché al guardarse o borrarse.
+     * Los cambios de stock (que no disparan eventos) los invalida
+     * ServicioInventario.
+     */
+    private function invalidarVitrinaAlEditarCatalogo(): void
+    {
+        $invalidar = function (Model $modelo) {
+            $tiendaId = $modelo->getAttributes()['tienda_id'] ?? app(ContextoTienda::class)->id();
+
+            if ($tiendaId !== null) {
+                app(CacheVitrina::class)->invalidar((int) $tiendaId);
+            }
+        };
+
+        foreach ([Producto::class, Variante::class, Categoria::class, ImagenProducto::class, Opcion::class, ValorOpcion::class, VarianteValor::class, TiendaApariencia::class, Pagina::class] as $modelo) {
+            $modelo::saved($invalidar);
+            $modelo::deleted($invalidar);
+        }
     }
 
     /**
@@ -73,5 +109,15 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('registro', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
         // Carga de imágenes: por tienda, para que una tienda no degrade a las demás.
         RateLimiter::for('imagenes', fn (Request $request) => Limit::perMinute(20)->by('tienda:'.$request->user()?->tienda_id));
+        // Vitrina: por visitante y por tienda. El límite por tienda evita que una degrade a las demás.
+        // Corre antes de resolver la tienda, así que se identifica por el slug o el host, sin consultar.
+        RateLimiter::for('busqueda', fn (Request $request) => [
+            Limit::perMinute(30)->by('busqueda:ip:'.$request->ip()),
+            Limit::perMinute(600)->by('busqueda:tienda:'.($request->route('tienda') ?? $request->getHost())),
+        ]);
+        RateLimiter::for('carrito', fn (Request $request) => [
+            Limit::perMinute(60)->by('carrito:ip:'.$request->ip()),
+            Limit::perMinute(1200)->by('carrito:tienda:'.($request->route('tienda') ?? $request->getHost())),
+        ]);
     }
 }

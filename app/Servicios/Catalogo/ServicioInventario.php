@@ -6,7 +6,9 @@ use App\Enums\TipoMovimientoInventario;
 use App\Models\MovimientoInventario;
 use App\Models\User;
 use App\Models\Variante;
+use App\Multitienda\ContextoTienda;
 use App\Servicios\Excepciones\ReglaCatalogo;
+use App\Servicios\Vitrina\CacheVitrina;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +22,11 @@ use Illuminate\Support\Facades\DB;
  */
 class ServicioInventario
 {
+    public function __construct(
+        private readonly CacheVitrina $cacheVitrina,
+        private readonly ContextoTienda $contexto,
+    ) {}
+
     public function entrada(Variante $variante, int $cantidad, ?User $usuario = null, ?string $nota = null, ?Model $referencia = null): void
     {
         if ($cantidad <= 0) {
@@ -99,5 +106,8 @@ class ServicioInventario
         $movimiento->save();
 
         $variante->setAttribute('stock', $resultante);
+
+        // increment y decrement no disparan eventos de Eloquent: la vitrina se invalida aquí.
+        $this->cacheVitrina->invalidar((int) $this->contexto->id());
     }
 }

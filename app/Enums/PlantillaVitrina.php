@@ -20,4 +20,26 @@ enum PlantillaVitrina: string
             self::Minimalista => 'Minimalista',
         };
     }
+
+    public function descripcion(): string
+    {
+        return match ($this) {
+            self::Clasica => 'Encabezado blanco con menú de categorías y tarjetas con borde. Sirve para casi todo.',
+            self::Moderna => 'Encabezado de color, portada grande y tarjetas redondeadas con sombra.',
+            self::Minimalista => 'Mucho espacio en blanco, logo centrado y fotos protagonistas.',
+        };
+    }
+
+    /**
+     * Componente Blade de la plantilla. La vista sale de este match, nunca de
+     * un texto guardado en la base.
+     */
+    public function componente(): string
+    {
+        return match ($this) {
+            self::Clasica => 'vitrina.plantillas.clasica',
+            self::Moderna => 'vitrina.plantillas.moderna',
+            self::Minimalista => 'vitrina.plantillas.minimalista',
+        };
+    }
 }

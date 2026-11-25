@@ -37,6 +37,12 @@ return [
     ],
 
     /*
+    | Minutos que el catálogo público de una tienda vive en caché. Editar el
+    | catálogo o cambiar el stock lo invalida antes; 0 lo desactiva.
+    */
+    'cache_vitrina_minutos' => (int) env('PLATAFORMA_CACHE_VITRINA_MINUTOS', 10),
+
+    /*
     | Origen del CDN de imágenes que la CSP permite. Solo ese, no todos.
     */
     'origen_imagenes' => env('PLATAFORMA_ORIGEN_IMAGENES', 'https://res.cloudinary.com'),

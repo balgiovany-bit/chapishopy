@@ -1,0 +1,224 @@
+<?php
+
+namespace App\Servicios\Vitrina;
+
+use App\Models\Categoria;
+use App\Models\Pagina;
+use App\Models\Producto;
+use App\Models\Variante;
+use App\Multitienda\ContextoTienda;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+/**
+ * Lecturas del catálogo público de la tienda activa. Todo pasa por los modelos
+ * con ámbito y por el alcance visiblesEnVitrina: solo lo publicado, nada
+ * borrado. Lo que se repite en cada visita se guarda en CacheVitrina.
+ */
+class CatalogoVitrina
+{
+    public const POR_PAGINA = 12;
+
+    private const EN_PORTADA = 8;
+
+    private const RELACIONADOS = 4;
+
+    /** Términos más cortos no entran al índice de InnoDB (innodb_ft_min_token_size = 3). */
+    private const LARGO_MINIMO_TERMINO = 3;
+
+    private const TERMINOS_MAXIMOS = 6;
+
+    public function __construct(
+        private readonly ContextoTienda $contexto,
+        private readonly CacheVitrina $cache,
+    ) {}
+
+    /**
+     * @return array{destacados: Collection<int, Producto>, novedades: Collection<int, Producto>, categorias: Collection<int, Categoria>}
+     */
+    public function portada(): array
+    {
+        return $this->recordar('portada', fn () => [
+            'destacados' => $this->tarjetas()->where('destacado', true)->latest('id')->limit(self::EN_PORTADA)->get(),
+            'novedades' => $this->tarjetas()->latest('id')->limit(self::EN_PORTADA)->get(),
+            'categorias' => $this->categorias(),
+        ]);
+    }
+
+    /** Categorías principales visibles con sus subcategorías visibles. */
+    public function categorias(): Collection
+    {
+        return $this->recordar('categorias', fn () => Categoria::query()
+            ->whereNull('parent_id')
+            ->where('activa', true)
+            ->with(['hijas' => fn ($hijas) => $hijas->where('activa', true)->select(['id', 'tienda_id', 'parent_id', 'nombre', 'slug', 'orden'])])
+            ->orderBy('orden')->orderBy('nombre')
+            ->get(['id', 'tienda_id', 'parent_id', 'nombre', 'slug', 'orden', 'imagen_public_id']));
+    }
+
+    public function categoria(string $slug): ?Categoria
+    {
+        return $this->recordar('categoria:'.$slug, fn () => Categoria::visiblesEnVitrina()
+            ->where('slug', $slug)
+            ->with([
+                'padre:id,tienda_id,nombre,slug',
+                'hijas' => fn ($hijas) => $hijas->where('activa', true)->select(['id', 'tienda_id', 'parent_id', 'nombre', 'slug', 'orden']),
+            ])
+            ->first(['id', 'tienda_id', 'parent_id', 'nombre', 'slug', 'imagen_public_id']));
+    }
+
+    /** Productos de la categoría y de sus subcategorías visibles, paginados. */
+    public function productosDe(Categoria $categoria, int $pagina): LengthAwarePaginator
+    {
+        $ids = $categoria->hijas->pluck('id')->push($categoria->id)->all();
+
+        return $this->paginar(
+            'categoria:'.$categoria->id.':pagina:'.$pagina,
+            $this->tarjetas()->whereIn('categoria_id', $ids)->orderBy('nombre')->orderBy('id'),
+            $pagina,
+        );
+    }
+
+    /**
+     * Ficha completa: fotos, opciones y variantes activas con sus valores.
+     *
+     * @return array{producto: Producto, relacionados: Collection<int, Producto>}|null
+     */
+    public function producto(string $slug): ?array
+    {
+        return $this->recordar('producto:'.$slug, function () use ($slug) {
+            $producto = Producto::visiblesEnVitrina()
+                ->where('slug', $slug)
+                ->with([
+                    'categoria:id,tienda_id,parent_id,nombre,slug',
+                    'imagenes:id,tienda_id,producto_id,public_id,orden,texto_alternativo',
+                    'opciones.valores',
+                    'variantesActivas.valores',
+                ])
+                ->first();
+
+            if ($producto === null) {
+                return null;
+            }
+
+            $relacionados = $producto->categoria_id === null
+                ? new Collection
+                : $this->tarjetas()->where('categoria_id', $producto->categoria_id)->whereKeyNot($producto->id)
+                    ->latest('id')->limit(self::RELACIONADOS)->get();
+
+            return ['producto' => $producto, 'relacionados' => $relacionados];
+        });
+    }
+
+    /**
+     * Datos del selector de variantes para el navegador: precios para
+     * mostrar (el servidor recalcula todo al cobrar) y disponibilidad, nunca
+     * el stock exacto.
+     *
+     * @return array{opciones: list<array{id: int, nombre: string, valores: list<array{id: int, valor: string}>}>, variantes: list<array{id: int, huella: string, valores: list<int>, descripcion: string, precio: string, precio_comparacion: ?string, disponible: bool}>}
+     */
+    public function selector(Producto $producto): array
+    {
+        return [
+            'opciones' => $producto->opciones->map(fn ($opcion) => [
+                'id' => $opcion->id,
+                'nombre' => $opcion->nombre,
+                'valores' => $opcion->valores->map(fn ($valor) => ['id' => $valor->id, 'valor' => $valor->valor])->values()->all(),
+            ])->values()->all(),
+            'variantes' => $producto->variantesActivas->map(fn (Variante $variante) => [
+                'id' => $variante->id,
+                'huella' => $variante->huella,
+                'valores' => $variante->valores->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all(),
+                'descripcion' => $variante->descripcion(),
+                'precio' => $variante->precio,
+                'precio_comparacion' => $variante->precio_comparacion !== null && bccomp($variante->precio_comparacion, $variante->precio, 2) === 1
+                    ? $variante->precio_comparacion
+                    : null,
+                'disponible' => $variante->stock > 0,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Búsqueda de texto completo en nombre y descripciones. No se guarda en
+     * caché: las llaves no tendrían límite.
+     */
+    public function buscar(string $consulta, int $pagina): LengthAwarePaginator
+    {
+        $terminos = $this->terminos($consulta);
+
+        if ($terminos === []) {
+            return new LengthAwarePaginator([], 0, self::POR_PAGINA, $pagina, $this->opcionesPaginador());
+        }
+
+        // Modo booleano: cada término es obligatorio y admite prefijo ("acaten*").
+        $expresion = implode(' ', array_map(fn (string $termino) => '+'.$termino.'*', $terminos));
+
+        return $this->tarjetas()
+            ->whereFullText(['nombre', 'descripcion_corta', 'descripcion'], $expresion, ['mode' => 'boolean'])
+            ->orderBy('nombre')->orderBy('id')
+            ->paginate(self::POR_PAGINA, ['*'], 'pagina', $pagina)
+            ->withQueryString();
+    }
+
+    /** @return Collection<int, Pagina> */
+    public function paginas(): Collection
+    {
+        return $this->recordar('paginas', fn () => Pagina::publicadas()->get(['id', 'tienda_id', 'titulo', 'slug', 'orden']));
+    }
+
+    public function pagina(string $slug): ?Pagina
+    {
+        return $this->recordar('pagina:'.$slug, fn () => Pagina::where('publicada', true)->where('slug', $slug)->first());
+    }
+
+    /**
+     * Palabras de la consulta, sin operadores del modo booleano: solo letras y
+     * números, cada una de al menos tres caracteres.
+     *
+     * @return list<string>
+     */
+    public function terminos(string $consulta): array
+    {
+        $palabras = preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower(mb_substr($consulta, 0, 100))) ?: [];
+
+        return array_values(array_slice(array_unique(array_filter(
+            $palabras,
+            fn (string $palabra) => mb_strlen($palabra) >= self::LARGO_MINIMO_TERMINO,
+        )), 0, self::TERMINOS_MAXIMOS));
+    }
+
+    /** Consulta base de las tarjetas de producto: solo las columnas que se pintan. */
+    private function tarjetas(): Builder
+    {
+        return Producto::visiblesEnVitrina()
+            ->select(['id', 'tienda_id', 'categoria_id', 'nombre', 'slug', 'descripcion_corta', 'destacado', 'activo'])
+            ->with([
+                'variantesActivas:id,tienda_id,producto_id,precio,precio_comparacion,stock,activa',
+                'imagenes' => fn ($imagenes) => $imagenes->select(['id', 'tienda_id', 'producto_id', 'public_id', 'orden', 'texto_alternativo'])->limit(1),
+            ]);
+    }
+
+    private function paginar(string $clave, Builder $consulta, int $pagina): LengthAwarePaginator
+    {
+        // Se guarda la página (filas y total), no el paginador: su URL depende de la petición.
+        ['filas' => $filas, 'total' => $total] = $this->recordar($clave, fn () => [
+            'total' => (clone $consulta)->toBase()->getCountForPagination(),
+            'filas' => $consulta->forPage($pagina, self::POR_PAGINA)->get(),
+        ]);
+
+        return (new LengthAwarePaginator($filas, $total, self::POR_PAGINA, $pagina, $this->opcionesPaginador()))->withQueryString();
+    }
+
+    /** @return array{path: string, pageName: string} */
+    private function opcionesPaginador(): array
+    {
+        return ['path' => request()->url(), 'pageName' => 'pagina'];
+    }
+
+    private function recordar(string $clave, \Closure $calcular): mixed
+    {
+        return $this->cache->recordar((int) $this->contexto->id(), $clave, $calcular);
+    }
+}
