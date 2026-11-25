@@ -1,5 +1,9 @@
 # Plan de la fase 6: Facturación FEL
 
+> **Ejecutado.** El responsable aprobó las seis decisiones de la sección 2 tal como se recomendaron
+> ("todo como recomienda", 25/11/2026). La fase 6 quedó cerrada; lo que el código hizo distinto o
+> dejó sin verificar está en el anexo de la fase 6 de `docs/diseno-logico-v2.md`.
+
 Estado al 25/11/2026. Las fases 0 a 5 están cerradas y subidas a `origin/main` (`31bd037`).
 Este documento dice qué se construye en la fase 6, en qué orden y **qué decisiones necesitan su
 visto bueno antes de empezar**: varias tocan puntos que `CLAUDE.md` §10 prohíbe decidir sin preguntar.

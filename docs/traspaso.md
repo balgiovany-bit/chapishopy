@@ -1,12 +1,12 @@
 # Tienda Universal — Traspaso de contexto
 
 Documento para retomar el trabajo en otra conversación sin perder el rumbo.
-Estado al **25/11/2026**, rama `main` con commits locales de la fase 5 aún sin subir (push pendiente de autorización), fase 5 cerrada.
+Estado al **25/11/2026**, fase 6 cerrada. Las fases 0 a 5 están en `origin/main`; los commits de la fase 6 están solo en local hasta que el usuario autorice el push.
 
 **Antes de escribir código, lea en este orden:**
 
 1. `CLAUDE.md` (raíz): las once reglas inviolables, las capas, los filtros de seguridad y el plan de fases. Manda sobre todo lo demás.
-2. `docs/diseno-logico-v2.md`: el diseño completo (34 tablas, flujos, decisiones). **Lea sus anexos al final** (fases 1 a 5): registran dónde el código difiere del texto y las decisiones ya tomadas.
+2. `docs/diseno-logico-v2.md`: el diseño completo (34 tablas, flujos, decisiones). **Lea sus anexos al final** (fases 1 a 6): registran dónde el código difiere del texto y las decisiones ya tomadas.
 3. Este documento: lo hecho, lo aprendido y lo que sigue.
 
 ---
@@ -67,8 +67,9 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 | 3 | Vitrina pública | ✅ Cerrada | `CierreFaseTresTest` (dos tiendas con catálogo y apariencia distintos; el carrito sobrevive a cerrar el navegador), `AccesoCruzadoCarritoTest` |
 | 4 | Checkout y logística | ✅ Cerrada | `ConcurrenciaUltimaUnidadTest` (dos procesos compran la última unidad: uno pasa, otro se rechaza; el doble clic crea un pedido), `CheckoutTest`, `PedidosPanelTest` |
 | 5 | Pagos | ✅ Cerrada (con simulador; pasarela real pendiente) | `CierreFaseCincoTest` (tarjeta en el simulador → `PAGADO` sin intervención), `WebhookPasarelaTest` (firma inválida, de otra tienda, fuera de ventana, duplicado, monto alterado), `PagoTardioTest` |
-| 6 | Facturación FEL | ⏳ **Siguiente** | — |
-| 7–10 | Devoluciones, correos, carga, despliegue | Pendientes | — |
+| 6 | Facturación FEL | ✅ Cerrada (certificación simulada) | `CierreFaseSeisTest` (dos tiendas, FACT y FPEQ: compra, comprobante, emisión en cola y descarga del PDF), `CalculadoraFiscalTest`, `EmisionDocumentoFiscalTest`, `AccesoCruzadoDocumentosTest` |
+| 7 | Devoluciones | ⏳ **Siguiente** | — |
+| 8–10 | Correos, carga, despliegue | Pendientes | — |
 
 ## 4. Lo que ya existe
 
@@ -138,7 +139,8 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 16. **Estados de pedido:** dueño y administrador los cambian; el empleado consulta. Marcar `PAGADO` a mano aprueba el pago pendiente (contra entrega, transferencia sin comprobante).
 17. **Pasarela:** solo existe el simulador (`proveedor = simulador`). La pasarela real entra como otra implementación de `PasarelaPagos`, sin tocar el webhook. `token_webhook = {tienda_id}.{aleatorio}`; la llave única de `webhook_eventos` es `(tienda_id, proveedor, evento_externo_id)` y el id se fija solo tras procesar (anexo de la fase 5).
 18. **Pago tardío:** pedido `CANCELADO` que recibe su pago → `REVISION` (solo el sistema). Desde ahí, `PAGADO` vuelve a apartar el stock o falla; `CANCELADO` no lo libera dos veces.
-19. **NIT y teléfono** se validan con algoritmo propio (no hay API pública y gratuita de SAT ni RENAP): NIT módulo 11, CUI con verificador, `CF`; teléfono de 8 dígitos 2–7. La consulta del nombre por NIT a la SAT queda para la fase 6, con el certificador FEL.
+19. **NIT y teléfono** se validan con algoritmo propio (no hay API pública y gratuita de SAT ni RENAP): NIT módulo 11, CUI con verificador, `CF`; teléfono de 8 dígitos 2–7. La consulta del nombre por NIT queda para cuando haya un certificador real, que la ofrece por API.
+20. **Facturación (fase 6):** `dompdf/dompdf` autorizado. El IVA se desglosa hacia adentro con un solo redondeo y se reparte entre renglones por mayor residuo; FPEQ sin desglose. XML `fel/0.2.0` con `DOMDocument`. Correlativo interno en `contadores` (`documentos_fiscales:{tipo}`), y serie y número de la SAT derivados del UUID. El PDF no se guarda: se genera al descargarlo desde el XML. `codigo_establecimiento` en `tiendas`; el régimen de ISR, en `tienda_configuraciones`. La certificación es simulada (`CertificadorSimulado`) y el PDF lo advierte.
 
 ## 6. Trampas aprendidas (evitan horas de depuración)
 
@@ -159,6 +161,9 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **Blade:** un `@php(...)` corto escrito **antes** de un bloque `@php ... @endphp` en la misma vista hace que el compilador empareje el corto con el `@endphp` del bloque y la vista no compila. Si una vista necesita un bloque, use la forma de bloque también arriba.
 - **Cola en desarrollo:** `QUEUE_CONNECTION=database`. Sin `php artisan queue:work`, el webhook del simulador nunca llega y el pedido con tarjeta se queda pendiente.
 - **Llaves en pruebas:** `tests/TestCase.php` genera `pasarela.llave_cifrado` en cada corrida. No ponga llaves en `phpunit.xml` ni en el código.
+- **Worker de la cola:** `queue:work` carga el código una vez. Después de cambiar código, reinícielo (o `php artisan queue:restart`): si no, sigue ejecutando la versión anterior.
+- **Python dentro de un heredoc de Bash:** las barras invertidas de `use App\...` se pierden y una secuencia como `\N` rompe el script. Para editar PHP use la herramienta de edición; si necesita un script, escríbalo a un archivo con la herramienta de archivos.
+- **Facturas en pruebas:** la cola es síncrona, así que marcar `PAGADO` emite la factura en la misma petición. Para probar una falla del certificador use `Queue::fake()` y corra el trabajo a mano: una falla pasajera se relanza.
 - **Herramientas en Windows.** Escriba archivos con la herramienta de archivos: los scripts de Python escriben CRLF y los heredocs pierden barras invertidas. Para capturas, Edge headless (`msedge --headless=new --screenshot`) tiene un viewport mínimo de 496 px. Para detener un servidor de prueba, pare solo el PID que escucha en ese puerto.
 
 ## 7. Forma de trabajo acordada con el usuario
@@ -172,19 +177,26 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **Diseño.** Lo que se aparte del documento se anota en su anexo.
 - **El usuario delega:** "decida usted y continúe; solo deme el reporte". Pregunte solo lo de la sección 10 de `CLAUDE.md` que no esté resuelto aquí.
 
-## 8. Lo que falta: Fase 6, facturación FEL (siguiente)
+## 8. Lo que falta: Fase 7, devoluciones (siguiente)
 
-**Criterio de cierre:** factura descargable con desglose correcto, probada en los dos regímenes.
+**Criterio de cierre:** una devolución parcial reingresa el stock marcado y emite una NCRE por el monto devuelto.
 
-Alcance según el diseño v2 y `CLAUDE.md`:
+Alcance según el diseño v2 ("La devolución" y el modelo de datos):
 
-1. **Pruebas primero:** desglose FACT (gravable = total ÷ 1.12, IVA = total − gravable, redondeo único al nivel del documento) y FPEQ (`monto_iva` en 0); idempotencia de la emisión; aislamiento entre tiendas; un job por tienda procesado en secuencia con otra.
-2. **Emisión por cola** al pasar el pedido a `PAGADO` (por webhook, comprobante o a mano), con llave de idempotencia; el job recibe ids (regla 14 de la sección 5).
-3. **Series** de factura con `ServicioContadores` (otra clave en `contadores`).
-4. **XML del DTE y PDF con QR** (`bacon/bacon-qr-code` ya está). **Preguntar antes** de tocar el cálculo de impuestos o la estructura del XML (`CLAUDE.md` §10) y antes de agregar un paquete de PDF.
-5. Certificador: igual que la pasarela, detrás de una interfaz con un simulador mientras no haya acceso real.
+1. **Pruebas primero:** devolución parcial (un renglón y una cantidad menor), renglón que no reingresa stock (dañado), `cantidad_devuelta` que no supera lo vendido (dos devoluciones del mismo renglón), NCRE por el monto devuelto con `documento_origen_id` a la factura, una sola NCRE por devolución (índice único `devolucion_id`), aislamiento entre tiendas y un trabajo por tienda en secuencia.
+2. **Tablas:** `devoluciones` (único `(tienda_id, numero)`, número con `ServicioContadores`) y `devolucion_items`. Agregar la llave foránea de `documentos_fiscales.devolucion_id` → `devoluciones` en una migración nueva (la de la fase 6 ya no se edita).
+3. **Flujo:** el comercio registra qué renglones y cantidades vuelven y si cada uno reingresa; al aprobar, el stock vuelve con movimiento `devolucion` en una transacción y se encola la NCRE. El reembolso del dinero queda fuera del sistema: solo se registran el método y el monto.
+4. **NCRE:** desglose con la misma `CalculadoraFiscal`, sobre el monto devuelto y con el régimen **de la factura original**. Frase tipo 9 escenario 22 si se emite desde el tercer mes calendario siguiente al de la factura (vigente desde el 10/11/2026; confirmar en el catálogo de frases de la SAT). **Preguntar antes** de cambiar el cálculo o la estructura del XML: la NCRE lleva complemento de referencia a la factura original.
+5. Pedido `ENTREGADO` → `DEVUELTO` cuando todo lo vendido se devolvió.
 
-## 8.1 Lo que se cerró en la fase 5
+## 8.1 Lo que se cerró en la fase 6
+
+- **Tabla** `documentos_fiscales` (tres índices únicos) y `tiendas.codigo_establecimiento`. Configuración en `config/fel.php`.
+- **Servicios** en `app/Servicios/Fiscal/`: `CalculadoraFiscal`, `GeneradorXmlDte`, `FrasesFel`, `ServicioDatosFiscales`, `ServicioDocumentosFiscales`, `RenderizadorFactura` y `Certificacion/` (interfaz, `CertificadorSimulado`, `ErrorCertificacion`). Trabajo `EmitirDocumentoFiscal`.
+- **Rutas:** `vitrina.pedido.factura` (firmada) y `panel.documentos.index|pdf|xml|reintentar`. Menú "Facturas" y sección "Factura" en el pedido del panel. En "Mi tienda": código de establecimiento y régimen de ISR.
+- **Prueba en vivo (25/11/2026):** compra con tarjeta en el simulador → webhook → pedido pagado → la cola emite la FACT → el comprador descarga el PDF (Q115.00 = Q102.68 + Q12.32 de IVA).
+
+## 8.2 Lo que se cerró en la fase 5
 
 - **Tablas:** `credenciales_pasarela`, `pagos`, `comprobantes_transferencia`, `webhook_eventos`.
 - **Servicios** en `app/Servicios/Pagos/`: `ServicioPagos` (pago con el pedido, cobro con tarjeta, comprobantes, aprobación), `ServicioMetodosPago`, `ServicioCredencialesPasarela`, `ProcesadorWebhook` (los siete controles), `Pasarelas/` (interfaz, registro de proveedores y simulador). Cast `App\Casts\CifradoPasarela`; job `EnviarWebhookSimulado`.
@@ -193,7 +205,7 @@ Alcance según el diseño v2 y `CLAUDE.md`:
 - **Datos de ejemplo:** `VentasSeeder` agrega tarifa general en los 22 departamentos, instrucciones de transferencia, contra entrega y credenciales del simulador.
 - **Prueba en vivo (25/11/2026):** checkout con tarjeta → página del simulador → aprobar → webhook firmado por la cola → pedido `Pagado`.
 
-## 8.2 Lo que se cerró en la fase 4
+## 8.3 Lo que se cerró en la fase 4
 
 - **Tablas:** `contadores`, `tarifas_envio`, `puntos_retiro`, `cupones`, `cupon_usos`, `pedidos`, `pedido_items`, `pedido_estados`; llave foránea `carritos.pedido_id`.
 - **Servicios** en `app/Servicios/Pedidos/`: `ServicioPedidos` (creación atómica y cotización), `ServicioEnvios`, `ServicioCupones`, `ServicioEstadosPedido`; además `ServicioContadores` y `Dinero` (bcmath con redondeo único).
@@ -205,7 +217,6 @@ Alcance según el diseño v2 y `CLAUDE.md`:
 
 | Fase | Contenido |
 | --- | --- |
-| 7 | Devoluciones con NCRE |
 | 8 | Correos reales, carrito abandonado, reseñas, feed XML |
 | 9 | docker-compose con Nginx y dos réplicas, Redis, k6 con 150 usuarios (las cabeceras de seguridad ya se hicieron en la fase 4) |
 | 10 | Despliegue en Oracle Cloud y documentación |
@@ -218,15 +229,16 @@ Alcance según el diseño v2 y `CLAUDE.md`:
 | Fuente oficial de códigos INE de municipio | Los códigos quedan vacíos |
 | Precios comerciales definitivos de los planes | Siguen los provisionales |
 | Acceso al sandbox de una pasarela real (Recurrente u otra) | Solo se cobra con el simulador |
-| Autorizar el push de los commits de la fase 5 | Quedan solo en local |
+| Autorizar el push de los commits de la fase 6 | Quedan solo en local |
+| Contrato con un certificador FEL | Las facturas se certifican con el simulador, sin validez fiscal |
 
 ## 11. Historial de commits (más reciente arriba)
 
-Ver `git log --oneline`. La fase 3 empieza en `d75c3df` la fase 4 en `55d8af0 Agregar pruebas de la fase 4: checkout, concurrencia y cabeceras (aún fallan)` y la fase 5 en `f187e6e Agregar pruebas de la fase 5: pagos (aún fallan)`.
+Ver `git log --oneline`. La fase 3 empieza en `d75c3df` la fase 4 en `55d8af0 Agregar pruebas de la fase 4: checkout, concurrencia y cabeceras (aún fallan)` la fase 5 en `f187e6e Agregar pruebas de la fase 5: pagos (aún fallan)` y la fase 6 en `29a56ac Agregar pruebas de la fase 6: facturación FEL (aún fallan)`.
 
 ## 12. Mensaje sugerido para abrir el nuevo chat
 
 > Retomamos el proyecto Tienda Universal en `C:\dev\tienda-universal`. Lea `CLAUDE.md`,
 > `docs/diseno-logico-v2.md` (incluidos sus anexos) y `docs/traspaso.md` antes de hacer nada.
-> Las fases 0 a 5 están cerradas. Continúe con la fase 6 (facturación FEL) siguiendo la
+> Las fases 0 a 6 están cerradas. Continúe con la fase 7 (devoluciones) siguiendo la
 > sección 8 del traspaso: pruebas primero, un commit por cambio, y al final deme el reporte.
