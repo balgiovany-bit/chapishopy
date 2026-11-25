@@ -291,8 +291,8 @@ class CheckoutTest extends TestCase
         $this->pagar($tienda, $token, $this->datosCheckout(['nit' => '12-ABC', 'email' => 'no-es-correo', 'municipio_id' => $this->peten->municipios()->first()->id]))
             ->assertSessionHasErrors(['nit', 'email', 'municipio_id']);
 
-        $this->pagar($tienda, $token, $this->datosCheckout(['nit' => '1234567-k', 'nombre_facturacion' => 'Ana López']))->assertRedirect();
-        $this->assertSame('1234567K', $this->pedidosDe($tienda)->sole()->nit_facturacion);
+        $this->pagar($tienda, $token, $this->datosCheckout(['nit' => '576937-k', 'nombre_facturacion' => 'Ana López']))->assertRedirect();
+        $this->assertSame('576937K', $this->pedidosDe($tienda)->sole()->nit_facturacion);
     }
 
     public function test_sin_carrito_no_hay_checkout(): void
@@ -315,5 +315,38 @@ class CheckoutTest extends TestCase
         $this->get($destino)->assertOk()->assertSee('Café de altura')->assertSee('Q120.00')->assertSee('Pedido #1');
         $this->get(route('vitrina.pedido.show', ['tienda' => 'cafe-antigua', 'numero' => 1]))->assertForbidden();
         $this->get(URL::temporarySignedRoute('vitrina.pedido.show', now()->addDay(), ['tienda' => 'otra', 'numero' => 1]))->assertNotFound();
+    }
+
+    public function test_el_nit_se_valida_con_su_digito_verificador_y_el_telefono_con_el_plan_de_numeracion(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+        $this->crearTarifa($tienda, $this->guatemala, null, '35.00');
+        $token = $this->llenarCarrito($tienda, $this->varianteDe($this->crearProductoSimple($tienda, 'Café', '85.00', 5)));
+
+        // Bien escritos pero inexistentes: el verificador del NIT no cuadra y el 8 no es un prefijo de Guatemala.
+        $this->pagar($tienda, $token, $this->datosCheckout(['nit' => '1234567-K', 'telefono' => '8555 1234']))->assertSessionHasErrors(['nit', 'telefono']);
+        $this->assertCount(0, $this->pedidosDe($tienda));
+
+        // Con código de país y separadores se acepta, y se guarda normalizado.
+        $this->pagar($tienda, $token, $this->datosCheckout(['nit' => 'c/f', 'telefono' => '+502 5555-1234']))->assertRedirect();
+        $pedido = $this->pedidosDe($tienda)->sole();
+        $this->assertSame('CF', $pedido->nit_facturacion);
+        $this->enTienda($tienda, fn () => $this->assertSame('55551234', $pedido->cliente()->first()->telefono));
+    }
+
+    public function test_el_checkout_muestra_todos_los_departamentos_y_marca_los_que_no_tienen_envio(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+        $this->crearTarifa($tienda, $this->guatemala, null, '35.00');
+        $token = $this->llenarCarrito($tienda, $this->varianteDe($this->crearProductoSimple($tienda, 'Café', '85.00', 5)));
+
+        $this->withCookie('carrito_'.$tienda->id, $token)
+            ->get(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']))
+            ->assertOk()
+            ->assertSee('Guatemala')
+            ->assertSee('Petén (sin envío por ahora)')
+            ->assertSee('Flores');
     }
 }

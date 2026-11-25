@@ -31,7 +31,7 @@ class DatosTiendaTest extends TestCase
 
         $this->actingAs($dueno)->put(route('panel.tienda.update'), [
             'nombre' => 'Café Antigua',
-            'nit' => '1234567-k',
+            'nit' => '576937-k',
             'regimen_fiscal' => 'pequeno_contribuyente',
             'departamento_id' => $municipio->departamento_id,
             'municipio_id' => $municipio->id,
@@ -39,7 +39,7 @@ class DatosTiendaTest extends TestCase
         ])->assertRedirect(route('panel.tienda.edit'))->assertSessionHasNoErrors();
 
         $tienda = $dueno->tienda->refresh();
-        $this->assertSame('1234567K', $tienda->nit);
+        $this->assertSame('576937K', $tienda->nit);
         $this->assertSame(RegimenFiscal::PequenoContribuyente, $tienda->regimen_fiscal);
         $this->assertSame($municipio->id, $tienda->municipio_id);
     }
