@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Enums;
+
+/** Los correos que la plataforma envía en nombre de una tienda. */
+enum TipoCorreo: string
+{
+    case PedidoRecibido = 'pedido_recibido';
+    case PedidoEnRuta = 'pedido_en_ruta';
+    case DocumentoFiscal = 'documento_fiscal';
+    case AvisoNuevoPedido = 'aviso_nuevo_pedido';
+    case AvisoPagoTardio = 'aviso_pago_tardio';
+    case RecordatorioCarrito = 'recordatorio_carrito';
+}

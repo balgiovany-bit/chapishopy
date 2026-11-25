@@ -5,6 +5,7 @@ namespace App\Servicios\Fiscal;
 use App\Enums\EstadoDocumentoFiscal;
 use App\Enums\EventoAuditoria;
 use App\Enums\RegimenFiscal;
+use App\Enums\TipoCorreo;
 use App\Enums\TipoDte;
 use App\Jobs\CertificarDocumentoFiscal;
 use App\Models\Devolucion;
@@ -13,6 +14,7 @@ use App\Models\Pedido;
 use App\Models\User;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Auditoria\ServicioAuditoria;
+use App\Servicios\Correos\ServicioCorreos;
 use App\Servicios\Excepciones\ReglaFiscal;
 use App\Servicios\Fiscal\Certificacion\Certificador;
 use App\Servicios\Fiscal\Certificacion\ErrorCertificacion;
@@ -194,6 +196,9 @@ class ServicioDocumentosFiscales
                     'autorizacion' => $certificacion['uuid'],
                     'total' => $bloqueado->total,
                 ]);
+
+                // El comprador recibe el PDF por correo; sigue descargable desde su pedido si el correo no sale.
+                ServicioCorreos::encolar(TipoCorreo::DocumentoFiscal, $bloqueado->tienda_id, $bloqueado->id);
             } catch (ErrorCertificacion $e) {
                 // Rechazo definitivo: reintentar no sirve hasta que la tienda corrija el dato.
                 $bloqueado->forceFill(['estado' => EstadoDocumentoFiscal::Error, 'error' => mb_substr($e->getMessage(), 0, 255)])->save();

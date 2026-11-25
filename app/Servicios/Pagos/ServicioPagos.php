@@ -6,12 +6,14 @@ use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
 use App\Enums\EventoAuditoria;
 use App\Enums\MetodoPago;
+use App\Enums\TipoCorreo;
 use App\Models\ComprobanteTransferencia;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\User;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
+use App\Servicios\Correos\ServicioCorreos;
 use App\Servicios\Excepciones\ReglaCheckout;
 use App\Servicios\Pagos\Pasarelas\ProveedoresPasarela;
 use App\Servicios\Pedidos\ServicioEstadosPedido;
@@ -193,6 +195,7 @@ class ServicioPagos
         if ($pedido->estado === EstadoPedido::Cancelado) {
             $this->estados->revisarPagoTardio($pedido, $usuario, $nota.' El pago llegó después de que el pedido se canceló y su stock se liberó: '
                 .'márquelo pagado para volver a apartarlo y despacharlo, o cancélelo y reembolse al comprador.');
+            ServicioCorreos::encolar(TipoCorreo::AvisoPagoTardio, $pedido->tienda_id, $pedido->id);
         }
 
         return false;

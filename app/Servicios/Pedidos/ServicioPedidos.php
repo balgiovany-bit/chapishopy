@@ -7,6 +7,7 @@ use App\Enums\EstadoPedido;
 use App\Enums\EventoAuditoria;
 use App\Enums\MetodoEntrega;
 use App\Enums\MetodoPago;
+use App\Enums\TipoCorreo;
 use App\Enums\TipoMovimientoInventario;
 use App\Models\Carrito;
 use App\Models\Cliente;
@@ -21,6 +22,7 @@ use App\Models\Variante;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Catalogo\ServicioInventario;
+use App\Servicios\Correos\ServicioCorreos;
 use App\Servicios\Dinero;
 use App\Servicios\Excepciones\ReglaCheckout;
 use App\Servicios\Pagos\ServicioPagos;
@@ -119,6 +121,10 @@ class ServicioPedidos
             $carrito->forceFill(['estado' => EstadoCarrito::Convertido, 'pedido_id' => $pedido->id, 'ultima_actividad_at' => now()])->save();
 
             $this->auditoria->registrar(EventoAuditoria::PedidoCreado, $pedido, ['numero' => $pedido->numero, 'total' => $pedido->total]);
+
+            // Correos al comprador y a la tienda, por la cola y solo si el pedido se confirma.
+            ServicioCorreos::encolar(TipoCorreo::PedidoRecibido, $pedido->tienda_id, $pedido->id);
+            ServicioCorreos::encolar(TipoCorreo::AvisoNuevoPedido, $pedido->tienda_id, $pedido->id);
 
             return $pedido;
         });

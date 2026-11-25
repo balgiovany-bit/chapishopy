@@ -4,6 +4,7 @@ namespace App\Servicios\Pedidos;
 
 use App\Enums\EstadoPedido;
 use App\Enums\EventoAuditoria;
+use App\Enums\TipoCorreo;
 use App\Enums\TipoMovimientoInventario;
 use App\Jobs\AnularFacturaDePedido;
 use App\Jobs\EmitirDocumentoFiscal;
@@ -12,6 +13,7 @@ use App\Models\PedidoEstado;
 use App\Models\User;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Catalogo\ServicioInventario;
+use App\Servicios\Correos\ServicioCorreos;
 use App\Servicios\Excepciones\ReglaCheckout;
 use Illuminate\Support\Facades\DB;
 
@@ -114,6 +116,10 @@ class ServicioEstadosPedido
         // Pagado: la factura se emite en la cola, solo si la transacción del cambio se confirma.
         if ($nuevo === EstadoPedido::Pagado) {
             EmitirDocumentoFiscal::dispatch($bloqueado->tienda_id, $bloqueado->id)->afterCommit();
+        }
+
+        if ($nuevo === EstadoPedido::EnRuta) {
+            ServicioCorreos::encolar(TipoCorreo::PedidoEnRuta, $bloqueado->tienda_id, $bloqueado->id);
         }
 
         // Cancelado: una factura ya certificada se corrige con una NCRE; una aún sin certificar se anula.
