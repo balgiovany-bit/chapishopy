@@ -1,0 +1,21 @@
+# Caddy termina HTTPS con un certificado de Let's Encrypt para el subdominio de DuckDNS
+# (desafío HTTP-01: el subdominio apunta a la IP pública de la VM). Renueva solo.
+# No confía en encabezados X-Forwarded-* que traiga el visitante: escribe los suyos.
+{
+	email {$CORREO_CERTIFICADOS}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	# HSTS también lo pone Laravel; aquí cubre los archivos estáticos que sirve Nginx.
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	header -Server
+
+	reverse_proxy web:80
+}
+
+# Por IP o por http://, siempre a la dirección canónica con HTTPS.
+http:// {
+	redir https://{$DOMINIO}{uri} permanent
+}

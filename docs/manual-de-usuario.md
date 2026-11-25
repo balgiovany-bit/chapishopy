@@ -1,0 +1,176 @@
+# Manual de usuario de Tienda Universal
+
+Tienda Universal es una plataforma donde varios comercios de Guatemala tienen cada uno su tienda en
+línea, con su catálogo, sus pedidos y sus facturas, separados de los demás.
+
+Hay tres tipos de usuario, cada uno con su propia entrada:
+
+| Quién | Dónde entra | Qué hace |
+| --- | --- | --- |
+| **Comercio** (dueño, administrador, empleado) | `/panel` | Administra su tienda |
+| **Comprador** | `/tienda/<su-tienda>` | Compra sin crear cuenta |
+| **Administrador de la plataforma** | `/plataforma` | Administra los comercios |
+
+---
+
+## 1. Para el comercio
+
+### Abrir la tienda
+
+1. **Registro** en `/registro`: nombre de la tienda, la dirección pública (`/tienda/mi-comercio`) y
+   los datos del dueño. La tienda nace en *borrador*, invisible al público.
+2. **Doble factor.** Es obligatorio para el dueño. Escanee el código QR con Google Authenticator,
+   Microsoft Authenticator o similar, y guarde los códigos de recuperación.
+3. **Mi tienda.** Complete el NIT, el régimen fiscal (general o pequeño contribuyente), la dirección,
+   el código de establecimiento de su RTU y su régimen de ISR. Sin NIT y dirección no se pueden
+   emitir facturas.
+4. **Publicar.** Con al menos un producto visible, use **Abrir mi tienda** en el inicio del panel.
+
+### Equipo
+
+En **Usuarios**, el dueño invita a su equipo:
+
+| Rol | Puede |
+| --- | --- |
+| Dueño | Todo, incluidos los datos de la tienda, la apariencia, los cobros y el equipo |
+| Administrador | Catálogo, páginas, pedidos, devoluciones y reseñas |
+| Empleado | Consultar |
+
+### Catálogo
+
+- **Categorías**, con imagen opcional.
+- **Productos.** Un producto sin opciones tiene un solo precio y stock. Con opciones (por ejemplo
+  Talla y Color), **Crear variantes** crea todas las combinaciones; cada una tiene su precio, SKU y
+  stock.
+- **Fotos.** JPG, PNG o WebP. Se valida el contenido real del archivo.
+- **Publicar** o **Despublicar** controla si el producto aparece en la vitrina.
+- **Límites del plan.** Su plan limita cuántos productos, variantes e imágenes puede tener. El panel
+  avisa al llegar al límite.
+
+### Vitrina
+
+- **Apariencia**: plantilla (clásica, moderna o minimalista), colores, logo, portada y destacados.
+- **Páginas**: "Quiénes somos", "Envíos", "Devoluciones"… Se escriben en Markdown y se pueden ver
+  antes de publicarlas.
+
+### Envíos y cupones
+
+- **Envíos**:
+  - Tarifas por departamento o por municipio, con días estimados y monto para envío gratis.
+  - Puntos de retiro en tienda.
+- **Cupones**: porcentaje, monto fijo o envío gratis, con vigencia, monto mínimo y límite de usos.
+
+### Cobros
+
+En **Cobros** el dueño elige qué métodos ofrece:
+
+- **Tarjeta.** Requiere las credenciales de su cuenta de pasarela. Se guardan cifradas y nunca se
+  vuelven a mostrar, solo sus últimos cuatro caracteres. No se pueden cambiar durante una sesión de
+  soporte.
+- **Transferencia.** Usted escribe el banco y la cuenta. El comprador sube la foto del comprobante y
+  usted lo valida o lo rechaza con un motivo desde el pedido.
+- **Contra entrega.** Se cobra al entregar. Marque el pedido como **Pagado** cuando reciba el dinero.
+
+### Pedidos
+
+Cada pedido pasa por estos estados: **Pendiente** → **Pagado** → **En preparación** → **En ruta**
+(con courier y guía) → **Entregado**. Cancelar un pedido devuelve su stock.
+
+- **Pedidos sin pagar.** Los de tarjeta se cancelan solos a los 60 minutos y los de transferencia a
+  las 48 horas. Los de contra entrega no vencen.
+- **En revisión.** Si un pago llega después de que el pedido se canceló, el pedido queda **En
+  revisión** y usted recibe un correo. Márquelo pagado para volver a apartar el stock y despacharlo,
+  o cancélelo y reembolse al comprador.
+
+### Facturas
+
+Cuando un pedido queda pagado, la factura se emite sola en segundo plano:
+
+- **FACT** en el régimen general, con el IVA desglosado.
+- **FPEQ** para pequeño contribuyente, sin desglose.
+
+El comprador la recibe por correo con el PDF y puede descargarla desde su pedido. En **Facturas**
+usted ve todas, descarga el PDF o el XML y, si una quedó con error (por ejemplo, faltaba el NIT de
+la tienda), la reintenta después de corregir el dato.
+
+> La certificación es simulada hasta contratar un certificador FEL: los documentos dicen "sin
+> validez fiscal".
+
+### Devoluciones
+
+En un pedido **entregado**, **Registrar una devolución** sirve para indicar:
+
+- Qué productos y cuántas unidades vuelven.
+- Si cada uno se puede volver a vender. Lo dañado no regresa al inventario.
+- Si se devuelve también el envío.
+
+Al **aprobarla**:
+
+- El inventario se actualiza.
+- Se emite una **nota de crédito** por el monto devuelto, que el comprador recibe por correo.
+
+Devuelva el dinero desde su banco o su pasarela y regístrelo con **Registrar reembolso**. Cancelar
+un pedido ya facturado también emite su nota de crédito.
+
+### Reseñas
+
+Los compradores califican lo que recibieron. Usted **publica**, **rechaza** o **responde**, pero no
+puede cambiar lo que escribió el comprador.
+
+### Correos y canales
+
+La tienda envía correos a sus compradores:
+
+- Pedido recibido.
+- Pedido en camino.
+- Factura y nota de crédito.
+
+A usted le llegan dos avisos: pedido nuevo y pago que llegó tarde. Las respuestas del comprador van
+al correo de contacto de la tienda.
+
+Además:
+
+- **Catálogo para Google Merchant y otros canales**: `/tienda/<su-tienda>/feed.xml`.
+- **WhatsApp**: si la tienda tiene teléfono, la ficha de producto ofrece "Preguntar por WhatsApp".
+
+---
+
+## 2. Para el comprador
+
+1. Entre a la tienda, elija el producto (y su talla o color) y **agréguelo al carrito**. El carrito
+   se guarda aunque cierre el navegador.
+2. En **Finalizar compra**, elija una de dos entregas:
+   - **Envío**: departamento, municipio y dirección. El costo se calcula al momento.
+   - **Retiro en tienda**.
+3. Datos de factura: NIT, CUI o **CF**. El sistema revisa el dígito verificador del NIT.
+4. Elija cómo pagar:
+   - **Tarjeta**: se abre la página de la pasarela. Sus datos de tarjeta nunca pasan por la tienda.
+   - **Transferencia**: verá la cuenta de la tienda; luego suba la foto del comprobante en la página
+     de su pedido.
+   - **Contra entrega**: paga al recibir.
+5. **Su pedido.** El correo de confirmación trae un enlace personal a su pedido, donde verá:
+   - El seguimiento.
+   - La factura, para descargar.
+   - Sus notas de crédito.
+   - El formulario para calificar los productos cuando los reciba.
+
+   No comparta ese enlace.
+
+---
+
+## 3. Para el administrador de la plataforma
+
+- **Ingreso.** Entra en `/plataforma`, siempre con doble factor. Las cuentas solo se crean desde la
+  consola (`php artisan plataforma:crear-administrador`).
+- **Tiendas**:
+  - Crearlas e invitar al dueño.
+  - Ver su estado.
+  - **Suspender** o **reactivar**: suspendida, la vitrina se apaga y el panel queda en solo lectura.
+  - Cambiar su **plan y suscripción**.
+- **Soporte (impersonación).** Para ayudar a un comercio, **Entrar como soporte** abre su panel por
+  30 minutos, con una barra visible y un motivo obligatorio. Todo lo que se hace queda registrado con
+  su nombre. Durante el soporte no se pueden cambiar credenciales de pago.
+- **Planes y bitácora**:
+  - Los planes muestran sus límites y comisiones.
+  - La **Bitácora** registra inicios de sesión, accesos denegados, cambios de estado, emisiones de
+    documentos, cambios de credenciales y toda acción bajo impersonación.

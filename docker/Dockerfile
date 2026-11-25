@@ -7,11 +7,15 @@
 #   web      → Nginx con los archivos públicos, delante de las réplicas de "app"
 
 FROM composer:2 AS vendor
+# Solo el entorno de demostración las incluye: el sembrado de datos de ejemplo usa Faker.
+ARG DEPENDENCIAS_DESARROLLO=false
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
+RUN if [ "$DEPENDENCIAS_DESARROLLO" = "true" ]; then SIN_DEV=""; else SIN_DEV="--no-dev"; fi \
+    && composer install $SIN_DEV --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
 COPY . .
-RUN composer dump-autoload --optimize --no-dev --no-scripts
+RUN if [ "$DEPENDENCIAS_DESARROLLO" = "true" ]; then SIN_DEV=""; else SIN_DEV="--no-dev"; fi \
+    && composer dump-autoload --optimize $SIN_DEV --no-scripts
 
 FROM node:22-alpine AS recursos
 WORKDIR /app

@@ -9,12 +9,24 @@ dónde la implementación difiere y qué queda pendiente de confirmar.
 
 ## Estado
 
-| Fase | Estado |
+Las fases 0 a 9 están cerradas, cada una con su prueba de cierre. La 10 tiene listas la infraestructura y la documentación; se cierra cuando la plataforma esté publicada en la VM y el evaluador compre desde su teléfono.
+
+| Fase | Prueba que la cierra |
 | --- | --- |
-| 0 · Entorno | Cerrada: Laravel 13 sobre MySQL 8, pruebas en base propia |
-| 1 · Fundación multi-tenant y plataforma | Cerrada y alineada con el diseño v2: `AccesoCruzadoUsuariosTest` (403) e `ImpersonacionTest` (registro y caducidad) |
-| 2 · Catálogo con variantes | Cerrada: `CierreFaseDosTest` (dos opciones, seis variantes con foto, la séptima rechazada) y `AccesoCruzadoCatalogoTest` |
-| 3 · Vitrina pública | Pendiente |
+| 0 · Entorno | Laravel 13 sobre MySQL 8 |
+| 1 · Fundación multi-tenant y plataforma | `AccesoCruzadoUsuariosTest` (403), `ImpersonacionTest` |
+| 2 · Catálogo con variantes | `CierreFaseDosTest` |
+| 3 · Vitrina pública | `CierreFaseTresTest` |
+| 4 · Checkout y logística | `ConcurrenciaUltimaUnidadTest` (dos procesos compran la última unidad) |
+| 5 · Pagos | `CierreFaseCincoTest`, `WebhookPasarelaTest` |
+| 6 · Facturación FEL | `CierreFaseSeisTest` (FACT y FPEQ) |
+| 7 · Devoluciones | `DevolucionesTest` (devolución parcial con NCRE) |
+| 8 · Correos y canales | `CorreosTransaccionalesTest`; entrega real comprobada con Mailpit |
+| 9 · Endurecimiento y carga | `docs/prueba-de-carga.md`: k6 con 150 usuarios, 0 errores, inventario íntegro |
+| 10 · Despliegue y documentación | Lista para ejecutar: `docs/despliegue.md`, `docs/manual-de-usuario.md`, `docs/documento-final.md`. Falta crear la VM de Oracle Cloud |
+
+Lo que sigue simulado o pendiente (pasarela y certificador FEL reales, Gmail, Cloudinary, la VM) está
+en la sección 5 de [docs/documento-final.md](docs/documento-final.md).
 
 ## Puesta en marcha
 
@@ -29,8 +41,11 @@ php artisan migrate
 php artisan db:seed           # solo en desarrollo: 10 tiendas, 1 administrador, 340 municipios
 npm run build                 # o npm run dev mientras desarrolla
 php artisan serve
-php artisan schedule:work     # vence y suspende suscripciones a diario
+php artisan schedule:work     # suscripciones, pedidos vencidos y recordatorios de carrito
+php artisan queue:work        # facturas, correos y el webhook del simulador de pasarela
 ```
+
+Los correos de desarrollo van a Mailpit (ver `.env.example`); se leen en <http://127.0.0.1:8025>.
 
 En producción solo se cargan los catálogos: `php artisan db:seed --class=PlanesSeeder` y
 `--class=UbicacionesSeeder`.
@@ -70,11 +85,19 @@ En producción las cuentas de plataforma se crean con `php artisan plataforma:cr
 `tests/Unit/ModelosOperativosTest` falla si se agrega un modelo sin el trait de ámbito y sin
 justificarlo en su lista de excepciones.
 
+## Docker y despliegue
+
+`docker-compose.yml` levanta Nginx, dos réplicas de PHP-FPM, el worker, el scheduler, MySQL y Redis;
+`docker-compose.produccion.yml` agrega Caddy con HTTPS. La guía paso a paso está en
+[docs/despliegue.md](docs/despliegue.md), y la prueba de carga en
+[docs/prueba-de-carga.md](docs/prueba-de-carga.md).
+
 ## Antes de entregar
 
 ```bash
 php artisan test
 vendor/bin/pint
+php artisan inventario:verificar
 composer audit
 npm audit
 ```

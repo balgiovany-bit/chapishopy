@@ -1,12 +1,12 @@
 # Tienda Universal — Traspaso de contexto
 
 Documento para retomar el trabajo en otra conversación sin perder el rumbo.
-Estado al **25/11/2026**, fase 6 cerrada. Las fases 0 a 5 están en `origin/main`; los commits de la fase 6 están solo en local hasta que el usuario autorice el push.
+Estado al **25/11/2026**: fases 0 a 9 cerradas; la 10 tiene listas la infraestructura y la documentación, y se cierra al publicar en la VM. Las fases 0 a 6 están en `origin/main`; de la 7 en adelante, solo en local hasta que el usuario autorice el push.
 
 **Antes de escribir código, lea en este orden:**
 
 1. `CLAUDE.md` (raíz): las once reglas inviolables, las capas, los filtros de seguridad y el plan de fases. Manda sobre todo lo demás.
-2. `docs/diseno-logico-v2.md`: el diseño completo (34 tablas, flujos, decisiones). **Lea sus anexos al final** (fases 1 a 6): registran dónde el código difiere del texto y las decisiones ya tomadas.
+2. `docs/diseno-logico-v2.md`: el diseño completo (34 tablas, flujos, decisiones). **Lea sus anexos al final** (fases 1 a 10): registran dónde el código difiere del texto y las decisiones ya tomadas.
 3. Este documento: lo hecho, lo aprendido y lo que sigue.
 
 ---
@@ -68,8 +68,10 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 | 4 | Checkout y logística | ✅ Cerrada | `ConcurrenciaUltimaUnidadTest` (dos procesos compran la última unidad: uno pasa, otro se rechaza; el doble clic crea un pedido), `CheckoutTest`, `PedidosPanelTest` |
 | 5 | Pagos | ✅ Cerrada (con simulador; pasarela real pendiente) | `CierreFaseCincoTest` (tarjeta en el simulador → `PAGADO` sin intervención), `WebhookPasarelaTest` (firma inválida, de otra tienda, fuera de ventana, duplicado, monto alterado), `PagoTardioTest` |
 | 6 | Facturación FEL | ✅ Cerrada (certificación simulada) | `CierreFaseSeisTest` (dos tiendas, FACT y FPEQ: compra, comprobante, emisión en cola y descarga del PDF), `CalculadoraFiscalTest`, `EmisionDocumentoFiscalTest`, `AccesoCruzadoDocumentosTest` |
-| 7 | Devoluciones | ⏳ **Siguiente** | — |
-| 8–10 | Correos, carga, despliegue | Pendientes | — |
+| 7 | Devoluciones | ✅ Cerrada | `DevolucionesTest` (devolución parcial reingresa lo marcado y emite NCRE por lo devuelto), `AccesoCruzadoDevolucionesTest` |
+| 8 | Correos y canales | ✅ Cerrada (Mailpit; Gmail pendiente de credenciales) | `CorreosTransaccionalesTest` (factura con PDF adjunto), `CarritoAbandonadoTest`, `ResenasTest`, `FeedYWhatsAppTest`; entrega real comprobada en Mailpit |
+| 9 | Endurecimiento y carga | ✅ Cerrada | `docs/prueba-de-carga.md` (k6, 150 usuarios, 0 errores, inventario íntegro), `InventarioIntegroTest`, `ContadoresTest` |
+| 10 | Despliegue y documentación | ⏳ Lista para ejecutar | `docs/despliegue.md`, `docs/manual-de-usuario.md`, `docs/documento-final.md`; falta la VM de Oracle Cloud |
 
 ## 4. Lo que ya existe
 
@@ -164,6 +166,9 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **Worker de la cola:** `queue:work` carga el código una vez. Después de cambiar código, reinícielo (o `php artisan queue:restart`): si no, sigue ejecutando la versión anterior.
 - **Python dentro de un heredoc de Bash:** las barras invertidas de `use App\...` se pierden y una secuencia como `\N` rompe el script. Para editar PHP use la herramienta de edición; si necesita un script, escríbalo a un archivo con la herramienta de archivos.
 - **Facturas en pruebas:** la cola es síncrona, así que marcar `PAGADO` emite la factura en la misma petición. Para probar una falla del certificador use `Queue::fake()` y corra el trabajo a mano: una falla pasajera se relanza.
+- **Docker Compose:** siempre con `--env-file .env.docker`; si no, interpola con el `.env` de desarrollo. En Git Bash, `MSYS_NO_PATHCONV=1` para rutas como `/scripts`.
+- **Pruebas que adelantan meses** vencen la suscripción de la tienda y el panel queda en solo lectura: mueva fechas de los datos, no el reloj. Use mitad de mes por la zona horaria de Guatemala.
+- **Memoria de la suite:** cada pedido pagado genera su PDF; `phpunit.xml` fija 512 MB.
 - **Herramientas en Windows.** Escriba archivos con la herramienta de archivos: los scripts de Python escriben CRLF y los heredocs pierden barras invertidas. Para capturas, Edge headless (`msedge --headless=new --screenshot`) tiene un viewport mínimo de 496 px. Para detener un servidor de prueba, pare solo el PID que escucha en ese puerto.
 
 ## 7. Forma de trabajo acordada con el usuario
@@ -177,17 +182,19 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **Diseño.** Lo que se aparte del documento se anota en su anexo.
 - **El usuario delega:** "decida usted y continúe; solo deme el reporte". Pregunte solo lo de la sección 10 de `CLAUDE.md` que no esté resuelto aquí.
 
-## 8. Lo que falta: Fase 7, devoluciones (siguiente)
+## 8. Lo que falta
 
-**Criterio de cierre:** una devolución parcial reingresa el stock marcado y emite una NCRE por el monto devuelto.
+1. **Publicar en Oracle Cloud** siguiendo `docs/despliegue.md`. El usuario crea la cuenta, la VM y el subdominio de DuckDNS; luego `./scripts/desplegar.sh`. Cierra la fase 10 cuando el evaluador compra desde su teléfono.
+2. **Correo real:** contraseña de aplicación de Gmail en `.env` (desarrollo) o `.env.docker` (VM), y verificar que la factura llega a una bandeja real.
+3. **Pendientes que dependen de terceros:** sandbox de una pasarela real, contrato con un certificador FEL, Cloudinary, códigos INE. Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y 7.
+4. **Afinar detalles** con el usuario (lo que pidió: "termina todo y luego solo afinamos detalles").
 
-Alcance según el diseño v2 ("La devolución" y el modelo de datos):
+## 8.0 Lo que se cerró en las fases 7 a 10
 
-1. **Pruebas primero:** devolución parcial (un renglón y una cantidad menor), renglón que no reingresa stock (dañado), `cantidad_devuelta` que no supera lo vendido (dos devoluciones del mismo renglón), NCRE por el monto devuelto con `documento_origen_id` a la factura, una sola NCRE por devolución (índice único `devolucion_id`), aislamiento entre tiendas y un trabajo por tienda en secuencia.
-2. **Tablas:** `devoluciones` (único `(tienda_id, numero)`, número con `ServicioContadores`) y `devolucion_items`. Agregar la llave foránea de `documentos_fiscales.devolucion_id` → `devoluciones` en una migración nueva (la de la fase 6 ya no se edita).
-3. **Flujo:** el comercio registra qué renglones y cantidades vuelven y si cada uno reingresa; al aprobar, el stock vuelve con movimiento `devolucion` en una transacción y se encola la NCRE. El reembolso del dinero queda fuera del sistema: solo se registran el método y el monto.
-4. **NCRE:** desglose con la misma `CalculadoraFiscal`, sobre el monto devuelto y con el régimen **de la factura original**. Frase tipo 9 escenario 22 si se emite desde el tercer mes calendario siguiente al de la factura (vigente desde el 10/11/2026; confirmar en el catálogo de frases de la SAT). **Preguntar antes** de cambiar el cálculo o la estructura del XML: la NCRE lleva complemento de referencia a la factura original.
-5. Pedido `ENTREGADO` → `DEVUELTO` cuando todo lo vendido se devolvió.
+- **Fase 7:** `devoluciones` y `devolucion_items` (más `monto_envio`), `ServicioDevoluciones`, NCRE con complemento `ReferenciasNota`, anulación de la factura al cancelar un pedido (`AnularFacturaDePedido`), `DEVUELTO` solo por sistema. Panel: sección de devoluciones en el pedido y listado.
+- **Fase 8:** seis correos (`app/Mail`) por un solo job `EnviarCorreoDeTienda`; `carritos:recordar-abandonados`; reseñas (`resenas`, `ServicioResenas`, moderación en el panel); `feed.xml`; enlace `wa.me`.
+- **Fase 9:** `docker/`, `docker-compose.yml`, `docker-compose.carga.yml`, `tests/carga/compra.js`, `CargaSeeder`, `inventario:verificar`; la prueba encontró y se corrigieron tres problemas (contadores, keepalive de Nginx, bcrypt dentro de la transacción).
+- **Fase 10:** `docker-compose.produccion.yml` con Caddy, `docker/nginx/produccion.conf`, `scripts/desplegar.sh` y la documentación.
 
 ## 8.1 Lo que se cerró en la fase 6
 
@@ -217,8 +224,6 @@ Alcance según el diseño v2 ("La devolución" y el modelo de datos):
 
 | Fase | Contenido |
 | --- | --- |
-| 8 | Correos reales, carrito abandonado, reseñas, feed XML |
-| 9 | docker-compose con Nginx y dos réplicas, Redis, k6 con 150 usuarios (las cabeceras de seguridad ya se hicieron en la fase 4) |
 | 10 | Despliegue en Oracle Cloud y documentación |
 
 ## 10. Pendientes del usuario
@@ -229,7 +234,9 @@ Alcance según el diseño v2 ("La devolución" y el modelo de datos):
 | Fuente oficial de códigos INE de municipio | Los códigos quedan vacíos |
 | Precios comerciales definitivos de los planes | Siguen los provisionales |
 | Acceso al sandbox de una pasarela real (Recurrente u otra) | Solo se cobra con el simulador |
-| Autorizar el push de los commits de la fase 6 | Quedan solo en local |
+| Autorizar el push de los commits de las fases 7 a 10 | Quedan solo en local |
+| Cuenta de Oracle Cloud, VM y subdominio de DuckDNS | La fase 10 no se puede cerrar |
+| Contraseña de aplicación de Gmail | Los correos solo se ven en Mailpit |
 | Contrato con un certificador FEL | Las facturas se certifican con el simulador, sin validez fiscal |
 
 ## 11. Historial de commits (más reciente arriba)
@@ -240,5 +247,5 @@ Ver `git log --oneline`. La fase 3 empieza en `d75c3df` la fase 4 en `55d8af0 Ag
 
 > Retomamos el proyecto Tienda Universal en `C:\dev\tienda-universal`. Lea `CLAUDE.md`,
 > `docs/diseno-logico-v2.md` (incluidos sus anexos) y `docs/traspaso.md` antes de hacer nada.
-> Las fases 0 a 6 están cerradas. Continúe con la fase 7 (devoluciones) siguiendo la
-> sección 8 del traspaso: pruebas primero, un commit por cambio, y al final deme el reporte.
+> Las fases 0 a 9 están cerradas y la 10 está lista para ejecutar. Siga la sección 8 del
+> traspaso (despliegue y afinamiento): pruebas primero, un commit por cambio, y al final deme el reporte.

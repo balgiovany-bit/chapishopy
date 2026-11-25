@@ -753,3 +753,17 @@ Decisión del responsable (25/11/2026): Mailpit en desarrollo; el envío real po
 - **Feed.** `/tienda/{slug}/feed.xml`, RSS 2.0 con el espacio de Google Merchant, un elemento por variante activa de cada producto visible (`item_group_id` si tiene opciones), disponibilidad sin stock exacto. En la caché de la vitrina.
 - **WhatsApp.** Enlace `wa.me/502…` con texto codificado en la ficha y en el pedido, solo si la tienda tiene un teléfono de Guatemala válido.
 - **Pruebas:** `phpunit.xml` sube `memory_limit` a 512 MB, porque cada pedido pagado genera su PDF para el correo. El worker de producción corre con `--memory=256` para reiniciarse si crece.
+
+## Anexo: notas de implementación de las fases 9 y 10
+
+Decisiones del responsable (25/11/2026): Redis con la extensión phpredis compilada en la imagen (sin paquete de Composer nuevo); k6 como contenedor oficial; la fase 10 deja todo listo y el responsable crea la cuenta de Oracle Cloud y el subdominio.
+
+- **Imagen** (`docker/Dockerfile`, multi-etapa): Composer sin dependencias de desarrollo (salvo `DEPENDENCIAS_DESARROLLO=true` para sembrar datos de demostración, que usan Faker), Vite, PHP-FPM 8.4 con `bcmath`, `pdo_mysql`, `opcache`, `pcntl` y `redis`, y Nginx con los archivos públicos. Al arrancar corre `php artisan optimize`.
+- **Composición** (`docker-compose.yml`): Nginx delante de dos réplicas de PHP-FPM, worker (`queue:work redis --memory=256`), scheduler, MySQL 8 y Redis. Sesión, caché y colas en Redis. Nginx solo ejecuta `index.php` y niega archivos ocultos, **sin conexiones persistentes a FPM**: la prueba de carga mostró que dejaban procesos apartados y provocaban 502/504.
+- **Producción** (`docker-compose.produccion.yml`): Caddy termina HTTPS (Let's Encrypt por HTTP-01 sobre el subdominio de DuckDNS; el desafío DNS solo haría falta para un certificado comodín) y es el único servicio con puertos publicados. Nginx usa `produccion.conf`: toma la IP real del visitante de `X-Forwarded-For` solo desde la red interna, y le pasa `HTTPS=on` a Laravel para que las cookies salgan `Secure` y no haya redirección en bucle. Sin esto, los límites de tasa por visitante verían a todos con la IP de Caddy.
+- **Límites de tasa de la vitrina** en `config('plataforma.limites')`, con los mismos valores de siempre; la prueba de carga los sube por entorno porque sus usuarios comparten una IP.
+- **Contadores.** Nacen con la tienda (`ServicioContadores::asegurar`, más una migración de datos para las existentes) y la creación del pedido reintenta hasta tres veces ante un interbloqueo. Antes, el primer pedido de una tienda creaba la fila, y compras simultáneas se interbloqueaban con bloqueos de rango.
+- **Hash de la contraseña del invitado** (bcrypt) fuera de la transacción del pedido: corría con el carrito y la variante bloqueados y alargaba la cola del producto más vendido.
+- **`inventario:verificar`**: el stock de cada variante es la suma de su libro de movimientos, y cada pedido tiene su venta (y su liberación si se canceló). Es la verificación de cierre de la prueba de carga.
+- **Resultado de la carga** (`docs/prueba-de-carga.md`): 150 usuarios, 0 % de errores en 24 580 peticiones, checkout p95 437 ms, páginas p95 40 ms, 3 517 pedidos, la edición limitada vendió exactamente sus 50 unidades, inventario íntegro.
+- **Documentación de la fase 10:** `docs/despliegue.md`, `docs/manual-de-usuario.md`, `docs/documento-final.md`, `scripts/desplegar.sh`.
