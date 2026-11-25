@@ -5,6 +5,7 @@ namespace App\Servicios\Pedidos;
 use App\Enums\EstadoPedido;
 use App\Enums\EventoAuditoria;
 use App\Enums\TipoMovimientoInventario;
+use App\Jobs\AnularFacturaDePedido;
 use App\Jobs\EmitirDocumentoFiscal;
 use App\Models\Pedido;
 use App\Models\PedidoEstado;
@@ -79,6 +80,22 @@ class ServicioEstadosPedido
         });
     }
 
+    /**
+     * Todo lo vendido volvió por devoluciones aprobadas. Solo lo usa
+     * ServicioDevoluciones, dentro de su transacción; el panel no ofrece este
+     * cambio porque la devolución es la que reingresa stock y emite la NCRE.
+     */
+    public function marcarDevuelto(Pedido $pedido, ?User $usuario, string $nota): Pedido
+    {
+        $bloqueado = Pedido::whereKey($pedido->id)->lockForUpdate()->firstOrFail();
+
+        if ($bloqueado->estado !== EstadoPedido::Entregado) {
+            throw new ReglaCheckout('Solo un pedido entregado pasa a devuelto.', 'estado');
+        }
+
+        return $this->registrarCambio($bloqueado, EstadoPedido::Entregado, EstadoPedido::Devuelto, $usuario, $nota);
+    }
+
     private function registrarCambio(Pedido $bloqueado, EstadoPedido $anterior, EstadoPedido $nuevo, ?User $usuario, ?string $nota): Pedido
     {
         $bloqueado->forceFill(['estado' => $nuevo])->save();
@@ -88,13 +105,20 @@ class ServicioEstadosPedido
         $fila->usuario()->associate($usuario);
         $fila->save();
 
-        if (! $nuevo->retieneStock()) {
+        // Solo la cancelación libera el stock apartado. En DEVUELTO, lo que vuelve al
+        // inventario lo decide cada renglón de la devolución (lo dañado no reingresa).
+        if ($nuevo === EstadoPedido::Cancelado) {
             $this->liberarStock($bloqueado, $usuario);
         }
 
         // Pagado: la factura se emite en la cola, solo si la transacción del cambio se confirma.
         if ($nuevo === EstadoPedido::Pagado) {
             EmitirDocumentoFiscal::dispatch($bloqueado->tienda_id, $bloqueado->id)->afterCommit();
+        }
+
+        // Cancelado: una factura ya certificada se corrige con una NCRE; una aún sin certificar se anula.
+        if ($nuevo === EstadoPedido::Cancelado) {
+            AnularFacturaDePedido::dispatch($bloqueado->tienda_id, $bloqueado->id)->afterCommit();
         }
 
         $this->auditoria->registrar(EventoAuditoria::PedidoEstadoCambiado, $bloqueado, [

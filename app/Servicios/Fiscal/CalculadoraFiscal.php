@@ -25,14 +25,20 @@ class CalculadoraFiscal
      * @param  list<array{descripcion: string, cantidad: int, precio_unitario: string, bien_o_servicio: string, admite_descuento: bool}>  $renglones
      * @return array{renglones: list<array<string, mixed>>, descuento: string, total: string, gravable: string, iva: string, tasa_iva: ?string}
      */
-    public function calcular(RegimenFiscal $regimen, array $renglones, string $descuento, CarbonInterface $fecha): array
+    public function calcular(RegimenFiscal $regimen, array $renglones, ?string $descuento, CarbonInterface $fecha): array
     {
         $precios = array_map(fn (array $renglon) => $this->aCentavos(Dinero::multiplicar($renglon['precio_unitario'], $renglon['cantidad'])), $renglones);
 
-        // El descuento solo se reparte entre los renglones que lo admiten (productos, no el envío).
-        $base = array_map(fn (array $renglon, string $precio) => $renglon['admite_descuento'] ? $precio : '0', $renglones, $precios);
-        $descuentoCentavos = $this->minimo($this->aCentavos($descuento), $this->sumar($base));
-        $descuentos = $this->repartir($descuentoCentavos, $base);
+        if ($descuento === null) {
+            // Cada renglón trae su descuento ya fijado (la nota de crédito repite el que tuvo en la factura).
+            $descuentos = array_map(fn (array $renglon, string $precio) => $this->minimo($this->aCentavos($renglon['descuento'] ?? '0'), $precio), $renglones, $precios);
+            $descuentoCentavos = $this->sumar($descuentos);
+        } else {
+            // El descuento solo se reparte entre los renglones que lo admiten (productos, no el envío).
+            $base = array_map(fn (array $renglon, string $precio) => $renglon['admite_descuento'] ? $precio : '0', $renglones, $precios);
+            $descuentoCentavos = $this->minimo($this->aCentavos($descuento), $this->sumar($base));
+            $descuentos = $this->repartir($descuentoCentavos, $base);
+        }
         $totales = array_map(fn (string $precio, string $parte) => bcsub($precio, $parte, 0), $precios, $descuentos);
         $total = $this->sumar($totales);
 

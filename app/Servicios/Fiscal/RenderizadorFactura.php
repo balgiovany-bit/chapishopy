@@ -95,6 +95,14 @@ class RenderizadorFactura
         ];
         $receptor = ['id' => $texto('//dte:Receptor/@IDReceptor'), 'nombre' => $texto('//dte:Receptor/@NombreReceptor')];
         $total = $texto('//dte:Totales/dte:GranTotal');
+        $nodoReferencia = $x->query('//*[local-name()="ReferenciasNota"]')->item(0);
+        $referencia = $nodoReferencia === null ? null : [
+            'autorizacion' => $nodoReferencia->getAttribute('NumeroAutorizacionDocumentoOrigen'),
+            'serie' => $nodoReferencia->getAttribute('SerieDocumentoOrigen'),
+            'numero' => $nodoReferencia->getAttribute('NumeroDocumentoOrigen'),
+            'fecha' => $nodoReferencia->getAttribute('FechaEmisionDocumentoOrigen'),
+            'motivo' => $nodoReferencia->getAttribute('MotivoAjuste'),
+        ];
 
         return [
             'emisor' => $emisor,
@@ -104,6 +112,7 @@ class RenderizadorFactura
             'desglosaIva' => $x->query('//dte:Totales/dte:TotalImpuestos')->length > 0,
             'totalIva' => $texto('//dte:TotalImpuesto[@NombreCorto="IVA"]/@TotalMontoImpuesto'),
             'total' => $total,
+            'referencia' => $referencia,
             'fechaEmision' => $texto('//dte:DatosGenerales/@FechaHoraEmision'),
             'certificador' => [
                 'nit' => $texto('//dte:Certificacion/dte:NITCertificador'),

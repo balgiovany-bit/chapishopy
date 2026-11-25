@@ -20,6 +20,8 @@ class GeneradorXmlDte
 {
     public const ESPACIO = 'http://www.sat.gob.gt/dte/fel/0.2.0';
 
+    public const ESPACIO_REFERENCIA = 'http://www.sat.gob.gt/face2/ComplementoReferenciaNota/0.1.0';
+
     private const FIRMA = 'http://www.w3.org/2000/09/xmldsig#';
 
     private DOMDocument $dom;
@@ -68,6 +70,10 @@ class GeneradorXmlDte
             $this->elemento($impuestos, 'TotalImpuesto', atributos: ['NombreCorto' => 'IVA', 'TotalMontoImpuesto' => $datos['calculo']['iva']]);
         }
         $this->elemento($totales, 'GranTotal', $datos['calculo']['total']);
+
+        if (($datos['referencia'] ?? null) !== null) {
+            $this->referenciaNota($emision, $datos['referencia']);
+        }
 
         if ($certificacion !== null) {
             $this->certificacion($dte, $certificacion);
@@ -127,6 +133,29 @@ class GeneradorXmlDte
 
             $this->elemento($item, 'Total', $renglon['total']);
         }
+    }
+
+    /** Complemento de la NCRE que la ata a la factura que corrige. */
+    private function referenciaNota(DOMElement $emision, array $referencia): void
+    {
+        $complemento = $this->elemento($this->elemento($emision, 'Complementos'), 'Complemento', atributos: [
+            'IDComplemento' => 'ReferenciasNota',
+            'NombreComplemento' => 'ReferenciasNota',
+            'URIComplemento' => self::ESPACIO_REFERENCIA,
+        ]);
+
+        $nodo = $this->dom->createElementNS(self::ESPACIO_REFERENCIA, 'cno:ReferenciasNota');
+        foreach ([
+            'Version' => '0.0',
+            'NumeroAutorizacionDocumentoOrigen' => $referencia['autorizacion'],
+            'SerieDocumentoOrigen' => $referencia['serie'],
+            'NumeroDocumentoOrigen' => $referencia['numero'],
+            'FechaEmisionDocumentoOrigen' => $referencia['fecha']->copy()->setTimezone('America/Guatemala')->format('Y-m-d'),
+            'MotivoAjuste' => $referencia['motivo'],
+        ] as $atributo => $valor) {
+            $nodo->setAttribute($atributo, $valor);
+        }
+        $complemento->appendChild($nodo);
     }
 
     private function certificacion(DOMElement $dte, array $certificacion): void

@@ -57,6 +57,19 @@
         </tr>
     </table>
 
+    @if ($referencia)
+        <table style="margin-top: 10px;">
+            <tr>
+                <td class="caja">
+                    <h2>Documento que corrige</h2>
+                    <div>Factura serie <strong>{{ $referencia['serie'] }}</strong> · número <strong>{{ $referencia['numero'] }}</strong> · emitida el {{ \Illuminate\Support\Carbon::parse($referencia['fecha'])->format('d/m/Y') }}</div>
+                    <div class="mono pequeno">{{ $referencia['autorizacion'] }}</div>
+                    <div>Motivo: {{ $referencia['motivo'] }}</div>
+                </td>
+            </tr>
+        </table>
+    @endif
+
     <table class="items" style="margin-top: 12px;">
         <thead>
             <tr>

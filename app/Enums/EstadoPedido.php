@@ -26,7 +26,8 @@ enum EstadoPedido: string
             self::Pagado => [self::EnPreparacion, self::Cancelado],
             self::EnPreparacion => [self::EnRuta, self::Cancelado],
             self::EnRuta => [self::Entregado],
-            self::Entregado => [self::Devuelto],
+            // DEVUELTO no se elige a mano: lo pone ServicioDevoluciones al aprobar la última devolución.
+            self::Entregado => [],
             self::Revision => [self::Pagado, self::Cancelado],
             self::Cancelado, self::Devuelto => [],
         };
@@ -37,7 +38,6 @@ enum EstadoPedido: string
         return in_array($nuevo, $this->siguientes(), true);
     }
 
-    /** Estados en los que el stock del pedido sigue apartado. */
     /** El pedido ya se cobró: es lo que habilita su factura. */
     public function fuePagado(): bool
     {
