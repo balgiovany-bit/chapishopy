@@ -83,7 +83,7 @@ class TiendasPlataformaTest extends TestCase
         foreach ([
             route('plataforma.inicio'),
             route('plataforma.tiendas.index'),
-            route('plataforma.tiendas.index', ['buscar' => substr($tienda->nombre, 0, 4)]),
+            route('plataforma.tiendas.index', ['buscar' => mb_substr($tienda->nombre, 0, 4)]),
             route('plataforma.tiendas.create'),
             route('plataforma.tiendas.show', $tienda),
             route('plataforma.impersonaciones.index'),
