@@ -112,6 +112,10 @@ Al **aprobarla**:
 Devuelva el dinero desde su banco o su pasarela y regístrelo con **Registrar reembolso**. Cancelar
 un pedido ya facturado también emite su nota de crédito.
 
+### Clientes
+
+En **Clientes** ve a quienes le han comprado: cuántos pedidos pagaron, cuánto compraron y su último pedido, con búsqueda por nombre o correo. Desde el detalle llega a cada pedido. Los datos del comprador son suyos: el panel no los edita.
+
 ### Reseñas
 
 Los compradores califican lo que recibieron. Usted **publica**, **rechaza** o **responde**, pero no
@@ -148,7 +152,8 @@ Además:
    - **Transferencia**: verá la cuenta de la tienda; luego suba la foto del comprobante en la página
      de su pedido.
    - **Contra entrega**: paga al recibir.
-5. **Su pedido.** El correo de confirmación trae un enlace personal a su pedido, donde verá:
+5. **Su cuenta (opcional).** En **Mi cuenta** (al pie de la tienda) puede registrarse con su correo. Si ya compró antes, regístrese con el mismo correo: le llegará un enlace para activar la cuenta y verá todos sus pedidos. La cuenta es de esa tienda; ahí elige si quiere recibir avisos.
+6. **Su pedido.** El correo de confirmación trae un enlace personal a su pedido, donde verá:
    - El seguimiento.
    - La factura, para descargar.
    - Sus notas de crédito.

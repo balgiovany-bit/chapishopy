@@ -767,3 +767,14 @@ Decisiones del responsable (25/11/2026): Redis con la extensión phpredis compil
 - **`inventario:verificar`**: el stock de cada variante es la suma de su libro de movimientos, y cada pedido tiene su venta (y su liberación si se canceló). Es la verificación de cierre de la prueba de carga.
 - **Resultado de la carga** (`docs/prueba-de-carga.md`): 150 usuarios, 0 % de errores en 24 580 peticiones, checkout p95 437 ms, páginas p95 40 ms, 3 517 pedidos, la edición limitada vendió exactamente sus 50 unidades, inventario íntegro.
 - **Documentación de la fase 10:** `docs/despliegue.md`, `docs/manual-de-usuario.md`, `docs/documento-final.md`, `scripts/desplegar.sh`.
+
+## Anexo: lo agregado después de la fase 10
+
+- **Conciliación de pagos** (`pagos:conciliar`, cada cinco minutos), el caso "el webhook no llega" del diseño. Tienda por tienda, consulta a la API de la pasarela los pagos con tarjeta pendientes con más de `pasarela.minutos_espera_conciliacion` (5) y menos de `pasarela.horas_conciliacion` (48). La verificación de estado, monto y moneda vive en un solo lugar, `ServicioPagos::aprobarSiLaPasarelaConfirma`, que usan el webhook y la conciliación; el pago se bloquea para que no se aplique dos veces. La auditoría registra el origen (`webhook` o `conciliacion`).
+- **Módulo de clientes del panel.** Listado con pedidos pagados sobre el total, último pedido y monto comprado (solo pedidos pagados), búsqueda y detalle. Solo consulta: el comercio no edita los datos del comprador.
+- **Cuenta del comprador** (guard `cliente`, una cuenta por tienda como dice el diseño). Registro, ingreso, recuperación y "Mis pedidos" bajo `/tienda/{slug}/cuenta`.
+  - Para entrar hay que probar el correo (enlace de verificación o de contraseña). El comprador que ya compró como invitado reclama su cuenta desde su correo: un registro con un correo existente no cambia nada, solo le envía el enlace. Las respuestas no revelan qué correos existen.
+  - **Sin tabla nueva para los tokens.** El enlace de contraseña es una URL firmada de 60 minutos con una huella HMAC de la contraseña actual, así que deja de servir al usarse. `password_reset_tokens` se usa para el personal y su llave es el correo, que en clientes se repite entre tiendas.
+  - Los enlaces se firman dentro del job del correo: ningún secreto viaja en la cola.
+  - **Aislamiento.** El middleware `auth` corre antes de resolver la tienda, así que la cuenta usa `cliente.cuenta` y `cliente.invitado`, que corren después y exigen, además del ámbito del proveedor, que el cliente sea de la tienda de la URL (`ServicioCuentaCliente::actual`).
+  - El carrito de quien inició sesión queda a su nombre: es lo que habilita el recordatorio de carrito abandonado.

@@ -22,7 +22,8 @@ facturación electrónica, aislados entre sí.
 | Catálogo | Productos con opciones y variantes combinatorias, stock por variante con libro de movimientos, fotos validadas por contenido, límites del plan |
 | Vitrina | Una URL por tienda, tres plantillas y colores propios, búsqueda de texto completo, carrito persistente, páginas en Markdown, reseñas verificadas, feed XML, WhatsApp |
 | Checkout | Envío por departamento y municipio o retiro, cupones, NIT y CUI con dígito verificador, teléfono de Guatemala, descuento de stock atómico, idempotencia |
-| Pagos | Tarjeta por pasarela (simulador detrás de una interfaz) con webhook firmado, transferencia con comprobante, contra entrega |
+| Cuenta del comprador | Registro con correo verificado, reclamo de las compras hechas como invitado, "Mis pedidos", avisos opcionales, una cuenta por tienda |
+| Pagos | Tarjeta por pasarela (simulador detrás de una interfaz) con webhook firmado y conciliación si el webhook no llega, transferencia con comprobante, contra entrega |
 | Facturación FEL | FACT con IVA desglosado hacia adentro y FPEQ sin desglose, XML del DTE, PDF con QR, emisión en cola, notas de crédito |
 | Devoluciones | Parciales, reingreso selectivo de stock, NCRE por el monto devuelto, reembolso registrado |
 | Correos | Pedido, guía, factura y nota de crédito con PDF, avisos a la tienda, recordatorio de carrito abandonado |
@@ -130,7 +131,7 @@ Resumen de los controles de `CLAUDE.md` §6, todos implementados:
 
 ## 4. Calidad
 
-- **360 pruebas automatizadas** (2 231 aserciones) en verde: 278 de integración y 82 unitarias.
+- **373 pruebas automatizadas** (2 355 aserciones) en verde.
   Cubren cada regla de las once inviolables, y cada fase tiene su prueba de cierre:
   - Acceso cruzado entre tiendas: 403.
   - Impersonación registrada que caduca.
@@ -155,7 +156,6 @@ Resumen de los controles de `CLAUDE.md` §6, todos implementados:
 | Pasarela de pago real | Solo el simulador: falta acceso al sandbox de una pasarela. Entra como otra implementación de `PasarelaPagos`, sin tocar el webhook |
 | Certificador FEL real | Simulado; requiere contrato. Entra como otra implementación de `Certificador` |
 | Esquema FEL | Sin confirmar contra el XSD: el atributo `Version`, el código postal, la frase obligatoria de FPEQ y la versión del complemento de NCRE (anexos de las fases 6 y 7) |
-| Cuenta del comprador | No existe: el comprador compra como invitado. Por eso el carrito abandonado aún no tiene a quién recordar |
 | Envío real de correo | Probado con Mailpit; falta poner una contraseña de aplicación de Gmail en el entorno |
 | Cloudinary | Sin credenciales: las imágenes usan el almacén simulado |
 | Códigos INE de municipio | Sin fuente oficial cargada |

@@ -165,6 +165,8 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **Llaves en pruebas:** `tests/TestCase.php` genera `pasarela.llave_cifrado` en cada corrida. No ponga llaves en `phpunit.xml` ni en el código.
 - **Worker de la cola:** `queue:work` carga el código una vez. Después de cambiar código, reinícielo (o `php artisan queue:restart`): si no, sigue ejecutando la versión anterior.
 - **Python dentro de un heredoc de Bash:** las barras invertidas de `use App\...` se pierden y una secuencia como `\N` rompe el script. Para editar PHP use la herramienta de edición; si necesita un script, escríbalo a un archivo con la herramienta de archivos.
+- **Guard `cliente` en pruebas:** el guard conserva al usuario de la petición anterior. Use `ServicioCuentaCliente::actual()` (exige la tienda de la URL), nunca `Auth::guard('cliente')->user()` a secas. Las cookies del carrito no viajan solas entre peticiones de prueba: `withCookie`.
+- **`select()` antes de `withCount`/`withSum`:** después los borra.
 - **Facturas en pruebas:** la cola es síncrona, así que marcar `PAGADO` emite la factura en la misma petición. Para probar una falla del certificador use `Queue::fake()` y corra el trabajo a mano: una falla pasajera se relanza.
 - **Docker Compose:** siempre con `--env-file .env.docker`; si no, interpola con el `.env` de desarrollo. En Git Bash, `MSYS_NO_PATHCONV=1` para rutas como `/scripts`.
 - **Pruebas que adelantan meses** vencen la suscripción de la tienda y el panel queda en solo lectura: mueva fechas de los datos, no el reloj. Use mitad de mes por la zona horaria de Guatemala.
@@ -194,6 +196,7 @@ Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueñ
 - **Fase 7:** `devoluciones` y `devolucion_items` (más `monto_envio`), `ServicioDevoluciones`, NCRE con complemento `ReferenciasNota`, anulación de la factura al cancelar un pedido (`AnularFacturaDePedido`), `DEVUELTO` solo por sistema. Panel: sección de devoluciones en el pedido y listado.
 - **Fase 8:** seis correos (`app/Mail`) por un solo job `EnviarCorreoDeTienda`; `carritos:recordar-abandonados`; reseñas (`resenas`, `ServicioResenas`, moderación en el panel); `feed.xml`; enlace `wa.me`.
 - **Fase 9:** `docker/`, `docker-compose.yml`, `docker-compose.carga.yml`, `tests/carga/compra.js`, `CargaSeeder`, `inventario:verificar`; la prueba encontró y se corrigieron tres problemas (contadores, keepalive de Nginx, bcrypt dentro de la transacción).
+- **Después de la fase 10:** `pagos:conciliar` (el webhook que no llega), módulo **Clientes** del panel y **cuenta del comprador** (`/tienda/{slug}/cuenta`, guard `cliente`, middlewares `cliente.cuenta` y `cliente.invitado`, que corren después de resolver la tienda). Ver el último anexo del diseño.
 - **Fase 10:** `docker-compose.produccion.yml` con Caddy, `docker/nginx/produccion.conf`, `scripts/desplegar.sh` y la documentación.
 
 ## 8.1 Lo que se cerró en la fase 6
