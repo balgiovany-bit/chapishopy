@@ -28,6 +28,9 @@ services:
       - caddy_datos:/data
       - caddy_config:/config
     networks: [interna]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256M }
 
 volumes:
   caddy_datos:

@@ -3,9 +3,15 @@
 # "Infraestructura y costo Q0").
 #
 #   cp .env.docker.example .env.docker      # y complete las llaves (ver el archivo)
-#   docker compose build
-#   docker compose up -d
-#   docker compose run --rm app1 php artisan migrate --force
+#   docker compose --env-file .env.docker build
+#   docker compose --env-file .env.docker up -d
+#   docker compose --env-file .env.docker run --rm app1 php artisan migrate --force
+#
+# Dimensionado para la VM Always Free de Oracle: 2 OCPU (2 núcleos arm64) y 12 GB.
+# Cada servicio tiene tope de memoria y de CPU. El reparto completo y su justificación
+# están en docs/despliegue.md, "Capacidad de la VM". Los topes de CPU son límites, no
+# reservas: suman más de 2 a propósito, para que ningún servicio se quede con toda la
+# máquina (por ejemplo, el worker generando PDF no deja sin CPU a la web).
 #
 # La prueba de carga agrega docker-compose.carga.yml (ver docs/prueba-de-carga.md).
 
@@ -27,21 +33,36 @@ x-app: &app
   networks: [interna]
 
 services:
+  # Dos réplicas de PHP-FPM, 8 procesos cada una (docker/php/www.conf).
   app1:
     <<: *app
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1024M }
 
   app2:
     <<: *app
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1024M }
 
-  # Documentos fiscales, correos y webhooks simulados. Se reinicia solo si pasa de 256 MB.
+  # Documentos fiscales, correos y webhooks simulados. Se reinicia solo al pasar de 200 MB,
+  # antes de llegar al memory_limit de PHP (256 MB) y al tope del contenedor.
   worker:
     <<: *app
-    command: ["php", "artisan", "queue:work", "redis", "--tries=5", "--sleep=1", "--max-time=3600", "--memory=256"]
+    command: ["php", "artisan", "queue:work", "redis", "--tries=5", "--sleep=1", "--max-time=3600", "--memory=200"]
+    deploy:
+      resources:
+        limits: { cpus: "0.75", memory: 512M }
 
-  # Liberación de pedidos vencidos, recordatorios de carrito, suscripciones.
+  # Liberación de pedidos vencidos, conciliación, recordatorios, suscripciones.
+  # schedule:work lanza cada tarea como otro proceso PHP: el tope cubre a los dos.
   scheduler:
     <<: *app
     command: ["php", "artisan", "schedule:work"]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 384M }
 
   web:
     build:
@@ -54,6 +75,9 @@ services:
     ports:
       - "${PUERTO_WEB:-8088}:80"
     networks: [interna]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 128M }
 
   mysql:
     image: mysql:8.0
@@ -63,7 +87,18 @@ services:
       MYSQL_USER: ${DB_USERNAME:-tienda}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en el entorno de docker compose}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Defina DB_ROOT_PASSWORD en el entorno de docker compose}
-    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max-connections=300"]
+    # innodb-buffer-pool-size 1536M: los datos de la plataforma caben de sobra y quedan en
+    # memoria. performance-schema apagado ahorra unos 400 MB que en esta VM pesan.
+    # max-connections 100: las réplicas abren a lo sumo 16 conexiones, más worker y scheduler.
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+      - "--innodb-buffer-pool-size=1536M"
+      # Una sola instancia: con varias, MySQL redondea el tamaño hacia arriba (1536 → 2048 MB).
+      - "--innodb-buffer-pool-instances=1"
+      - "--innodb-log-buffer-size=16M"
+      - "--performance-schema=OFF"
+      - "--max-connections=100"
     volumes:
       - mysql:/var/lib/mysql
     healthcheck:
@@ -72,11 +107,17 @@ services:
       timeout: 5s
       retries: 30
     networks: [interna]
+    deploy:
+      resources:
+        limits: { cpus: "1.5", memory: 2560M }
 
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    # maxmemory 256 MB con volatile-lru: al llenarse solo descarta llaves con caducidad
+    # (caché y sesiones viejas), nunca las colas, que no caducan. El tope del contenedor
+    # (512 MB) deja lugar a la copia que hace Redis al reescribir su archivo AOF.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     volumes:
       - redis:/data
     healthcheck:
@@ -85,6 +126,9 @@ services:
       timeout: 3s
       retries: 20
     networks: [interna]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512M }
 
 volumes:
   mysql:
