@@ -67,7 +67,7 @@
                         ['Dé a su vitrina sus colores y su logo', $aparienciaPersonalizada, $esDueno ? route('panel.apariencia.edit') : null],
                         ['Escriba sus páginas de envíos y devoluciones', $paginasPublicadas > 0, $puedeCatalogo ? route('panel.paginas.create') : null],
                         ['Abra su tienda al público', $tienda->esPublica(), null],
-                        ['Configure envíos y cobros', false, null],
+                        ['Configure envíos y cobros', $enviosYCobros, $esDueno ? route('panel.envios.index') : null],
                     ];
                 @endphp
                 @foreach ($pasos as [$texto, $hecho, $enlace])
@@ -80,8 +80,6 @@
                         <span class="flex-1 text-sm {{ $hecho ? 'text-stone-400 line-through' : 'font-medium text-stone-800' }}">{{ $texto }}</span>
                         @if (! $hecho && $enlace)
                             <a href="{{ $enlace }}" class="inline-flex items-center gap-1 text-sm font-semibold text-marca-700 hover:text-marca-800">Ir <x-icono nombre="flecha-derecha" clase="size-4" /></a>
-                        @elseif (! $hecho && $texto === 'Configure envíos y cobros')
-                            <x-insignia tono="neutro" :punto="false">Pronto</x-insignia>
                         @endif
                     </li>
                 @endforeach
