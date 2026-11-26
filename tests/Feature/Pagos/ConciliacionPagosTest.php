@@ -9,6 +9,7 @@ use App\Models\CredencialPasarela;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\PedidoEstado;
+use App\Models\RegistroAuditoria;
 use App\Models\Tienda;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreaCatalogo;
