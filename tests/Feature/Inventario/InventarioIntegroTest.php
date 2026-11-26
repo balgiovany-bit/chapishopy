@@ -37,6 +37,13 @@ class InventarioIntegroTest extends TestCase
 
         $this->artisan('inventario:verificar')->expectsOutputToContain('Inventario íntegro')->assertSuccessful();
 
+        // El resumen por producto que se reporta de la prueba de carga.
+        $this->artisan('inventario:verificar', ['--tienda' => 'cafe-antigua'])
+            ->expectsTable(['Producto', 'Entradas', 'Vendido', 'Devuelto', 'Stock final'], $this->enTienda($cafe, fn () => Variante::with('producto')->orderBy('id')->get()
+                ->map(fn ($variante) => [$variante->producto->nombre, 20, 20 - $variante->stock, 0, $variante->stock])->all()))
+            ->expectsOutputToContain('Pedidos en cafe-antigua: 2')
+            ->assertSuccessful();
+
         // Un cambio de stock que no pasa por el libro de movimientos se detecta.
         $this->enTienda($cafe, fn () => Variante::query()->orderBy('id')->firstOrFail()->forceFill(['stock' => 999])->save());
         $this->artisan('inventario:verificar')->expectsOutputToContain('no coincide con su libro de movimientos')->assertFailed();

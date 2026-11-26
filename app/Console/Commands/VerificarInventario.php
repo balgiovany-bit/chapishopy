@@ -23,7 +23,7 @@ use Illuminate\Console\Command;
  */
 class VerificarInventario extends Command
 {
-    protected $signature = 'inventario:verificar';
+    protected $signature = 'inventario:verificar {--tienda= : Slug de una tienda para imprimir, por producto, lo que entró, lo vendido y el stock final}';
 
     protected $description = 'Comprueba que el stock coincide con el libro de movimientos y con los pedidos';
 
@@ -58,6 +58,10 @@ class VerificarInventario extends Command
             });
         });
 
+        if ($slug = $this->option('tienda')) {
+            $this->resumen($contexto, (string) $slug);
+        }
+
         foreach ($diferencias as $diferencia) {
             $this->error($diferencia);
         }
@@ -69,5 +73,35 @@ class VerificarInventario extends Command
         $this->info("Inventario íntegro: {$variantes} variantes y {$pedidos} pedidos revisados.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Por producto de una tienda: entradas, vendido neto, devuelto y stock final, todo
+     * desde el libro de movimientos. Es el resultado que se reporta de la prueba de carga.
+     */
+    private function resumen(ContextoTienda $contexto, string $slug): void
+    {
+        $tienda = Tienda::where('slug', $slug)->first();
+
+        if ($tienda === null) {
+            $this->warn("No existe la tienda {$slug}.");
+
+            return;
+        }
+
+        $contexto->ejecutarEn($tienda, function () use ($tienda) {
+            $suma = fn (Variante $variante, array $tipos) => (int) MovimientoInventario::where('variante_id', $variante->id)->whereIn('tipo', $tipos)->sum('cantidad');
+
+            $filas = Variante::withTrashed()->with('producto')->orderBy('id')->get()->map(fn (Variante $variante) => [
+                $variante->producto?->nombre,
+                $suma($variante, [TipoMovimientoInventario::Entrada, TipoMovimientoInventario::Ajuste]),
+                -$suma($variante, [TipoMovimientoInventario::Venta, TipoMovimientoInventario::Liberacion]),
+                $suma($variante, [TipoMovimientoInventario::Devolucion]),
+                $variante->stock,
+            ])->all();
+
+            $this->table(['Producto', 'Entradas', 'Vendido', 'Devuelto', 'Stock final'], $filas);
+            $this->line('Pedidos en '.$tienda->slug.': '.Pedido::count());
+        });
     }
 }
