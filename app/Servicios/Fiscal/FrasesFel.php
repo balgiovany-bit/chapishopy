@@ -6,7 +6,7 @@ use App\Enums\RegimenFiscal;
 use Carbon\CarbonInterface;
 
 /**
- * Frases del DTE (catálogo de frases de la SAT) que usa Tienda Universal.
+ * Frases del DTE (catálogo de frases de la SAT) que usa TUTI.
  * FACT lleva la frase de ISR según el régimen de ISR de la tienda; FPEQ, la
  * de "no genera derecho a crédito fiscal".
  */

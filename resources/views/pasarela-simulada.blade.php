@@ -13,7 +13,7 @@
 
                 <div class="space-y-5 p-6">
                     <x-alerta tipo="info">
-                        Esta es la pasarela <strong>simulada</strong> de Tienda Universal. Aquí una pasarela real pediría la tarjeta en su propio sitio.
+                        Esta es la pasarela <strong>simulada</strong> de {{ config('app.name') }}. Aquí una pasarela real pediría la tarjeta en su propio sitio.
                         Nunca escriba datos de una tarjeta en esta página.
                     </x-alerta>
 

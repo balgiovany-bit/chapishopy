@@ -42,7 +42,7 @@
                     @endif
                 </div>
 
-                <p class="text-xs {{ $esPlataforma ? 'text-stone-500' : 'text-marca-200/70' }}">© {{ now()->year }} {{ config('app.name') }}</p>
+                <p class="text-xs {{ $esPlataforma ? 'text-stone-500' : 'text-marca-200/70' }}">© {{ now()->year }} {{ config('app.name') }} · {{ config('plataforma.lema') }}</p>
             </div>
             <div class="franja-tejida relative h-2 shrink-0" aria-hidden="true"></div>
         </aside>

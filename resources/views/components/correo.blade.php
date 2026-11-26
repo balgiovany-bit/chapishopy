@@ -25,7 +25,7 @@
                         <td style="padding:16px 28px;border-top:1px solid #e7e5e4;font-size:12px;color:#78716c;">
                             {{ $tienda->nombre }}@if ($tienda->telefono) · Tel. {{ $tienda->telefono }}@endif
                             @if ($tienda->email)<br>Para cualquier consulta, responda este correo.@endif
-                            <br>Enviado por Tienda Universal.
+                            <br>Enviado por {{ config('app.name') }} · {{ config('plataforma.lema') }}.
                         </td>
                     </tr>
                 </table>

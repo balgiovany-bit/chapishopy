@@ -2,7 +2,7 @@
 <x-layouts.base :titulo="$titulo" modulo="inicio" indexable :descripcion="$descripcion" class="bg-stone-50">
     <header data-encabezado-flotante class="fixed inset-x-0 top-0 z-30 transition duration-200">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-            <a href="{{ route('inicio') }}" aria-label="Tienda Universal, inicio"><x-marca /></a>
+            <a href="{{ route('inicio') }}" aria-label="{{ config('app.name') }}, inicio"><x-marca /></a>
             <nav class="hidden items-center gap-8 text-sm font-medium text-stone-600 md:flex" aria-label="Secciones">
                 <a href="{{ route('inicio') }}#funciones" class="hover:text-stone-900">Funciones</a>
                 <a href="{{ route('inicio') }}#como-funciona" class="hover:text-stone-900">Cómo funciona</a>
@@ -40,7 +40,7 @@
             </div>
         </div>
         <div class="border-t border-stone-100">
-            <p class="mx-auto max-w-7xl px-5 py-6 text-xs text-stone-400 sm:px-8">© {{ now()->year }} {{ config('app.name') }}. Precios en quetzales, IVA incluido.</p>
+            <p class="mx-auto max-w-7xl px-5 py-6 text-xs text-stone-400 sm:px-8">© {{ now()->year }} {{ config('app.name') }} · {{ config('plataforma.lema') }}. Precios en quetzales, IVA incluido.</p>
         </div>
     </footer>
 </x-layouts.base>

@@ -10,9 +10,12 @@
     </span>
     @unless ($compacta)
         <span class="leading-none">
-            <span class="block text-[15px] font-bold tracking-tight {{ $claro ? 'text-white' : 'text-stone-900' }}">Tienda Universal</span>
+            <span class="block text-[15px] font-bold tracking-tight {{ $claro ? 'text-white' : 'text-stone-900' }}">{{ config('app.name') }}</span>
             @if (isset($subtitulo))
                 <span class="mt-1 block text-[11px] font-medium tracking-wide uppercase {{ $claro ? 'text-marca-200' : 'text-stone-500' }}">{{ $subtitulo }}</span>
+            @else
+                {{-- Sin subtítulo propio, el lema; en pantallas angostas no cabe junto a los botones. --}}
+                <span class="mt-1 hidden text-[10px] font-medium tracking-wide uppercase sm:block {{ $claro ? 'text-marca-200' : 'text-stone-500' }}">{{ config('plataforma.lema') }}</span>
             @endif
         </span>
     @endunless

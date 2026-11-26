@@ -3,6 +3,12 @@
 return [
 
     /*
+    | Lema que acompaña al nombre de la plataforma (APP_NAME) en el logotipo,
+    | los pies de página y los correos.
+    */
+    'lema' => env('PLATAFORMA_LEMA', 'Tu Tienda Universal Guatemala'),
+
+    /*
     | Plan (por slug) que recibe una tienda que se registra sola desde la
     | página pública.
     */
