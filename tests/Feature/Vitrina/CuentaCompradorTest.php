@@ -158,11 +158,15 @@ class CuentaCompradorTest extends TestCase
         $this->get($this->enlaceDe('ana@correo.test'));
         $this->ingresar('cafe-antigua', 'ana@correo.test');
 
-        $this->post(route('vitrina.carrito.agregar', ['tienda' => 'cafe-antigua']), ['variante_id' => $variante->id, 'cantidad' => 1])->assertRedirect();
+        $respuesta = $this->post(route('vitrina.carrito.agregar', ['tienda' => 'cafe-antigua']), ['variante_id' => $variante->id, 'cantidad' => 1])->assertRedirect();
 
         $cliente = $this->cliente($tienda, 'ana@correo.test');
         $this->assertSame($cliente->id, $this->enTienda($tienda, fn () => Carrito::sole()->cliente_id));
-        $this->get(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']))->assertOk()->assertSee('value="ana@correo.test"', false);
+
+        // Las pruebas no reenvían cookies solas: se pasa la del carrito, como haría el navegador.
+        $cookie = $respuesta->getCookie('carrito_'.$tienda->id)->getValue();
+        $this->withCookie('carrito_'.$tienda->id, $cookie)->get(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']))
+            ->assertOk()->assertSee('value="ana@correo.test"', false);
     }
 
     public function test_el_comprador_elige_si_recibe_avisos(): void

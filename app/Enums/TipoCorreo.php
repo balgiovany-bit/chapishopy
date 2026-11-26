@@ -11,4 +11,7 @@ enum TipoCorreo: string
     case AvisoNuevoPedido = 'aviso_nuevo_pedido';
     case AvisoPagoTardio = 'aviso_pago_tardio';
     case RecordatorioCarrito = 'recordatorio_carrito';
+    case CuentaVerificar = 'cuenta_verificar';
+    case CuentaReclamar = 'cuenta_reclamar';
+    case CuentaRecuperar = 'cuenta_recuperar';
 }

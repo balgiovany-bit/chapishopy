@@ -5,6 +5,7 @@ namespace App\Servicios\Vitrina;
 use App\Enums\EstadoCarrito;
 use App\Models\Carrito;
 use App\Models\CarritoItem;
+use App\Models\Cliente;
 use App\Models\Producto;
 use App\Models\Variante;
 use App\Multitienda\ContextoTienda;
@@ -36,6 +37,19 @@ class ServicioCarrito
     public function nombreCookie(): string
     {
         return 'carrito_'.$this->contexto->id();
+    }
+
+    /**
+     * El carrito de quien inició sesión queda a su nombre (es lo que permite el
+     * recordatorio de carrito abandonado). Nunca se le quita a otro cliente.
+     */
+    public function asociarCliente(?string $token, Cliente $cliente): void
+    {
+        $carrito = $this->buscar($token);
+
+        if ($carrito !== null && $carrito->cliente_id === null) {
+            $carrito->forceFill(['cliente_id' => $cliente->id])->save();
+        }
     }
 
     public function buscar(?string $token): ?Carrito

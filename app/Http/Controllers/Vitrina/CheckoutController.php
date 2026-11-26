@@ -17,6 +17,7 @@ use App\Servicios\Pagos\ServicioMetodosPago;
 use App\Servicios\Pagos\ServicioPagos;
 use App\Servicios\Pedidos\ServicioPedidos;
 use App\Servicios\Vitrina\ServicioCarrito;
+use App\Servicios\Vitrina\ServicioCuentaCliente;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,7 @@ class CheckoutController extends Controller
         private readonly ServicioPedidos $pedidos,
         private readonly ServicioPagos $pagos,
         private readonly ServicioMetodosPago $metodosPago,
+        private readonly ServicioCuentaCliente $cuentas,
     ) {}
 
     public function show(Request $request): View|RedirectResponse
@@ -64,6 +66,8 @@ class CheckoutController extends Controller
             'puntos' => PuntoRetiro::where('activo', true)->with('municipio:id,nombre')->orderBy('nombre')->get(),
             'metodos' => MetodoEntrega::cases(),
             'metodosPago' => $this->metodosPago->disponibles(),
+            // Con sesión, el formulario viene lleno con sus datos (el comprador puede cambiarlos).
+            'cliente' => $this->cuentas->actual(),
         ]);
     }
 

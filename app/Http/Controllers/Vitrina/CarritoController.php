@@ -7,6 +7,7 @@ use App\Http\Requests\Vitrina\AgregarAlCarritoRequest;
 use App\Http\Requests\Vitrina\CambiarCantidadRequest;
 use App\Servicios\Excepciones\ReglaCarrito;
 use App\Servicios\Vitrina\ServicioCarrito;
+use App\Servicios\Vitrina\ServicioCuentaCliente;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,10 @@ use Illuminate\View\View;
  */
 class CarritoController extends Controller
 {
-    public function __construct(private readonly ServicioCarrito $carritos) {}
+    public function __construct(
+        private readonly ServicioCarrito $carritos,
+        private readonly ServicioCuentaCliente $cuentas,
+    ) {}
 
     public function show(Request $request): View
     {
@@ -37,6 +41,11 @@ class CarritoController extends Controller
         }
 
         $this->recordarCookie($token);
+
+        // El carrito de quien inició sesión queda a su nombre (recordatorio de carrito abandonado).
+        if ($cliente = $this->cuentas->actual()) {
+            $this->carritos->asociarCliente($token, $cliente);
+        }
 
         if ($request->expectsJson()) {
             return response()->json([

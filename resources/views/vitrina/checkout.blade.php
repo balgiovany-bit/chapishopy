@@ -24,9 +24,9 @@
                 <section class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
                     <h2 class="text-base font-semibold text-stone-900">1. Sus datos</h2>
                     <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                        <x-campo nombre="nombre" etiqueta="Nombre completo" requerido autocomplete="name" maxlength="120" class="sm:col-span-2" />
-                        <x-campo nombre="email" etiqueta="Correo" tipo="email" requerido autocomplete="email" ayuda="Ahí le avisaremos del estado de su pedido." />
-                        <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" requerido autocomplete="tel" inputmode="tel" placeholder="5555 1234" />
+                        <x-campo nombre="nombre" etiqueta="Nombre completo" requerido autocomplete="name" maxlength="120" class="sm:col-span-2" :valor="$cliente?->nombre" />
+                        <x-campo nombre="email" etiqueta="Correo" tipo="email" requerido autocomplete="email" ayuda="Ahí le avisaremos del estado de su pedido." :valor="$cliente?->email" />
+                        <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" requerido autocomplete="tel" inputmode="tel" placeholder="5555 1234" :valor="$cliente?->telefono" />
                     </div>
                 </section>
 

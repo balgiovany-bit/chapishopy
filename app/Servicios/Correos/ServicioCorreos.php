@@ -7,15 +7,18 @@ use App\Jobs\EnviarCorreoDeTienda;
 use App\Mail\AvisoNuevoPedido;
 use App\Mail\AvisoPagoTardio;
 use App\Mail\DocumentoFiscalEmitido;
+use App\Mail\EnlaceCuentaCliente;
 use App\Mail\PedidoEnRuta;
 use App\Mail\PedidoRecibido;
 use App\Mail\RecordatorioCarrito;
 use App\Models\Carrito;
+use App\Models\Cliente;
 use App\Models\DocumentoFiscal;
 use App\Models\Pedido;
 use App\Models\Tienda;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Fiscal\RenderizadorFactura;
+use App\Servicios\Vitrina\ServicioCuentaCliente;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -48,6 +51,7 @@ class ServicioCorreos
             TipoCorreo::AvisoNuevoPedido => $this->paraTienda($tienda, $id, fn (Pedido $pedido) => new AvisoNuevoPedido($tienda, $pedido, route('panel.pedidos.show', $pedido))),
             TipoCorreo::AvisoPagoTardio => $this->paraTienda($tienda, $id, fn (Pedido $pedido) => new AvisoPagoTardio($tienda, $pedido, route('panel.pedidos.show', $pedido))),
             TipoCorreo::RecordatorioCarrito => $this->recordatorio($tienda, $id),
+            TipoCorreo::CuentaVerificar, TipoCorreo::CuentaReclamar, TipoCorreo::CuentaRecuperar => $this->enlaceCuenta($tienda, $tipo, $id),
         };
 
         if (filled($destinatario) && $correo !== null) {
@@ -99,6 +103,31 @@ class ServicioCorreos
         }
 
         return [$carrito->cliente->email, new RecordatorioCarrito($tienda, $carrito, route('vitrina.carrito.show', ['tienda' => $tienda->slug]))];
+    }
+
+    /**
+     * Los enlaces de cuenta se firman aquí, dentro del job: ningún secreto viaja
+     * en la cola. El de contraseña lleva la huella de la contraseña actual.
+     *
+     * @return array{0: ?string, 1: ?Mailable}
+     */
+    private function enlaceCuenta(Tienda $tienda, TipoCorreo $tipo, int $clienteId): array
+    {
+        $cliente = Cliente::find($clienteId);
+
+        if ($cliente === null) {
+            return [null, null];
+        }
+
+        $enlace = $tipo === TipoCorreo::CuentaVerificar
+            ? URL::temporarySignedRoute('vitrina.cuenta.verificar', now()->addHours(24), [
+                'tienda' => $tienda->slug, 'cliente' => $cliente->id, 'huella' => ServicioCuentaCliente::huellaCorreo($cliente),
+            ])
+            : URL::temporarySignedRoute('vitrina.cuenta.contrasena', now()->addMinutes(60), [
+                'tienda' => $tienda->slug, 'cliente' => $cliente->id, 'huella' => ServicioCuentaCliente::huellaContrasena($cliente),
+            ]);
+
+        return [$cliente->email, new EnlaceCuentaCliente($tienda, $cliente, $tipo, $enlace)];
     }
 
     private function enlacePedido(Tienda $tienda, Pedido $pedido): string

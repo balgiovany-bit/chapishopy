@@ -5,9 +5,11 @@ use App\Http\Middleware\BloquearDuranteImpersonacion;
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\ControlarImpersonacion;
 use App\Http\Middleware\EvitarCache;
+use App\Http\Middleware\ExigirCuentaCliente;
 use App\Http\Middleware\ExigirDosFactores;
 use App\Http\Middleware\ExigirUtf8Valido;
 use App\Http\Middleware\ForzarHttps;
+use App\Http\Middleware\RedirigirClienteConSesion;
 use App\Http\Middleware\ResolverTiendaActiva;
 use App\Http\Middleware\ResolverTiendaPublica;
 use App\Multitienda\PerteneceATienda;
@@ -43,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'dos.factores' => ExigirDosFactores::class,
             'sin.impersonacion' => BloquearDuranteImpersonacion::class,
             'sin.cache' => EvitarCache::class,
+            'cliente.cuenta' => ExigirCuentaCliente::class,
+            'cliente.invitado' => RedirigirClienteConSesion::class,
         ]);
 
         // La tenencia se resuelve ANTES de vincular modelos de la ruta: si no,

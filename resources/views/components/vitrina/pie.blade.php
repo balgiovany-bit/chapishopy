@@ -34,6 +34,7 @@
                     <li><a href="{{ route('vitrina.pagina', ['pagina' => $pagina->slug]) }}" class="hover:underline">{{ $pagina->titulo }}</a></li>
                 @endforeach
                 <li><a href="{{ route('vitrina.carrito.show') }}" class="hover:underline">Mi carrito</a></li>
+                <li><a href="{{ route('vitrina.cuenta.show') }}" class="hover:underline">Mi cuenta</a></li>
             </ul>
         </div>
     </div>

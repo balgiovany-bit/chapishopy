@@ -53,6 +53,27 @@ $rutasVitrina = function () {
 
     // Lo que muestra datos de un comprador no se guarda en caché.
     Route::middleware('sin.cache')->group(function () {
+        // Cuenta del comprador: de esta tienda y solo de esta (guard "cliente" con el ámbito de la URL).
+        Route::prefix('cuenta')->name('cuenta.')->controller(Vitrina\CuentaController::class)->group(function () {
+            Route::middleware('cliente.invitado')->group(function () {
+                Route::get('ingresar', 'ingresar')->name('ingresar');
+                Route::post('ingresar', 'ingresarStore')->middleware('throttle:inicio-sesion')->name('ingresar.store');
+                Route::get('registro', 'registro')->name('registro');
+                Route::post('registro', 'registroStore')->middleware('throttle:registro')->name('registro.store');
+                Route::get('recuperar', 'recuperar')->name('recuperar');
+                Route::post('recuperar', 'recuperarStore')->middleware('throttle:contrasena')->name('recuperar.store');
+            });
+            // Enlaces firmados que llegan por correo.
+            Route::get('verificar/{cliente}/{huella}', 'verificar')->middleware('signed')->name('verificar');
+            Route::get('contrasena/{cliente}/{huella}', 'contrasena')->middleware('signed')->name('contrasena');
+            Route::post('contrasena/{cliente}/{huella}', 'contrasenaStore')->middleware(['signed', 'throttle:contrasena'])->name('contrasena.store');
+            Route::middleware('cliente.cuenta')->group(function () {
+                Route::get('/', 'show')->name('show');
+                Route::put('avisos', 'avisos')->name('avisos');
+                Route::post('salir', 'salir')->name('salir');
+            });
+        });
+
         Route::prefix('carrito')->name('carrito.')->controller(Vitrina\CarritoController::class)->group(function () {
             Route::get('/', 'show')->name('show');
             Route::middleware('throttle:carrito')->group(function () {
