@@ -12,6 +12,13 @@
         <x-estadistica etiqueta="Sesiones de soporte abiertas" :valor="number_format($impersonacionesVigentes)" icono="soporte" tono="neutro" detalle="Caducan a los 30 minutos" />
     </div>
 
+    {{-- Agregados de todas las tiendas: solo números, nunca filas de un comercio. --}}
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        <x-estadistica etiqueta="Pedidos pagados en 30 días" :valor="number_format($metricas['pedidos'])" icono="bolsa" tono="neutro" />
+        <x-estadistica etiqueta="Vendido en 30 días" :valor="App\Servicios\Dinero::formatear($metricas['vendido'])" icono="grafica" tono="acento" detalle="Suma de todas las tiendas" />
+        <x-estadistica etiqueta="Facturas emitidas" :valor="number_format($metricas['facturas'])" icono="documento" tono="neutro" detalle="Últimos 30 días, sin notas de crédito" />
+    </div>
+
     <div class="mt-8 grid gap-6 xl:grid-cols-2">
         <section class="tarjeta overflow-hidden">
             <div class="flex items-center justify-between border-b border-stone-100 px-6 py-4">

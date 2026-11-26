@@ -50,6 +50,16 @@ final class Dinero
         return bccomp($a, $b, 2) >= 0 ? $a : $b;
     }
 
+    /** "Q1,234.50" sin pasar por float (el mismo formato que el componente <x-dinero>). */
+    public static function formatear(string $monto, string $moneda = 'Q'): string
+    {
+        [$entero, $decimales] = array_pad(explode('.', bcadd($monto, '0', 2), 2), 2, '00');
+        $negativo = str_starts_with($entero, '-');
+        $entero = strrev(implode(',', str_split(strrev(ltrim($entero, '-')), 3)));
+
+        return ($negativo ? '-' : '').$moneda.$entero.'.'.$decimales;
+    }
+
     public static function alcanza(string $monto, string $umbral): bool
     {
         return bccomp($monto, $umbral, 2) >= 0;

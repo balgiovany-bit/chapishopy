@@ -5,7 +5,7 @@
 @endphp
 <x-layouts.panel titulo="Inicio">
     <x-encabezado-pagina :antetitulo="$tienda->nombre" titulo="Hola, {{ explode(' ', $usuario->nombre)[0] }}"
-        descripcion="Este es el resumen de su tienda. Pedidos, cobros y facturación se habilitan en las próximas etapas." />
+        descripcion="El resumen de su tienda: ventas, lo que espera su atención y los pasos que faltan." />
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-estadistica etiqueta="Estado de la tienda" :valor="$tienda->estado->etiqueta()" icono="tienda" detalle="Dirección: {{ $tienda->slug }}" />
@@ -13,6 +13,43 @@
             :detalle="$suscripcion?->estadoEfectivo()->etiqueta()" />
         <x-estadistica etiqueta="Productos en la vitrina" :valor="(string) $productosEnVitrina" icono="cubo" tono="neutro" detalle="Visibles para sus compradores" />
         <x-estadistica etiqueta="Empleados activos" :valor="$empleadosActivos.($suscripcion?->plan?->limite_empleados !== null ? ' / '.$suscripcion->plan->limite_empleados : '')" icono="usuarios" tono="neutro" detalle="Sin contar al dueño" />
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr_1fr]">
+        <x-estadistica etiqueta="Ventas de los últimos 30 días" :valor="App\Servicios\Dinero::formatear($resumen['ventas'])" icono="grafica" tono="acento"
+            :detalle="$resumen['pedidosPagados'].' '.($resumen['pedidosPagados'] === 1 ? 'pedido pagado' : 'pedidos pagados')" />
+
+        <section class="tarjeta p-5 text-sm">
+            <h2 class="font-semibold text-stone-900">Requiere su atención</h2>
+            @if ($resumen['pendientes'] === [])
+                <p class="mt-2 text-stone-500">Todo al día.</p>
+            @else
+                <ul class="mt-3 space-y-2">
+                    @foreach ($resumen['pendientes'] as $titulo => $pendiente)
+                        <li class="flex items-center justify-between gap-3">
+                            <a href="{{ $pendiente['ruta'] }}" class="text-stone-700 hover:text-marca-700 hover:underline">{{ $titulo }}</a>
+                            <span class="rounded-full bg-acento-100 px-2 py-0.5 text-xs font-semibold text-acento-800 tabular-nums">{{ $pendiente['cantidad'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="tarjeta p-5 text-sm">
+            <h2 class="font-semibold text-stone-900">Poco stock</h2>
+            @if ($resumen['stockBajo']->isEmpty())
+                <p class="mt-2 text-stone-500">Ningún producto visible está por agotarse.</p>
+            @else
+                <ul class="mt-3 space-y-2">
+                    @foreach ($resumen['stockBajo'] as $variante)
+                        <li class="flex items-center justify-between gap-3">
+                            <a href="{{ route('panel.productos.edit', $variante->producto_id) }}" class="truncate text-stone-700 hover:text-marca-700 hover:underline">{{ $variante->producto?->nombre }}@if ($variante->valores->isNotEmpty()) · {{ $variante->descripcion() }}@endif</a>
+                            <span class="shrink-0 tabular-nums {{ $variante->stock === 0 ? 'font-semibold text-red-700' : 'text-stone-600' }}">{{ $variante->stock === 0 ? 'Agotado' : $variante->stock }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">

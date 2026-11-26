@@ -56,6 +56,11 @@ return [
     'dias_enlace_pedido' => (int) env('PLATAFORMA_DIAS_ENLACE_PEDIDO', 30),
 
     /*
+    | Unidades a partir de las cuales el tablero avisa que una variante tiene poco stock.
+    */
+    'stock_bajo' => (int) env('PLATAFORMA_STOCK_BAJO', 3),
+
+    /*
     | Horas sin actividad tras las que un carrito con productos recibe su único recordatorio.
     */
     'horas_carrito_abandonado' => (int) env('PLATAFORMA_HORAS_CARRITO_ABANDONADO', 24),
