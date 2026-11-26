@@ -451,6 +451,8 @@ Una tarea programada busca carritos activos sin actividad por más de un día, c
 
 Un solo host corre todo. La elección de Oracle Cloud Always Free sobre un PaaS gratuito no es preferencia: los planes gratuitos de tipo PaaS suspenden el contenedor por inactividad, y un contenedor suspendido se lleva consigo el worker de colas y el scheduler, que es exactamente donde viven la facturación, los correos y la liberación de stock.
 
+**Capacidad del host.** VM Ampere A1 (ARM, arquitectura **arm64**) con la asignación Always Free de una cuenta nueva: **2 OCPU (2 núcleos) y 12 GB de RAM**. Oracle la redujo el 15 de junio de 2026; antes eran 4 OCPU y 24 GB. Se conservan **200 GB** de almacenamiento en bloque y **10 TB** de transferencia al mes. Todos los servicios tienen tope de memoria y de CPU: suman 6 400 MiB y dejan 5 888 MiB para el sistema operativo, Docker, la caché de disco y la construcción de imágenes. El reparto, servicio por servicio, está en `docs/despliegue.md`, sección 2.1. Todas las imágenes tienen variante oficial arm64.
+
 ### Los servicios del `docker-compose`
 
 | Servicio | Qué corre | Por qué está separado |
@@ -487,7 +489,7 @@ Una plataforma que guarda pedidos y documentos fiscales de terceros necesita res
 
 ### Prueba de carga
 
-k6 se corre desde la laptop contra el entorno, no desde el mismo host: un generador de carga que compite por CPU con la aplicación mide su propia saturación. El escenario que importa no es navegar el catálogo, es 150 usuarios peleando por el último artículo del mismo producto. El resultado que se reporta son dos números: cuántos pedidos se crearon y cuánto stock quedó. Si el segundo es negativo, el descuento atómico no funciona, por bonitas que sean las gráficas de latencia.
+k6 se corre desde la laptop contra el entorno, no desde el mismo host: un generador de carga que compite por CPU con la aplicación mide su propia saturación. Con 2 núcleos, 150 usuarios saturan el CPU: la latencia sube y no cuenta. El criterio de éxito, escrito antes de correrla, está en `docs/prueba-de-carga.md`, sección "Criterio de éxito en la VM". El escenario que importa no es navegar el catálogo, es 150 usuarios peleando por el último artículo del mismo producto. El resultado que se reporta son dos números: cuántos pedidos se crearon y cuánto stock quedó. Si el segundo es negativo, el descuento atómico no funciona, por bonitas que sean las gráficas de latencia.
 
 ### Costos reales si esto sale a producción
 
@@ -779,3 +781,11 @@ Decisiones del responsable (25/11/2026): Redis con la extensión phpredis compil
   - **Aislamiento.** El middleware `auth` corre antes de resolver la tienda, así que la cuenta usa `cliente.cuenta` y `cliente.invitado`, que corren después y exigen, además del ámbito del proveedor, que el cliente sea de la tienda de la URL (`ServicioCuentaCliente::actual`).
   - El carrito de quien inició sesión queda a su nombre: es lo que habilita el recordatorio de carrito abandonado.
 - **Tableros.** El del comercio muestra ventas de 30 días, lo que espera atención (pedidos por despachar o en revisión, comprobantes, devoluciones, reseñas, facturas con error) y la lista de poco stock (`plataforma.stock_bajo`, 3). El de plataforma suma pedidos pagados, monto vendido y facturas emitidas de todas las tiendas, recorriéndolas dentro de su ámbito (`ServicioMetricasPlataforma`, en caché diez minutos): solo agregados, como pide el diseño.
+- **VM de 2 OCPU y 12 GB** (cambio de la asignación Always Free, 15/06/2026). Valores ajustados:
+  - PHP-FPM: `pm.max_children` 8 por réplica y `pm.max_requests` 300.
+  - MySQL: `innodb_buffer_pool_size` 1 536 MiB en una instancia, `performance_schema` apagado y `max_connections` 100.
+  - Redis: `maxmemory` 256 MiB con `volatile-lru`.
+  - Opcache: 128 MiB.
+  - Worker: `--memory=200`.
+  - Topes de memoria y CPU por servicio en el `docker-compose`.
+  - La prueba de carga ya no tiene metas de latencia: su único umbral es `errores_aplicacion = 0`, y el resto del criterio se comprueba en la base con `inventario:verificar --tienda=carga`.

@@ -16,6 +16,20 @@ fi
 
 C="docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml"
 
+# Nada en este script ni en las imágenes fija una arquitectura: en la VM de Oracle (Ampere)
+# todo se construye y corre como arm64. Se muestra solo para dejarlo en el registro.
+echo "→ Arquitectura: $(uname -m)"
+
+# Las imágenes de Ubuntu de Oracle traen iptables restrictivo. Si faltan las reglas que abren
+# 80 y 443 (docs/despliegue.md, sección 2, paso 4), se avisa; no se detiene el despliegue.
+if command -v iptables >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+    for puerto in 80 443; do
+        if ! sudo -n iptables -C INPUT -m state --state NEW -p tcp --dport "$puerto" -j ACCEPT 2>/dev/null; then
+            echo "AVISO: iptables no tiene la regla que abre el puerto $puerto. Vea docs/despliegue.md, sección 2, paso 4." >&2
+        fi
+    done
+fi
+
 echo "→ Trayendo cambios"
 git pull --ff-only
 

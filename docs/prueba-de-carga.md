@@ -30,7 +30,12 @@ Tres de cada diez usuarios van por la **"Edición limitada"**, que solo tiene **
 por las últimas: el sistema debe vender exactamente 50 y rechazar limpiamente al resto. Los otros
 siete compran un producto con stock de sobra.
 
-## Resultados
+## Resultados en la máquina de desarrollo
+
+> Esta corrida fue en la máquina de desarrollo, sin topes de CPU por servicio, y con las metas de
+> latencia que tenía entonces el script. Para la VM de 2 núcleos, el script ya no tiene metas de
+> latencia y el criterio que vale es el de la sección "Criterio de éxito en la VM".
+
 
 | Métrica | Meta | Resultado |
 | --- | --- | --- |
@@ -90,6 +95,114 @@ cambió es cuánto tiempo se retienen los bloqueos.
 - **Sin pagos ni facturas.** Los pedidos son de contra entrega: no se pagan durante la prueba, así
   que no se emiten facturas ni se generan PDF. La facturación corre en la cola, fuera de la petición
   web.
+
+## Criterio de éxito en la VM (2 OCPU, 12 GB)
+
+Esta prueba mide que el **inventario quede íntegro** bajo concurrencia, **no la latencia**. Con 2
+núcleos, 150 usuarios simultáneos saturan el CPU: las respuestas tardan segundos y algunas pueden
+llegar a k6 como 502/504 cuando Nginx deja de esperar (60 s). Eso es esperado y **no reprueba**.
+
+### Éxito: se cumplen las cuatro condiciones
+
+Se leen en la salida de k6 y en `php artisan inventario:verificar --tienda=carga`:
+
+1. **`inventario:verificar --tienda=carga` termina con "Inventario íntegro"** (código de salida 0).
+   El stock de cada variante es la suma de su libro de movimientos, y cada pedido tiene exactamente
+   su venta.
+2. **Edición limitada: `Vendido + Stock final = 50` y `Stock final ≥ 0`.** Si
+   `intentos_edicion_limitada` de k6 llegó a 50 o más, además **`Vendido = 50`** exactamente: había
+   demanda para agotarla, así que no puede quedar stock sin vender.
+3. **`errores_aplicacion = 0`.** Es el único umbral del script, así que k6 termina con código 0.
+   Cuenta las respuestas HTTP 500, que son errores de la aplicación, no de saturación.
+4. **Pedidos en la base ≥ `pedidos_creados` de k6, y la diferencia ≤ `respuestas_saturacion`.** k6
+   solo cuenta un pedido cuando recibe la redirección a la página del pedido. Un checkout que terminó
+   en la base pero cuya respuesta llegó como 502/504 aparece en la base y no en k6. Nunca puede haber
+   menos pedidos en la base que los que contó k6.
+
+### Fracaso: falla cualquiera de las cuatro
+
+Un **stock negativo** o un **`Vendido` mayor que 50** en la edición limitada es un fracaso del
+descuento atómico, sin importar nada más.
+
+### Se reporta, pero no decide
+
+Ninguno de estos valores tiene un mínimo ni un máximo:
+
+- Latencias (p50, p95 y máximo).
+- Peticiones por segundo.
+- `respuestas_saturacion` (502/503/504).
+- `rechazos_sin_stock`.
+- Uso de CPU y memoria (`docker stats`).
+
+### Cómo correrla contra la VM
+
+El diseño pide correr k6 **desde la laptop, no desde la VM**: un generador de carga que compite por
+el CPU con la aplicación mide su propia saturación.
+
+Córrala **antes de abrir la plataforma al público**: al terminar se borra la base.
+
+1. **En la VM**, agregue temporalmente a `.env.docker`:
+   - Correo a registro: cada pedido de prueba dispara correos, y con Gmail serían unos 2 000 y
+     bloquearían la cuenta.
+   - Límites de tasa altos: todos los usuarios de k6 salen de la IP de su laptop.
+
+   ```bash
+   MAIL_MAILER=log
+   PLATAFORMA_LIMITE_CHECKOUT_IP=100000
+   PLATAFORMA_LIMITE_CARRITO_IP=100000
+   PLATAFORMA_LIMITE_BUSQUEDA_IP=100000
+   PLATAFORMA_LIMITE_CHECKOUT_TIENDA=100000
+   PLATAFORMA_LIMITE_CARRITO_TIENDA=100000
+   PLATAFORMA_LIMITE_BUSQUEDA_TIENDA=100000
+   ```
+
+   Aplíquelo y siembre la tienda de carga. El sembrado se niega en producción; se corre con otro
+   entorno solo para ese comando:
+
+   ```bash
+   C="docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml"
+   $C up -d
+   $C run --rm -e APP_ENV=carga app1 php artisan db:seed --class=CargaSeeder --force
+   ```
+
+2. **Desde la laptop**, en la carpeta del repositorio:
+
+   ```bash
+   mkdir -p storage/carga
+   docker run --rm -e BASE=https://tienda-universal.duckdns.org \
+     -v "$PWD/tests/carga:/scripts:ro" -v "$PWD/storage/carga:/resultados" \
+     grafana/k6 run --summary-export=/resultados/resumen-vm.json /scripts/compra.js
+   ```
+
+   En Git Bash para Windows, anteponga `MSYS_NO_PATHCONV=1`.
+
+3. **En la VM**, mientras corre, si quiere ver el consumo: `docker stats`. Al terminar:
+
+   ```bash
+   $C exec app1 php artisan inventario:verificar --tienda=carga
+   ```
+
+4. Anote el resultado contra las cuatro condiciones.
+
+5. **Limpieza:**
+   - Quite las líneas temporales de `.env.docker`.
+   - `$C down -v`, que **borra la base**.
+   - `./scripts/desplegar.sh` para empezar limpio.
+   - Cree de nuevo la cuenta de plataforma.
+
+### Comprobación con los topes de la VM (máquina de desarrollo, 26/11/2026)
+
+Misma corrida con los topes de memoria y CPU de 2 OCPU y 12 GB aplicados a cada servicio:
+
+| Condición | Resultado |
+| --- | --- |
+| 1. `inventario:verificar` | Inventario íntegro: 2 variantes y 1 187 pedidos |
+| 2. Edición limitada | 62 intentos; vendido 50, stock final 0 |
+| 3. `errores_aplicacion` | 0 |
+| 4. Pedidos en la base contra k6 | 1 187 en la base y 1 187 contados por k6 (0 respuestas de saturación) |
+| Se reporta | Latencia p95 4.19 s (antes 0.3 s sin topes), 46 peticiones/s |
+
+**Resultado: éxito.** La latencia subió por los topes de CPU, como se esperaba, y no cuenta.
 
 ## Cómo repetirla
 
