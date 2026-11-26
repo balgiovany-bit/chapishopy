@@ -1,6 +1,7 @@
 # TUTI (Tienda Universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. **Estado al 26/11/2026.**
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. **Estado al 26/11/2026,
+después del intento fallido con Oracle Cloud.**
 
 ## 0. Mensaje para abrir el chat nuevo
 
@@ -9,9 +10,10 @@ Copie y pegue esto como primer mensaje:
 > Retomamos el proyecto Tienda Universal (marca comercial TUTI · Tu Tienda Universal Guatemala) en
 > `C:\dev\tienda-universal`. Antes de hacer nada, lea en este orden: `CLAUDE.md`,
 > `docs/traspaso.md` completo y los anexos al final de `docs/diseno-logico-v2.md`.
-> Las fases 0 a 9 están cerradas y la 10 está lista, esperando la VM de Oracle, que todavía no
-> existe: no intente conectarse a nada ni desplegar. Siga la sección 7 del traspaso. Pruebas
-> primero, un commit por cambio, nada de push sin mi autorización, y al final deme el reporte.
+> Las fases 0 a 9 están cerradas y la 10 está lista, pero falta el servidor: el intento con Oracle
+> Cloud no funcionó y estoy eligiendo otro proveedor. No intente conectarse a nada ni desplegar.
+> Siga la sección 7 del traspaso. Pruebas primero, un commit por cambio, nada de push sin mi
+> autorización, y al final deme el reporte.
 
 ---
 
@@ -19,12 +21,13 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **378 pruebas en verde** (2 420 aserciones), y Pint, `composer audit` y `npm audit` pasan limpios.
-- **Qué falta para cerrar.** Solo la **fase 10**: publicar en Oracle Cloud. Toda la infraestructura y la documentación están listas. Falta que el usuario cree la cuenta de Oracle, la VM y el subdominio.
+- **Qué falta para cerrar.** Solo la **fase 10**: publicar en internet. Toda la infraestructura y la documentación están listas. **Oracle Cloud no funcionó** y hay que elegir otro proveedor (sección 7.1).
 - **Lo último que se hizo.**
   - Se redimensionó todo para la VM Always Free de **2 OCPU y 12 GB** (antes se suponía 4 y 24).
   - La prueba de carga ahora mide integridad del inventario, no latencia.
   - La marca pasó a **TUTI · Tu Tienda Universal Guatemala**.
-- **Pendiente inmediato.** Hay **5 commits locales sin subir**: están en la sección 6 y esperan la autorización del usuario.
+  - Todos los commits están subidos a `origin/main`.
+- **Pendiente inmediato.** Elegir el proveedor del servidor. El usuario lo está consultando en otro chat con el mensaje que resume la sección 7.1.
 
 **Lea antes de escribir código:**
 
@@ -124,7 +127,7 @@ Tiendas de ejemplo para la vitrina:
 | 7 | Devoluciones | ✅ | `DevolucionesTest` (parcial, reingreso, NCRE) |
 | 8 | Correos y canales | ✅ en Mailpit | `CorreosTransaccionalesTest` (factura con PDF adjunto), `CarritoAbandonadoTest` |
 | 9 | Endurecimiento y carga | ✅ | `docs/prueba-de-carga.md` (k6, 150 usuarios), `InventarioIntegroTest` |
-| 10 | Despliegue y documentación | ⏳ **Lista, falta la VM** | Se cierra cuando el evaluador entra desde su teléfono y completa una compra |
+| 10 | Despliegue y documentación | ⏳ **Lista, falta el servidor** (Oracle no funcionó) | Se cierra cuando el evaluador entra desde su teléfono y completa una compra |
 
 **Comprobado en vivo**, además de las pruebas:
 
@@ -167,6 +170,9 @@ Todo está descrito en el último anexo del diseño:
 
 **Redimensionado para la VM de 2 OCPU y 12 GB.** Los valores están en `docker-compose.yml`, `docker/php/www.conf` y `docker/php/php.ini`. La justificación de cada uno está en `docs/despliegue.md`, sección 2.1.
 
+> Este reparto se hizo para Oracle. Si el nuevo proveedor da una máquina de 4 GB, hay que recortarlo
+> (sección 7.2) y volver a correr las pruebas y la prueba de carga local antes de desplegar.
+
 | Servicio | Memoria | CPU | Valor clave |
 | --- | ---: | ---: | --- |
 | mysql | 2 560 MiB | 1.5 | Buffer pool de 1 536 MiB en **una** instancia; `performance_schema` apagado; `max_connections` 100 |
@@ -192,49 +198,57 @@ Además:
 
 ## 6. Repositorio
 
-- `origin/main` está en `88c8a03` ("Convertir en paso real la configuración de envíos y cobros del tablero").
-- **Commits locales sin subir.** Esperan la autorización del usuario:
-
-| Commit | Mensaje |
-| --- | --- |
-| `5532527` | Dimensionar los servicios para la VM de 2 OCPU y 12 GB |
-| `31c977f` | Medir corrección y no latencia en la prueba de carga |
-| `486f9ea` | Documentar la VM de 2 OCPU, el firewall de Oracle y el criterio de la prueba de carga |
-| `29dc39b` | Usar la marca TUTI · Tu Tienda Universal Guatemala |
-| `76f5dae` | Documentar el nombre comercial TUTI |
-
-Este traspaso va en un commit aparte, encima de esos.
-
-**Verificado:** ninguno toca `.env`, `.env.docker` ni `auth.json`.
+- `origin/main` está en `29bedc5` ("Reescribir el traspaso con el estado al 26/11/2026"). Ya se subieron los cinco commits del último tramo (`5532527` a `76f5dae`) y el traspaso anterior.
+- La corrección de este traspaso va en un commit local aparte, **sin subir**. Espera la autorización del usuario.
 
 **Antes de subir**, repita la verificación de la sección 2. Compruebe también el remoto (`git remote get-url origin`) y la raíz (`git rev-parse --show-toplevel`).
 
 ## 7. Lo que falta, en orden
 
-### 7.1 Subir los commits pendientes (necesita autorización)
+### 7.1 Elegir el proveedor del servidor (espera al usuario)
 
-Cuando el usuario diga que sí:
+El 26/11/2026 el usuario intentó Oracle Cloud y **no funcionó**. Todavía no se sabe la causa exacta (tarjeta rechazada, falta de capacidad A1, verificación de la cuenta u otra). Pregúntesela antes de proponer nada.
 
-1. Haga la verificación de secretos de la sección 2.
-2. Corra `git push origin main`.
-3. Reporte el rango que subió.
+El usuario lo está consultando en otro chat con un mensaje que resume:
 
-### 7.2 Publicar en Oracle Cloud: cierra la fase 10 (espera al usuario)
+- **Lo portable.** Todo corre con `docker compose` en una sola máquina Linux, con imágenes amd64 y arm64. Lo único propio de Oracle son las reglas de iptables de la guía.
+- **Lo mínimo.** Ubuntu 22.04 o 24.04, IP pública, puertos 80 y 443, SSH, 20 GB de disco, **4 GB de RAM** (idealmente 2 vCPU), en línea durante la evaluación.
+- **Lo que no se acepta.** Hosting sin Docker Compose o cambiar MySQL, salvo que sea la única salida.
+- **Orden de preferencia propuesto:**
+  1. Rescatar Oracle: otra verificación de tarjeta, otra región, pasar a Pay As You Go o una A1 más pequeña.
+  2. Azure for Students, con una VM de 2 vCPU y 4 GB.
+  3. Crédito de DigitalOcean del GitHub Student Developer Pack, con un droplet de 4 GB.
+  4. VPS barato (Hetzner o similar), 2 vCPU y 4 GB.
+  5. Último recurso, solo para la demostración: la PC del usuario con Docker y Cloudflare Tunnel. Es una herramienta nueva, así que necesita autorización.
 
-**No empiece hasta que el usuario entregue el acceso.** La guía completa es `docs/despliegue.md`.
+El usuario debe volver con **el proveedor elegido** y, cuando exista, **la IP pública con SSH funcionando**.
 
-Primero, **lo que hace el usuario**:
+### 7.2 Publicar en el servidor: cierra la fase 10 (espera al usuario)
 
-1. **Crear la cuenta de Oracle Cloud.** Hoy no existe.
-2. **Crear la VM** `VM.Standard.A1.Flex` con 2 OCPU, 12 GB, Ubuntu 24.04 aarch64 y volumen de 100 GB.
-3. **Abrir TCP 80 y 443 en la Security List.**
-4. **Crear el subdominio en DuckDNS** y apuntarlo a la IP pública.
-5. **Crear un espejo público** del repositorio en GitHub o GitLab.com. El GitLab institucional no se alcanza desde la nube (sección 1 de la guía).
+**No empiece hasta que el usuario entregue el acceso.** La guía completa es `docs/despliegue.md`, escrita para Oracle.
+
+Primero, **lo que se hace en local al conocer el proveedor**:
+
+1. **Adaptar `docs/despliegue.md`** al proveedor: creación de la VM, firewall del proveedor y si aplica o no la sección de iptables de Oracle.
+2. **Si la máquina tiene menos de 12 GB, recortar los topes** de `docker-compose.yml`, `docker/php/www.conf` y `docker/php/php.ini`. Para 4 GB:
+   - una sola réplica de PHP-FPM;
+   - buffer pool de MySQL de unos 512 MiB;
+   - menos `pm.max_children`;
+   - total reservado de unos 3,5 GB.
+
+   Luego actualice la sección 2.1 de la guía y el criterio de `docs/prueba-de-carga.md`, corra las pruebas y la prueba de carga local con los topes nuevos, y haga un commit propio.
+
+Después, **lo que hace el usuario**:
+
+1. **Crear la cuenta y la VM** en el proveedor elegido, con Ubuntu 22.04 o 24.04.
+2. **Abrir TCP 80 y 443** en el firewall del proveedor.
+3. **Crear el subdominio en DuckDNS** y apuntarlo a la IP pública.
+4. **Crear un espejo público** del repositorio en GitHub o GitLab.com. El GitLab institucional no se alcanza desde la nube (sección 1 de la guía).
 
 Después, **lo que se hace con el acceso**. Guíe al usuario un comando a la vez:
 
-1. **iptables dentro de la VM** (sección 2, paso 4): reglas de 80 y 443 antes del `REJECT`, y `netfilter-persistent save` **antes** de instalar Docker.
-2. **Confirmar la arquitectura.** `uname -m` debe decir `aarch64`. Luego instalar Docker.
+1. **Firewall dentro de la VM.** En Oracle es la sección 2, paso 4 de la guía: reglas de 80 y 443 antes del `REJECT`, y `netfilter-persistent save` **antes** de instalar Docker. En otros proveedores, revise con `sudo iptables -L INPUT -n` y `sudo ufw status` si hace falta algo.
+2. **Confirmar la arquitectura** con `uname -m` (`aarch64` o `x86_64`; las dos sirven). Luego instalar Docker.
 3. **Clonar el espejo y crear `.env.docker`** a partir de `.env.docker.example`, con llaves **nuevas**: nunca las de desarrollo.
 4. **Desplegar** con `./scripts/desplegar.sh`.
 5. **Crear la cuenta de plataforma** con `php artisan plataforma:crear-administrador`, dentro del contenedor.
