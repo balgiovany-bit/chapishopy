@@ -32,4 +32,12 @@ return [
     */
     'minutos_pago_tarjeta' => (int) env('PASARELA_MINUTOS_PAGO_TARJETA', 60),
 
+    /*
+    | Conciliación (pagos:conciliar): si el webhook no llega, una tarea pregunta a la
+    | pasarela por los pagos con tarjeta pendientes. Espera unos minutos para darle
+    | tiempo al webhook, y no revisa pagos más viejos que la ventana.
+    */
+    'minutos_espera_conciliacion' => (int) env('PASARELA_MINUTOS_ESPERA_CONCILIACION', 5),
+    'horas_conciliacion' => (int) env('PASARELA_HORAS_CONCILIACION', 48),
+
 ];

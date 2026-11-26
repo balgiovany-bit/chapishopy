@@ -169,6 +169,33 @@ class ServicioPagos
     }
 
     /**
+     * Aplica la confirmación de la API de la pasarela a un pago con tarjeta ya
+     * bloqueado. La usan el webhook y la conciliación, así que los dos exigen
+     * lo mismo: estado aprobado y monto y moneda iguales a los del pedido (no
+     * a los del aviso). Devuelve el motivo si no se aprobó, o null.
+     *
+     * @param  array{estado: string, monto: ?string, moneda: ?string}  $confirmacion
+     * @param  'webhook'|'conciliacion'  $origen
+     */
+    public function aprobarSiLaPasarelaConfirma(Pago $pago, array $confirmacion, string $origen, array $payload = []): ?string
+    {
+        if ($confirmacion['estado'] !== 'aprobado') {
+            return 'La pasarela no confirma el pago.';
+        }
+
+        if ($confirmacion['moneda'] !== $pago->moneda || $confirmacion['monto'] === null
+            || bccomp((string) $confirmacion['monto'], $pago->pedido->total, 2) !== 0) {
+            return 'El monto o la moneda no coinciden con el pedido.';
+        }
+
+        $nota = $origen === 'webhook' ? 'Pago confirmado por la pasarela.' : 'Pago confirmado al conciliar con la pasarela.';
+        $pedidoPagado = $this->aprobar($pago, null, $nota, $payload);
+        $this->auditoria->registrar(EventoAuditoria::PagoConfirmado, $pago, ['pedido' => $pago->pedido->numero, 'monto' => $pago->monto, 'origen' => $origen]);
+
+        return $pedidoPagado ? null : 'Pago aprobado sobre un pedido que ya no estaba pendiente: requiere revisión de la tienda.';
+    }
+
+    /**
      * Aprueba un pago y, si el pedido seguía pendiente, lo pasa a PAGADO. Si
      * el pedido ya se había cancelado (por vencido o a mano) y su stock se
      * liberó, pasa a REVISION: hay dinero de por medio y lo decide la tienda.

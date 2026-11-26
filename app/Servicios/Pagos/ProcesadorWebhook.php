@@ -152,20 +152,8 @@ class ProcesadorWebhook
                 return null;
             }
 
-            if ($confirmacion['estado'] !== 'aprobado') {
-                return 'La pasarela no confirma el pago.';
-            }
-
-            // 7. Monto y moneda contra el pedido, no contra lo que dice el aviso.
-            if ($confirmacion['moneda'] !== $pago->moneda || $confirmacion['monto'] === null
-                || bccomp((string) $confirmacion['monto'], $pago->pedido->total, 2) !== 0) {
-                return 'El monto o la moneda no coinciden con el pedido.';
-            }
-
-            $pedidoPagado = $this->pagos->aprobar($pago, null, 'Pago confirmado por la pasarela.', $this->depurar($evento));
-            $this->auditoria->registrar(EventoAuditoria::PagoConfirmado, $pago, ['pedido' => $pago->pedido->numero, 'monto' => $pago->monto]);
-
-            return $pedidoPagado ? null : 'Pago aprobado sobre un pedido que ya no estaba pendiente: requiere revisión de la tienda.';
+            // 7. Monto y moneda contra el pedido, no contra lo que dice el aviso (lo comprueba ServicioPagos).
+            return $this->pagos->aprobarSiLaPasarelaConfirma($pago, $confirmacion, 'webhook', $this->depurar($evento));
         })();
     }
 

@@ -14,3 +14,6 @@ Schedule::command('pedidos:liberar-vencidos')->everyTenMinutes()->withoutOverlap
 
 // Un recordatorio por carrito abandonado, solo a quien aceptó recibirlos.
 Schedule::command('carritos:recordar-abandonados')->hourly()->withoutOverlapping();
+
+// Si el webhook de la pasarela no llega, se concilia preguntando a su API.
+Schedule::command('pagos:conciliar')->everyFiveMinutes()->withoutOverlapping();
