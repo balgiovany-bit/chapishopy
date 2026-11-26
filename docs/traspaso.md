@@ -1,254 +1,353 @@
-# Tienda Universal — Traspaso de contexto
+# TUTI (Tienda Universal): traspaso de contexto
 
-Documento para retomar el trabajo en otra conversación sin perder el rumbo.
-Estado al **25/11/2026**: fases 0 a 9 cerradas; la 10 tiene listas la infraestructura y la documentación, y se cierra al publicar en la VM. Las fases 0 a 6 están en `origin/main`; de la 7 en adelante, solo en local hasta que el usuario autorice el push.
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. **Estado al 26/11/2026.**
 
-**Antes de escribir código, lea en este orden:**
+## 0. Mensaje para abrir el chat nuevo
 
-1. `CLAUDE.md` (raíz): las once reglas inviolables, las capas, los filtros de seguridad y el plan de fases. Manda sobre todo lo demás.
-2. `docs/diseno-logico-v2.md`: el diseño completo (34 tablas, flujos, decisiones). **Lea sus anexos al final** (fases 1 a 10): registran dónde el código difiere del texto y las decisiones ya tomadas.
-3. Este documento: lo hecho, lo aprendido y lo que sigue.
+Copie y pegue esto como primer mensaje:
+
+> Retomamos el proyecto Tienda Universal (marca comercial TUTI · Tu Tienda Universal Guatemala) en
+> `C:\dev\tienda-universal`. Antes de hacer nada, lea en este orden: `CLAUDE.md`,
+> `docs/traspaso.md` completo y los anexos al final de `docs/diseno-logico-v2.md`.
+> Las fases 0 a 9 están cerradas y la 10 está lista, esperando la VM de Oracle, que todavía no
+> existe: no intente conectarse a nada ni desplegar. Siga la sección 7 del traspaso. Pruebas
+> primero, un commit por cambio, nada de push sin mi autorización, y al final deme el reporte.
 
 ---
 
-## 1. Qué es el proyecto
+## 1. Resumen en cinco líneas
 
-SaaS multi-tenant de comercio electrónico para Guatemala, en un solo despliegue de Laravel. Cada comercio tiene catálogo, inventario, pedidos y clientes aislados por `tienda_id`.
+- **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
+- **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **378 pruebas en verde** (2 420 aserciones), y Pint, `composer audit` y `npm audit` pasan limpios.
+- **Qué falta para cerrar.** Solo la **fase 10**: publicar en Oracle Cloud. Toda la infraestructura y la documentación están listas. Falta que el usuario cree la cuenta de Oracle, la VM y el subdominio.
+- **Lo último que se hizo.**
+  - Se redimensionó todo para la VM Always Free de **2 OCPU y 12 GB** (antes se suponía 4 y 24).
+  - La prueba de carga ahora mide integridad del inventario, no latencia.
+  - La marca pasó a **TUTI · Tu Tienda Universal Guatemala**.
+- **Pendiente inmediato.** Hay **5 commits locales sin subir**: están en la sección 6 y esperan la autorización del usuario.
 
-| Pieza | Versión |
-| --- | --- |
-| Lenguaje y framework | PHP 8.4, Laravel 13 |
-| Base de datos | MySQL 8 |
-| Vistas | Blade |
-| Frontend | JavaScript vanilla modular, Tailwind 4, Vite |
+**Lea antes de escribir código:**
 
-Sin React, Vue, Alpine, Livewire ni jQuery. **Ningún paquete nuevo sin autorización del usuario.**
+1. `CLAUDE.md` (raíz): once reglas inviolables, capas, filtros de seguridad, fases. Manda sobre todo lo demás.
+2. `docs/diseno-logico-v2.md`: el diseño (34 tablas, flujos). **Sus anexos al final** registran, fase por fase, dónde el código difiere del texto y por qué.
+3. Este documento.
 
-## 2. Entorno local (verificado)
+## 2. Reglas del usuario que no se negocian
+
+Son instrucciones textuales del usuario. Aplican en cada sesión:
+
+1. **"Nada de push hasta que yo lo autorice."** Cada push necesita su propia autorización. Que haya autorizado uno no vale para el siguiente.
+2. **Antes de cualquier push**, verifique y repórtelo:
+   - Ningún commit pendiente toca `.env`, `.env.docker` ni `auth.json`: `git log origin/main..HEAD --name-only`.
+   - El contenido de esos commits no trae llaves, tokens ni contraseñas.
+3. **"Un secreto que entra al historial se considera comprometido aunque después se borre."** Si pasa, se rota. Borrarlo no basta.
+4. **"Todavía no existe la VM. No intente conectarse a nada ni ejecutar el despliegue."** Sigue vigente hasta que el usuario entregue el acceso.
+5. **El usuario delega.** Lo dijo así: "decida usted y continúe; solo deme el reporte". Pregunte solo lo de la sección 10 de `CLAUDE.md`, es decir:
+   - el modelo de datos o una tabla nueva;
+   - una dependencia nueva;
+   - la estrategia multi-tenant o los guards;
+   - impuestos o el XML del DTE;
+   - cualquier atajo de seguridad.
+6. **Al darle instrucciones al usuario**, un solo comando por mensaje, y se espera su salida antes de seguir.
+7. **Tono del reporte final.** En español, claro, con lo que se hizo, lo que se verificó y lo que falta.
+
+## 3. Entorno local (verificado el 26/11/2026)
 
 | Qué | Dónde |
 | --- | --- |
-| Proyecto | `C:\dev\tienda-universal`, se trabaja con el PHP 8.4 del host (no dentro de Docker) |
-| MySQL | Contenedor `bal_prestamo_mysql` (compartido con otro proyecto), puerto **3311**. Si las pruebas fallan con "conexión rechazada", Docker Desktop está apagado |
-| Base de la app | `tienda_universal`, con datos de ejemplo cargados |
-| Base de pruebas | `tienda_universal_pruebas`, configurada en `phpunit.xml`. Las pruebas corren contra MySQL, no SQLite |
-| Redis | **No hay.** Sesión, caché y colas usan la base de datos. Redis entra en la fase 9 |
-| Cloudinary | **Sin credenciales.** Se usa `AlmacenSimulado`, que no guarda nada y pinta una imagen de relleno |
+| Proyecto | `C:\dev\tienda-universal`. Se trabaja con el **PHP 8.4 del host**, no dentro de Docker |
+| MySQL | Contenedor `bal_prestamo_mysql`, puerto **3311** (compartido con otro proyecto) |
+| Bases | `tienda_universal` (desarrollo, con datos de ejemplo) y `tienda_universal_pruebas` (configurada en `phpunit.xml`). Las pruebas corren contra MySQL, no SQLite |
+| Correo | Contenedor `tienda_mailpit`. SMTP `127.0.0.1:1025`; bandeja en <http://127.0.0.1:8025> |
+| Sesión, caché, colas | `database` en desarrollo. Redis se usa en el `docker-compose` |
+| Cloudinary | Sin credenciales: se usa `AlmacenSimulado` |
 | Remoto | `https://gitlab.mindef.mil.gt/alumnos26/tienda-universal-bal.git` |
 
-Comandos:
+**Si las pruebas fallan con "conexión rechazada"**, Docker Desktop está apagado. Enciéndalo y luego:
 
 ```bash
-php artisan test                  # 248 pruebas en verde al cierre de la fase 4
-vendor/bin/pint                   # formato
-composer audit && npm audit       # antes de cada entrega
-npm run build                     # recursos; las pruebas NO lo necesitan (withoutVite)
-php artisan db:seed --class=VitrinaSeeder  # apariencias y páginas de ejemplo sobre una base ya sembrada
-php artisan migrate:fresh --seed  # solo en la base local de desarrollo (borra el doble factor configurado)
-php artisan schedule:work         # vence y suspende suscripciones
+docker start bal_prestamo_mysql tienda_mailpit
 ```
 
-Cuentas de desarrollo. Todas usan la contraseña `Contrasena-Prueba-2026`. Dueño y administrador deben activar el doble factor en su primer ingreso.
+**Para ver la aplicación funcionando** hacen falta dos procesos en segundo plano:
+
+```bash
+php artisan serve --host=127.0.0.1 --port=8000
+php artisan queue:work --tries=5 --sleep=1 --memory=256
+```
+
+Sin el worker:
+
+- el pago con tarjeta del simulador se queda pendiente;
+- no se emiten facturas;
+- no salen correos.
+
+Después de cambiar código o `.env`, **reinicie el worker**.
+
+**Comandos frecuentes:**
+
+```bash
+php artisan test                      # 378 pruebas; tarda unos 2 minutos
+vendor/bin/pint                       # formato
+composer audit && npm audit           # antes de cada entrega
+npm run build                         # recursos (las pruebas no lo necesitan)
+php artisan inventario:verificar      # integridad del stock contra su libro de movimientos
+php artisan schedule:work             # tareas programadas en desarrollo
+```
+
+**Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`. El dueño y el administrador activan el doble factor en su primer ingreso.
 
 | Área | URL | Correo |
 | --- | --- | --- |
 | Plataforma | `/plataforma/ingresar` | `admin@tienda-universal.test` |
 | Panel, dueño | `/panel/ingresar` | `dueno@cafe-antigua.test` (también `dueno@{slug}.test` de las otras 9 tiendas) |
 | Panel, empleado | `/panel/ingresar` | `empleado@{slug}.test` |
-| Vitrina | `/tienda/{slug}` | Sin cuenta. `cafe-antigua` (clásica), `textiles-xela` (moderna), `ceramica-chinautla` (minimalista)… `huerto-atitlan` está en borrador (404) y `moda-zona-viva` suspendida (aviso) |
+| Vitrina | `/tienda/{slug}` | Sin cuenta, o con la cuenta del comprador en `/tienda/{slug}/cuenta` |
 
-## 3. Estado por fase
+Tiendas de ejemplo para la vitrina:
+
+- `cafe-antigua` (clásica), `textiles-xela` (moderna) y `ceramica-chinautla` (minimalista).
+- `huerto-atitlan` está en borrador y responde 404.
+- `moda-zona-viva` está suspendida y muestra un aviso.
+
+## 4. Estado por fase
 
 | # | Fase | Estado | Prueba que lo demuestra |
 | --- | --- | --- | --- |
-| 0 | Entorno | ✅ Cerrada | — |
-| 1 | Fundación multi-tenant y plataforma | ✅ Cerrada y alineada con el diseño v2 | `AccesoCruzadoUsuariosTest` (403), `ImpersonacionTest` (registro y caducidad) |
-| 2 | Catálogo con variantes | ✅ Cerrada | `CierreFaseDosTest`, `AccesoCruzadoCatalogoTest` |
-| 3 | Vitrina pública | ✅ Cerrada | `CierreFaseTresTest` (dos tiendas con catálogo y apariencia distintos; el carrito sobrevive a cerrar el navegador), `AccesoCruzadoCarritoTest` |
-| 4 | Checkout y logística | ✅ Cerrada | `ConcurrenciaUltimaUnidadTest` (dos procesos compran la última unidad: uno pasa, otro se rechaza; el doble clic crea un pedido), `CheckoutTest`, `PedidosPanelTest` |
-| 5 | Pagos | ✅ Cerrada (con simulador; pasarela real pendiente) | `CierreFaseCincoTest` (tarjeta en el simulador → `PAGADO` sin intervención), `WebhookPasarelaTest` (firma inválida, de otra tienda, fuera de ventana, duplicado, monto alterado), `PagoTardioTest` |
-| 6 | Facturación FEL | ✅ Cerrada (certificación simulada) | `CierreFaseSeisTest` (dos tiendas, FACT y FPEQ: compra, comprobante, emisión en cola y descarga del PDF), `CalculadoraFiscalTest`, `EmisionDocumentoFiscalTest`, `AccesoCruzadoDocumentosTest` |
-| 7 | Devoluciones | ✅ Cerrada | `DevolucionesTest` (devolución parcial reingresa lo marcado y emite NCRE por lo devuelto), `AccesoCruzadoDevolucionesTest` |
-| 8 | Correos y canales | ✅ Cerrada (Mailpit; Gmail pendiente de credenciales) | `CorreosTransaccionalesTest` (factura con PDF adjunto), `CarritoAbandonadoTest`, `ResenasTest`, `FeedYWhatsAppTest`; entrega real comprobada en Mailpit |
-| 9 | Endurecimiento y carga | ✅ Cerrada | `docs/prueba-de-carga.md` (k6, 150 usuarios, 0 errores, inventario íntegro), `InventarioIntegroTest`, `ContadoresTest` |
-| 10 | Despliegue y documentación | ⏳ Lista para ejecutar | `docs/despliegue.md`, `docs/manual-de-usuario.md`, `docs/documento-final.md`; falta la VM de Oracle Cloud |
+| 0 | Entorno | ✅ | — |
+| 1 | Fundación multi-tenant y plataforma | ✅ | `AccesoCruzadoUsuariosTest` (403), `ImpersonacionTest` |
+| 2 | Catálogo con variantes | ✅ | `CierreFaseDosTest`, `AccesoCruzadoCatalogoTest` |
+| 3 | Vitrina pública | ✅ | `CierreFaseTresTest`, `AccesoCruzadoCarritoTest` |
+| 4 | Checkout y logística | ✅ | `ConcurrenciaUltimaUnidadTest` (dos procesos reales), `CheckoutTest` |
+| 5 | Pagos | ✅ con simulador | `CierreFaseCincoTest`, `WebhookPasarelaTest` (los 7 controles), `PagoTardioTest`, `ConciliacionPagosTest` |
+| 6 | Facturación FEL | ✅ con certificación simulada | `CierreFaseSeisTest` (FACT y FPEQ), `CalculadoraFiscalTest` |
+| 7 | Devoluciones | ✅ | `DevolucionesTest` (parcial, reingreso, NCRE) |
+| 8 | Correos y canales | ✅ en Mailpit | `CorreosTransaccionalesTest` (factura con PDF adjunto), `CarritoAbandonadoTest` |
+| 9 | Endurecimiento y carga | ✅ | `docs/prueba-de-carga.md` (k6, 150 usuarios), `InventarioIntegroTest` |
+| 10 | Despliegue y documentación | ⏳ **Lista, falta la VM** | Se cierra cuando el evaluador entra desde su teléfono y completa una compra |
 
-## 4. Lo que ya existe
+**Comprobado en vivo**, además de las pruebas:
 
-### Fase 1: fundación
+- Compra con tarjeta en el simulador → webhook → pedido pagado → factura en PDF.
+- Correos en Mailpit con el PDF adjunto.
+- Cuenta del comprador: reclamarla desde el correo y aislamiento de sesión entre tiendas.
 
-- **Aislamiento.** Está en `app/Multitienda/`:
-  - `ContextoTienda` es una instancia *scoped* por petición o job.
-  - `AmbitoTienda` es el scope global y **falla cerrado**: sin tienda activa, una consulta devuelve cero filas.
-  - El trait `PerteneceATienda` asigna `tienda_id` desde el contexto, prohíbe moverlo de tienda y lanza excepción si se crea sin contexto.
-  - Para operar sobre otra tienda: `ContextoTienda::ejecutarEn($tienda, fn () => ...)`.
-- **Prueba guardiana.** `tests/Unit/ModelosOperativosTest` falla si un modelo nuevo no lleva el trait, salvo que esté justificado en su lista de excepciones (Tienda, User, AdministradorPlataforma, Plan, Departamento, Municipio, Suscripcion, Impersonacion y RegistroAuditoria).
-- **Tres guards** (`config/auth.php`): `web` → `users`; `cliente` → `clientes` (tabla y modelo existen; no hay pantallas todavía); `plataforma` → `administradores_plataforma`.
-- **Middleware de tenencia.**
-  - `tienda.activa`: la tienda sale del usuario. Aplica el estado de la suscripción: vencida = panel completo con aviso; suspendida o cancelada = solo lectura.
-  - `tienda.publica`: la tienda sale de la URL (estrategia en `plataforma.resolucion_tienda`: `segmento` hoy; `subdominio` lista; `dominio` lanza excepción). Carga la apariencia, comparte `$tiendaPublica` y `$tema`, y fija `URL::defaults(['tienda' => slug])`.
-- **Otros middleware:** `impersonacion`, `dos.factores:{panel|plataforma}`, `sin.impersonacion`, `CabecerasSeguridad` (CSP con nonce, HSTS, etc.) y `ForzarHttps`.
-- **Doble factor** TOTP propio (`ServicioDosFactores`), obligatorio para dueño y administrador de plataforma, con códigos de recuperación.
-- **Impersonación** (`ServicioImpersonacion`): motivo, caducidad de 30 minutos, barra visible, auditoría con `administrador_real_id`.
-- **Auditoría** (`ServicioAuditoria`): solo inserción; descarta llaves sensibles. Todo 403 se registra.
-- **Capa SaaS:** planes, suscripciones con historial, comando `suscripciones:actualizar-estados`, `ServicioLimitesPlan`.
-- **Catálogo nacional:** 22 departamentos y 340 municipios.
+## 5. Qué se construyó y dónde está
 
-### Fase 2: catálogo
+### 5.1 Por fase
 
-- **Tablas:** `categorias`, `productos`, `opciones` (máximo 3), `valores_opcion`, `variantes`, `variante_valores`, `imagenes_producto`, `movimientos_inventario`.
-- **Servicios** en `app/Servicios/Catalogo/`: `ServicioProductos`, `ServicioOpciones`, `ServicioVariantes` (huella, variante única, edición en lote con bloqueo ordenado), `ServicioInventario` (único camino del stock; `descontar()` atómico), `ServicioImagenes`, `ServicioCategorias` (ahora también `cambiarImagen()`).
-- **Imágenes:** interfaz `AlmacenImagenes` (`AlmacenCloudinary` / `AlmacenSimulado`) y regla `ImagenSegura`.
-- **Panel:** `panel.categorias.*`, `panel.productos.*` con anidadas y `scopeBindings`. Policies `ProductoPolicy` y `CategoriaPolicy`.
+| Fase | Lo esencial | Dónde |
+| --- | --- | --- |
+| 1 | `ContextoTienda` (scoped) + scope `AmbitoTienda` que **falla cerrado** + trait `PerteneceATienda`. Tres guards: `web`, `cliente`, `plataforma`. Doble factor TOTP, impersonación de 30 minutos, auditoría, planes y suscripciones | `app/Multitienda/`, `app/Servicios/Autenticacion/`, `app/Servicios/Plataforma/` |
+| 2 | Productos, opciones (máximo 3), variantes con huella, inventario con libro de movimientos y descuento atómico | `app/Servicios/Catalogo/` |
+| 3 | Vitrina con tres plantillas, caché por tienda, carrito con cookie, páginas en Markdown | `app/Servicios/Vitrina/`, `app/Servicios/Contenido/` |
+| 4 | Checkout atómico, contadores con bloqueo, envíos, puntos de retiro, cupones, estados del pedido | `app/Servicios/Pedidos/` |
+| 5 | Pagos: tarjeta en el simulador, transferencia con comprobante y contra entrega. Webhook con los 7 controles. Credenciales cifradas con llave propia | `app/Servicios/Pagos/` |
+| 6 | IVA hacia adentro con un solo redondeo; XML `fel/0.2.0`; certificador simulado; PDF con QR generado del XML | `app/Servicios/Fiscal/` |
+| 7 | Devoluciones parciales, NCRE con `ReferenciasNota`, anulación al cancelar | `app/Servicios/Devoluciones/` |
+| 8 | Seis correos por un solo job, `EnviarCorreoDeTienda`; carrito abandonado; reseñas; `feed.xml`; WhatsApp | `app/Mail/`, `app/Jobs/` |
+| 9 | Docker con Nginx, 2 réplicas de PHP-FPM, worker, scheduler, MySQL y Redis; k6; `inventario:verificar` | `docker/`, `docker-compose*.yml`, `tests/carga/` |
+| 10 | Caddy con HTTPS, `scripts/desplegar.sh`, guías de despliegue, manual y documento final | `docker-compose.produccion.yml`, `docs/` |
 
-### Fase 3: vitrina pública
+### 5.2 Después de la fase 10
 
-- **Tablas:** `carritos` (token como SHA-256, `estado`, `ultima_actividad_at`…), `carrito_items` (`UNIQUE(carrito_id, variante_id)`, sin precios), `paginas` (`UNIQUE(tienda_id, slug, vigente)`) e índice `FULLTEXT` en productos.
-- **Alcance `visiblesEnVitrina`** en `Producto` y `Categoria`: lo único que la vitrina lee.
-- **Servicios** en `app/Servicios/Vitrina/` y `app/Servicios/Contenido/`:
+Todo está descrito en el último anexo del diseño:
 
-| Servicio | Qué hace |
+- **`pagos:conciliar`**, cada 5 minutos. Recupera los pagos cuyo webhook nunca llegó, preguntándole a la pasarela. Comparte la lógica con el webhook en `ServicioPagos::aprobarSiLaPasarelaConfirma`.
+- **Módulo Clientes** del panel: `Panel/ClienteController` y `ClientePolicy`.
+- **Cuenta del comprador** en `/tienda/{slug}/cuenta`:
+  - Usa el guard `cliente` y los middlewares `cliente.cuenta` y `cliente.invitado`.
+  - Verificación por correo, recuperación de contraseña y reclamo de la cuenta de invitado.
+  - El enlace de contraseña es de un solo uso: se firma con un HMAC de la contraseña vigente.
+  - El checkout invita a ingresar (`volver=checkout`) y regresa al checkout.
+- **Tableros.** El del comercio muestra ventas, lo que espera atención y el poco stock. El de plataforma muestra agregados de todas las tiendas, recorridas dentro de su ámbito.
+- **Pulido de interfaz.** El paso "Configure envíos y cobros" del tablero es real.
+
+### 5.3 Último tramo (26/11/2026)
+
+**Redimensionado para la VM de 2 OCPU y 12 GB.** Los valores están en `docker-compose.yml`, `docker/php/www.conf` y `docker/php/php.ini`. La justificación de cada uno está en `docs/despliegue.md`, sección 2.1.
+
+| Servicio | Memoria | CPU | Valor clave |
+| --- | ---: | ---: | --- |
+| mysql | 2 560 MiB | 1.5 | Buffer pool de 1 536 MiB en **una** instancia; `performance_schema` apagado; `max_connections` 100 |
+| app1 / app2 | 1 024 MiB c/u | 1.0 | `pm.max_children` 8, `pm.max_requests` 300, opcache 128 MiB |
+| worker | 512 MiB | 0.75 | `--memory=200` |
+| scheduler | 384 MiB | 0.5 | — |
+| redis | 512 MiB | 0.5 | `maxmemory` 256 MiB con `volatile-lru` |
+| caddy | 256 MiB | 0.5 | — |
+| web (Nginx) | 128 MiB | 0.5 | — |
+| **Total** | **6 400 MiB** | | Quedan 5 888 MiB para el sistema, Docker, la caché de disco y la construcción de imágenes |
+
+Además:
+
+- **Imágenes arm64.** Todas las imágenes tienen variante oficial `linux/arm64`, verificado en Docker Hub.
+- **iptables de Oracle.** `docs/despliegue.md`, sección 2, paso 4:
+  - Calcula la posición del `REJECT` e inserta las reglas antes.
+  - Las guarda **antes** de instalar Docker.
+  - `scripts/desplegar.sh` avisa si faltan.
+- **Prueba de carga.** Su único umbral es `errores_aplicacion = 0`. El criterio de éxito tiene 4 condiciones y está en `docs/prueba-de-carga.md`. Se comprobó en local con los topes aplicados: 1 187 pedidos, edición limitada 50 de 50, cero errores.
+- **Marca TUTI.**
+  - Sale de `APP_NAME="TUTI"` y de `config('plataforma.lema')` (`PLATAFORMA_LEMA`, cuyo valor por defecto es "Tu Tienda Universal Guatemala"). Ninguna vista lleva el nombre escrito, y `MarcaPlataformaTest` lo vigila.
+  - El prefijo de la cookie de sesión, de la caché y de Redis se deriva de `APP_NAME` y pasó a `tuti-`. Cambiar el nombre después de abrir al público cierra las sesiones y deja huérfanos los trabajos en cola.
+
+## 6. Repositorio
+
+- `origin/main` está en `88c8a03` ("Convertir en paso real la configuración de envíos y cobros del tablero").
+- **Commits locales sin subir.** Esperan la autorización del usuario:
+
+| Commit | Mensaje |
 | --- | --- |
-| `CatalogoVitrina` | Portada, categorías, listado paginado (`?pagina=`), ficha, datos del selector (sin stock exacto), búsqueda de texto completo |
-| `CacheVitrina` | Caché por tienda con versión; `invalidar($tiendaId)` |
-| `ServicioCarrito` | Agregar, cambiar cantidad, quitar, contar y resumen con `bcmath`. Cookie `carrito_{tienda_id}` |
-| `TemaVitrina` | Apariencia ya validada → variables CSS con contraste calculado |
-| `RenderizadorMarkdown` | Markdown de las páginas con `league/commonmark`: HTML escapado, enlaces inseguros bloqueados, límites, imágenes como texto |
-| `ServicioPaginas`, `ServicioApariencia` | Páginas guardadas en Markdown tal cual; apariencia con logo y portada |
-| `ConversorHtmlMarkdown` | Solo para la migración que pasó las páginas antiguas de HTML a Markdown |
+| `5532527` | Dimensionar los servicios para la VM de 2 OCPU y 12 GB |
+| `31c977f` | Medir corrección y no latencia en la prueba de carga |
+| `486f9ea` | Documentar la VM de 2 OCPU, el firewall de Oracle y el criterio de la prueba de carga |
+| `29dc39b` | Usar la marca TUTI · Tu Tienda Universal Guatemala |
+| `76f5dae` | Documentar el nombre comercial TUTI |
 
-- **Vitrina:** rutas `vitrina.*` (`portada`, `categoria`, `producto`, `buscar` con `throttle:busqueda`, `pagina`, `carrito.show|agregar|actualizar|quitar` con `throttle:carrito`). Controladores en `app/Http/Controllers/Vitrina/`. Layout `x-layouts.vitrina` + tres plantillas en `components/vitrina/plantillas/`. `CompositorVitrina` agrega categorías, páginas y unidades del carrito. JS en `resources/js/vitrina/vitrina.js`.
-- **Panel:** `panel.apariencia.*` (solo dueño, `TiendaPolicy::update`), `panel.paginas.*` (`PaginaPolicy`: dueño y administrador gestionan, empleado consulta), `panel.tienda.publicar|ocultar`, imagen de categoría. JS en `resources/js/contenido/contenido.js`. El tablero muestra el avance real y abre u oculta la vitrina.
-- **Datos de ejemplo:** `VitrinaSeeder` (idempotente) da a cada tienda plantilla, colores, un destacado y tres páginas.
+Este traspaso va en un commit aparte, encima de esos.
 
-## 5. Decisiones ya tomadas (no reabrir sin preguntar)
+**Verificado:** ninguno toca `.env`, `.env.docker` ni `auth.json`.
+
+**Antes de subir**, repita la verificación de la sección 2. Compruebe también el remoto (`git remote get-url origin`) y la raíz (`git rev-parse --show-toplevel`).
+
+## 7. Lo que falta, en orden
+
+### 7.1 Subir los commits pendientes (necesita autorización)
+
+Cuando el usuario diga que sí:
+
+1. Haga la verificación de secretos de la sección 2.
+2. Corra `git push origin main`.
+3. Reporte el rango que subió.
+
+### 7.2 Publicar en Oracle Cloud: cierra la fase 10 (espera al usuario)
+
+**No empiece hasta que el usuario entregue el acceso.** La guía completa es `docs/despliegue.md`.
+
+Primero, **lo que hace el usuario**:
+
+1. **Crear la cuenta de Oracle Cloud.** Hoy no existe.
+2. **Crear la VM** `VM.Standard.A1.Flex` con 2 OCPU, 12 GB, Ubuntu 24.04 aarch64 y volumen de 100 GB.
+3. **Abrir TCP 80 y 443 en la Security List.**
+4. **Crear el subdominio en DuckDNS** y apuntarlo a la IP pública.
+5. **Crear un espejo público** del repositorio en GitHub o GitLab.com. El GitLab institucional no se alcanza desde la nube (sección 1 de la guía).
+
+Después, **lo que se hace con el acceso**. Guíe al usuario un comando a la vez:
+
+1. **iptables dentro de la VM** (sección 2, paso 4): reglas de 80 y 443 antes del `REJECT`, y `netfilter-persistent save` **antes** de instalar Docker.
+2. **Confirmar la arquitectura.** `uname -m` debe decir `aarch64`. Luego instalar Docker.
+3. **Clonar el espejo y crear `.env.docker`** a partir de `.env.docker.example`, con llaves **nuevas**: nunca las de desarrollo.
+4. **Desplegar** con `./scripts/desplegar.sh`.
+5. **Crear la cuenta de plataforma** con `php artisan plataforma:crear-administrador`, dentro del contenedor.
+6. **Comprobar desde fuera:**
+   - `curl -I http://IP` debe dar 308;
+   - `https://DOMINIO/up` debe dar 200.
+7. **Opcional: la prueba de carga contra la VM**, antes de abrir al público. Siga `docs/prueba-de-carga.md`, sección "Cómo correrla contra la VM":
+   - Ponga el correo en modo registro (`MAIL_MAILER=log`) y suba los límites de tasa.
+   - Al terminar, `down -v` y despliegue de nuevo.
+8. **Prueba del evaluador** (sección 7 de la guía): una compra completa desde un teléfono. Con eso se cierra la fase 10.
+
+### 7.3 Correo real con Gmail (espera al usuario)
+
+1. El usuario genera una **contraseña de aplicación de Gmail** y la escribe él mismo en `.env` (o en `.env.docker` en la VM). **Nunca la pida por el chat ni la escriba en un archivo versionado.**
+2. Reinicie el worker.
+3. Haga una compra y confirme que la factura llega a una bandeja real con el PDF adjunto.
+
+### 7.4 Afinar detalles con el usuario
+
+El usuario lo pidió así: "termina todo y luego solo afinamos detalles". Cuando proponga ajustes de interfaz o de flujo:
+
+- aplique la misma disciplina de siempre: prueba, commit propio, Pint;
+- revise con la lista de la sección 8 de `CLAUDE.md`.
+
+### 7.5 Dependen de terceros (no bloquean la entrega)
+
+| Pendiente | Mientras no esté |
+| --- | --- |
+| Sandbox de una pasarela real (Recurrente u otra) | Se cobra con el simulador. La pasarela real entra como otra implementación de `PasarelaPagos`, sin tocar el webhook |
+| Contrato con un certificador FEL | Facturas con `CertificadorSimulado`, sin validez fiscal (el PDF lo advierte) |
+| Credenciales de Cloudinary | Las imágenes usan `AlmacenSimulado` |
+| Fuente oficial de códigos INE de municipio | Quedan vacíos |
+| Precios definitivos de los planes | Provisionales: Gratis Q0, Emprendedor Q149, Comercio Q449 |
+
+Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y 7.
+
+## 8. Decisiones ya tomadas (no reabrir sin preguntar)
 
 1. El correo de `users` es **único global**, no por tienda.
-2. Precios provisionales: Gratis Q0, Emprendedor Q149, Comercio Q449.
-3. Las columnas del doble factor van en español (`dos_factores_*`).
-4. Rol `administrador`: gestiona catálogo y páginas como el dueño; no gestiona usuarios, datos de la tienda, apariencia ni credenciales. `empleado`: solo consulta.
-5. Plantillas de vitrina: `clasica`, `moderna`, `minimalista` (enum `PlantillaVitrina`, resuelto con `componente()`).
-6. **Doble factor con código QR** (`bacon/bacon-qr-code`, autorizado por el responsable): el QR se genera en el servidor como SVG embebido, nunca con un servicio externo, y la página que lo muestra va con `Cache-Control: no-store`. La clave manual y el enlace `otpauth://` siguen como alternativa. Sin Redis hasta la fase 9. El mismo paquete sirve para el QR del PDF de la factura en la fase 6.
-7. Los códigos INE de municipio quedan vacíos hasta tener una fuente oficial.
-8. **Borrado lógico en las llaves únicas** con la columna generada `vigente`. Toda tabla nueva con borrado lógico y llave única usa este patrón.
-9. En el panel, un modelo con ámbito que no se encuentra responde **403**; en la vitrina, **404**.
-10. Una tienda nace en `borrador`. El dueño la publica desde el panel con al menos un producto visible; la plataforma suspende y reactiva.
-11. **Páginas en Markdown** (decisión del responsable, ya aplicada). Se guardan tal como las escribe el comercio y se muestran con `RenderizadorMarkdown`; es la única salida `{!! !!}` de la vitrina (`vitrina/pagina.blade.php` y la vista previa del panel). Nunca `Str::markdown()` sin configurar: sus valores por defecto permiten HTML y `javascript:`. `league/commonmark` está declarado en `composer.json`.
-12. **Caché:** `cache.serializable_classes` es lista blanca; si la vitrina empieza a guardar otra clase, agréguela ahí (las pruebas fallan si no). Toda llave lleva la tienda, leída del contexto vigente en cada llamada (`AislamientoCacheVitrinaTest`).
-13. **Servicios sin estado de tienda.** Ningún servicio se registra como singleton ni guarda una `Tienda` como propiedad (`ServiciosSinEstadoDeTiendaTest` lo vigila). La tienda se recibe como parámetro o se lee del contexto vigente.
-14. **Jobs de cola (regla para la fase 6 en adelante).** Un job recibe `int $tiendaId` y los ids que necesite, nunca modelos con ámbito (al deserializarlos se consultarían sin tienda). En `handle()` carga la tienda y ejecuta todo dentro de `ContextoTienda::ejecutarEn($tienda, ...)`; no depende del contexto de la petición que lo despachó. El worker reinicia las instancias *scoped* antes de cada trabajo. Cada job se prueba con dos trabajos de tiendas distintas procesados en secuencia.
-15. **Contador propio** en la tabla `contadores` (autorizada): número de pedido hoy; series de factura y notas de crédito en las fases 6 y 7, con otra clave.
-16. **Estados de pedido:** dueño y administrador los cambian; el empleado consulta. Marcar `PAGADO` a mano aprueba el pago pendiente (contra entrega, transferencia sin comprobante).
-17. **Pasarela:** solo existe el simulador (`proveedor = simulador`). La pasarela real entra como otra implementación de `PasarelaPagos`, sin tocar el webhook. `token_webhook = {tienda_id}.{aleatorio}`; la llave única de `webhook_eventos` es `(tienda_id, proveedor, evento_externo_id)` y el id se fija solo tras procesar (anexo de la fase 5).
-18. **Pago tardío:** pedido `CANCELADO` que recibe su pago → `REVISION` (solo el sistema). Desde ahí, `PAGADO` vuelve a apartar el stock o falla; `CANCELADO` no lo libera dos veces.
-19. **NIT y teléfono** se validan con algoritmo propio (no hay API pública y gratuita de SAT ni RENAP): NIT módulo 11, CUI con verificador, `CF`; teléfono de 8 dígitos 2–7. La consulta del nombre por NIT queda para cuando haya un certificador real, que la ofrece por API.
-20. **Facturación (fase 6):** `dompdf/dompdf` autorizado. El IVA se desglosa hacia adentro con un solo redondeo y se reparte entre renglones por mayor residuo; FPEQ sin desglose. XML `fel/0.2.0` con `DOMDocument`. Correlativo interno en `contadores` (`documentos_fiscales:{tipo}`), y serie y número de la SAT derivados del UUID. El PDF no se guarda: se genera al descargarlo desde el XML. `codigo_establecimiento` en `tiendas`; el régimen de ISR, en `tienda_configuraciones`. La certificación es simulada (`CertificadorSimulado`) y el PDF lo advierte.
+2. Roles:
+   - `administrador`: gestiona catálogo y páginas igual que el dueño, pero no usuarios, datos de la tienda, apariencia ni credenciales;
+   - `empleado`: solo consulta.
+3. Plantillas de vitrina: `clasica`, `moderna` y `minimalista` (enum `PlantillaVitrina`).
+4. Doble factor con QR generado en el servidor (`bacon/bacon-qr-code`), con `Cache-Control: no-store`.
+5. **Borrado lógico en llaves únicas** con la columna generada `vigente`. Toda tabla nueva con borrado lógico y llave única usa ese patrón.
+6. En el panel, un registro de otra tienda responde **403**; en la vitrina, **404**.
+7. Una tienda nace en `borrador`. El dueño la publica; la plataforma la suspende o reactiva.
+8. **Páginas en Markdown**, mostradas solo con `RenderizadorMarkdown`. Es la única salida `{!! !!}` permitida.
+9. **Caché.** `cache.serializable_classes` es una lista blanca, y toda llave lleva la tienda.
+10. **Servicios sin estado de tienda.** Ningún singleton guarda una `Tienda`; lo vigila `ServiciosSinEstadoDeTiendaTest`.
+11. **Jobs:**
+    - Reciben `int $tiendaId` y los ids que necesiten, nunca modelos.
+    - Ejecutan todo dentro de `ContextoTienda::ejecutarEn`.
+    - Se despachan con `afterCommit`.
+12. **Contadores** propios en `contadores`. Nacen con la tienda (`ServicioContadores::asegurar`).
+13. **Pago tardío.** Un pedido `CANCELADO` que recibe su pago pasa a `REVISION`, y solo lo hace el sistema.
+14. **NIT y CUI** se validan con algoritmo propio, porque no hay API pública gratuita.
+15. **Facturación:**
+    - IVA hacia adentro (÷ 1.12) con un solo redondeo, repartido por mayor residuo; FPEQ sin desglose.
+    - El PDF no se guarda: se genera del XML al descargarlo.
+16. `DEVUELTO` lo pone solo el sistema y no libera stock.
+17. **Marca TUTI** (26/11/2026), según la sección 5.3.
 
-## 6. Trampas aprendidas (evitan horas de depuración)
+## 9. Trampas aprendidas (evitan horas de depuración)
 
-- **Orden de middleware.** La tenencia debe correr **antes** de `SubstituteBindings` (configurado con `prependToPriorityList`). Cualquier middleware de tenencia nuevo debe entrar en esa lista.
-- **Pruebas realistas.** `tests/TestCase.php` reinicia las instancias *scoped* **y los controladores guardados en las rutas** en cada petición. Sin lo segundo, un controlador reutilizaba servicios con el `ContextoTienda` de la petición anterior (así se descubrió que la caché de la vitrina mezclaba tiendas en las pruebas).
-- **`withCookie()` persiste** entre peticiones de la misma prueba; para simular otro visitante, `$this->defaultCookies = []`.
-- **Avisos flash en pruebas:** si no se sigue la redirección, el aviso aparece en la siguiente petición (incluso en la vitrina). Use `flushSession()`.
-- **Caché en pruebas** usa el store `array` con `serialize => true`, igual que producción.
-- **Búsqueda:** el índice `FULLTEXT` de InnoDB no ve filas sin confirmar; sus pruebas usan `DatabaseTruncation` y vacían las tablas en `tearDown`.
-- **Modelos operativos en pruebas.** Se crean dentro de `$this->enTienda(...)`. `Tests\Concerns\CreaCatalogo` agrega `crearTiendaPublica`, `crearCategoria`, `crearProductoSimple`, `crearProductoCombinado`. Cree siempre al menos dos tiendas.
-- **Atributos faltantes.** `preventLazyLoading()` y `preventAccessingMissingAttributes()` están activos fuera de producción: al seleccionar columnas, incluya `tienda_id` y todo lo que la vista use.
-- **Bindings anidados.** `Producto::childRouteBindingRelationshipName()` traduce el nombre del parámetro. No active el pluralizador español.
-- **Dinero.** Siempre como cadena con `bcmath`. Para mostrar, `<x-dinero>`; en JS solo se formatea texto, sin flotantes.
-- **Prohibido:** SQL crudo, `DB::table`, `whereRaw`, `orderByRaw`, `DB::raw`, `withoutGlobalScopes`. Un `grep` lo verifica antes de cada commit.
-- **CSP.** Nada de `style=""` ni `on*` en línea (una prueba lo verifica en la vitrina). Clases de Tailwind literales. Colores dinámicos: variables CSS en `<style nonce>` o `element.style.setProperty` desde JS.
-- **Concurrencia real:** el script `tests/Concurrencia/comprar.php` corre en procesos hijos contra la base de pruebas (se niega a correr contra otra). Esas pruebas usan `DatabaseTruncation`: los hijos solo ven datos confirmados.
-- **`curl` en Windows** pasa los argumentos por la página de códigos de la consola: una "ó" llega como Latin-1 y la aplicación responde 400 (a propósito). Para probar a mano, codifique en la URL (`L%C3%B3pez`).
-- **Blade:** un `@php(...)` corto escrito **antes** de un bloque `@php ... @endphp` en la misma vista hace que el compilador empareje el corto con el `@endphp` del bloque y la vista no compila. Si una vista necesita un bloque, use la forma de bloque también arriba.
-- **Cola en desarrollo:** `QUEUE_CONNECTION=database`. Sin `php artisan queue:work`, el webhook del simulador nunca llega y el pedido con tarjeta se queda pendiente.
-- **Llaves en pruebas:** `tests/TestCase.php` genera `pasarela.llave_cifrado` en cada corrida. No ponga llaves en `phpunit.xml` ni en el código.
-- **Worker de la cola:** `queue:work` carga el código una vez. Después de cambiar código, reinícielo (o `php artisan queue:restart`): si no, sigue ejecutando la versión anterior.
-- **Python dentro de un heredoc de Bash:** las barras invertidas de `use App\...` se pierden y una secuencia como `\N` rompe el script. Para editar PHP use la herramienta de edición; si necesita un script, escríbalo a un archivo con la herramienta de archivos.
-- **Guard `cliente` en pruebas:** el guard conserva al usuario de la petición anterior. Use `ServicioCuentaCliente::actual()` (exige la tienda de la URL), nunca `Auth::guard('cliente')->user()` a secas. Las cookies del carrito no viajan solas entre peticiones de prueba: `withCookie`.
-- **`select()` antes de `withCount`/`withSum`:** después los borra.
-- **Facturas en pruebas:** la cola es síncrona, así que marcar `PAGADO` emite la factura en la misma petición. Para probar una falla del certificador use `Queue::fake()` y corra el trabajo a mano: una falla pasajera se relanza.
-- **Docker Compose:** siempre con `--env-file .env.docker`; si no, interpola con el `.env` de desarrollo. En Git Bash, `MSYS_NO_PATHCONV=1` para rutas como `/scripts`.
-- **Pruebas que adelantan meses** vencen la suscripción de la tienda y el panel queda en solo lectura: mueva fechas de los datos, no el reloj. Use mitad de mes por la zona horaria de Guatemala.
-- **Memoria de la suite:** cada pedido pagado genera su PDF; `phpunit.xml` fija 512 MB.
-- **Herramientas en Windows.** Escriba archivos con la herramienta de archivos: los scripts de Python escriben CRLF y los heredocs pierden barras invertidas. Para capturas, Edge headless (`msedge --headless=new --screenshot`) tiene un viewport mínimo de 496 px. Para detener un servidor de prueba, pare solo el PID que escucha en ese puerto.
+### Multi-tenant y pruebas
 
-## 7. Forma de trabajo acordada con el usuario
+- **Orden de middleware.** La tenencia corre **antes** de `SubstituteBindings` (`prependToPriorityList`).
+- **`auth` corre antes que `tienda.publica`.** Por eso la cuenta del comprador usa middlewares propios y `ServicioCuentaCliente::actual()`. Nunca use `Auth::guard('cliente')->user()` a secas: en las pruebas conserva al usuario de la petición anterior.
+- **`tests/TestCase.php`** reinicia las instancias *scoped* y los controladores de las rutas en cada petición. Sin eso, se mezclaban tiendas.
+- **Datos de prueba.** Cree modelos operativos dentro de `$this->enTienda(...)` y siempre al menos dos tiendas.
+- **Atributos al seleccionar columnas.** `preventLazyLoading` y `preventAccessingMissingAttributes` están activos: incluya `tienda_id` y todo lo que la vista use.
+- **`select()` después de `withCount` o `withSum`** borra los agregados. Ponga el `select()` antes.
+- **Cookies en pruebas.** No viajan solas entre peticiones: use `withCookie`. Para otro visitante, `$this->defaultCookies = []`.
+- **Avisos flash.** Si no se sigue la redirección, el aviso aparece en la petición siguiente. Use `flushSession()`.
+- **Búsqueda FULLTEXT.** No ve filas sin confirmar, así que sus pruebas usan `DatabaseTruncation`.
+- **Concurrencia real.** `tests/Concurrencia/comprar.php` lanza procesos hijos y solo corre contra la base de pruebas.
+- **Pruebas que adelantan meses** vencen la suscripción. Mueva las fechas de los datos, no el reloj, y use mitad de mes.
+- **Facturas en pruebas.** La cola es síncrona. Para probar fallas del certificador, use `Queue::fake()` y corra el job a mano.
+- **Memoria.** Cada pedido pagado genera su PDF; `phpunit.xml` fija 512 MB.
+- **Texto con tildes.** Use `mb_substr`, no `substr`.
 
-- **Una fase a la vez**, con criterio de cierre explícito.
-- **Pruebas de aislamiento primero.** Se escriben, deben fallar y se commitean aparte con "(aún fallan)".
-- **Un commit por cambio con sentido propio**, en español, terminando con `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-- **Antes de cada commit:** `vendor/bin/pint`; `grep` de depuración (`dd(`, `dump(`, `var_dump`, `console.log`), de `{!!` y de SQL crudo; `php artisan test`, `composer audit` y `npm audit`.
-- **Repositorio.** Nunca commitear `.env`. Verificar el remoto. Push solo con autorización del usuario.
-- **Migraciones.** Las ya subidas no se editan.
-- **Diseño.** Lo que se aparte del documento se anota en su anexo.
-- **El usuario delega:** "decida usted y continúe; solo deme el reporte". Pregunte solo lo de la sección 10 de `CLAUDE.md` que no esté resuelto aquí.
+### Código
 
-## 8. Lo que falta
+- **Prohibido:** `DB::table`, `DB::raw`, `whereRaw`, `orderByRaw` y `withoutGlobalScopes`. Un `grep` lo verifica antes de cada commit.
+- **Dinero.** Siempre como cadena con `bcmath`; para mostrarlo, `<x-dinero>` o `Dinero::formatear`.
+- **CSP.** Nada de `style=""` ni `on*` en línea. Colores dinámicos con variables CSS en `<style nonce>`.
+- **Blade.** Un `@php(...)` corto antes de un bloque `@php ... @endphp` rompe la compilación.
+- **Transacciones.** No calcule bcrypt ni nada lento dentro de una transacción con bloqueos: la prueba de carga lo encontró.
+- **`<x-fecha>`.** Sin espacios dentro de `<time>`.
 
-1. **Publicar en Oracle Cloud** siguiendo `docs/despliegue.md`. El usuario crea la cuenta, la VM y el subdominio de DuckDNS; luego `./scripts/desplegar.sh`. Cierra la fase 10 cuando el evaluador compra desde su teléfono.
-2. **Correo real:** contraseña de aplicación de Gmail en `.env` (desarrollo) o `.env.docker` (VM), y verificar que la factura llega a una bandeja real.
-3. **Pendientes que dependen de terceros:** sandbox de una pasarela real, contrato con un certificador FEL, Cloudinary, códigos INE. Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y 7.
-4. **Afinar detalles** con el usuario (lo que pidió: "termina todo y luego solo afinamos detalles").
+### Infraestructura y herramientas
 
-## 8.0 Lo que se cerró en las fases 7 a 10
+- **Worker.** Carga el código una sola vez: reinícielo después de cada cambio.
+- **Docker Compose.** Siempre con `--env-file .env.docker`. En Git Bash, anteponga `MSYS_NO_PATHCONV=1` para rutas como `/scripts`.
+- **MySQL con varias instancias de buffer pool** redondea su tamaño hacia arriba (1 536 → 2 048). Por eso va `--innodb-buffer-pool-instances=1`.
+- **Nginx sin keepalive hacia PHP-FPM.** Con `fastcgi_keep_conn` se agotaban los procesos.
+- **`public/hot` viejo** deja las páginas sin estilos: bórrelo si `npm run dev` no está corriendo.
+- **Windows:**
+  - Escriba archivos con la herramienta de archivos. Python escribe CRLF y los heredocs pierden las barras invertidas de `App\...`.
+  - Si necesita un script de Python, escríbalo a un archivo en el scratchpad.
+  - `curl` en la consola manda las tildes como Latin-1. Codifíquelas en la URL (`L%C3%B3pez`).
+- **Capturas.** Edge headless (`msedge --headless=new --screenshot`) tiene un viewport mínimo de 496 px.
 
-- **Fase 7:** `devoluciones` y `devolucion_items` (más `monto_envio`), `ServicioDevoluciones`, NCRE con complemento `ReferenciasNota`, anulación de la factura al cancelar un pedido (`AnularFacturaDePedido`), `DEVUELTO` solo por sistema. Panel: sección de devoluciones en el pedido y listado.
-- **Fase 8:** seis correos (`app/Mail`) por un solo job `EnviarCorreoDeTienda`; `carritos:recordar-abandonados`; reseñas (`resenas`, `ServicioResenas`, moderación en el panel); `feed.xml`; enlace `wa.me`.
-- **Fase 9:** `docker/`, `docker-compose.yml`, `docker-compose.carga.yml`, `tests/carga/compra.js`, `CargaSeeder`, `inventario:verificar`; la prueba encontró y se corrigieron tres problemas (contadores, keepalive de Nginx, bcrypt dentro de la transacción).
-- **Después de la fase 10:** `pagos:conciliar` (el webhook que no llega), módulo **Clientes** del panel y **cuenta del comprador** (`/tienda/{slug}/cuenta`, guard `cliente`, middlewares `cliente.cuenta` y `cliente.invitado`, que corren después de resolver la tienda). Ver el último anexo del diseño.
-- **Fase 10:** `docker-compose.produccion.yml` con Caddy, `docker/nginx/produccion.conf`, `scripts/desplegar.sh` y la documentación.
+## 10. Mapa de documentos
 
-## 8.1 Lo que se cerró en la fase 6
-
-- **Tabla** `documentos_fiscales` (tres índices únicos) y `tiendas.codigo_establecimiento`. Configuración en `config/fel.php`.
-- **Servicios** en `app/Servicios/Fiscal/`: `CalculadoraFiscal`, `GeneradorXmlDte`, `FrasesFel`, `ServicioDatosFiscales`, `ServicioDocumentosFiscales`, `RenderizadorFactura` y `Certificacion/` (interfaz, `CertificadorSimulado`, `ErrorCertificacion`). Trabajo `EmitirDocumentoFiscal`.
-- **Rutas:** `vitrina.pedido.factura` (firmada) y `panel.documentos.index|pdf|xml|reintentar`. Menú "Facturas" y sección "Factura" en el pedido del panel. En "Mi tienda": código de establecimiento y régimen de ISR.
-- **Prueba en vivo (25/11/2026):** compra con tarjeta en el simulador → webhook → pedido pagado → la cola emite la FACT → el comprador descarga el PDF (Q115.00 = Q102.68 + Q12.32 de IVA).
-
-## 8.2 Lo que se cerró en la fase 5
-
-- **Tablas:** `credenciales_pasarela`, `pagos`, `comprobantes_transferencia`, `webhook_eventos`.
-- **Servicios** en `app/Servicios/Pagos/`: `ServicioPagos` (pago con el pedido, cobro con tarjeta, comprobantes, aprobación), `ServicioMetodosPago`, `ServicioCredencialesPasarela`, `ProcesadorWebhook` (los siete controles), `Pasarelas/` (interfaz, registro de proveedores y simulador). Cast `App\Casts\CifradoPasarela`; job `EnviarWebhookSimulado`.
-- **Rutas:** `webhooks.pasarela` (`routes/webhooks.php`, sin sesión ni CSRF, `throttle:webhooks`); `vitrina.pedido.comprobante|pagar` (firmadas); `pasarela-simulada.show|resolver`; `panel.pagos.edit|metodos|credenciales` y `panel.comprobantes.validar|rechazar`.
-- **Checkout:** sección de pago con los métodos que la tienda habilitó; NIT, CUI y teléfono de Guatemala validados; los 22 departamentos.
-- **Datos de ejemplo:** `VentasSeeder` agrega tarifa general en los 22 departamentos, instrucciones de transferencia, contra entrega y credenciales del simulador.
-- **Prueba en vivo (25/11/2026):** checkout con tarjeta → página del simulador → aprobar → webhook firmado por la cola → pedido `Pagado`.
-
-## 8.3 Lo que se cerró en la fase 4
-
-- **Tablas:** `contadores`, `tarifas_envio`, `puntos_retiro`, `cupones`, `cupon_usos`, `pedidos`, `pedido_items`, `pedido_estados`; llave foránea `carritos.pedido_id`.
-- **Servicios** en `app/Servicios/Pedidos/`: `ServicioPedidos` (creación atómica y cotización), `ServicioEnvios`, `ServicioCupones`, `ServicioEstadosPedido`; además `ServicioContadores` y `Dinero` (bcmath con redondeo único).
-- **Vitrina:** `vitrina.checkout.show|store|cotizar` y `vitrina.pedido.show` (firmada). **Panel:** `panel.pedidos.*`, `panel.envios.index`, `panel.tarifas.*`, `panel.puntos-retiro.*`, `panel.cupones.*`. Tarea `pedidos:liberar-vencidos` cada diez minutos.
-- **Seguridad:** cabeceras globales (también en errores), `sin.cache` en las áreas con datos personales, `ExigirUtf8Valido`.
-- **Prueba de cierre:** `ConcurrenciaUltimaUnidadTest` (dos procesos reales; la última unidad y el doble clic).
-
-## 9. Fases siguientes (resumen del diseño)
-
-| Fase | Contenido |
+| Documento | Para qué |
 | --- | --- |
-| 10 | Despliegue en Oracle Cloud y documentación |
-
-## 10. Pendientes del usuario
-
-| Pendiente | Efecto mientras no esté |
-| --- | --- |
-| Credenciales de Cloudinary en `.env` (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) | Fotos, logos y portadas usan el almacén simulado |
-| Fuente oficial de códigos INE de municipio | Los códigos quedan vacíos |
-| Precios comerciales definitivos de los planes | Siguen los provisionales |
-| Acceso al sandbox de una pasarela real (Recurrente u otra) | Solo se cobra con el simulador |
-| Autorizar el push de los commits de las fases 7 a 10 | Quedan solo en local |
-| Cuenta de Oracle Cloud, VM y subdominio de DuckDNS | La fase 10 no se puede cerrar |
-| Contraseña de aplicación de Gmail | Los correos solo se ven en Mailpit |
-| Contrato con un certificador FEL | Las facturas se certifican con el simulador, sin validez fiscal |
-
-## 11. Historial de commits (más reciente arriba)
-
-Ver `git log --oneline`. La fase 3 empieza en `d75c3df` la fase 4 en `55d8af0 Agregar pruebas de la fase 4: checkout, concurrencia y cabeceras (aún fallan)` la fase 5 en `f187e6e Agregar pruebas de la fase 5: pagos (aún fallan)` y la fase 6 en `29a56ac Agregar pruebas de la fase 6: facturación FEL (aún fallan)`.
-
-## 12. Mensaje sugerido para abrir el nuevo chat
-
-> Retomamos el proyecto Tienda Universal en `C:\dev\tienda-universal`. Lea `CLAUDE.md`,
-> `docs/diseno-logico-v2.md` (incluidos sus anexos) y `docs/traspaso.md` antes de hacer nada.
-> Las fases 0 a 9 están cerradas y la 10 está lista para ejecutar. Siga la sección 8 del
-> traspaso (despliegue y afinamiento): pruebas primero, un commit por cambio, y al final deme el reporte.
+| `CLAUDE.md` | Reglas del proyecto (manda sobre todo) |
+| `docs/diseno-logico-v2.md` | Diseño y anexos de implementación por fase |
+| `docs/despliegue.md` | Guía paso a paso de Oracle Cloud, DuckDNS, Caddy y la operación |
+| `docs/prueba-de-carga.md` | Prueba k6: resultados, criterio de éxito en la VM y cómo repetirla |
+| `docs/manual-de-usuario.md` | Manual para comercios, compradores y plataforma |
+| `docs/documento-final.md` | Documento de entrega del proyecto |
+| `docs/plan-fase-6.md` | Plan histórico de la facturación FEL |
+| `docs/traspaso.md` | Este documento |
