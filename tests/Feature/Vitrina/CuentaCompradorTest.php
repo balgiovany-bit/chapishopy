@@ -169,6 +169,21 @@ class CuentaCompradorTest extends TestCase
             ->assertOk()->assertSee('value="ana@correo.test"', false);
     }
 
+    public function test_quien_ingresa_desde_el_checkout_vuelve_al_checkout_y_nada_mas(): void
+    {
+        $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->registrar('cafe-antigua', 'ana@correo.test');
+        $this->get($this->enlaceDe('ana@correo.test'));
+
+        $this->get(route('vitrina.cuenta.ingresar', ['tienda' => 'cafe-antigua', 'volver' => 'checkout']))->assertOk();
+        $this->ingresar('cafe-antigua', 'ana@correo.test')->assertRedirect(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']));
+        $this->post(route('vitrina.cuenta.salir', ['tienda' => 'cafe-antigua']));
+
+        // Un destino que no está en la lista no se usa.
+        $this->get(route('vitrina.cuenta.ingresar', ['tienda' => 'cafe-antigua', 'volver' => 'https://sitio-ajeno.test']))->assertOk();
+        $this->ingresar('cafe-antigua', 'ana@correo.test')->assertRedirect(route('vitrina.cuenta.show', ['tienda' => 'cafe-antigua']));
+    }
+
     public function test_el_comprador_elige_si_recibe_avisos(): void
     {
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);

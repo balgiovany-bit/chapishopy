@@ -29,8 +29,13 @@ class CuentaController extends Controller
         private readonly ServicioCarrito $carritos,
     ) {}
 
-    public function ingresar(): View
+    public function ingresar(Request $request): View
     {
+        // Destinos de regreso de una lista cerrada: nunca una URL que venga de la petición.
+        if ($request->query('volver') === 'checkout') {
+            $request->session()->put('url.intended', route('vitrina.checkout.show'));
+        }
+
         return view('vitrina.cuenta.ingresar');
     }
 
