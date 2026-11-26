@@ -36,4 +36,14 @@ class Cliente extends Authenticatable
     {
         return $this->hasMany(DireccionCliente::class);
     }
+
+    public function pedidos(): HasMany
+    {
+        return $this->hasMany(Pedido::class);
+    }
+
+    public function resenas(): HasMany
+    {
+        return $this->hasMany(Resena::class);
+    }
 }

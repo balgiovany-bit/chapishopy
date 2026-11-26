@@ -8,6 +8,7 @@ use App\Http\Controllers\Plataforma;
 use App\Http\Controllers\RegistroTiendaController;
 use App\Http\Controllers\Vitrina;
 use App\Models\Categoria;
+use App\Models\Cliente;
 use App\Models\Cupon;
 use App\Models\Devolucion;
 use App\Models\DocumentoFiscal;
@@ -164,6 +165,10 @@ Route::prefix('panel')->name('panel.')->group(function () {
                     Route::post('rechazar', 'rechazar')->name('rechazar');
                     Route::post('reembolso', 'reembolso')->name('reembolso');
                 });
+
+            // Clientes: todo el equipo consulta; nadie edita los datos del comprador.
+            Route::get('clientes', [Panel\ClienteController::class, 'index'])->middleware('can:viewAny,'.Cliente::class)->name('clientes.index');
+            Route::get('clientes/{cliente}', [Panel\ClienteController::class, 'show'])->middleware('can:view,cliente')->name('clientes.show');
 
             // Reseñas: todo el equipo las ve; dueño y administrador las moderan.
             Route::get('resenas', [Panel\ResenaController::class, 'index'])->middleware('can:viewAny,'.Resena::class)->name('resenas.index');

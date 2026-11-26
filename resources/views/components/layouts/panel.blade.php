@@ -76,7 +76,7 @@
                                 <x-enlace-nav :href="route('panel.pagos.edit')" icono="tarjeta" :activo="request()->routeIs('panel.pagos.*')">Cobros</x-enlace-nav>
                             @endcan
                         @endif
-                        <x-enlace-nav href="#" icono="usuario" proximamente>Clientes</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.clientes.index')" icono="usuario" :activo="request()->routeIs('panel.clientes.*')">Clientes</x-enlace-nav>
                     </div>
                 </div>
 
