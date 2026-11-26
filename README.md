@@ -1,4 +1,7 @@
-# Tienda Universal
+# TUTI · Tu Tienda Universal Guatemala
+
+Nombre comercial de **Tienda Universal** (el nombre del proyecto y del repositorio). La marca sale de
+`APP_NAME` y `PLATAFORMA_LEMA`: cambiarla es cambiar esos dos valores, no las vistas.
 
 Plataforma SaaS multi-tenant de comercio electrónico para Guatemala. Un solo despliegue de Laravel
 donde cada comercio administra su catálogo, inventario, pedidos y clientes, aislado de los demás

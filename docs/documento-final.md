@@ -1,4 +1,6 @@
-# Tienda Universal: documento final
+# TUTI · Tu Tienda Universal Guatemala: documento final
+
+TUTI es el nombre comercial del proyecto Tienda Universal.
 
 Plataforma SaaS de comercio electrónico para Guatemala: un solo despliegue de Laravel donde varios
 comercios independientes tienen su tienda en línea, con catálogo, inventario, pedidos, cobros y

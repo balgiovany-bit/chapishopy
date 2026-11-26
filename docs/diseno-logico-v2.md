@@ -789,3 +789,8 @@ Decisiones del responsable (25/11/2026): Redis con la extensión phpredis compil
   - Worker: `--memory=200`.
   - Topes de memoria y CPU por servicio en el `docker-compose`.
   - La prueba de carga ya no tiene metas de latencia: su único umbral es `errores_aplicacion = 0`, y el resto del criterio se comprueba en la base con `inventario:verificar --tienda=carga`.
+- **Nombre comercial: TUTI · Tu Tienda Universal Guatemala.** El proyecto sigue llamándose Tienda Universal; lo que ven comercios y compradores sale de `APP_NAME` (`TUTI`) y `PLATAFORMA_LEMA`:
+  - logotipo, títulos de página y pies;
+  - pie de los correos y remitente;
+  - emisor del doble factor y certificador simulado del PDF.
+  - El prefijo de la cookie de sesión, de la caché y de Redis se deriva de `APP_NAME`, así que pasa a `tuti-`. Por eso conviene fijarlo antes del primer despliegue: cambiarlo después cierra todas las sesiones abiertas y deja huérfanos los trabajos que estén en la cola.

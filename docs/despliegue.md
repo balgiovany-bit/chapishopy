@@ -1,4 +1,4 @@
-# Despliegue de Tienda Universal
+# Despliegue de TUTI (Tienda Universal)
 
 Guía para publicar la plataforma en una VM gratuita de Oracle Cloud con HTTPS y un subdominio
 gratuito de DuckDNS. Al terminar, cualquiera entra desde su teléfono a
