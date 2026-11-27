@@ -13,9 +13,9 @@
             </div>
             <div class="space-y-5 p-6">
                 <x-campo nombre="nombre_tienda" id="nombre_tienda" etiqueta="Nombre de la tienda" requerido maxlength="120" autofocus />
-                <x-campo nombre="slug" etiqueta="Dirección" requerido maxlength="60" data-slug-origen="nombre_tienda"
+                <x-campo nombre="slug" etiqueta="Enlace de la tienda" requerido maxlength="60" data-slug-origen="nombre_tienda"
                     ayuda="Minúsculas, números y guiones. No se puede cambiar desde el panel." />
-                <p class="-mt-2 text-xs text-stone-500">Quedará como <span class="font-mono font-semibold text-stone-700" data-slug-vista>su-tienda</span></p>
+                <p class="-mt-2 text-xs text-stone-500">Quedará en <span class="font-mono font-semibold break-all text-stone-700">{{ url('/tienda') }}/<span data-slug-vista>su-tienda</span></span></p>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
                         <label for="campo-plan" class="etiqueta">Plan</label>

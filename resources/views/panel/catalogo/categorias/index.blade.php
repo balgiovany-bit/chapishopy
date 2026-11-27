@@ -1,6 +1,16 @@
 <x-layouts.panel titulo="Categorías" modulo="catalogo">
+    @php($dentroDe = (string) old('parent_id', (string) request()->integer('dentro_de') ?: ''))
     <x-encabezado-pagina antetitulo="Catálogo" titulo="Categorías"
-        descripcion="Ordenan su vitrina. Admiten un nivel de subcategoría: Ropa › Camisas." />
+        descripcion="Ordenan su vitrina y ayudan a sus compradores a encontrar lo que buscan." />
+
+    <ol class="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+        @foreach (['Cree las categorías principales, por ejemplo «Ropa».', 'Dentro de cada una, agregue sus subcategorías con «+ Subcategoría», por ejemplo «Camisas».', 'Al crear un producto, elija la categoría más específica. La vitrina la muestra también dentro de la principal.'] as $paso => $texto)
+            <li class="flex gap-3 rounded-xl bg-white p-4 ring-1 ring-stone-200">
+                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-marca-50 text-xs font-bold text-marca-700">{{ $paso + 1 }}</span>
+                <span class="text-stone-600">{{ $texto }}</span>
+            </li>
+        @endforeach
+    </ol>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <section class="tarjeta overflow-hidden">
@@ -18,16 +28,16 @@
 
         @can('create', App\Models\Categoria::class)
             <aside>
-                <form method="POST" action="{{ route('panel.categorias.store') }}" class="tarjeta space-y-5 p-6" data-envio-unico>
+                <form method="POST" action="{{ route('panel.categorias.store') }}" id="nueva-categoria" class="tarjeta scroll-mt-20 space-y-5 p-6" data-envio-unico>
                     @csrf
-                    <h2 class="text-sm font-semibold text-stone-900">Nueva categoría</h2>
-                    <x-campo nombre="nombre" id="nombre-categoria" etiqueta="Nombre" requerido maxlength="80" />
+                    <h2 class="text-sm font-semibold text-stone-900">{{ $dentroDe !== '' ? 'Nueva subcategoría' : 'Nueva categoría' }}</h2>
+                    <x-campo nombre="nombre" id="nombre-categoria" etiqueta="Nombre" requerido maxlength="80" :autofocus="$dentroDe !== ''" />
                     <div>
                         <label for="campo-parent" class="etiqueta">Dentro de <span class="font-normal text-stone-400">(opcional)</span></label>
                         <select id="campo-parent" name="parent_id" class="entrada">
                             <option value="">Ninguna: categoría principal</option>
                             @foreach ($principales as $principal)
-                                <option value="{{ $principal->id }}" @selected((string) old('parent_id') === (string) $principal->id)>{{ $principal->nombre }}</option>
+                                <option value="{{ $principal->id }}" @selected($dentroDe === (string) $principal->id)>{{ $principal->nombre }}</option>
                             @endforeach
                         </select>
                         @error('parent_id')<p class="error-campo">{{ $message }}</p>@enderror

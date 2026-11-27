@@ -150,8 +150,14 @@
                     @method('PUT')
                     <div class="space-y-5 p-6">
                         <x-campo nombre="nombre" etiqueta="Nombre" :valor="$producto->nombre" requerido maxlength="150" />
+                        <details class="rounded-lg ring-1 ring-stone-200 [[open]]:pb-3" @if ($errors->has('slug')) open @endif>
+                            <summary class="cursor-pointer px-3 py-2 text-xs font-medium text-stone-600">Opciones avanzadas: enlace del producto (/producto/{{ $producto->slug }})</summary>
+                            <div class="px-3">
+                                <x-campo nombre="slug" etiqueta="Enlace del producto" :valor="$producto->slug" maxlength="160"
+                                    ayuda="Cambiarlo rompe los enlaces que ya compartió. Normalmente no hace falta." />
+                            </div>
+                        </details>
                         <div class="grid gap-5 sm:grid-cols-2">
-                            <x-campo nombre="slug" etiqueta="Dirección" :valor="$producto->slug" maxlength="160" />
                             <div>
                                 <label for="campo-categoria" class="etiqueta">Categoría <span class="font-normal text-stone-400">(opcional)</span></label>
                                 <select id="campo-categoria" name="categoria_id" class="entrada">

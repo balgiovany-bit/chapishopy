@@ -359,6 +359,8 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
         });
         Route::post('tiendas/{tienda}/impersonar', [Plataforma\ImpersonacionController::class, 'store'])
             ->middleware('can:'.RolPlataforma::IMPERSONAR)->name('tiendas.impersonar');
+        Route::post('tiendas/{tienda}/dos-factores', [Plataforma\TiendaController::class, 'reiniciarDosFactores'])
+            ->middleware('can:'.RolPlataforma::SOPORTE)->name('tiendas.dos-factores');
 
         Route::prefix('equipo')->name('equipo.')->controller(Plataforma\EquipoController::class)
             ->middleware('can:'.RolPlataforma::EQUIPO)->group(function () {

@@ -12,8 +12,14 @@
             <div class="border-b border-stone-100 px-6 py-4"><h2 class="text-sm font-semibold text-stone-900">Producto</h2></div>
             <div class="space-y-5 p-6">
                 <x-campo nombre="nombre" id="nombre_producto" etiqueta="Nombre" requerido maxlength="150" autofocus placeholder="Camisa típica bordada" />
-                <x-campo nombre="slug" etiqueta="Dirección" maxlength="160" data-slug-origen="nombre_producto" autocomplete="off" />
-                <p class="-mt-3 text-xs text-stone-500">/producto/<span class="font-mono font-semibold text-stone-700" data-slug-vista>su-producto</span></p>
+                <p class="-mt-3 text-xs text-stone-500">Su enlace será /producto/<span class="font-mono font-semibold text-stone-700" data-slug-vista>su-producto</span> y se crea solo con el nombre.</p>
+                <details class="rounded-lg ring-1 ring-stone-200 [[open]]:pb-3" @if ($errors->has('slug')) open @endif>
+                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium text-stone-600">Opciones avanzadas: cambiar el enlace</summary>
+                    <div class="px-3">
+                        <x-campo nombre="slug" etiqueta="Enlace del producto" maxlength="160" data-slug-origen="nombre_producto" autocomplete="off"
+                            ayuda="Normalmente no hace falta tocarlo. Minúsculas, números y guiones." />
+                    </div>
+                </details>
                 <div>
                     <label for="campo-categoria" class="etiqueta">Categoría <span class="font-normal text-stone-400">(opcional)</span></label>
                     <select id="campo-categoria" name="categoria_id" class="entrada">

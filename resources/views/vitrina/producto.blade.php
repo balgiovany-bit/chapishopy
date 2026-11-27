@@ -107,7 +107,15 @@
                     </div>
 
                     <p data-estado-variante class="text-sm font-medium {{ $inicial['disponible'] ? 'text-tienda-tinta' : 'text-red-600' }}">
-                        {{ $inicial['disponible'] ? 'Disponible' : 'Agotado' }}
+                        @if (! $inicial['disponible'])
+                            Agotado
+                        @elseif ($inicial['quedan'] === 1)
+                            ¡Última unidad!
+                        @elseif ($inicial['quedan'])
+                            ¡Últimas {{ $inicial['quedan'] }} unidades!
+                        @else
+                            Disponible
+                        @endif
                     </p>
 
                     <div class="flex flex-wrap items-end gap-3">

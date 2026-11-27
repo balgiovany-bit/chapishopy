@@ -132,6 +132,27 @@
             </section>
             @endcan
 
+            @can(App\Enums\RolPlataforma::SOPORTE)
+                @if ($tienda->dueno)
+                    <section class="tarjeta p-6">
+                        <h2 class="text-sm font-semibold text-stone-900">Doble factor del dueño</h2>
+                        <p class="mt-1 text-xs leading-relaxed text-stone-500">
+                            {{ $tienda->dueno->dos_factores_confirmado_at ? 'Activo.' : 'Sin configurar.' }}
+                            Si perdió el teléfono, primero puede entrar con uno de sus <strong>códigos de recuperación</strong>.
+                            Si también los perdió, verifique que es el dueño (llamada o videollamada, DPI) y reinícielo: al ingresar con su contraseña lo configurará de nuevo.
+                        </p>
+                        <form method="POST" action="{{ route('plataforma.tiendas.dos-factores', $tienda) }}" class="mt-4 space-y-3" data-confirmar="¿Reiniciar el doble factor de {{ $tienda->dueno->email }}?">
+                            @csrf
+                            <label for="motivo-dos-factores" class="etiqueta">Cómo verificó su identidad</label>
+                            <textarea id="motivo-dos-factores" name="motivo" rows="2" maxlength="500" minlength="20" required class="entrada"
+                                placeholder="Ej.: Ticket 77, videollamada con DPI a la vista."></textarea>
+                            @error('motivo', 'dos_factores')<p class="error-campo">{{ $message }}</p>@enderror
+                            <x-boton variante="secundario" class="w-full" icono="llave">Reiniciar doble factor</x-boton>
+                        </form>
+                    </section>
+                @endif
+            @endcan
+
             @can(App\Enums\RolPlataforma::TIENDAS)
             <section class="tarjeta p-6">
                 <h2 class="text-sm font-semibold text-stone-900">Cambiar suscripción</h2>

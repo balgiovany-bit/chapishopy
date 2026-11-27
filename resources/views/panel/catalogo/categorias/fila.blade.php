@@ -9,6 +9,11 @@
     @unless ($categoria->activa)
         <x-insignia tono="neutro">Oculta</x-insignia>
     @endunless
+    @if (! $nivel)
+        @can('create', App\Models\Categoria::class)
+            <x-boton variante="fantasma" chico icono="mas" :href="route('panel.categorias.index', ['dentro_de' => $categoria->id]).'#nueva-categoria'">Subcategoría</x-boton>
+        @endcan
+    @endif
     @can('update', $categoria)
         <x-boton variante="fantasma" chico :href="route('panel.categorias.edit', $categoria)">Editar</x-boton>
     @endcan

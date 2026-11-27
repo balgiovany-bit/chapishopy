@@ -130,6 +130,31 @@ class ServicioSeguridadCuenta
     }
 
     /**
+     * Soporte reinicia el doble factor de alguien que perdió el teléfono y sus
+     * códigos de recuperación. En su próximo ingreso deberá configurarlo de
+     * nuevo (ExigirDosFactores). Queda en la auditoría con el motivo y quién
+     * lo hizo; la contraseña no cambia.
+     */
+    public function reiniciarDosFactoresPorSoporte(User $usuario, AdministradorPlataforma $administrador, string $motivo): void
+    {
+        $usuario->forceFill([
+            'dos_factores_secreto' => null,
+            'dos_factores_confirmado_at' => null,
+            'dos_factores_codigos_recuperacion' => null,
+            'dos_factores_ultimo_paso' => null,
+        ])->save();
+
+        $this->auditoria->registrar(
+            EventoAuditoria::DosFactoresDesactivado,
+            $usuario,
+            ['motivo' => $motivo, 'por_soporte' => true],
+            tiendaId: $usuario->tienda_id,
+            actor: $administrador,
+            guard: 'plataforma',
+        );
+    }
+
+    /**
      * @throws ValidationException
      */
     public function desactivarDosFactores(User|AdministradorPlataforma $usuario): void

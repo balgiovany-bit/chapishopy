@@ -10,7 +10,12 @@
             @method('PUT')
             <div class="space-y-5 p-6">
                 <x-campo nombre="nombre" etiqueta="Nombre" :valor="$categoria->nombre" requerido maxlength="80" />
-                <x-campo nombre="slug" etiqueta="Dirección" :valor="$categoria->slug" maxlength="80" ayuda="Minúsculas, números y guiones. Cambiarla rompe los enlaces que ya se compartieron." />
+                <details class="rounded-lg ring-1 ring-stone-200 [[open]]:pb-3" @if ($errors->has('slug')) open @endif>
+                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium text-stone-600">Opciones avanzadas: enlace de la categoría (/categoria/{{ $categoria->slug }})</summary>
+                    <div class="px-3">
+                        <x-campo nombre="slug" etiqueta="Enlace de la categoría" :valor="$categoria->slug" maxlength="80" ayuda="Se crea solo con el nombre. Cambiarlo rompe los enlaces que ya compartió." />
+                    </div>
+                </details>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
                         <label for="campo-parent" class="etiqueta">Dentro de</label>

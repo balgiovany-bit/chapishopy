@@ -18,6 +18,17 @@ function huellaDe(ids) {
     return [...ids].map(Number).sort((a, b) => a - b).join('-');
 }
 
+/** Mismo texto que la vista: "quedan" solo llega cuando son pocas unidades. */
+function textoDisponibilidad(variante) {
+    if (!variante.disponible) {
+        return 'Agotado';
+    }
+    if (variante.quedan === 1) {
+        return '¡Última unidad!';
+    }
+    return variante.quedan ? `¡Últimas ${variante.quedan} unidades!` : 'Disponible';
+}
+
 /**
  * Selector de variantes: [data-selector-variantes] con un JSON en
  * [data-selector-datos]. Elegir valores arma la huella, encuentra la variante,
@@ -97,7 +108,7 @@ function iniciarSelectorVariantes() {
             }
         }
         if (estado) {
-            estado.textContent = !completa ? 'Elija una opción' : variante ? (variante.disponible ? 'Disponible' : 'Agotado') : 'Esta combinación no existe';
+            estado.textContent = !completa ? 'Elija una opción' : variante ? textoDisponibilidad(variante) : 'Esta combinación no existe';
             estado.classList.toggle('text-red-600', completa && !vendible);
             estado.classList.toggle('text-tienda-tinta', vendible);
         }

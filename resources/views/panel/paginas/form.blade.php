@@ -45,7 +45,12 @@
                 </div>
 
                 <div class="grid gap-5 sm:grid-cols-2">
-                    <x-campo nombre="slug" etiqueta="Dirección" :valor="$pagina->slug" maxlength="120" ayuda="Se genera del título si la deja vacía." />
+                    <details class="rounded-lg ring-1 ring-stone-200 [[open]]:pb-3" @if ($errors->has('slug')) open @endif>
+                        <summary class="cursor-pointer px-3 py-2 text-xs font-medium text-stone-600">Opciones avanzadas: enlace de la página</summary>
+                        <div class="px-3">
+                            <x-campo nombre="slug" etiqueta="Enlace de la página" :valor="$pagina->slug" maxlength="120" ayuda="Se crea solo con el título si lo deja vacío." />
+                        </div>
+                    </details>
                     <x-campo nombre="orden" etiqueta="Orden en el menú" tipo="number" min="0" max="9999" :valor="$pagina->orden" />
                 </div>
 

@@ -5,8 +5,9 @@
             <legend class="text-xs font-semibold tracking-wider text-stone-400 uppercase">Su comercio</legend>
             <x-campo nombre="nombre_tienda" id="nombre_tienda" etiqueta="Nombre de la tienda" requerido maxlength="120" autofocus placeholder="Café Antigua" />
             <div>
-                <x-campo nombre="slug" etiqueta="Dirección de su tienda" requerido maxlength="60" data-slug-origen="nombre_tienda" autocomplete="off" />
-                <p class="ayuda">Sus clientes la verán como <span class="font-mono font-semibold text-stone-700" data-slug-vista>su-tienda</span></p>
+                <x-campo nombre="slug" etiqueta="Enlace de su tienda" requerido maxlength="60" data-slug-origen="nombre_tienda" autocomplete="off"
+                    ayuda="Se llena solo con el nombre. Es la parte final de la dirección web que compartirá con sus clientes." />
+                <p class="ayuda">Su tienda quedará en <span class="font-mono font-semibold break-all text-stone-700">{{ url('/tienda') }}/<span data-slug-vista>su-tienda</span></span></p>
             </div>
         </fieldset>
 

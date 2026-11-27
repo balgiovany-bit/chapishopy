@@ -248,6 +248,8 @@ function iniciarApariencia() {
                 const entrada = campoColor(campo);
                 if (entrada) {
                     entrada.value = color;
+                    // Avisa del cambio (vista previa y botón de guardar).
+                    entrada.dispatchEvent(new Event('input', { bubbles: true }));
                     const selector = formulario.querySelector(`[data-selector-color="${entrada.id}"]`);
                     if (selector) {
                         selector.value = color.toLowerCase();
@@ -308,6 +310,7 @@ function iniciarOrdenSecciones() {
             fila.nextElementSibling.after(fila);
         }
         renumerar();
+        lista.dispatchEvent(new Event('change', { bubbles: true }));
         (subir ?? bajar).focus();
     });
 

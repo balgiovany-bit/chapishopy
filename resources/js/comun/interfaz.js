@@ -80,8 +80,49 @@ export function iniciarConfirmaciones() {
 }
 
 /** Evita el doble envío: deshabilita los botones del formulario al enviarlo. */
+/** Estado de un formulario para saber si cambió: valores de sus campos (sin el token) y nombres de archivos. */
+function estadoDe(formulario) {
+    const pares = [];
+    new FormData(formulario).forEach((valor, nombre) => {
+        if (nombre !== '_token' && nombre !== '_method') {
+            pares.push(`${nombre}=${valor instanceof File ? valor.name : valor}`);
+        }
+    });
+    return pares.join('&');
+}
+
+/**
+ * En los formularios de edición (método PUT o PATCH) el botón de guardar
+ * queda desactivado hasta que cambie algún dato: así nadie guarda sin
+ * querer ni cree que guardó algo que no cambió. Solo si el formulario tiene
+ * campos visibles; uno de un solo botón (por ejemplo, activar o desactivar)
+ * no se toca. Un formulario puede excluirse con data-siempre-activo.
+ */
+function iniciarGuardarSiCambia(formulario) {
+    const metodo = formulario.querySelector('input[name="_method"]')?.value?.toUpperCase();
+    const editables = formulario.querySelectorAll('input:not([type="hidden"]), textarea, select');
+    if (!['PUT', 'PATCH'].includes(metodo) || editables.length === 0 || 'siempreActivo' in formulario.dataset) {
+        return;
+    }
+
+    const botones = formulario.querySelectorAll('button[type="submit"]');
+    const inicial = estadoDe(formulario);
+    const revisar = () => {
+        const cambio = estadoDe(formulario) !== inicial;
+        botones.forEach((boton) => {
+            boton.disabled = !cambio;
+            boton.title = cambio ? '' : 'No hay cambios que guardar';
+        });
+    };
+
+    formulario.addEventListener('input', revisar);
+    formulario.addEventListener('change', revisar);
+    revisar();
+}
+
 export function iniciarEnvioUnico() {
     document.querySelectorAll('form[data-envio-unico]').forEach((formulario) => {
+        iniciarGuardarSiCambia(formulario);
         formulario.addEventListener('submit', (evento) => {
             if (evento.defaultPrevented) {
                 return;

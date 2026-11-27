@@ -9,8 +9,10 @@ use App\Http\Requests\Plataforma\CambiarEstadoTiendaRequest;
 use App\Http\Requests\Plataforma\CambiarSuscripcionRequest;
 use App\Http\Requests\Plataforma\CrearTiendaRequest;
 use App\Http\Requests\Plataforma\FiltrarListadoRequest;
+use App\Http\Requests\Plataforma\ReiniciarDosFactoresRequest;
 use App\Models\Plan;
 use App\Models\Tienda;
+use App\Servicios\Autenticacion\ServicioSeguridadCuenta;
 use App\Servicios\Plataforma\ServicioTiendas;
 use App\Servicios\ServicioLimitesPlan;
 use Illuminate\Http\RedirectResponse;
@@ -102,6 +104,16 @@ class TiendaController extends Controller
         );
 
         return redirect()->route('plataforma.tiendas.show', $tienda)->with('exito', 'Suscripción actualizada.');
+    }
+
+    /** Para el dueño que perdió el teléfono y sus códigos de recuperación. */
+    public function reiniciarDosFactores(ReiniciarDosFactoresRequest $request, Tienda $tienda, ServicioSeguridadCuenta $seguridad): RedirectResponse
+    {
+        $dueno = $tienda->dueno()->firstOrFail();
+        $seguridad->reiniciarDosFactoresPorSoporte($dueno, $request->user('plataforma'), $request->validated('motivo'));
+
+        return redirect()->route('plataforma.tiendas.show', $tienda)
+            ->with('exito', "Doble factor de {$dueno->email} reiniciado. Al ingresar con su contraseña lo configurará de nuevo.");
     }
 
     private function planesDisponibles()

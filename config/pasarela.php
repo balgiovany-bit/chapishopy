@@ -40,4 +40,11 @@ return [
     'minutos_espera_conciliacion' => (int) env('PASARELA_MINUTOS_ESPERA_CONCILIACION', 5),
     'horas_conciliacion' => (int) env('PASARELA_HORAS_CONCILIACION', 48),
 
+    /*
+    | Marcas de tarjeta que se le muestran al comprador. Solo informativo: la
+    | pasarela decide qué acepta. Visa y Mastercard las aceptan las pasarelas
+    | de Guatemala; agregue otras cuando el contrato de la pasarela las incluya.
+    */
+    'marcas_tarjeta' => array_values(array_filter(array_map('trim', explode(',', (string) env('PASARELA_MARCAS_TARJETA', 'Visa,Mastercard'))))),
+
 ];

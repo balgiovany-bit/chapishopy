@@ -118,7 +118,7 @@ class CatalogoVitrina
      * mostrar (el servidor recalcula todo al cobrar) y disponibilidad, nunca
      * el stock exacto.
      *
-     * @return array{opciones: list<array{id: int, nombre: string, valores: list<array{id: int, valor: string}>}>, variantes: list<array{id: int, huella: string, valores: list<int>, descripcion: string, precio: string, precio_comparacion: ?string, disponible: bool}>}
+     * @return array{opciones: list<array{id: int, nombre: string, valores: list<array{id: int, valor: string}>}>, variantes: list<array{id: int, huella: string, valores: list<int>, descripcion: string, precio: string, precio_comparacion: ?string, disponible: bool, quedan: ?int}>}
      */
     public function selector(Producto $producto): array
     {
@@ -138,6 +138,8 @@ class CatalogoVitrina
                     ? $variante->precio_comparacion
                     : null,
                 'disponible' => $variante->stock > 0,
+                // Solo cuando quedan pocas: el inventario completo no se publica.
+                'quedan' => $variante->stock > 0 && $variante->stock <= (int) config('plataforma.stock_bajo', 3) ? (int) $variante->stock : null,
             ])->values()->all(),
         ];
     }

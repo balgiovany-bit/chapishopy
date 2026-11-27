@@ -121,6 +121,14 @@
                                             {{ $metodoPago->etiqueta() }}
                                         </span>
                                         <span class="mt-0.5 block text-stone-600">{{ $metodoPago->descripcion() }}</span>
+                                        @if ($metodoPago->value === 'tarjeta' && config('pasarela.marcas_tarjeta'))
+                                            <span class="mt-2 flex flex-wrap gap-1.5" aria-label="Tarjetas aceptadas">
+                                                @foreach (config('pasarela.marcas_tarjeta') as $marca)
+                                                    <span class="rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-stone-700 ring-1 ring-stone-300">{{ $marca }}</span>
+                                                @endforeach
+                                                <span class="text-xs text-stone-500">crédito o débito</span>
+                                            </span>
+                                        @endif
                                     </span>
                                 </label>
                             @endforeach

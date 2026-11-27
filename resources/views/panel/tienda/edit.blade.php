@@ -11,6 +11,11 @@
                 <div class="border-b border-stone-100 px-6 py-4"><h2 class="text-sm font-semibold text-stone-900">Datos generales</h2></div>
                 <div class="space-y-5 p-6">
                     <x-campo nombre="nombre" etiqueta="Nombre de la tienda" :valor="$tienda->nombre" requerido maxlength="120" />
+                    <div>
+                        <p class="etiqueta">Dirección web de su tienda</p>
+                        <p class="mt-1.5 rounded-lg bg-stone-50 px-3.5 py-2.5 font-mono text-sm break-all text-stone-800 ring-1 ring-stone-200">{{ route('vitrina.portada', ['tienda' => $tienda->slug]) }}</p>
+                        <p class="ayuda">Compártala en sus redes y en WhatsApp. {{ $tienda->esPublica() ? 'Ya está publicada.' : 'Se verá cuando publique la tienda.' }} El enlace no se cambia, para no romper los que ya compartió.</p>
+                    </div>
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-campo nombre="email" etiqueta="Correo de contacto" tipo="email" :valor="$tienda->email" />
                         <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" :valor="$tienda->telefono" placeholder="2222 3333" />
@@ -22,7 +27,7 @@
                 <div class="border-b border-stone-100 px-6 py-4"><h2 class="text-sm font-semibold text-stone-900">Datos fiscales</h2></div>
                 <div class="space-y-5 p-6">
                     <x-campo nombre="nit" etiqueta="NIT" :valor="$tienda->nit" maxlength="15" autocomplete="off"
-                        ayuda="Con o sin guion. También se acepta el CUI de 13 dígitos." />
+                        ayuda="El NIT del dueño o de la empresa a cuyo nombre se emiten las facturas. Con o sin guion; también se acepta el CUI de 13 dígitos." />
                     <fieldset>
                         <legend class="etiqueta">Régimen fiscal</legend>
                         <div class="mt-2 grid gap-3 sm:grid-cols-2">
@@ -84,7 +89,8 @@
                             @error('municipio_id')<p class="error-campo">{{ $message }}</p>@enderror
                         </div>
                     </div>
-                    <x-campo nombre="direccion" etiqueta="Dirección" :valor="$tienda->direccion" maxlength="255" placeholder="4a. avenida 5-10, zona 1" />
+                    <x-campo nombre="direccion" etiqueta="Dirección física del negocio" :valor="$tienda->direccion" maxlength="255" placeholder="4a. avenida 5-10, zona 1"
+                        ayuda="La factura electrónica (FEL) exige la dirección del establecimiento que vende. También se muestra al pie de su tienda y sirve como punto de origen de sus envíos." />
                 </div>
             </section>
 
