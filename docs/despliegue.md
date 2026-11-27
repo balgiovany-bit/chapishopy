@@ -176,6 +176,7 @@ Edite `.env.docker`. **Nunca copie las llaves de desarrollo: genere todas nuevas
 | `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | La cuenta de Gmail |
 | `MAIL_PASSWORD` | Una **contraseña de aplicación** de esa cuenta (Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicaciones), nunca la contraseña de la cuenta |
 | `CLOUDINARY_*` | Opcional. Vacío usa el almacén simulado |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opcional: botón «Continuar con Google» del comprador. Vacío lo oculta. En Google Cloud se registra como URI de retorno `https://DOMINIO/cuenta/google/retorno` |
 | `DEPENDENCIAS_DESARROLLO` | `true` solo si va a sembrar los datos de demostración (paso 6) |
 
 ## 5. Primer despliegue

@@ -1,7 +1,7 @@
 # TUTI (Tienda Universal): traspaso de contexto
 
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. **Estado al 27/11/2026,
-después de ampliar la personalización de la vitrina.** Lo que le toca hacer al usuario está junto,
+después de la personalización de la vitrina, el perfil del comprador y el ingreso con Google.** Lo que le toca hacer al usuario está junto,
 en la sección 7.0.
 
 ## 0. Mensaje para abrir el chat nuevo
@@ -21,12 +21,13 @@ Copie y pegue esto como primer mensaje:
 ## 1. Resumen en cinco líneas
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
-- **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **396 pruebas en verde** (2 600 aserciones), y Pint, `composer audit` y `npm audit` pasan limpios.
+- **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **413 pruebas en verde** (2 728 aserciones), y Pint, `composer audit` y `npm audit` pasan limpios.
 - **Qué falta para cerrar.** Solo la **fase 10**: publicar en internet. Toda la infraestructura y la documentación están listas. **Oracle Cloud no funcionó** y hay que elegir otro proveedor (sección 7.1).
 - **Lo último que se hizo (27/11/2026).**
   - **Personalización ampliada de la vitrina** y presentación más suave para la vista (sección 5.4).
+  - **Perfil del comprador** e **ingreso con Google** (sección 5.5).
   - Symfony subió de parche a 8.1.12 por avisos de seguridad publicados el 25/11.
-  - Cuatro commits locales **sin subir** (sección 6).
+  - Nueve commits locales **sin subir** (sección 6).
 - **Pendiente inmediato.** Lo del usuario, en la sección 7.0. Lo primero: revisar la nueva pantalla de apariencia y elegir el proveedor del servidor.
 
 **Lea antes de escribir código:**
@@ -208,15 +209,27 @@ El usuario pidió una vitrina "bonita pero no cansada para la vista" y que el co
 - **Fuentes:** Lora y Nunito en `vite.config.js`. Los alias son `instrument-sans`, `lora` y `nunito` (no el nombre de la familia).
 - **Comprobado en vivo:** capturas de las tres vitrinas, de la pantalla de apariencia y de una vitrina personalizada.
 
+### 5.5 Perfil del comprador e ingreso con Google (27/11/2026)
+
+Detalle en el último anexo del diseño; uso en el manual (sección 2).
+
+- **Perfil** en `/tienda/{slug}/cuenta`: datos (nombre, teléfono, NIT), hasta cinco direcciones con una principal y cambio de contraseña. El checkout se llena con el NIT y la dirección principal. Sin cambios al modelo.
+- **Ingreso con Google**, autorizado por el usuario: dependencia `laravel/socialite` y columna `clientes.google_id` (migración `2026_12_05_000001`, ya aplicada en la base de desarrollo).
+- **Está apagado** mientras `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` estén vacíos: sin botón y con las rutas en 404. Las credenciales las crea el usuario (7.0).
+- **Retorno único:** `/cuenta/google/retorno`. Es la URI que se registra en Google Cloud.
+- **Credenciales de desarrollo:** `credenciales-desarrollo.txt` en la raíz, excluido de Git solo en esta máquina (`.git/info/exclude`). No lo suba ni lo copie a la VM.
+
 ## 6. Repositorio
 
-- `origin/main` sigue en `29bedc5`. Hay **cinco commits locales sin subir**:
+- `origin/main` sigue en `29bedc5`. Hay **diez commits locales sin subir**:
   - `48a6bd9` traspaso tras Oracle;
-  - `03781d3` pruebas de la personalización (fallaban);
+  - `03781d3` pruebas de la personalización (fallaban) y `3d65041` la personalización;
   - `849e987` Symfony 8.1.12;
-  - `3d65041` la personalización;
+  - `bd804e2` documentación de la personalización;
+  - `310d282` pruebas del perfil (fallaban) y `fbf7203` el perfil;
+  - `005e39a` pruebas de Google (fallaban) y `3eab939` el ingreso con Google;
   - el commit de documentación de este tramo.
-- Ninguno toca `.env`, `.env.docker` ni `auth.json`. Esperan la autorización del usuario.
+- Ninguno toca `.env`, `.env.docker` ni `auth.json`; los `.example` solo traen las llaves de Google vacías. Esperan la autorización del usuario.
 
 **Antes de subir**, repita la verificación de la sección 2. Compruebe también el remoto (`git remote get-url origin`) y la raíz (`git rev-parse --show-toplevel`).
 
@@ -226,11 +239,15 @@ El usuario pidió una vitrina "bonita pero no cansada para la vista" y que el co
 
 Nada de esto lo puede hacer el asistente. El detalle de cada punto está en la subsección indicada.
 
+0. **Correo con Gmail: falta guardar `.env`.** El 27/11 el usuario dijo tenerlo listo, pero ni `.env` ni `.env.docker` habían cambiado: Laravel seguía en Mailpit. Usuario y remitente: la misma cuenta de Gmail que generó la contraseña de aplicación (7.3).
 1. **Revisar la nueva apariencia** (5.4). Con `php artisan serve` corriendo, entre a `/panel/ingresar` como `dueno@cafe-antigua.test`, abra **Apariencia**, pruebe paletas, tipografías y textos, guarde y mire `/tienda/cafe-antigua`. Diga qué le gustaría distinto.
-2. **Autorizar el push** de los cinco commits locales (sección 6), cuando le parezca bien.
+2. **Autorizar el push** de los diez commits locales (sección 6), cuando le parezca bien.
 3. **Elegir el proveedor del servidor** y contar qué falló con Oracle (7.1).
 4. **Crear la VM, abrir los puertos 80 y 443, crear el subdominio en DuckDNS y el espejo público del repositorio** (7.2, "lo que hace el usuario"). Entregar la IP con SSH funcionando.
-5. **Generar la contraseña de aplicación de Gmail** y escribirla usted mismo en `.env` o `.env.docker`. Nunca por el chat (7.3).
+5. **Activar Google para los compradores** (5.5), cuando quiera:
+   - En <https://console.cloud.google.com> cree un proyecto y configure la **pantalla de consentimiento OAuth** (tipo externo; nombre TUTI; solo los permisos básicos `email`, `profile` y `openid`).
+   - En **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**, registre como URI de redirección autorizada `http://localhost:8000/cuenta/google/retorno` (pruebas) y, cuando exista el dominio, `https://SU-DOMINIO/cuenta/google/retorno`.
+   - Escriba usted mismo `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `.env` (y luego en `.env.docker`). Nunca por el chat. Para probar en local, entre por `http://localhost:8000`, no por `127.0.0.1`, o registre también esa dirección.
 6. **Hacer la prueba del evaluador** desde un teléfono para cerrar la fase 10 (7.2, paso 8).
 7. **Gestiones con terceros**, que no bloquean la entrega (7.5): sandbox de la pasarela real, contrato FEL, credenciales de Cloudinary y precios definitivos de los planes.
 
@@ -340,6 +357,8 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
     - El PDF no se guarda: se genera del XML al descargarlo.
 16. `DEVUELTO` lo pone solo el sistema y no libera stock.
 17. **Marca TUTI** (26/11/2026), según la sección 5.3.
+18. **Ingreso con Google** (27/11/2026) con Socialite y `clientes.google_id`, solo correos verificados y retorno único reenviado a la tienda (5.5).
+19. **No hay superusuario sin ámbito.** El usuario preguntó el 27/11 por uno que "pueda hacer de todo": el administrador de plataforma ve los agregados, la bitácora y las tiendas, y opera dentro de una tienda solo por impersonación (30 minutos, con motivo y registrada). Un acceso que salte el ámbito contradice `CLAUDE.md` (sección 5) y se pregunta antes.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 

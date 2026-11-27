@@ -812,3 +812,17 @@ Decisiones del responsable (25/11/2026): Redis con la extensión phpredis compil
 - **Valores por defecto más suaves.** Sin personalizar, la vitrina usa portada suave (tinte del color en lugar del bloque saturado), fondo marfil y pie claro. La franja fija "Precios en quetzales…" de la plantilla clásica pasó a ser el anuncio, que el comercio escribe o deja vacío.
 - **Panel.** La pantalla de apariencia se organizó en Estilo, Portada, Secciones, Productos y "Logo, pie y redes", con ocho paletas sugeridas (todas con contraste de 6:1 o más sobre blanco, lo vigila una prueba) y una vista previa que usa las mismas clases que la vitrina. Sin JavaScript, el orden de las secciones se elige con un número.
 - Pruebas: `PersonalizacionVitrinaTest` (de integración, con dos tiendas) y la unitaria del mismo nombre.
+
+## Anexo: perfil del comprador e ingreso con Google (27/11/2026)
+
+- **Perfil** (`PerfilController`, `ServicioPerfilCliente`), sin cambios al modelo: nombre, teléfono y NIT (CF se guarda como vacío); hasta cinco `direcciones_cliente` con una principal; cambio de contraseña con la actual, que rota la sesión y se audita como `ContrasenaCambiada`. El correo no se edita: es la identidad del comprador en la tienda.
+  - Toda dirección se busca por `$cliente->direcciones()`: la de otro comprador o de otra tienda da 404.
+  - Las direcciones guardadas se borran de verdad: son una comodidad, y cada pedido ya guarda su propia copia de la entrega (`direccion_entrega` y demás).
+  - El checkout se llena con el NIT y la dirección principal.
+- **Ingreso con Google** (autorizado por el responsable el 27/11/2026). Dos cambios sobre el diseño:
+  - dependencia `laravel/socialite`;
+  - columna `clientes.google_id` (`VARCHAR(64)`, opcional), única con `tienda_id`, igual que el correo: la misma cuenta de Google es un cliente distinto en cada tienda.
+- **Flujo.** Google solo acepta retornos registrados, así que hay uno para la plataforma, `/cuenta/google/retorno`. El botón de la tienda guarda su id en la sesión; el retorno solo reenvía a `tienda/{slug}/cuenta/google/completar` con `code`, `state` y `error`, y ahí el middleware de siempre fija el ámbito. Socialite valida `state` contra la sesión. Se completa solo en la tienda donde empezó.
+- **Reglas.** Solo correos con `email_verified`. Si ya había un cliente con ese correo, se vincula sin tocar sus datos (y queda verificado); si tenía otra cuenta de Google, se rechaza. Si no había, se crea verificado, sin avisos y con contraseña aleatoria. No se guarda token, foto ni otro dato de Google. Sin `GOOGLE_CLIENT_ID` no hay botón y las rutas dan 404.
+- **Con la estrategia de subdominio** (hoy no se usa) la sesión tendría que compartirse con el dominio base (`SESSION_DOMAIN=.dominio`) para que el retorno vea la tienda.
+- Pruebas: `PerfilCompradorTest` e `IngresoGoogleTest`.

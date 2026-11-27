@@ -163,7 +163,16 @@ Además:
    - **Transferencia**: verá la cuenta de la tienda; luego suba la foto del comprobante en la página
      de su pedido.
    - **Contra entrega**: paga al recibir.
-5. **Su cuenta (opcional).** En **Mi cuenta** (al pie de la tienda) puede registrarse con su correo. Si ya compró antes, regístrese con el mismo correo: le llegará un enlace para activar la cuenta y verá todos sus pedidos. La cuenta es de esa tienda; ahí elige si quiere recibir avisos.
+5. **Su cuenta (opcional).** En **Mi cuenta** (al pie de la tienda) puede registrarse con su correo o
+   con **Continuar con Google** (si la plataforma lo tiene activado). Si ya compró antes, use el mismo
+   correo: con Google entra de una vez; con contraseña le llegará un enlace para activar la cuenta.
+   La cuenta es de esa tienda. Dentro de **Mi cuenta**:
+   - **Mis pedidos**, con su seguimiento.
+   - **Mis datos**: nombre, teléfono y NIT. El correo no se cambia.
+   - **Direcciones**: hasta cinco, una principal, que se llena sola al comprar.
+   - **Contraseña**: se cambia escribiendo la actual. Quien entra con Google y quiere una, la crea
+     con «¿Olvidó su contraseña?».
+   - **Avisos**: si quiere recibir recordatorios de la tienda.
 6. **Su pedido.** El correo de confirmación trae un enlace personal a su pedido, donde verá:
    - El seguimiento.
    - La factura, para descargar.
