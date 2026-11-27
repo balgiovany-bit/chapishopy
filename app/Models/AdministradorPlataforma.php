@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RolPlataforma;
 use App\Models\Concerns\TieneDosFactores;
 use Database\Factories\AdministradorPlataformaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,8 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
- * Administrador del SaaS (guard "plataforma"). No tiene tienda_id: para operar
- * sobre una tienda debe impersonar, con motivo y caducidad.
+ * Miembro del equipo del SaaS (guard "plataforma"). No tiene tienda_id: para
+ * operar sobre una tienda debe impersonar, con motivo y caducidad. Lo que puede
+ * hacer lo decide su rol (RolPlataforma); el rol no está en $fillable.
  */
 class AdministradorPlataforma extends Authenticatable
 {
@@ -32,6 +34,7 @@ class AdministradorPlataforma extends Authenticatable
         return [
             'password' => 'hashed',
             'activo' => 'boolean',
+            'rol' => RolPlataforma::class,
             'ultimo_acceso_at' => 'datetime',
         ];
     }
@@ -39,6 +42,11 @@ class AdministradorPlataforma extends Authenticatable
     public function impersonaciones(): HasMany
     {
         return $this->hasMany(Impersonacion::class, 'administrador_id');
+    }
+
+    public function puede(string $permiso): bool
+    {
+        return $this->activo && $this->rol instanceof RolPlataforma && $this->rol->puede($permiso);
     }
 
     public function exigeDosFactores(): bool

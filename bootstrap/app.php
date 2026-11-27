@@ -5,6 +5,7 @@ use App\Http\Middleware\BloquearDuranteImpersonacion;
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\ControlarImpersonacion;
 use App\Http\Middleware\EvitarCache;
+use App\Http\Middleware\ExigirAdministradorActivo;
 use App\Http\Middleware\ExigirCuentaCliente;
 use App\Http\Middleware\ExigirDosFactores;
 use App\Http\Middleware\ExigirUtf8Valido;
@@ -47,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'sin.cache' => EvitarCache::class,
             'cliente.cuenta' => ExigirCuentaCliente::class,
             'cliente.invitado' => RedirigirClienteConSesion::class,
+            'plataforma.activa' => ExigirAdministradorActivo::class,
         ]);
 
         // La tenencia se resuelve ANTES de vincular modelos de la ruta: si no,

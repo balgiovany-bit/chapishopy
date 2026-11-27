@@ -1,8 +1,10 @@
 <x-layouts.plataforma titulo="Tiendas">
     <x-encabezado-pagina antetitulo="Plataforma" titulo="Tiendas" descripcion="Todos los comercios registrados.">
-        <x-slot:acciones>
-            <x-boton :href="route('plataforma.tiendas.create')" icono="mas">Nueva tienda</x-boton>
-        </x-slot:acciones>
+        @can(App\Enums\RolPlataforma::TIENDAS)
+            <x-slot:acciones>
+                <x-boton :href="route('plataforma.tiendas.create')" icono="mas">Nueva tienda</x-boton>
+            </x-slot:acciones>
+        @endcan
     </x-encabezado-pagina>
 
     <form method="GET" action="{{ route('plataforma.tiendas.index') }}" class="mt-8 flex flex-col gap-3 sm:flex-row" role="search">

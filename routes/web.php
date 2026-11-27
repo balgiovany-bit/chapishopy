@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RolPlataforma;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\Panel;
 use App\Http\Controllers\Panel\Catalogo;
@@ -324,19 +325,34 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
         Route::post('ingresar/verificacion', [Plataforma\DesafioDosFactoresController::class, 'store'])->middleware('throttle:dos-factores')->name('desafio.store');
     });
 
-    Route::middleware(['auth:plataforma', 'auth.session', 'dos.factores:plataforma', 'sin.cache'])->group(function () {
+    // Ver es común a todo el equipo; cada acción que cambia algo exige el permiso de su rol (RolPlataforma).
+    Route::middleware(['auth:plataforma', 'plataforma.activa', 'auth.session', 'dos.factores:plataforma', 'sin.cache'])->group(function () {
         Route::post('salir', [Plataforma\SesionController::class, 'destroy'])->name('salir');
         Route::get('/', Plataforma\TableroController::class)->name('inicio');
 
         Route::prefix('tiendas')->name('tiendas.')->controller(Plataforma\TiendaController::class)->group(function () {
             Route::get('/', 'index')->name('index');
-            Route::get('crear', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
+            Route::middleware('can:'.RolPlataforma::TIENDAS)->group(function () {
+                Route::get('crear', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::patch('{tienda}/estado', 'cambiarEstado')->name('estado');
+                Route::post('{tienda}/suscripcion', 'cambiarSuscripcion')->name('suscripcion');
+            });
             Route::get('{tienda}', 'show')->name('show');
-            Route::patch('{tienda}/estado', 'cambiarEstado')->name('estado');
-            Route::post('{tienda}/suscripcion', 'cambiarSuscripcion')->name('suscripcion');
         });
-        Route::post('tiendas/{tienda}/impersonar', [Plataforma\ImpersonacionController::class, 'store'])->name('tiendas.impersonar');
+        Route::post('tiendas/{tienda}/impersonar', [Plataforma\ImpersonacionController::class, 'store'])
+            ->middleware('can:'.RolPlataforma::IMPERSONAR)->name('tiendas.impersonar');
+
+        Route::prefix('equipo')->name('equipo.')->controller(Plataforma\EquipoController::class)
+            ->middleware('can:'.RolPlataforma::EQUIPO)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('crear', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('{administrador}/editar', 'edit')->whereNumber('administrador')->name('edit');
+                Route::put('{administrador}', 'update')->whereNumber('administrador')->name('update');
+                Route::patch('{administrador}/estado', 'cambiarEstado')->whereNumber('administrador')->name('estado');
+                Route::put('{administrador}/contrasena', 'restablecerContrasena')->whereNumber('administrador')->name('contrasena');
+            });
 
         Route::get('impersonaciones', [Plataforma\ImpersonacionController::class, 'index'])->name('impersonaciones.index');
         Route::get('auditoria', [Plataforma\AuditoriaController::class, 'index'])->name('auditoria.index');

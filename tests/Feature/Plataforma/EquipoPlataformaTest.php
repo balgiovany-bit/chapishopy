@@ -76,6 +76,7 @@ class EquipoPlataformaTest extends TestCase
     {
         $plan = Plan::factory()->create();
         $tienda = $this->crearTienda();
+        $estadoInicial = $tienda->estado->value;
 
         foreach ([RolPlataforma::Soporte, RolPlataforma::Monitoreo] as $rol) {
             $miembro = $this->miembro($rol);
@@ -94,7 +95,7 @@ class EquipoPlataformaTest extends TestCase
             $this->get(route('plataforma.auditoria.index'))->assertOk();
         }
 
-        $this->assertSame('borrador', $tienda->fresh()->estado->value);
+        $this->assertSame($estadoInicial, $tienda->fresh()->estado->value);
         $this->assertTrue(RegistroAuditoria::where('evento', EventoAuditoria::AccesoDenegado)->exists(), 'Los accesos denegados se auditan.');
     }
 

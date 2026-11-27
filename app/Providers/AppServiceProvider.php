@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Enums\RolPlataforma;
+use App\Models\AdministradorPlataforma;
 use App\Models\Categoria;
 use App\Models\ImagenProducto;
 use App\Models\Opcion;
@@ -29,6 +31,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -61,6 +64,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale(config('app.locale'));
+
+        // Permisos del equipo de plataforma: los decide RolPlataforma. Un usuario de otro guard no los tiene.
+        foreach (RolPlataforma::PERMISOS as $permiso) {
+            Gate::define($permiso, fn ($usuario) => $usuario instanceof AdministradorPlataforma && $usuario->puede($permiso));
+        }
 
         // Detecta consultas N+1 y atributos no cargados fuera de producción.
         Model::preventLazyLoading(! $this->app->isProduction());

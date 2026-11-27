@@ -29,6 +29,9 @@
                     <div class="space-y-1">
                         <x-enlace-nav oscuro :href="route('plataforma.impersonaciones.index')" icono="soporte" :activo="request()->routeIs('plataforma.impersonaciones.*')">Impersonaciones</x-enlace-nav>
                         <x-enlace-nav oscuro :href="route('plataforma.auditoria.index')" icono="bitacora" :activo="request()->routeIs('plataforma.auditoria.*')">Auditoría</x-enlace-nav>
+                        @can(App\Enums\RolPlataforma::EQUIPO)
+                            <x-enlace-nav oscuro :href="route('plataforma.equipo.index')" icono="usuarios" :activo="request()->routeIs('plataforma.equipo.*')">Equipo</x-enlace-nav>
+                        @endcan
                         <x-enlace-nav oscuro :href="route('plataforma.perfil.edit')" icono="escudo" :activo="request()->routeIs('plataforma.perfil.*', 'plataforma.dos-factores.*')">Seguridad</x-enlace-nav>
                     </div>
                 </div>
@@ -39,7 +42,7 @@
                     <x-avatar :nombre="$admin->nombre" oscuro />
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-semibold text-white">{{ $admin->nombre }}</p>
-                        <p class="truncate text-xs text-stone-400">{{ $admin->email }}</p>
+                        <p class="truncate text-xs text-stone-400">{{ $admin->rol?->etiqueta() }} · {{ $admin->email }}</p>
                     </div>
                     <form method="POST" action="{{ route('plataforma.salir') }}">
                         @csrf

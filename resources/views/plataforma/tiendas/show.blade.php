@@ -104,6 +104,12 @@
         </div>
 
         <aside class="space-y-6">
+            @cannot(App\Enums\RolPlataforma::TIENDAS)
+                <p class="rounded-xl bg-stone-50 px-4 py-3 text-xs text-stone-500 ring-1 ring-stone-200">
+                    Su rol ({{ auth('plataforma')->user()->rol->etiqueta() }}) solo consulta esta ficha. Los cambios de plan y de estado los hace un superadministrador.
+                </p>
+            @endcannot
+            @can(App\Enums\RolPlataforma::IMPERSONAR)
             <section class="tarjeta overflow-hidden ring-acento-200">
                 <div class="bg-acento-50 px-6 py-4">
                     <h2 class="flex items-center gap-2 text-sm font-semibold text-acento-900"><x-icono nombre="soporte" clase="size-5" /> Entrar como soporte</h2>
@@ -124,7 +130,9 @@
                     <x-boton variante="acento" class="w-full" icono="flecha-derecha" data-texto-enviando="Entrando…">Iniciar sesión de soporte</x-boton>
                 </form>
             </section>
+            @endcan
 
+            @can(App\Enums\RolPlataforma::TIENDAS)
             <section class="tarjeta p-6">
                 <h2 class="text-sm font-semibold text-stone-900">Cambiar suscripción</h2>
                 <p class="mt-1 text-xs text-stone-500">El cobro está simulado: el cambio de plan o de estado se hace aquí a mano y queda en el historial.</p>
@@ -181,6 +189,7 @@
                     <x-boton :variante="$suspendida ? 'primario' : 'peligro'" class="w-full" :icono="$suspendida ? 'reanudar' : 'pausa'">Cambiar estado</x-boton>
                 </form>
             </section>
+            @endcan
         </aside>
     </div>
 </x-layouts.plataforma>
