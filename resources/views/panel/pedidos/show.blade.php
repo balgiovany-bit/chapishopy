@@ -205,8 +205,21 @@
                         @error('estado')<p class="error-campo">{{ $message }}</p>@enderror
                         @if (in_array(App\Enums\EstadoPedido::EnRuta, $siguientes, true))
                             <div class="mt-4 grid gap-3">
-                                <x-campo nombre="courier" etiqueta="Empresa de envío" :valor="$pedido->courier" maxlength="80" placeholder="Cargo Expreso" />
-                                <x-campo nombre="guia_envio" etiqueta="Número de guía" :valor="$pedido->guia_envio" maxlength="80" />
+                                @php($empresas = array_keys(config('plataforma.transportistas', [])))
+                                @php($courierActual = old('courier', in_array($pedido->courier, $empresas, true) ? $pedido->courier : ($pedido->courier ? 'otra' : '')))
+                                <div>
+                                    <label for="campo-courier" class="etiqueta">Empresa de envío <span class="font-normal text-stone-400">(obligatoria al despachar un envío)</span></label>
+                                    <select id="campo-courier" name="courier" class="entrada">
+                                        <option value="">Elija…</option>
+                                        @foreach ($empresas as $empresa)
+                                            <option value="{{ $empresa }}" @selected($courierActual === $empresa)>{{ $empresa }}</option>
+                                        @endforeach
+                                        <option value="otra" @selected($courierActual === 'otra')>Otra…</option>
+                                    </select>
+                                    @error('courier')<p class="error-campo">{{ $message }}</p>@enderror
+                                </div>
+                                <x-campo nombre="courier_otro" etiqueta="Si eligió «Otra», ¿cuál?" :valor="$courierActual === 'otra' ? $pedido->courier : null" maxlength="80" />
+                                <x-campo nombre="guia_envio" etiqueta="Número de guía" :valor="$pedido->guia_envio" maxlength="80" ayuda="El comprador lo ve en su pedido y en su cuenta para rastrear el paquete." />
                             </div>
                         @endif
                         <div class="mt-4">

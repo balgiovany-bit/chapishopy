@@ -110,7 +110,7 @@ class CuentaController extends Controller
 
         $pedidos = Pedido::where('cliente_id', $cliente->id)
             ->latest('id')
-            ->get(['id', 'tienda_id', 'cliente_id', 'numero', 'estado', 'total', 'created_at'])
+            ->get(['id', 'tienda_id', 'cliente_id', 'numero', 'estado', 'total', 'courier', 'guia_envio', 'created_at'])
             ->map(fn (Pedido $pedido) => ['pedido' => $pedido, 'enlace' => $this->enlacePedido($pedido)]);
 
         return view('vitrina.cuenta.show', [

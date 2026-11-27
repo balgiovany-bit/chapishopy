@@ -72,7 +72,9 @@
         {{-- Seguimiento --}}
         <section class="mt-8 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-seguimiento">
             <h2 id="titulo-seguimiento" class="text-base font-semibold text-stone-900">Seguimiento</h2>
-            <ol class="mt-5 space-y-4">
+            <x-vitrina.etapas-pedido :pedido="$pedido" class="mt-5" />
+            <h3 class="mt-6 text-xs font-semibold tracking-wide text-stone-500 uppercase">Historial</h3>
+            <ol class="mt-3 space-y-4">
                 @foreach ($pedido->estados->sortByDesc('id') as $estado)
                     <li class="flex gap-3">
                         <span class="mt-1.5 size-2.5 shrink-0 rounded-full {{ $loop->first ? 'bg-tienda ring-4 ring-tienda/20' : 'bg-stone-300' }}" aria-hidden="true"></span>
@@ -84,11 +86,6 @@
                     </li>
                 @endforeach
             </ol>
-            @if ($pedido->guia_envio)
-                <p class="mt-5 rounded-lg bg-stone-50 px-4 py-3 text-sm text-stone-700 ring-1 ring-stone-200">
-                    Envío con <strong>{{ $pedido->courier }}</strong> · guía <span class="font-mono">{{ $pedido->guia_envio }}</span>
-                </p>
-            @endif
         </section>
 
         {{-- Productos y montos --}}

@@ -82,7 +82,7 @@ class PedidoController extends Controller
                     $nuevo,
                     $request->user(),
                     $request->validated('nota'),
-                    $request->validated('courier'),
+                    $request->courier(),
                     $request->validated('guia_envio'),
                 );
             }

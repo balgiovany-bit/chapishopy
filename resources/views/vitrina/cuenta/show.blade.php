@@ -39,6 +39,13 @@
                             <span class="text-stone-500"><x-fecha :valor="$pedido->created_at" formato="j M Y" /></span>
                             <x-insignia :tono="$pedido->estado->tono()">{{ $pedido->estado->etiqueta() }}</x-insignia>
                             <x-dinero :monto="$pedido->total" class="font-medium text-stone-900" />
+                            @if ($pedido->guia_envio)
+                                @php($rastreo = App\Servicios\Pedidos\EnlaceRastreo::para($pedido->courier, $pedido->guia_envio))
+                                <p class="w-full text-xs text-stone-500">
+                                    Envío con {{ $pedido->courier }} · guía <span class="font-mono">{{ $pedido->guia_envio }}</span>
+                                    @if ($rastreo) · <a href="{{ $rastreo }}" target="_blank" rel="noopener noreferrer" class="font-medium text-tienda-tinta hover:underline">Rastrear</a>@endif
+                                </p>
+                            @endif
                         </li>
                     @endforeach
                 </ul>

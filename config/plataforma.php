@@ -90,4 +90,18 @@ return [
         'carrito_tienda' => (int) env('PLATAFORMA_LIMITE_CARRITO_TIENDA', 1200),
     ],
 
+    /*
+    | Empresas de paquetería que la tienda elige al despachar (también puede
+    | escribir otra). El valor es la plantilla del enlace de rastreo, con {guia}
+    | donde va el número de guía; null = sin rastreo en línea. Están vacías a
+    | propósito: se llenan con la dirección que confirme cada empresa.
+    */
+    'transportistas' => [
+        'Cargo Expreso' => null,
+        'Guatex' => null,
+        'Forza Delivery' => null,
+        'Correos de Guatemala' => null,
+        'Mensajería propia de la tienda' => null,
+    ],
+
 ];
