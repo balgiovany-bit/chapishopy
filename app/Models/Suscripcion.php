@@ -71,6 +71,12 @@ class Suscripcion extends Model
         return $this->estadoEfectivo()->permiteOperar();
     }
 
+    /** Cuándo termina lo pagado (o la prueba). Nulo: no vence. */
+    public function finVigencia(): ?CarbonInterface
+    {
+        return $this->estado === EstadoSuscripcion::Prueba ? ($this->prueba_hasta ?? $this->termina_at) : $this->termina_at;
+    }
+
     public function finDeGracia(): ?CarbonInterface
     {
         return $this->termina_at?->copy()->addDays((int) config('plataforma.dias_gracia'));

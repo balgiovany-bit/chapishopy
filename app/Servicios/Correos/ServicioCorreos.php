@@ -2,10 +2,12 @@
 
 namespace App\Servicios\Correos;
 
+use App\Enums\AvisoSuscripcion as AvisoSuscripcionEnum;
 use App\Enums\TipoCorreo;
 use App\Jobs\EnviarCorreoDeTienda;
 use App\Mail\AvisoNuevoPedido;
 use App\Mail\AvisoPagoTardio;
+use App\Mail\AvisoSuscripcion;
 use App\Mail\DocumentoFiscalEmitido;
 use App\Mail\EnlaceCuentaCliente;
 use App\Mail\PedidoEnRuta;
@@ -15,6 +17,7 @@ use App\Models\Carrito;
 use App\Models\Cliente;
 use App\Models\DocumentoFiscal;
 use App\Models\Pedido;
+use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Fiscal\RenderizadorFactura;
@@ -52,11 +55,30 @@ class ServicioCorreos
             TipoCorreo::AvisoPagoTardio => $this->paraTienda($tienda, $id, fn (Pedido $pedido) => new AvisoPagoTardio($tienda, $pedido, route('panel.pedidos.show', $pedido))),
             TipoCorreo::RecordatorioCarrito => $this->recordatorio($tienda, $id),
             TipoCorreo::CuentaVerificar, TipoCorreo::CuentaReclamar, TipoCorreo::CuentaRecuperar => $this->enlaceCuenta($tienda, $tipo, $id),
+            TipoCorreo::AvisoSuscripcion => $this->avisoSuscripcion($tienda, $id),
         };
 
         if (filled($destinatario) && $correo !== null) {
             Mail::to($destinatario)->send($correo);
         }
+    }
+
+    /**
+     * Al dueño: el aviso marcado en la suscripción (el último que tocó). Si la
+     * suscripción ya no es de esta tienda o no tiene aviso, no se envía nada.
+     *
+     * @return array{0: ?string, 1: ?Mailable}
+     */
+    private function avisoSuscripcion(Tienda $tienda, int $suscripcionId): array
+    {
+        $suscripcion = Suscripcion::with('plan:id,nombre')->find($suscripcionId);
+        $aviso = AvisoSuscripcionEnum::tryFrom((string) $suscripcion?->aviso_enviado);
+
+        if ($suscripcion === null || $suscripcion->tienda_id !== $tienda->id || $aviso === null) {
+            return [null, null];
+        }
+
+        return [$tienda->dueno?->email, new AvisoSuscripcion($tienda, $suscripcion, $aviso, route('panel.inicio'))];
     }
 
     /** @return array{0: ?string, 1: ?Mailable} */

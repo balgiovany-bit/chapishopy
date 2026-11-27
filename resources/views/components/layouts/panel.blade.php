@@ -161,6 +161,10 @@
                     <x-alerta tipo="aviso" titulo="Su suscripción venció" class="mb-6">
                         Está en periodo de gracia hasta el <x-fecha :valor="$tienda->suscripcionVigente->finDeGracia()" formato="j \d\e F" />. Después el panel quedará en solo lectura y la vitrina se apagará.
                     </x-alerta>
+                @elseif ($tienda?->suscripcionVigente?->finVigencia()?->between(now(), now()->addDays(7)))
+                    <x-alerta tipo="aviso" titulo="Su plan vence pronto" class="mb-6">
+                        Su plan {{ $tienda->suscripcionVigente->plan->nombre }} vence el <x-fecha :valor="$tienda->suscripcionVigente->finVigencia()" formato="j \d\e F" />. Renuévelo para que su tienda siga vendiendo sin interrupción.
+                    </x-alerta>
                 @endif
                 <x-alertas-sesion class="mb-6" />
                 {{ $slot }}

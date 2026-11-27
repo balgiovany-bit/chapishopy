@@ -14,4 +14,5 @@ enum TipoCorreo: string
     case CuentaVerificar = 'cuenta_verificar';
     case CuentaReclamar = 'cuenta_reclamar';
     case CuentaRecuperar = 'cuenta_recuperar';
+    case AvisoSuscripcion = 'aviso_suscripcion';
 }
