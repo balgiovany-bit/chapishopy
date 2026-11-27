@@ -1,7 +1,7 @@
 @php($estilo = $tema->plantilla->value)
 <x-layouts.vitrina titulo="Carrito">
     <div class="mx-auto max-w-7xl px-5 sm:px-8">
-        <h1 class="{{ $estilo === 'minimalista' ? 'text-center font-serif text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">Su carrito</h1>
+        <h1 class="{{ $estilo === 'minimalista' ? 'text-center font-titulos text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">Su carrito</h1>
 
         @if ($resumen->estaVacio())
             <x-estado-vacio class="mt-6" icono="bolsa" titulo="Su carrito está vacío" descripcion="Cuando agregue productos, aparecerán aquí. Su carrito se guarda aunque cierre el navegador.">
@@ -58,7 +58,7 @@
                     @endforeach
                 </ul>
 
-                <aside class="rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200 lg:sticky lg:top-28" aria-labelledby="titulo-resumen">
+                <aside class="rounded-caja bg-stone-50 p-6 ring-1 ring-stone-200 lg:sticky lg:top-28" aria-labelledby="titulo-resumen">
                     <h2 id="titulo-resumen" class="text-base font-semibold text-stone-900">Resumen</h2>
                     <dl class="mt-5 space-y-3 text-sm">
                         <div class="flex justify-between">

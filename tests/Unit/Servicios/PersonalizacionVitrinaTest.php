@@ -4,6 +4,7 @@ namespace Tests\Unit\Servicios;
 
 use App\Enums\PlantillaVitrina;
 use App\Servicios\Vitrina\PersonalizacionVitrina;
+use App\Servicios\Vitrina\TemaVitrina;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -74,13 +75,22 @@ class PersonalizacionVitrinaTest extends TestCase
         $this->assertFalse($original->mostrarDescripcion);
     }
 
+    public function test_las_paletas_sugeridas_se_leen_con_texto_blanco(): void
+    {
+        foreach (TemaVitrina::PALETAS as [$nombre, $principal, $acento]) {
+            $this->assertMatchesRegularExpression(TemaVitrina::PATRON_COLOR, $principal);
+            $this->assertMatchesRegularExpression(TemaVitrina::PATRON_COLOR, $acento);
+            $this->assertGreaterThanOrEqual(4.5, TemaVitrina::contraste($principal, '#FFFFFF'), $nombre);
+        }
+    }
+
     public function test_las_opciones_segun_la_plantilla_se_resuelven_por_plantilla(): void
     {
         $defecto = PersonalizacionVitrina::porDefecto();
 
         $this->assertSame('plantilla', $defecto->tipografia);
-        $this->assertSame(['Instrument Sans'], $defecto->fuentes(PlantillaVitrina::Clasica));
-        $this->assertSame(['Instrument Sans', 'Lora'], $defecto->fuentes(PlantillaVitrina::Minimalista));
+        $this->assertSame(['instrument-sans'], $defecto->fuentes(PlantillaVitrina::Clasica));
+        $this->assertSame(['instrument-sans', 'lora'], $defecto->fuentes(PlantillaVitrina::Minimalista));
         $this->assertSame('cuadrada', $defecto->fotoEfectiva(PlantillaVitrina::Clasica));
         $this->assertSame('vertical', $defecto->fotoEfectiva(PlantillaVitrina::Minimalista));
     }

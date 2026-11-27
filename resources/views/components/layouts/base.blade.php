@@ -1,4 +1,4 @@
-@props(['titulo' => null, 'modulo', 'indexable' => false, 'descripcion' => null, 'sufijo' => null, 'colorTema' => '#17644e'])
+@props(['titulo' => null, 'modulo', 'indexable' => false, 'descripcion' => null, 'sufijo' => null, 'colorTema' => '#17644e', 'fuentes' => ['instrument-sans']])
 <!DOCTYPE html>
 <html lang="es" class="h-full scroll-smooth">
 <head>
@@ -10,7 +10,9 @@
     @if ($descripcion)<meta name="description" content="{{ $descripcion }}">@endif
     <title>{{ $titulo ? $titulo.' · ' : '' }}{{ $sufijo ?? config('app.name') }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    @fonts
+    @if ($fuentes !== [])
+        @fonts($fuentes)
+    @endif
     @vite(['resources/css/app.css', "resources/js/{$modulo}/{$modulo}.js"])
     {{ $cabeza ?? '' }}
 </head>

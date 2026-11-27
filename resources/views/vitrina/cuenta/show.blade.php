@@ -11,7 +11,7 @@
             </form>
         </div>
 
-        <section class="mt-8 rounded-2xl bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-mis-pedidos">
+        <section class="mt-8 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-mis-pedidos">
             <h2 id="titulo-mis-pedidos" class="text-base font-semibold text-stone-900">Mis pedidos</h2>
             @if ($pedidos->isEmpty())
                 <p class="mt-3 text-sm text-stone-600">Aún no tiene pedidos en esta tienda.</p>
@@ -29,7 +29,7 @@
             @endif
         </section>
 
-        <section class="mt-6 rounded-2xl bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-avisos">
+        <section class="mt-6 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-avisos">
             <h2 id="titulo-avisos" class="text-base font-semibold text-stone-900">Avisos</h2>
             <form method="POST" action="{{ route('vitrina.cuenta.avisos') }}" class="mt-3 flex flex-wrap items-center gap-3 text-sm">
                 @csrf

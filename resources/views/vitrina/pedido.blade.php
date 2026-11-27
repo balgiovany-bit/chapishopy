@@ -6,7 +6,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <p class="text-sm text-stone-500">Realizado el <x-fecha :valor="$pedido->created_at" formato="j \d\e F, H:i" /></p>
-                <h1 class="mt-1 {{ $estilo === 'minimalista' ? 'font-serif text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">Pedido #{{ $pedido->numero }}</h1>
+                <h1 class="mt-1 {{ $estilo === 'minimalista' ? 'font-titulos text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">Pedido #{{ $pedido->numero }}</h1>
             </div>
             <x-insignia :tono="$pedido->estado->tono()" class="text-sm">{{ $pedido->estado->etiqueta() }}</x-insignia>
         </div>
@@ -19,7 +19,7 @@
                 $rechazado = $comprobantes->filter(fn ($comprobante) => $comprobante->rechazado_motivo !== null)->last();
                 $pendiente = $pago->estado === App\Enums\EstadoPago::Pendiente && $pedido->estado === App\Enums\EstadoPedido::Pendiente;
             @endphp
-            <section class="mt-8 rounded-2xl bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-pago">
+            <section class="mt-8 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-pago">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="titulo-pago" class="text-base font-semibold text-stone-900">Pago: {{ $pago->metodo->etiqueta() }}</h2>
                     <x-insignia :tono="$pago->estado->tono()">{{ $pago->estado->etiqueta() }}</x-insignia>
@@ -70,7 +70,7 @@
         @endif
 
         {{-- Seguimiento --}}
-        <section class="mt-8 rounded-2xl bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-seguimiento">
+        <section class="mt-8 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-seguimiento">
             <h2 id="titulo-seguimiento" class="text-base font-semibold text-stone-900">Seguimiento</h2>
             <ol class="mt-5 space-y-4">
                 @foreach ($pedido->estados->sortByDesc('id') as $estado)
@@ -92,7 +92,7 @@
         </section>
 
         {{-- Productos y montos --}}
-        <section class="mt-6 rounded-2xl bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-productos">
+        <section class="mt-6 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-productos">
             <h2 id="titulo-productos" class="text-base font-semibold text-stone-900">Productos</h2>
             <ul class="mt-4 divide-y divide-stone-100 text-sm">
                 @foreach ($pedido->items as $item)
@@ -118,7 +118,7 @@
 
         {{-- Entrega y factura --}}
         <section class="mt-6 grid gap-6 sm:grid-cols-2">
-            <div class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+            <div class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
                 <h2 class="text-base font-semibold text-stone-900">{{ $pedido->metodo_entrega->etiqueta() }}</h2>
                 <p class="mt-3 text-sm text-stone-600">
                     @if ($pedido->puntoRetiro)
@@ -130,7 +130,7 @@
                     @endif
                 </p>
             </div>
-            <div class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+            <div class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
                 <h2 class="text-base font-semibold text-stone-900">Factura</h2>
                 <p class="mt-3 text-sm text-stone-600">{{ $pedido->nombre_facturacion }}<br>NIT: {{ $pedido->nit_facturacion }}</p>
                 @if ($urlFactura)
@@ -150,7 +150,7 @@
         </section>
 
         @if ($porCalificar->isNotEmpty() || $errors->has('resena'))
-            <section class="mt-6 rounded-2xl bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-calificar">
+            <section class="mt-6 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-calificar">
                 <h2 id="titulo-calificar" class="text-base font-semibold text-stone-900">Califique su compra</h2>
                 <p class="mt-1 text-sm text-stone-600">Su opinión ayuda a otros compradores. La tienda la revisa antes de publicarla.</p>
                 @error('resena')<x-alerta tipo="aviso" class="mt-4">{{ $message }}</x-alerta>@enderror

@@ -16,7 +16,7 @@
 
         <header class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between {{ $estilo === 'minimalista' ? 'sm:flex-col sm:items-center sm:text-center' : '' }}">
             <div>
-                <h1 class="{{ $estilo === 'minimalista' ? 'font-serif text-4xl' : 'text-3xl font-bold tracking-tight' }} text-stone-900">{{ $categoria->nombre }}</h1>
+                <h1 class="{{ $estilo === 'minimalista' ? 'font-titulos text-4xl' : 'text-3xl font-bold tracking-tight' }} text-stone-900">{{ $categoria->nombre }}</h1>
                 <p class="mt-1.5 text-sm text-stone-500">{{ $productos->total() }} {{ $productos->total() === 1 ? 'producto' : 'productos' }}</p>
             </div>
         </header>

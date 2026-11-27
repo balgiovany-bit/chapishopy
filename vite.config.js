@@ -18,9 +18,18 @@ export default defineConfig({
                 'resources/js/contenido/contenido.js',
             ],
             refresh: true,
+            // Se descargan al compilar y se sirven desde el propio dominio (la CSP
+            // no abre font-src a terceros). Cada página carga solo las que usa:
+            // ver TemaVitrina::fuentes() y el parámetro "fuentes" de layouts.base.
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600, 700],
+                }),
+                bunny('Lora', {
+                    weights: [400, 500, 600],
+                }),
+                bunny('Nunito', {
+                    weights: [400, 600, 700],
                 }),
             ],
         }),

@@ -1,14 +1,26 @@
 @props(['titulo' => null, 'descripcion' => null, 'canonica' => null])
 {{--
-    Layout de la vitrina pública. La apariencia de la tienda entra solo de dos
-    formas: variables CSS con valores ya validados (en un <style> con nonce) y
-    una plantilla elegida por un enum. Nada que escriba el comercio se ejecuta.
+    Layout de la vitrina pública. La apariencia de la tienda entra solo de tres
+    formas: variables CSS con valores ya validados (en un <style> con nonce),
+    atributos data-* con valores de listas blancas (TemaVitrina::atributos) y
+    una plantilla elegida por un enum. Los textos del comercio se imprimen
+    escapados. Nada que escriba el comercio se ejecuta.
     Las variables $categoriasNav, $paginasNav y $unidadesCarrito las agrega
     CompositorVitrina.
 --}}
+@php
+    $personalizacion = $tema->personalizacion;
+    $atributos = $tema->atributos();
+    $whatsapp = $personalizacion->whatsappFlotante
+        ? App\Servicios\Vitrina\EnlaceWhatsApp::para($tiendaPublica, 'Hola, tengo una consulta sobre '.$tiendaPublica->nombre.'.')
+        : null;
+@endphp
 <x-layouts.base :titulo="$titulo" modulo="vitrina" indexable :descripcion="$descripcion ?? $tiendaPublica->nombre"
-    :sufijo="$tiendaPublica->nombre" :color-tema="$tema->primario"
-    data-plantilla="{{ $tema->plantilla->value }}" class="bg-white text-stone-900">
+    :sufijo="$tiendaPublica->nombre" :color-tema="$tema->primario" :fuentes="$tema->fuentes()"
+    data-plantilla="{{ $atributos['data-plantilla'] }}" data-tipografia="{{ $atributos['data-tipografia'] }}"
+    data-esquinas="{{ $atributos['data-esquinas'] }}" data-fondo="{{ $atributos['data-fondo'] }}"
+    data-portada="{{ $atributos['data-portada'] }}" data-pie="{{ $atributos['data-pie'] }}"
+    class="bg-fondo-tienda text-stone-900">
     <x-slot:cabeza>
         @if ($canonica)<link rel="canonical" href="{{ $canonica }}">@endif
         <meta property="og:site_name" content="{{ $tiendaPublica->nombre }}">
@@ -16,15 +28,29 @@
         <style nonce="{{ Vite::cspNonce() }}">:root { {{ $tema->declaracionesCss() }} }</style>
     </x-slot:cabeza>
 
+    @if ($personalizacion->anuncio)
+        <div class="bg-tienda text-tienda-texto">
+            <p class="mx-auto max-w-7xl px-5 py-2 text-center text-xs font-medium sm:px-8">{{ $personalizacion->anuncio }}</p>
+        </div>
+    @endif
+
     <x-dynamic-component :component="$tema->plantilla->componente()"
         :tienda="$tiendaPublica" :tema="$tema" :categorias="$categoriasNav" :paginas="$paginasNav" :unidades="$unidadesCarrito">
         <x-alertas-sesion class="mx-auto mb-6 max-w-7xl px-5 sm:px-8" />
         {{ $slot }}
     </x-dynamic-component>
 
+    @if ($whatsapp)
+        <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" data-whatsapp-flotante
+            class="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#1f8f4e] py-3 pr-5 pl-4 text-sm font-semibold text-white shadow-elevada transition hover:-translate-y-0.5 hover:bg-[#1a7a43] sm:right-6 sm:bottom-6">
+            <x-icono nombre="whatsapp" clase="size-5" />
+            <span>Escríbanos</span>
+        </a>
+    @endif
+
     {{-- Aviso flotante del carrito (lo usa vitrina.js al agregar sin recargar). --}}
     <div data-aviso-carrito hidden role="status" aria-live="polite"
-        class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-4 rounded-2xl bg-stone-950 px-5 py-4 text-sm text-white shadow-elevada animate-aparecer sm:inset-x-auto sm:right-6 sm:bottom-6">
+        class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-4 rounded-2xl bg-stone-900 px-5 py-4 text-sm text-white shadow-elevada animate-aparecer sm:inset-x-auto sm:right-6 sm:bottom-6">
         <span class="flex items-center gap-2">
             <x-icono nombre="check-circulo" clase="size-5 shrink-0 text-tienda-secundario" />
             <span data-aviso-carrito-texto>Producto agregado al carrito.</span>

@@ -20,6 +20,23 @@ final class TemaVitrina
 
     public const SECUNDARIO_POR_DEFECTO = '#FBB324';
 
+    /**
+     * Paletas sugeridas en el panel: tonos medios y calmados, con texto
+     * blanco legible sobre el principal (contraste WCAG AA de 4.5 o más).
+     *
+     * @var list<array{0: string, 1: string, 2: string}> nombre, principal, acento
+     */
+    public const PALETAS = [
+        ['Jade y maíz', '#17644E', '#FBB324'],
+        ['Café de altura', '#6B3E26', '#E9B872'],
+        ['Añil', '#2F4B7C', '#F2A65A'],
+        ['Barro', '#9A3412', '#F3C98B'],
+        ['Bosque', '#2F5D50', '#D9A441'],
+        ['Ciruela', '#6D2E46', '#E8B4B8'],
+        ['Lago', '#1E6A85', '#F4C95D'],
+        ['Pizarra', '#3F4A5A', '#E2B563'],
+    ];
+
     private const TINTA_CLARA = '#FFFFFF';
 
     private const TINTA_OSCURA = '#1C1917';
@@ -31,9 +48,10 @@ final class TemaVitrina
         public readonly ?string $logo,
         public readonly ?string $banner,
         public readonly bool $mostrarMarcaPlataforma,
+        public readonly PersonalizacionVitrina $personalizacion,
     ) {}
 
-    public static function desde(?TiendaApariencia $apariencia): self
+    public static function desde(?TiendaApariencia $apariencia, ?PersonalizacionVitrina $personalizacion = null): self
     {
         return new self(
             $apariencia?->plantilla ?? PlantillaVitrina::Clasica,
@@ -42,7 +60,35 @@ final class TemaVitrina
             $apariencia?->logo_public_id,
             $apariencia?->banner_public_id,
             $apariencia?->mostrar_marca_plataforma ?? true,
+            $personalizacion ?? PersonalizacionVitrina::porDefecto(),
         );
+    }
+
+    /**
+     * Atributos data-* del <body> de la vitrina. El CSS decide con ellos
+     * tipografía, esquinas, fondo, portada y pie: ningún estilo en línea, y
+     * todos los valores salen de listas blancas.
+     *
+     * @return array<string, string>
+     */
+    public function atributos(): array
+    {
+        $p = $this->personalizacion;
+
+        return [
+            'data-plantilla' => $this->plantilla->value,
+            'data-tipografia' => $p->tipografiaEfectiva($this->plantilla),
+            'data-esquinas' => $p->esquinas,
+            'data-fondo' => $p->fondo,
+            'data-portada' => $p->portadaEstilo,
+            'data-pie' => $p->pie,
+        ];
+    }
+
+    /** @return list<string> */
+    public function fuentes(): array
+    {
+        return $this->personalizacion->fuentes($this->plantilla);
     }
 
     /**
@@ -84,7 +130,7 @@ final class TemaVitrina
             : self::TINTA_OSCURA;
     }
 
-    private static function contraste(string $a, string $b): float
+    public static function contraste(string $a, string $b): float
     {
         $claro = max(self::luminancia($a), self::luminancia($b));
         $oscuro = min(self::luminancia($a), self::luminancia($b));

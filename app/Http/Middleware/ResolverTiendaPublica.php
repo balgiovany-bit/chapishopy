@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Multitienda\ContextoTienda;
 use App\Multitienda\Resolucion\EstrategiaResolucion;
 use App\Multitienda\Resolucion\PorSegmentoRuta;
+use App\Servicios\Contenido\ServicioApariencia;
 use App\Servicios\Vitrina\TemaVitrina;
 use Closure;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class ResolverTiendaPublica
     public function __construct(
         private readonly EstrategiaResolucion $estrategia,
         private readonly ContextoTienda $contexto,
+        private readonly ServicioApariencia $apariencia,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -47,7 +49,7 @@ class ResolverTiendaPublica
         // La apariencia lleva ámbito de tienda: se carga ya con el contexto fijado.
         $tienda->load('apariencia');
         View::share('tiendaPublica', $tienda);
-        View::share('tema', TemaVitrina::desde($tienda->apariencia));
+        View::share('tema', TemaVitrina::desde($tienda->apariencia, $this->apariencia->personalizacion()));
 
         // route('vitrina.*') dentro de la vitrina no necesita repetir la tienda.
         URL::defaults([PorSegmentoRuta::PARAMETRO => $tienda->slug]);

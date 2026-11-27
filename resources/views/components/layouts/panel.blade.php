@@ -1,10 +1,11 @@
-@props(['titulo', 'modulo' => 'panel'])
+@props(['titulo', 'modulo' => 'panel', 'fuentes' => ['instrument-sans']])
 @php
     $usuario = auth('web')->user();
     $tienda = $tiendaActiva ?? null;
     $soporte = $impersonacion ?? null;
 @endphp
-<x-layouts.base :titulo="$titulo" :modulo="$modulo" class="bg-stone-50">
+<x-layouts.base :titulo="$titulo" :modulo="$modulo" :fuentes="$fuentes" class="bg-stone-50">
+    <x-slot:cabeza>{{ $cabeza ?? '' }}</x-slot:cabeza>
     @if ($soporte)
         {{-- Barra visible de impersonación: obligatoria mientras dure. --}}
         <div class="sticky top-0 z-40 bg-acento-400 text-stone-950">

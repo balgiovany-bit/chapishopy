@@ -5,19 +5,25 @@ namespace App\Http\Requests\Panel;
 use App\Enums\PlantillaVitrina;
 use App\Http\Requests\Solicitud;
 use App\Multitienda\ContextoTienda;
+use App\Rules\EnlaceRedSocial;
 use App\Rules\ImagenSegura;
+use App\Servicios\Vitrina\PersonalizacionVitrina as P;
 use App\Servicios\Vitrina\TemaVitrina;
 use Illuminate\Validation\Rule;
 
 /**
  * Apariencia de la vitrina. Nada de lo que llega aquí se interpreta como
  * código: los colores son hexadecimales de seis dígitos (\z y no $, para que
- * un salto de línea final no pase), la plantilla es un valor del enum y las
- * imágenes se validan por su contenido. No acepta tienda_id.
+ * un salto de línea final no pase), la plantilla es un valor del enum, las
+ * imágenes se validan por su contenido y el bloque vitrina[...] solo admite
+ * valores de las listas blancas de PersonalizacionVitrina. No acepta tienda_id.
  */
 class ActualizarAparienciaRequest extends Solicitud
 {
     public const KB_POR_IMAGEN = 5120;
+
+    /** Textos de una sola línea: un salto de línea en un título no es contenido. */
+    private const TEXTOS_DE_UNA_LINEA = ['anuncio', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo'];
 
     /** Se autoriza antes de validar: un empleado recibe 403, no errores de formulario. */
     public function authorize(): bool
@@ -34,13 +40,23 @@ class ActualizarAparienciaRequest extends Solicitud
             'quitar_logo' => $this->boolean('quitar_logo'),
             'quitar_banner' => $this->boolean('quitar_banner'),
         ]);
+
+        $vitrina = $this->input('vitrina');
+        if (is_array($vitrina)) {
+            foreach (self::TEXTOS_DE_UNA_LINEA as $campo) {
+                if (is_string($vitrina[$campo] ?? null)) {
+                    $vitrina[$campo] = trim(preg_replace('/\s+/u', ' ', $vitrina[$campo]) ?? '');
+                }
+            }
+            $this->merge(['vitrina' => $vitrina]);
+        }
     }
 
     public function rules(): array
     {
         $imagen = ['nullable', 'file', 'max:'.self::KB_POR_IMAGEN, 'mimes:jpg,jpeg,png,webp', new ImagenSegura];
 
-        return [
+        $reglas = [
             'color_primario' => ['required', 'string', 'regex:'.TemaVitrina::PATRON_COLOR],
             'color_secundario' => ['required', 'string', 'regex:'.TemaVitrina::PATRON_COLOR],
             'plantilla' => ['required', 'string', Rule::enum(PlantillaVitrina::class)],
@@ -49,7 +65,73 @@ class ActualizarAparienciaRequest extends Solicitud
             'banner' => $imagen,
             'quitar_logo' => ['boolean'],
             'quitar_banner' => ['boolean'],
+
+            'vitrina' => ['sometimes', 'array'],
+            'vitrina.mostrar_descripcion' => ['sometimes', 'boolean'],
+            'vitrina.whatsapp_flotante' => ['sometimes', 'boolean'],
+            'vitrina.secciones' => ['sometimes', 'array:'.implode(',', array_keys(P::SECCIONES))],
+            'vitrina.secciones.*' => ['array:visible,orden'],
+            'vitrina.secciones.*.visible' => ['sometimes', 'boolean'],
+            'vitrina.secciones.*.orden' => ['sometimes', 'integer', 'between:1,'.count(P::SECCIONES)],
+            'vitrina.ventajas' => ['sometimes', 'array', 'max:'.P::MAXIMO_VENTAJAS],
+            'vitrina.ventajas.*' => ['array:icono,texto'],
+            'vitrina.ventajas.*.icono' => ['required', 'string', Rule::in(array_keys(P::ICONOS_VENTAJA))],
+            'vitrina.ventajas.*.texto' => ['nullable', 'string', 'max:'.P::LARGOS['ventaja']],
+            'vitrina.redes' => ['sometimes', 'array:'.implode(',', array_keys(P::REDES))],
         ];
+
+        foreach (P::OPCIONES as $campo => $opciones) {
+            $reglas["vitrina.{$campo}"] = ['sometimes', 'string', Rule::in(array_map('strval', array_keys($opciones)))];
+        }
+
+        foreach (['anuncio', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo', 'nosotros_texto'] as $campo) {
+            $reglas["vitrina.{$campo}"] = ['nullable', 'string', 'max:'.P::LARGOS[$campo]];
+        }
+
+        foreach (array_keys(P::REDES) as $red) {
+            $reglas["vitrina.redes.{$red}"] = ['nullable', 'string', new EnlaceRedSocial($red)];
+        }
+
+        return $reglas;
+    }
+
+    /**
+     * El bloque vitrina[...] ya validado y normalizado, o null si el formulario
+     * no lo trajo (entonces la personalización guardada no se toca).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function personalizacion(): ?array
+    {
+        if (! is_array($this->input('vitrina'))) {
+            return null;
+        }
+
+        $datos = $this->validated('vitrina') ?? [];
+
+        foreach (['mostrar_descripcion', 'whatsapp_flotante'] as $bandera) {
+            if (array_key_exists($bandera, $datos)) {
+                $datos[$bandera] = filter_var($datos[$bandera], FILTER_VALIDATE_BOOLEAN);
+            }
+        }
+
+        // Secciones visibles, ordenadas por la posición elegida; a igual posición, por su orden de siempre.
+        if (array_key_exists('secciones', $datos)) {
+            $base = array_flip(array_keys(P::SECCIONES));
+            $visibles = array_filter($datos['secciones'], fn ($s) => filter_var($s['visible'] ?? false, FILTER_VALIDATE_BOOLEAN));
+            uksort($visibles, fn ($a, $b) => [(int) ($visibles[$a]['orden'] ?? 99), $base[$a]] <=> [(int) ($visibles[$b]['orden'] ?? 99), $base[$b]]);
+            $datos['secciones'] = array_keys($visibles);
+        }
+
+        // Una fila de ventaja sin texto es una fila que el comercio dejó vacía.
+        if (array_key_exists('ventajas', $datos)) {
+            $datos['ventajas'] = array_values(array_filter(
+                array_map(fn ($v) => ['icono' => $v['icono'], 'texto' => (string) ($v['texto'] ?? '')], $datos['ventajas']),
+                fn ($v) => $v['texto'] !== '',
+            ));
+        }
+
+        return $datos;
     }
 
     public function messages(): array
@@ -61,6 +143,8 @@ class ActualizarAparienciaRequest extends Solicitud
             'banner.mimes' => 'La portada debe ser JPG, PNG o WebP.',
             'logo.max' => 'El logo debe pesar como máximo 5 MB.',
             'banner.max' => 'La portada debe pesar como máximo 5 MB.',
+            'vitrina.ventajas.max' => 'Puede mostrar hasta '.P::MAXIMO_VENTAJAS.' ventajas.',
+            'vitrina.*.in' => 'Elija una de las opciones de la lista.',
         ];
     }
 
@@ -72,6 +156,14 @@ class ActualizarAparienciaRequest extends Solicitud
             'plantilla' => 'la plantilla',
             'logo' => 'el logo',
             'banner' => 'la imagen de portada',
+            'vitrina.anuncio' => 'el anuncio',
+            'vitrina.portada_antetitulo' => 'el texto pequeño de la portada',
+            'vitrina.portada_titulo' => 'el título de la portada',
+            'vitrina.portada_subtitulo' => 'el texto de la portada',
+            'vitrina.portada_boton' => 'el texto del botón',
+            'vitrina.nosotros_titulo' => 'el título de «Sobre nosotros»',
+            'vitrina.nosotros_texto' => 'el texto de «Sobre nosotros»',
+            'vitrina.ventajas.*.texto' => 'el texto de la ventaja',
         ];
     }
 }

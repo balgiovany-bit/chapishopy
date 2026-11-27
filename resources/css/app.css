@@ -3,6 +3,7 @@
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
+@source '../../app/Servicios/Vitrina/*.php';
 
 /*
  * Sistema visual de Tienda Universal.
@@ -49,6 +50,15 @@
     --color-tienda-secundario: #fbb324;
     --color-tienda-secundario-texto: #1c1917;
 
+    /*
+     * Personalización de la vitrina (PersonalizacionVitrina). Los valores de
+     * aquí son los de respaldo; los reales los ponen las reglas [data-*] de
+     * abajo según los atributos del <body>.
+     */
+    --color-fondo-tienda: #fcfaf6;
+    --radius-caja: 1rem;
+    --radius-control: 0.625rem;
+
     --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
 
     --shadow-suave: 0 1px 2px 0 rgb(28 25 23 / 0.04), 0 1px 3px 0 rgb(28 25 23 / 0.06);
@@ -84,6 +94,73 @@
 
     [hidden] {
         display: none !important;
+    }
+
+    /*
+     * Vitrina: esquinas según la plantilla y, si el comercio eligió otras,
+     * las suyas (van después, así que ganan).
+     */
+    [data-plantilla='clasica'] {
+        --radius-caja: 1rem;
+        --radius-control: 0.625rem;
+    }
+    [data-plantilla='moderna'] {
+        --radius-caja: 1.75rem;
+        --radius-control: 9999px;
+    }
+    [data-plantilla='minimalista'] {
+        --radius-caja: 0rem;
+        --radius-control: 0rem;
+    }
+    [data-esquinas='rectas'] {
+        --radius-caja: 0rem;
+        --radius-control: 0.125rem;
+    }
+    [data-esquinas='suaves'] {
+        --radius-caja: 0.75rem;
+        --radius-control: 0.5rem;
+    }
+    [data-esquinas='redondeadas'] {
+        --radius-caja: 1.75rem;
+        --radius-control: 9999px;
+    }
+
+    /* Fondos claros y cálidos: blanco puro todo el día cansa la vista. */
+    [data-fondo='marfil'] {
+        --color-fondo-tienda: #fcfaf6;
+    }
+    [data-fondo='blanco'] {
+        --color-fondo-tienda: #ffffff;
+    }
+    [data-fondo='piedra'] {
+        --color-fondo-tienda: #f5f5f4;
+    }
+    [data-fondo='tenue'] {
+        --color-fondo-tienda: color-mix(in oklab, var(--color-tienda) 5%, #fdfcfa);
+    }
+
+    /* Tipografía: solo familias que vite.config.js descarga y sirve desde el propio dominio. */
+    [data-tipografia='moderna'] {
+        --fuente-cuerpo: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+        --fuente-titulos: var(--fuente-cuerpo);
+    }
+    [data-tipografia='elegante'] {
+        --fuente-cuerpo: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+        --fuente-titulos: 'Lora', ui-serif, Georgia, serif;
+    }
+    [data-tipografia='amable'] {
+        --fuente-cuerpo: 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+        --fuente-titulos: var(--fuente-cuerpo);
+    }
+    [data-tipografia='sistema'] {
+        --fuente-cuerpo: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        --fuente-titulos: var(--fuente-cuerpo);
+    }
+    [data-tipografia] {
+        font-family: var(--fuente-cuerpo);
+    }
+    [data-tipografia] :where(h1, h2, h3) {
+        font-family: var(--fuente-titulos);
     }
 }
 
@@ -159,16 +236,29 @@
         @apply bg-white/85 shadow-suave ring-1 ring-stone-200/70 backdrop-blur;
     }
 
-    /* Vitrina: botones con los colores de la tienda. */
+    /* Vitrina: botones con los colores de la tienda y las esquinas elegidas. */
     .boton-tienda {
-        @apply bg-tienda text-tienda-texto shadow-suave hover:brightness-110 active:brightness-95;
+        @apply rounded-control bg-tienda text-tienda-texto shadow-suave hover:brightness-110 active:brightness-95;
     }
     .boton-tienda-secundario {
-        @apply bg-tienda-secundario text-tienda-secundario-texto shadow-suave hover:brightness-105;
+        @apply rounded-control bg-tienda-secundario text-tienda-secundario-texto shadow-suave hover:brightness-105;
+    }
+    .boton-tienda-contorno {
+        @apply rounded-control bg-white/70 text-stone-800 ring-1 ring-stone-300 ring-inset hover:bg-white hover:ring-stone-400;
     }
     .entrada-tienda {
-        @apply block w-full rounded-lg border-0 bg-white px-3.5 py-2.5 text-sm text-stone-900 ring-1 ring-stone-300 ring-inset
+        @apply block w-full rounded-control border-0 bg-white px-3.5 py-2.5 text-sm text-stone-900 ring-1 ring-stone-300 ring-inset
             placeholder:text-stone-400 transition focus:ring-2 focus:ring-tienda focus:outline-none;
+    }
+    .font-titulos {
+        font-family: var(--fuente-titulos, inherit);
+    }
+    /* Título de sección de la vitrina: tamaño contenido, sin gritar. */
+    .titulo-seccion {
+        @apply text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl;
+    }
+    [data-plantilla='minimalista'] .titulo-seccion {
+        @apply text-center font-normal;
     }
 
     /*
@@ -218,6 +308,12 @@
         background-image:
             repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 14px),
             repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 14px);
+    }
+    /* La misma trama, en el color de la tienda, para portadas claras. */
+    .tejido-suave {
+        background-image:
+            repeating-linear-gradient(45deg, color-mix(in oklab, var(--color-tienda) 5%, transparent) 0 1px, transparent 1px 22px),
+            repeating-linear-gradient(-45deg, color-mix(in oklab, var(--color-tienda) 5%, transparent) 0 1px, transparent 1px 22px);
     }
     .franja-tejida {
         background-image: repeating-linear-gradient(

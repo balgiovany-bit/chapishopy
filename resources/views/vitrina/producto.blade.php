@@ -26,7 +26,7 @@
         <div class="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
             {{-- Galería --}}
             <div data-galeria>
-                <div class="overflow-hidden bg-stone-100 {{ $estilo === 'moderna' ? 'rounded-3xl' : ($estilo === 'minimalista' ? '' : 'rounded-2xl') }} {{ $estilo === 'minimalista' ? 'aspect-3/4' : 'aspect-square' }}">
+                <div class="overflow-hidden rounded-caja bg-stone-100 {{ $tema->personalizacion->fotoEfectiva($tema->plantilla) === 'horizontal' ? 'aspect-4/3' : ($estilo === 'minimalista' ? 'aspect-3/4' : 'aspect-square') }}">
                     @if ($imagenes->isNotEmpty())
                         <img data-galeria-principal src="{{ $almacen->url($imagenes->first()->public_id, 1200) }}" alt="{{ $imagenes->first()->texto_alternativo ?: $producto->nombre }}"
                             class="size-full object-cover" decoding="async">
@@ -49,7 +49,7 @@
 
             {{-- Compra --}}
             <div class="lg:py-2">
-                <h1 class="{{ $estilo === 'minimalista' ? 'font-serif text-3xl sm:text-4xl' : 'text-3xl font-bold tracking-tight sm:text-4xl' }} text-stone-900 text-balance">{{ $producto->nombre }}</h1>
+                <h1 class="{{ $estilo === 'minimalista' ? 'font-titulos text-3xl sm:text-4xl' : 'text-3xl font-bold tracking-tight sm:text-4xl' }} text-stone-900 text-balance">{{ $producto->nombre }}</h1>
 
                 <div class="mt-4 flex flex-wrap items-baseline gap-3" aria-live="polite">
                     <x-dinero :monto="$inicial['precio']" class="text-2xl font-bold text-tienda-tinta" data-precio />
@@ -152,7 +152,7 @@
         @if ($resenas['total'] > 0)
             <section class="mt-16 max-w-3xl" aria-labelledby="titulo-resenas">
                 <div class="flex flex-wrap items-baseline gap-3">
-                    <h2 id="titulo-resenas" class="{{ $estilo === 'minimalista' ? 'font-serif text-2xl' : 'text-xl font-bold tracking-tight' }} text-stone-900">Opiniones de compradores</h2>
+                    <h2 id="titulo-resenas" class="{{ $estilo === 'minimalista' ? 'font-titulos text-2xl' : 'text-xl font-bold tracking-tight' }} text-stone-900">Opiniones de compradores</h2>
                     <p class="text-sm text-stone-600"><span class="font-semibold text-stone-900">{{ $resenas['promedio'] }}</span> de 5 · {{ $resenas['total'] }} {{ $resenas['total'] === 1 ? 'opinión' : 'opiniones' }} de compras verificadas</p>
                 </div>
                 <ul class="mt-6 divide-y divide-stone-200">
@@ -174,7 +174,7 @@
 
         @if ($relacionados->isNotEmpty())
             <section class="mt-20" aria-labelledby="titulo-relacionados">
-                <h2 id="titulo-relacionados" class="{{ $estilo === 'minimalista' ? 'text-center font-serif text-2xl' : 'text-xl font-bold tracking-tight' }} text-stone-900">También le puede interesar</h2>
+                <h2 id="titulo-relacionados" class="{{ $estilo === 'minimalista' ? 'text-center font-titulos text-2xl' : 'text-xl font-bold tracking-tight' }} text-stone-900">También le puede interesar</h2>
                 <x-vitrina.rejilla :productos="$relacionados" :estilo="$estilo" class="mt-6" />
             </section>
         @endif

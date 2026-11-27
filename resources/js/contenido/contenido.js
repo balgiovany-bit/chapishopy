@@ -66,6 +66,7 @@ function iniciarBarraFormato() {
 }
 
 const PATRON_COLOR = /^#[0-9a-f]{6}$/i;
+const TINTA_OSCURA = '#1c1917';
 
 /** Luminancia relativa (WCAG): solo para elegir el texto legible en la vista previa. */
 function luminancia(hex) {
@@ -76,37 +77,142 @@ function luminancia(hex) {
     return 0.2126 * canales[0] + 0.7152 * canales[1] + 0.0722 * canales[2];
 }
 
-function textoSobre(hex) {
-    const fondo = luminancia(hex);
-    const contraBlanco = 1.05 / (fondo + 0.05);
-    const contraOscuro = (fondo + 0.05) / (luminancia('#1c1917') + 0.05);
-    return contraBlanco >= contraOscuro ? '#ffffff' : '#1c1917';
+function contraste(a, b) {
+    const claro = Math.max(luminancia(a), luminancia(b));
+    const oscuro = Math.min(luminancia(a), luminancia(b));
+    return (claro + 0.05) / (oscuro + 0.05);
 }
 
+/** Mismo criterio que TemaVitrina: blanco u oscuro, el que se lea mejor. */
+function textoSobre(hex) {
+    return contraste(hex, '#ffffff') >= contraste(hex, TINTA_OSCURA) ? '#ffffff' : TINTA_OSCURA;
+}
+
+/** Proporción de la foto de las tarjetas. Las mismas clases que PersonalizacionVitrina::claseFoto. */
+const ASPECTOS = { cuadrada: 'aspect-square', vertical: 'aspect-4/5', horizontal: 'aspect-4/3' };
+
 /**
- * Apariencia: el selector de color y el campo hexadecimal se sincronizan, y la
- * vista previa toma los colores como variables CSS (setProperty no es un estilo
- * en línea: la CSP lo permite).
+ * Apariencia: colores, paletas, vista previa en vivo y orden de secciones.
+ * La vista previa usa las mismas clases que la vitrina; aquí solo se cambian
+ * atributos data-*, variables CSS (setProperty no es un estilo en línea: la
+ * CSP lo permite) y textContent. Nunca se inserta HTML.
  */
 function iniciarApariencia() {
     const formulario = document.querySelector('[data-apariencia]');
     if (!formulario) {
         return;
     }
+    const previa = formulario.querySelector('[data-vista-previa]');
 
-    const aplicar = () => {
-        const primario = formulario.querySelector('[data-color-hex="color_primario"]')?.value ?? '';
-        const secundario = formulario.querySelector('[data-color-hex="color_secundario"]')?.value ?? '';
+    const elegido = (nombre) => formulario.querySelector(`input[name="${nombre}"]:checked`)?.value ?? '';
+    const marcado = (nombre) => formulario.querySelector(`input[type="checkbox"][name="${nombre}"]`)?.checked ?? false;
+    const texto = (nombre) => (formulario.querySelector(`[name="${nombre}"]`)?.value ?? '').trim();
+    const campoColor = (campo) => formulario.querySelector(`[data-color-hex="${campo}"]`);
+
+    const aplicarColores = () => {
+        const primario = campoColor('color_primario')?.value ?? '';
+        const secundario = campoColor('color_secundario')?.value ?? '';
+
         if (PATRON_COLOR.test(primario)) {
-            formulario.style.setProperty('--vista-primario', primario);
-            formulario.style.setProperty('--vista-primario-texto', textoSobre(primario));
+            const legible = contraste(primario, '#ffffff') >= 3;
+            formulario.style.setProperty('--color-tienda', primario);
+            formulario.style.setProperty('--color-tienda-texto', textoSobre(primario));
+            formulario.style.setProperty('--color-tienda-tinta', legible ? primario : TINTA_OSCURA);
+            const aviso = formulario.querySelector('[data-aviso-contraste]');
+            aviso?.classList.toggle('hidden', legible);
+            aviso?.classList.toggle('flex', !legible);
         }
         if (PATRON_COLOR.test(secundario)) {
-            formulario.style.setProperty('--vista-secundario', secundario);
-            formulario.style.setProperty('--vista-secundario-texto', textoSobre(secundario));
+            formulario.style.setProperty('--color-tienda-secundario', secundario);
+            formulario.style.setProperty('--color-tienda-secundario-texto', textoSobre(secundario));
         }
+
+        formulario.querySelectorAll('[data-paleta]').forEach((boton) => {
+            const igual = boton.dataset.primario.toUpperCase() === primario.toUpperCase()
+                && boton.dataset.secundario.toUpperCase() === secundario.toUpperCase();
+            boton.setAttribute('aria-pressed', igual ? 'true' : 'false');
+        });
     };
 
+    const actualizarVentajas = () => {
+        const lista = previa.querySelector('[data-vp-ventajas]');
+        if (!lista) {
+            return;
+        }
+        const filas = [...formulario.querySelectorAll('[data-ventaja-texto]')]
+            .map((entrada) => ({
+                texto: entrada.value.trim(),
+                icono: formulario.querySelector(`[data-ventaja-icono="${entrada.dataset.ventajaTexto}"]`)?.value ?? '',
+            }))
+            .filter((fila) => fila.texto !== '');
+
+        lista.replaceChildren(...filas.map((fila) => {
+            const elemento = document.createElement('li');
+            elemento.className = 'flex items-center gap-1.5 rounded-caja bg-white/80 px-2 py-1.5 text-[9px] font-medium text-stone-700 ring-1 ring-stone-200/70';
+            const circulo = document.createElement('span');
+            circulo.className = 'grid size-5 shrink-0 place-items-center rounded-full bg-tienda/10 text-tienda-tinta';
+            const icono = [...formulario.querySelectorAll('template[data-plantilla-icono]')].find((t) => t.dataset.plantillaIcono === fila.icono);
+            if (icono) {
+                circulo.append(icono.content.cloneNode(true));
+            }
+            const etiqueta = document.createElement('span');
+            etiqueta.textContent = fila.texto;
+            elemento.append(circulo, etiqueta);
+            return elemento;
+        }));
+        lista.hidden = !marcado('vitrina[secciones][ventajas][visible]') || filas.length === 0;
+    };
+
+    const actualizarPrevia = () => {
+        if (!previa) {
+            return;
+        }
+        const plantilla = elegido('plantilla');
+        const tipografia = elegido('vitrina[tipografia]');
+        const foto = elegido('vitrina[foto_producto]');
+
+        previa.dataset.plantilla = plantilla;
+        previa.dataset.tipografia = tipografia === 'plantilla' ? (plantilla === 'minimalista' ? 'elegante' : 'moderna') : tipografia;
+        previa.dataset.esquinas = elegido('vitrina[esquinas]');
+        previa.dataset.fondo = elegido('vitrina[fondo]');
+
+        previa.querySelectorAll('[data-vp-cabecera]').forEach((cabecera) => {
+            cabecera.hidden = (cabecera.dataset.vpCabecera === 'color') !== (plantilla === 'moderna');
+        });
+
+        const portada = plantilla === 'minimalista' ? 'minimalista' : elegido('vitrina[portada_estilo]');
+        previa.querySelectorAll('[data-vp-portada]').forEach((bloque) => {
+            bloque.hidden = bloque.dataset.vpPortada !== portada;
+        });
+
+        previa.querySelectorAll('[data-vp-texto]').forEach((elemento) => {
+            const valor = texto(`vitrina[${elemento.dataset.vpTexto}]`);
+            elemento.textContent = valor || elemento.dataset.defecto || '';
+            elemento.hidden = elemento.textContent === '';
+        });
+
+        const anuncio = previa.querySelector('[data-vp-anuncio]');
+        if (anuncio) {
+            anuncio.textContent = texto('vitrina[anuncio]');
+            anuncio.hidden = anuncio.textContent === '';
+        }
+
+        const efectiva = foto === 'plantilla' ? (plantilla === 'clasica' ? 'cuadrada' : 'vertical') : foto;
+        previa.querySelectorAll('[data-vp-foto]').forEach((marco) => {
+            marco.classList.remove(...Object.values(ASPECTOS));
+            marco.classList.add(ASPECTOS[efectiva] ?? ASPECTOS.cuadrada);
+        });
+        previa.querySelectorAll('[data-vp-descripcion]').forEach((descripcion) => {
+            descripcion.hidden = !marcado('vitrina[mostrar_descripcion]');
+        });
+        previa.querySelectorAll('[data-vp-pie]').forEach((pie) => {
+            pie.hidden = pie.dataset.vpPie !== elegido('vitrina[pie]');
+        });
+
+        actualizarVentajas();
+    };
+
+    // Selector de color y campo hexadecimal, sincronizados.
     formulario.querySelectorAll('[data-selector-color]').forEach((selector) => {
         const campo = document.getElementById(selector.dataset.selectorColor);
         if (!campo) {
@@ -115,18 +221,99 @@ function iniciarApariencia() {
         selector.hidden = false;
         selector.addEventListener('input', () => {
             campo.value = selector.value.toUpperCase();
-            aplicar();
+            aplicarColores();
         });
         campo.addEventListener('input', () => {
             if (PATRON_COLOR.test(campo.value)) {
                 selector.value = campo.value.toLowerCase();
             }
-            aplicar();
         });
     });
 
-    aplicar();
+    // Paletas sugeridas: sus colores son constantes del servidor.
+    const paletas = formulario.querySelector('[data-paletas]');
+    if (paletas) {
+        paletas.hidden = false;
+        paletas.querySelectorAll('[data-muestra-color]').forEach((muestra) => {
+            if (PATRON_COLOR.test(muestra.dataset.muestraColor)) {
+                muestra.style.backgroundColor = muestra.dataset.muestraColor;
+            }
+        });
+        paletas.addEventListener('click', (evento) => {
+            const boton = evento.target.closest('[data-paleta]');
+            if (!boton) {
+                return;
+            }
+            [['color_primario', boton.dataset.primario], ['color_secundario', boton.dataset.secundario]].forEach(([campo, color]) => {
+                const entrada = campoColor(campo);
+                if (entrada) {
+                    entrada.value = color;
+                    const selector = formulario.querySelector(`[data-selector-color="${entrada.id}"]`);
+                    if (selector) {
+                        selector.value = color.toLowerCase();
+                    }
+                }
+            });
+            aplicarColores();
+        });
+    }
+
+    formulario.addEventListener('input', () => {
+        aplicarColores();
+        actualizarPrevia();
+    });
+    formulario.addEventListener('change', actualizarPrevia);
+
+    aplicarColores();
+    actualizarPrevia();
+}
+
+/**
+ * Orden de las secciones de la portada: con JavaScript, flechas para subir y
+ * bajar; sin JavaScript, el número de posición. Las dos formas envían lo mismo.
+ */
+function iniciarOrdenSecciones() {
+    const lista = document.querySelector('[data-lista-secciones]');
+    if (!lista) {
+        return;
+    }
+
+    const renumerar = () => {
+        [...lista.children].forEach((fila, indice) => {
+            const posicion = fila.querySelector('[data-orden-seccion]');
+            if (posicion) {
+                posicion.value = String(indice + 1);
+            }
+        });
+    };
+
+    lista.querySelectorAll('[data-orden-seccion]').forEach((posicion) => {
+        posicion.hidden = true;
+    });
+    lista.querySelectorAll('[data-flechas-seccion]').forEach((flechas) => {
+        flechas.classList.replace('hidden', 'flex');
+    });
+
+    lista.addEventListener('click', (evento) => {
+        const subir = evento.target.closest('[data-subir-seccion]');
+        const bajar = evento.target.closest('[data-bajar-seccion]');
+        const fila = evento.target.closest('[data-seccion]');
+        if (!fila || (!subir && !bajar)) {
+            return;
+        }
+        if (subir && fila.previousElementSibling) {
+            fila.previousElementSibling.before(fila);
+        }
+        if (bajar && fila.nextElementSibling) {
+            fila.nextElementSibling.after(fila);
+        }
+        renumerar();
+        (subir ?? bajar).focus();
+    });
+
+    renumerar();
 }
 
 iniciarBarraFormato();
 iniciarApariencia();
+iniciarOrdenSecciones();

@@ -3,7 +3,7 @@
         <h1 class="text-2xl font-bold tracking-tight text-stone-900">Ingresar a su cuenta</h1>
         <p class="mt-2 text-sm text-stone-600">Vea sus pedidos y sus facturas en esta tienda.</p>
 
-        <form method="POST" action="{{ route('vitrina.cuenta.ingresar.store') }}" class="mt-8 space-y-5 rounded-2xl bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
+        <form method="POST" action="{{ route('vitrina.cuenta.ingresar.store') }}" class="mt-8 space-y-5 rounded-caja bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
             @csrf
             <x-campo nombre="email" etiqueta="Correo" tipo="email" requerido autocomplete="email" />
             <x-campo nombre="password" etiqueta="Contraseña" tipo="password" requerido autocomplete="current-password" />

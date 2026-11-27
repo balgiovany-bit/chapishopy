@@ -1,8 +1,18 @@
-@props(['tienda', 'tema', 'paginas', 'categorias', 'oscuro' => true])
-<footer {{ $attributes->merge(['class' => $oscuro ? 'bg-stone-950 text-stone-300' : 'border-t border-stone-200 bg-white text-stone-600']) }}>
+@props(['tienda', 'tema', 'paginas', 'categorias'])
+@php
+    $personalizacion = $tema->personalizacion;
+    $oscuro = $personalizacion->pie === 'oscuro';
+    $fondo = match ($personalizacion->pie) {
+        'oscuro' => 'bg-stone-900 text-stone-300',
+        'tenue' => 'border-t border-tienda/10 bg-tienda/5 text-stone-600',
+        default => 'border-t border-stone-200/80 bg-white text-stone-600',
+    };
+    $titulo = $oscuro ? 'text-white' : 'text-stone-900';
+@endphp
+<footer {{ $attributes->merge(['class' => $fondo]) }}>
     <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div class="min-w-0">
-            <p class="text-lg font-bold {{ $oscuro ? 'text-white' : 'text-stone-900' }}">{{ $tienda->nombre }}</p>
+            <p class="font-titulos text-lg font-semibold {{ $titulo }}">{{ $tienda->nombre }}</p>
             <ul class="mt-4 space-y-2 text-sm">
                 @if ($tienda->direccion)
                     <li class="flex gap-2"><x-icono nombre="mundo" clase="mt-0.5 size-4 shrink-0 opacity-70" /> {{ $tienda->direccion }}</li>
@@ -14,11 +24,25 @@
                     <li class="flex gap-2"><x-icono nombre="correo" clase="mt-0.5 size-4 shrink-0 opacity-70" /> <a href="mailto:{{ $tienda->email }}" class="break-all hover:underline">{{ $tienda->email }}</a></li>
                 @endif
             </ul>
+
+            @if ($personalizacion->redes !== [])
+                <ul class="mt-6 flex flex-wrap gap-2" aria-label="Redes sociales">
+                    @foreach ($personalizacion->redes as $red => $enlace)
+                        <li>
+                            <a href="{{ $enlace }}" target="_blank" rel="noopener noreferrer me"
+                                class="grid size-10 place-items-center rounded-full transition {{ $oscuro ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:text-tienda-tinta hover:ring-tienda/40' }}"
+                                aria-label="{{ App\Servicios\Vitrina\PersonalizacionVitrina::REDES[$red][0] }} de {{ $tienda->nombre }}">
+                                <x-icono :nombre="$red" clase="size-5" />
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
 
         @if ($categorias->isNotEmpty())
             <div>
-                <p class="text-sm font-semibold {{ $oscuro ? 'text-white' : 'text-stone-900' }}">Categorías</p>
+                <p class="text-sm font-semibold {{ $titulo }}">Categorías</p>
                 <ul class="mt-4 space-y-2 text-sm">
                     @foreach ($categorias->take(6) as $categoria)
                         <li><a href="{{ route('vitrina.categoria', ['categoria' => $categoria->slug]) }}" class="hover:underline">{{ $categoria->nombre }}</a></li>
@@ -28,7 +52,7 @@
         @endif
 
         <div>
-            <p class="text-sm font-semibold {{ $oscuro ? 'text-white' : 'text-stone-900' }}">Información</p>
+            <p class="text-sm font-semibold {{ $titulo }}">Información</p>
             <ul class="mt-4 space-y-2 text-sm">
                 @foreach ($paginas as $pagina)
                     <li><a href="{{ route('vitrina.pagina', ['pagina' => $pagina->slug]) }}" class="hover:underline">{{ $pagina->titulo }}</a></li>
@@ -38,7 +62,7 @@
             </ul>
         </div>
     </div>
-    <div class="border-t {{ $oscuro ? 'border-white/10' : 'border-stone-100' }}">
+    <div class="border-t {{ $oscuro ? 'border-white/10' : 'border-stone-900/5' }}">
         <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-8 {{ $oscuro ? 'text-stone-400' : 'text-stone-500' }}">
             <p>© {{ now()->year }} {{ $tienda->nombre }}. Precios en quetzales, IVA incluido.</p>
             @if ($tema->mostrarMarcaPlataforma)

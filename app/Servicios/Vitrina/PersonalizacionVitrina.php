@@ -1,0 +1,374 @@
+<?php
+
+namespace App\Servicios\Vitrina;
+
+use App\Enums\PlantillaVitrina;
+
+/**
+ * Personalización de la vitrina que no merece columna: tipografía, esquinas,
+ * fondo, portada, secciones, ventajas, tarjetas, pie y redes. Se guarda como
+ * JSON en tienda_configuraciones (clave vitrina_personalizacion), que lleva
+ * ámbito de tienda.
+ *
+ * Todo valor de elección sale de una lista blanca y se vuelve a validar al
+ * leerlo: un dato raro en la base cae al valor por defecto. Los textos libres
+ * se imprimen siempre escapados; las URL de redes son https y del sitio de
+ * cada red. Nada de lo que escribe el comercio llega a la página como código.
+ */
+final class PersonalizacionVitrina
+{
+    public const CLAVE = 'vitrina_personalizacion';
+
+    /** Opciones de elección única: valor => etiqueta. La primera es la de por defecto. */
+    public const OPCIONES = [
+        'tipografia' => [
+            'plantilla' => 'Según la plantilla',
+            'moderna' => 'Moderna',
+            'elegante' => 'Elegante',
+            'amable' => 'Amable',
+            'sistema' => 'Ligera',
+        ],
+        'esquinas' => [
+            'plantilla' => 'Según la plantilla',
+            'rectas' => 'Rectas',
+            'suaves' => 'Suaves',
+            'redondeadas' => 'Redondeadas',
+        ],
+        'fondo' => [
+            'marfil' => 'Marfil',
+            'blanco' => 'Blanco',
+            'piedra' => 'Gris cálido',
+            'tenue' => 'Tinte de su color',
+        ],
+        'portada_estilo' => [
+            'suave' => 'Suave',
+            'intensa' => 'Intensa',
+        ],
+        'foto_producto' => [
+            'plantilla' => 'Según la plantilla',
+            'cuadrada' => 'Cuadrada',
+            'vertical' => 'Vertical',
+            'horizontal' => 'Horizontal',
+        ],
+        'columnas' => [
+            '4' => 'Cuatro',
+            '3' => 'Tres',
+        ],
+        'pie' => [
+            'claro' => 'Claro',
+            'tenue' => 'Tinte de su color',
+            'oscuro' => 'Oscuro',
+        ],
+    ];
+
+    /** Descripción breve de cada tipografía para el panel. */
+    public const DESCRIPCION_TIPOGRAFIA = [
+        'plantilla' => 'La que trae la plantilla elegida.',
+        'moderna' => 'Instrument Sans: clara y actual.',
+        'elegante' => 'Títulos con serifa (Lora), texto limpio.',
+        'amable' => 'Nunito: redondeada y cercana.',
+        'sistema' => 'La del teléfono del comprador: la más rápida.',
+    ];
+
+    /** Secciones de la portada, en su orden por defecto. */
+    public const SECCIONES = [
+        'ventajas' => 'Ventajas de comprar aquí',
+        'categorias' => 'Comprar por categoría',
+        'destacados' => 'Productos destacados',
+        'novedades' => 'Lo más nuevo',
+        'nosotros' => 'Sobre nosotros',
+    ];
+
+    /** Visibles por defecto: «Sobre nosotros» se activa cuando el comercio la escribe. */
+    private const SECCIONES_POR_DEFECTO = ['ventajas', 'categorias', 'destacados', 'novedades'];
+
+    /** Iconos permitidos en las ventajas (todos existen en <x-icono>). */
+    public const ICONOS_VENTAJA = [
+        'camion' => 'Envío',
+        'escudo' => 'Seguridad',
+        'tarjeta' => 'Pago',
+        'documento' => 'Factura',
+        'tienda' => 'Tienda',
+        'reloj' => 'Tiempo',
+        'telefono' => 'Atención',
+        'destellos' => 'Calidad',
+        'check-circulo' => 'Garantía',
+        'bolsa' => 'Compra',
+    ];
+
+    public const MAXIMO_VENTAJAS = 4;
+
+    /** Redes admitidas y los únicos sitios a los que puede apuntar cada una. */
+    public const REDES = [
+        'facebook' => ['Facebook', ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.com']],
+        'instagram' => ['Instagram', ['instagram.com', 'www.instagram.com']],
+        'tiktok' => ['TikTok', ['tiktok.com', 'www.tiktok.com']],
+        'youtube' => ['YouTube', ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be']],
+    ];
+
+    /** Largo máximo de cada texto libre (caracteres). */
+    public const LARGOS = [
+        'anuncio' => 120,
+        'portada_antetitulo' => 40,
+        'portada_titulo' => 80,
+        'portada_subtitulo' => 200,
+        'portada_boton' => 30,
+        'nosotros_titulo' => 80,
+        'nosotros_texto' => 800,
+        'ventaja' => 50,
+        'red' => 255,
+    ];
+
+    /** Fuentes que se cargan para cada tipografía (alias de las familias de vite.config.js). */
+    private const FUENTES = [
+        'moderna' => ['instrument-sans'],
+        'elegante' => ['instrument-sans', 'lora'],
+        'amable' => ['nunito'],
+        'sistema' => [],
+    ];
+
+    private const VENTAJAS_POR_DEFECTO = [
+        ['icono' => 'camion', 'texto' => 'Envíos a todo el país'],
+        ['icono' => 'escudo', 'texto' => 'Compra segura'],
+        ['icono' => 'check-circulo', 'texto' => 'Precios con IVA incluido'],
+    ];
+
+    /**
+     * @param  list<string>  $secciones  visibles, en orden
+     * @param  list<array{icono: string, texto: string}>  $ventajas
+     * @param  array<string, string>  $redes
+     */
+    private function __construct(
+        public readonly string $tipografia,
+        public readonly string $esquinas,
+        public readonly string $fondo,
+        public readonly string $portadaEstilo,
+        public readonly string $fotoProducto,
+        public readonly int $columnas,
+        public readonly string $pie,
+        public readonly bool $mostrarDescripcion,
+        public readonly bool $whatsappFlotante,
+        public readonly ?string $anuncio,
+        public readonly ?string $portadaAntetitulo,
+        public readonly ?string $portadaTitulo,
+        public readonly ?string $portadaSubtitulo,
+        public readonly ?string $portadaBoton,
+        public readonly ?string $nosotrosTitulo,
+        public readonly ?string $nosotrosTexto,
+        public readonly array $secciones,
+        public readonly array $ventajas,
+        public readonly array $redes,
+    ) {}
+
+    public static function porDefecto(): self
+    {
+        return self::desdeArreglo([]);
+    }
+
+    public static function desdeJson(?string $json): self
+    {
+        $datos = is_string($json) && $json !== '' ? json_decode($json, true) : null;
+
+        return self::desdeArreglo(is_array($datos) ? $datos : []);
+    }
+
+    /** Normaliza cualquier arreglo: lo que no esté en la lista blanca cae al valor por defecto. */
+    public static function desdeArreglo(array $datos): self
+    {
+        return new self(
+            self::opcion($datos, 'tipografia'),
+            self::opcion($datos, 'esquinas'),
+            self::opcion($datos, 'fondo'),
+            self::opcion($datos, 'portada_estilo'),
+            self::opcion($datos, 'foto_producto'),
+            (int) self::opcion($datos, 'columnas'),
+            self::opcion($datos, 'pie'),
+            self::bandera($datos, 'mostrar_descripcion', true),
+            self::bandera($datos, 'whatsapp_flotante', false),
+            self::texto($datos, 'anuncio'),
+            self::texto($datos, 'portada_antetitulo'),
+            self::texto($datos, 'portada_titulo'),
+            self::texto($datos, 'portada_subtitulo'),
+            self::texto($datos, 'portada_boton'),
+            self::texto($datos, 'nosotros_titulo'),
+            self::texto($datos, 'nosotros_texto'),
+            self::secciones($datos['secciones'] ?? null),
+            self::ventajas($datos['ventajas'] ?? null),
+            self::redes($datos['redes'] ?? null),
+        );
+    }
+
+    /** @return array<string, mixed> */
+    public function aArreglo(): array
+    {
+        return [
+            'tipografia' => $this->tipografia,
+            'esquinas' => $this->esquinas,
+            'fondo' => $this->fondo,
+            'portada_estilo' => $this->portadaEstilo,
+            'foto_producto' => $this->fotoProducto,
+            'columnas' => $this->columnas,
+            'pie' => $this->pie,
+            'mostrar_descripcion' => $this->mostrarDescripcion,
+            'whatsapp_flotante' => $this->whatsappFlotante,
+            'anuncio' => $this->anuncio,
+            'portada_antetitulo' => $this->portadaAntetitulo,
+            'portada_titulo' => $this->portadaTitulo,
+            'portada_subtitulo' => $this->portadaSubtitulo,
+            'portada_boton' => $this->portadaBoton,
+            'nosotros_titulo' => $this->nosotrosTitulo,
+            'nosotros_texto' => $this->nosotrosTexto,
+            'secciones' => $this->secciones,
+            'ventajas' => $this->ventajas,
+            'redes' => $this->redes,
+        ];
+    }
+
+    /** Tipografía real: «según la plantilla» se resuelve aquí. */
+    public function tipografiaEfectiva(PlantillaVitrina $plantilla): string
+    {
+        if ($this->tipografia !== 'plantilla') {
+            return $this->tipografia;
+        }
+
+        return $plantilla === PlantillaVitrina::Minimalista ? 'elegante' : 'moderna';
+    }
+
+    /** @return list<string> familias que la página debe cargar */
+    public function fuentes(PlantillaVitrina $plantilla): array
+    {
+        return self::FUENTES[$this->tipografiaEfectiva($plantilla)];
+    }
+
+    public function fotoEfectiva(PlantillaVitrina $plantilla): string
+    {
+        if ($this->fotoProducto !== 'plantilla') {
+            return $this->fotoProducto;
+        }
+
+        return match ($plantilla) {
+            PlantillaVitrina::Clasica => 'cuadrada',
+            default => 'vertical',
+        };
+    }
+
+    /** Clase de proporción de la foto de la tarjeta. Sale de un match, no de la base. */
+    public function claseFoto(PlantillaVitrina $plantilla): string
+    {
+        return match ($this->fotoEfectiva($plantilla)) {
+            'vertical' => 'aspect-4/5',
+            'horizontal' => 'aspect-4/3',
+            default => 'aspect-square',
+        };
+    }
+
+    public function muestra(string $seccion): bool
+    {
+        return in_array($seccion, $this->secciones, true);
+    }
+
+    /** @return list<string> todas las secciones: primero las visibles en su orden, luego las ocultas */
+    public function seccionesParaEditar(): array
+    {
+        return array_values(array_unique([...$this->secciones, ...array_keys(self::SECCIONES)]));
+    }
+
+    private static function opcion(array $datos, string $campo): string
+    {
+        $permitidas = array_map('strval', array_keys(self::OPCIONES[$campo]));
+        $valor = $datos[$campo] ?? null;
+        $valor = is_int($valor) ? (string) $valor : $valor;
+
+        return is_string($valor) && in_array($valor, $permitidas, true) ? $valor : $permitidas[0];
+    }
+
+    private static function bandera(array $datos, string $campo, bool $porDefecto): bool
+    {
+        $valor = $datos[$campo] ?? null;
+
+        return is_bool($valor) ? $valor : $porDefecto;
+    }
+
+    private static function texto(array $datos, string $campo): ?string
+    {
+        $valor = $datos[$campo] ?? null;
+
+        if (! is_string($valor)) {
+            return null;
+        }
+
+        $valor = trim($valor);
+
+        return $valor === '' || mb_strlen($valor) > self::LARGOS[$campo] ? null : $valor;
+    }
+
+    /** @return list<string> */
+    private static function secciones(mixed $valor): array
+    {
+        if (! is_array($valor)) {
+            return self::SECCIONES_POR_DEFECTO;
+        }
+
+        return array_values(array_unique(array_filter(
+            $valor,
+            fn ($seccion) => is_string($seccion) && array_key_exists($seccion, self::SECCIONES),
+        )));
+    }
+
+    /** @return list<array{icono: string, texto: string}> */
+    private static function ventajas(mixed $valor): array
+    {
+        if (! is_array($valor)) {
+            return self::VENTAJAS_POR_DEFECTO;
+        }
+
+        $ventajas = [];
+        foreach ($valor as $ventaja) {
+            $icono = is_array($ventaja) ? ($ventaja['icono'] ?? null) : null;
+            $texto = is_array($ventaja) && is_string($ventaja['texto'] ?? null) ? trim($ventaja['texto']) : '';
+
+            if (is_string($icono) && array_key_exists($icono, self::ICONOS_VENTAJA) && $texto !== '' && mb_strlen($texto) <= self::LARGOS['ventaja']) {
+                $ventajas[] = ['icono' => $icono, 'texto' => $texto];
+            }
+        }
+
+        return array_slice($ventajas, 0, self::MAXIMO_VENTAJAS);
+    }
+
+    /** @return array<string, string> */
+    private static function redes(mixed $valor): array
+    {
+        if (! is_array($valor)) {
+            return [];
+        }
+
+        $redes = [];
+        foreach (array_keys(self::REDES) as $red) {
+            if (is_string($valor[$red] ?? null) && self::enlaceDeRedValido($red, $valor[$red])) {
+                $redes[$red] = $valor[$red];
+            }
+        }
+
+        return $redes;
+    }
+
+    /**
+     * https, sin usuario ni contraseña, y el host exacto de la red: ni
+     * subdominios ajenos (facebook.com.evil.test) ni la red en la consulta.
+     */
+    public static function enlaceDeRedValido(string $red, string $url): bool
+    {
+        if (! array_key_exists($red, self::REDES) || mb_strlen($url) > self::LARGOS['red'] || preg_match('/[\s"\'<>\\\\]/', $url) === 1) {
+            return false;
+        }
+
+        $partes = parse_url($url);
+
+        return is_array($partes)
+            && strtolower($partes['scheme'] ?? '') === 'https'
+            && ! isset($partes['user'])
+            && ! isset($partes['pass'])
+            && ! isset($partes['port'])
+            && in_array(strtolower($partes['host'] ?? ''), self::REDES[$red][1], true);
+    }
+}

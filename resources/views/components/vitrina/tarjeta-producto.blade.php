@@ -5,17 +5,15 @@
     $agotado = $producto->agotado();
     $comparacion = $producto->precioComparacionDesde();
     $url = route('vitrina.producto', ['producto' => $producto->slug]);
+    $personalizacion = $tema->personalizacion;
 
+    // Las clases salen de match sobre valores de lista blanca, nunca de la base.
     $caja = match ($estilo) {
-        'moderna' => 'rounded-3xl bg-white shadow-suave ring-1 ring-stone-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-elevada',
+        'moderna' => 'rounded-caja bg-white shadow-suave ring-1 ring-stone-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-elevada',
         'minimalista' => '',
-        default => 'tarjeta overflow-hidden transition hover:ring-stone-300',
+        default => 'overflow-hidden rounded-caja bg-white ring-1 ring-stone-200/70 transition hover:shadow-suave hover:ring-stone-300',
     };
-    $marco = match ($estilo) {
-        'moderna' => 'aspect-4/5 rounded-t-3xl',
-        'minimalista' => 'aspect-3/4',
-        default => 'aspect-square',
-    };
+    $marco = $personalizacion->claseFoto($tema->plantilla).($estilo === 'moderna' ? ' rounded-t-caja' : ($estilo === 'minimalista' ? ' rounded-caja' : ''));
     $cuerpo = match ($estilo) {
         'moderna' => 'p-5',
         'minimalista' => 'pt-4 text-center',
@@ -40,8 +38,8 @@
         </div>
         <div class="flex flex-1 flex-col gap-1.5 {{ $cuerpo }}">
             <h3 class="line-clamp-2 {{ $nombre }}">{{ $producto->nombre }}</h3>
-            @if ($producto->descripcion_corta && $estilo !== 'minimalista')
-                <p class="line-clamp-1 text-xs text-stone-500">{{ $producto->descripcion_corta }}</p>
+            @if ($producto->descripcion_corta && $personalizacion->mostrarDescripcion)
+                <p class="line-clamp-2 text-xs leading-relaxed text-stone-500">{{ $producto->descripcion_corta }}</p>
             @endif
             <x-vitrina.precio :precio="$producto->precioDesde()" :comparacion="$comparacion" :desde="$producto->tienePreciosDistintos()"
                 class="mt-auto pt-1 text-sm {{ $estilo === 'minimalista' ? 'justify-center' : '' }}" />

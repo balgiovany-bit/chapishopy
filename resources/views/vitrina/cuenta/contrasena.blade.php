@@ -4,7 +4,7 @@
         <p class="mt-2 text-sm text-stone-600">Para {{ $cliente->email }}.</p>
 
         {{-- El enlace firmado es la acción del formulario: sin él, no se acepta. --}}
-        <form method="POST" action="{{ $accion }}" class="mt-8 space-y-5 rounded-2xl bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
+        <form method="POST" action="{{ $accion }}" class="mt-8 space-y-5 rounded-caja bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
             @csrf
             <x-campo nombre="password" etiqueta="Contraseña nueva" tipo="password" requerido autocomplete="new-password" ayuda="Al menos 10 caracteres, con letras y números." />
             <x-campo nombre="password_confirmation" etiqueta="Confírmela" tipo="password" requerido autocomplete="new-password" />

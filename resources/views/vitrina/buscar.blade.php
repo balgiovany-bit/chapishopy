@@ -2,7 +2,7 @@
 <x-layouts.vitrina :titulo="$consulta !== '' ? 'Buscar «'.$consulta.'»' : 'Buscar'">
     <div class="mx-auto max-w-7xl px-5 sm:px-8">
         <header class="{{ $estilo === 'minimalista' ? 'text-center' : '' }}">
-            <h1 class="{{ $estilo === 'minimalista' ? 'font-serif text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">
+            <h1 class="{{ $estilo === 'minimalista' ? 'font-titulos text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">
                 @if ($consulta !== '')
                     Resultados para «{{ $consulta }}»
                 @else

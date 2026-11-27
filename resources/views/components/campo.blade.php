@@ -9,9 +9,11 @@
 ])
 @php
     $id ??= 'campo-'.str_replace(['[', ']', '.'], '-', $nombre);
-    $error = $errors->first($nombre);
+    // vitrina[redes][facebook] -> vitrina.redes.facebook: así guarda Laravel errores y old().
+    $clave = str_replace(['[', ']'], ['.', ''], $nombre);
+    $error = $errors->first($clave);
     $esContrasena = $tipo === 'password';
-    $valorMostrado = $esContrasena ? null : old($nombre, $valor);
+    $valorMostrado = $esContrasena ? null : old($clave, $valor);
 @endphp
 <div {{ $attributes->only('class') }}>
     <div class="flex items-baseline justify-between gap-3">

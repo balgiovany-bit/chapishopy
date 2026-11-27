@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\ActualizarAparienciaRequest;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Contenido\ServicioApariencia;
+use App\Servicios\Vitrina\EnlaceWhatsApp;
 use App\Servicios\Vitrina\TemaVitrina;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -23,11 +24,14 @@ class AparienciaController extends Controller
     {
         $this->authorize('update', $this->contexto->tienda());
         $apariencia = $this->apariencia->actual();
+        $personalizacion = $this->apariencia->personalizacion();
 
         return view('panel.apariencia.edit', [
             'apariencia' => $apariencia,
-            'tema' => TemaVitrina::desde($apariencia),
+            'personalizacion' => $personalizacion,
+            'tema' => TemaVitrina::desde($apariencia, $personalizacion),
             'plantillas' => PlantillaVitrina::cases(),
+            'tieneWhatsApp' => EnlaceWhatsApp::para($this->contexto->tienda(), '') !== null,
         ]);
     }
 
@@ -39,6 +43,7 @@ class AparienciaController extends Controller
             $request->file('banner'),
             $request->boolean('quitar_logo'),
             $request->boolean('quitar_banner'),
+            $request->personalizacion(),
         );
 
         return redirect()->route('panel.apariencia.edit')->with('exito', 'Apariencia guardada. Así la verán sus compradores.');

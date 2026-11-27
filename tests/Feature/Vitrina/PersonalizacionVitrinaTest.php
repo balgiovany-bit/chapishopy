@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Vitrina;
 
+use App\Enums\PlantillaVitrina;
 use App\Enums\RolUsuario;
 use App\Models\Tienda;
 use App\Models\TiendaConfiguracion;
 use App\Models\User;
 use App\Servicios\Vitrina\PersonalizacionVitrina;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\Concerns\CreaCatalogo;
 use Tests\Concerns\CreaEscenarios;
 use Tests\TestCase;
@@ -24,7 +26,7 @@ class PersonalizacionVitrinaTest extends TestCase
 
     private const COLORES = ['color_primario' => '#17644E', 'color_secundario' => '#FBB324', 'plantilla' => 'clasica'];
 
-    private function guardar(Tienda $tienda, array $vitrina, ?User $usuario = null): \Illuminate\Testing\TestResponse
+    private function guardar(Tienda $tienda, array $vitrina, ?User $usuario = null): TestResponse
     {
         return $this->actingAs($usuario ?? $this->duenoDe($tienda))
             ->put(route('panel.apariencia.update'), self::COLORES + ['vitrina' => $vitrina]);
@@ -37,7 +39,7 @@ class PersonalizacionVitrinaTest extends TestCase
         ));
     }
 
-    private function portada(string $slug): \Illuminate\Testing\TestResponse
+    private function portada(string $slug): TestResponse
     {
         return $this->get(route('vitrina.portada', ['tienda' => $slug]))->assertOk();
     }
@@ -251,10 +253,10 @@ class PersonalizacionVitrinaTest extends TestCase
         $this->crearTiendaPublica(['slug' => 'otra']);
 
         $this->guardar($tienda, ['tipografia' => 'sistema'])->assertSessionHasNoErrors();
-        $this->assertSame([], $this->personalizacion($tienda)->fuentes(\App\Enums\PlantillaVitrina::Clasica));
+        $this->assertSame([], $this->personalizacion($tienda)->fuentes(PlantillaVitrina::Clasica));
 
         $this->guardar($tienda, ['tipografia' => 'amable'])->assertSessionHasNoErrors();
-        $this->assertSame(['Nunito'], $this->personalizacion($tienda)->fuentes(\App\Enums\PlantillaVitrina::Clasica));
+        $this->assertSame(['nunito'], $this->personalizacion($tienda)->fuentes(PlantillaVitrina::Clasica));
     }
 
     public function test_guardar_sin_el_bloque_de_vitrina_conserva_la_personalizacion(): void

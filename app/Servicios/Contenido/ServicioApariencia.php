@@ -5,9 +5,11 @@ namespace App\Servicios\Contenido;
 use App\Enums\EventoAuditoria;
 use App\Enums\PlantillaVitrina;
 use App\Models\TiendaApariencia;
+use App\Models\TiendaConfiguracion;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
+use App\Servicios\Vitrina\PersonalizacionVitrina;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -31,10 +33,19 @@ class ServicioApariencia
         return TiendaApariencia::firstOrCreate([]);
     }
 
+    /** Personalización ampliada de la tienda activa; sin guardar, los valores por defecto. */
+    public function personalizacion(): PersonalizacionVitrina
+    {
+        return PersonalizacionVitrina::desdeJson(
+            TiendaConfiguracion::where('clave', PersonalizacionVitrina::CLAVE)->value('valor')
+        );
+    }
+
     /**
      * @param  array{color_primario: string, color_secundario: string, plantilla: string, mostrar_marca_plataforma?: bool}  $datos
+     * @param  array<string, mixed>|null  $personalizacion  bloque ya validado; null deja la guardada como está
      */
-    public function actualizar(array $datos, ?UploadedFile $logo = null, ?UploadedFile $banner = null, bool $quitarLogo = false, bool $quitarBanner = false): void
+    public function actualizar(array $datos, ?UploadedFile $logo = null, ?UploadedFile $banner = null, bool $quitarLogo = false, bool $quitarBanner = false, ?array $personalizacion = null): void
     {
         $carpeta = 'tiendas/'.$this->contexto->id().'/apariencia';
         $subidas = [];
@@ -48,7 +59,7 @@ class ServicioApariencia
                 $subidas['banner_public_id'] = $this->almacen->subir($banner, $carpeta);
             }
 
-            DB::transaction(function () use ($datos, $subidas, $quitarLogo, $quitarBanner) {
+            DB::transaction(function () use ($datos, $subidas, $quitarLogo, $quitarBanner, $personalizacion) {
                 $apariencia = TiendaApariencia::lockForUpdate()->firstOrCreate([]);
                 $anteriores = [];
 
@@ -69,6 +80,11 @@ class ServicioApariencia
                 $cambios = array_keys($apariencia->getDirty());
                 $apariencia->save();
 
+                // El bloqueo de la fila de apariencia también serializa esta escritura.
+                if ($personalizacion !== null && $this->guardarPersonalizacion($personalizacion)) {
+                    $cambios[] = 'personalizacion';
+                }
+
                 if ($cambios !== []) {
                     $this->auditoria->registrar(EventoAuditoria::TiendaActualizada, $apariencia, ['seccion' => 'apariencia', 'campos' => $cambios]);
                 }
@@ -84,5 +100,32 @@ class ServicioApariencia
 
             throw $error;
         }
+    }
+
+    /**
+     * Combina lo recibido con lo guardado y vuelve a pasar todo por
+     * PersonalizacionVitrina: lo que se escribe en la base ya está normalizado.
+     * Devuelve si hubo cambio.
+     */
+    private function guardarPersonalizacion(array $recibida): bool
+    {
+        $registro = TiendaConfiguracion::firstOrNew(['clave' => PersonalizacionVitrina::CLAVE]);
+        $actual = PersonalizacionVitrina::desdeJson($registro->valor)->aArreglo();
+
+        if (array_key_exists('redes', $recibida)) {
+            $recibida['redes'] = array_replace($actual['redes'], $recibida['redes']);
+        }
+
+        $nueva = PersonalizacionVitrina::desdeArreglo(array_replace($actual, $recibida));
+        $json = json_encode($nueva->aArreglo(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
+        if ($registro->exists && $registro->valor === $json) {
+            return false;
+        }
+
+        $registro->valor = $json;
+        $registro->save();
+
+        return true;
     }
 }

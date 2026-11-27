@@ -3,7 +3,7 @@
         <h1 class="text-2xl font-bold tracking-tight text-stone-900">Crear su cuenta</h1>
         <p class="mt-2 text-sm text-stone-600">La cuenta es de esta tienda. Le pediremos confirmar su correo.</p>
 
-        <form method="POST" action="{{ route('vitrina.cuenta.registro.store') }}" class="mt-8 space-y-5 rounded-2xl bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
+        <form method="POST" action="{{ route('vitrina.cuenta.registro.store') }}" class="mt-8 space-y-5 rounded-caja bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
             @csrf
             <x-campo nombre="nombre" etiqueta="Nombre completo" requerido autocomplete="name" maxlength="120" />
             <x-campo nombre="email" etiqueta="Correo" tipo="email" requerido autocomplete="email" />

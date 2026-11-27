@@ -8,7 +8,7 @@
         <a href="{{ route('vitrina.carrito.show') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
             <x-icono nombre="chevron-izquierda" clase="size-4" /> Volver al carrito
         </a>
-        <h1 class="mt-3 {{ $estilo === 'minimalista' ? 'font-serif text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">Finalizar compra</h1>
+        <h1 class="mt-3 {{ $estilo === 'minimalista' ? 'font-titulos text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">Finalizar compra</h1>
 
         @if ($errors->has('carrito') || $errors->has('llave_idempotencia'))
             <x-alerta tipo="error" class="mt-6">{{ $errors->first('carrito') ?: $errors->first('llave_idempotencia') }}</x-alerta>
@@ -21,7 +21,7 @@
 
             <div class="space-y-6">
                 {{-- Contacto --}}
-                <section class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
                     <h2 class="text-base font-semibold text-stone-900">1. Sus datos</h2>
                     @unless ($cliente)
                         <p class="mt-1 text-sm text-stone-600">¿Ya tiene cuenta? <a href="{{ route('vitrina.cuenta.ingresar', ['volver' => 'checkout']) }}" class="font-medium text-tienda-tinta underline-offset-2 hover:underline">Ingrese</a> y llenamos sus datos. También puede comprar sin cuenta.</p>
@@ -34,7 +34,7 @@
                 </section>
 
                 {{-- Entrega --}}
-                <section class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
                     <h2 class="text-base font-semibold text-stone-900">2. Entrega</h2>
                     <fieldset class="mt-5">
                         <legend class="sr-only">Método de entrega</legend>
@@ -104,7 +104,7 @@
                 </section>
 
                 {{-- Pago --}}
-                <section class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
                     <h2 class="text-base font-semibold text-stone-900">3. Pago</h2>
                     @if ($metodosPago === [])
                         <p class="mt-3 text-sm text-red-700">Esta tienda todavía no configuró cómo recibir pagos. Escríbale para coordinar.</p>
@@ -130,7 +130,7 @@
                 </section>
 
                 {{-- Factura --}}
-                <section class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
                     <h2 class="text-base font-semibold text-stone-900">4. Factura</h2>
                     <div class="mt-5 grid gap-5 sm:grid-cols-2">
                         <x-campo nombre="nit" etiqueta="NIT" :valor="old('nit', 'CF')" requerido maxlength="15" ayuda="Deje CF si no necesita factura a su nombre." />
@@ -144,7 +144,7 @@
             </div>
 
             {{-- Resumen --}}
-            <aside class="rounded-2xl bg-stone-50 p-6 ring-1 ring-stone-200 lg:sticky lg:top-28" aria-labelledby="titulo-resumen">
+            <aside class="rounded-caja bg-stone-50 p-6 ring-1 ring-stone-200 lg:sticky lg:top-28" aria-labelledby="titulo-resumen">
                 <h2 id="titulo-resumen" class="text-base font-semibold text-stone-900">Su pedido</h2>
                 <ul class="mt-4 divide-y divide-stone-200 text-sm">
                     @foreach ($resumen->lineas as $linea)
