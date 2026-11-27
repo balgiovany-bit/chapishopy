@@ -10,9 +10,12 @@ use App\Http\Requests\Vitrina\IngresoClienteRequest;
 use App\Http\Requests\Vitrina\RecuperarClienteRequest;
 use App\Http\Requests\Vitrina\RegistroClienteRequest;
 use App\Models\Cliente;
+use App\Models\Departamento;
+use App\Models\Municipio;
 use App\Models\Pedido;
 use App\Servicios\Vitrina\ServicioCarrito;
 use App\Servicios\Vitrina\ServicioCuentaCliente;
+use App\Servicios\Vitrina\ServicioPerfilCliente;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -110,7 +113,17 @@ class CuentaController extends Controller
             ->get(['id', 'tienda_id', 'cliente_id', 'numero', 'estado', 'total', 'created_at'])
             ->map(fn (Pedido $pedido) => ['pedido' => $pedido, 'enlace' => $this->enlacePedido($pedido)]);
 
-        return view('vitrina.cuenta.show', ['cliente' => $cliente, 'pedidos' => $pedidos]);
+        return view('vitrina.cuenta.show', [
+            'cliente' => $cliente,
+            'pedidos' => $pedidos,
+            'direcciones' => $cliente->direcciones()
+                ->with(['departamento:id,nombre', 'municipio:id,nombre'])
+                ->orderByDesc('es_principal')->orderBy('id')
+                ->get(['id', 'tienda_id', 'cliente_id', 'nombre_contacto', 'telefono', 'departamento_id', 'municipio_id', 'direccion', 'referencia', 'es_principal']),
+            'maximoDirecciones' => ServicioPerfilCliente::MAXIMO_DIRECCIONES,
+            'departamentos' => Departamento::orderBy('nombre')->get(['id', 'nombre']),
+            'municipios' => Municipio::orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
+        ]);
     }
 
     public function avisos(AvisosClienteRequest $request): RedirectResponse

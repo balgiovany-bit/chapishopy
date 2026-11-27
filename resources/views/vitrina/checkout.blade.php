@@ -65,7 +65,7 @@
                                     <option value="">Elija…</option>
                                     @foreach ($departamentos as $departamento)
                                         @php($cubierto = $conCobertura->has($departamento->id))
-                                        <option value="{{ $departamento->id }}" @selected((string) old('departamento_id') === (string) $departamento->id) @disabled(! $cubierto)>{{ $departamento->nombre }}{{ $cubierto ? '' : ' (sin envío por ahora)' }}</option>
+                                        <option value="{{ $departamento->id }}" @selected((string) old('departamento_id', $direccionGuardada?->departamento_id) === (string) $departamento->id) @disabled(! $cubierto)>{{ $departamento->nombre }}{{ $cubierto ? '' : ' (sin envío por ahora)' }}</option>
                                     @endforeach
                                 </select>
                                 @error('departamento_id')<p class="error-campo">{{ $message }}</p>@enderror
@@ -75,14 +75,14 @@
                                 <select id="campo-municipio" name="municipio_id" class="entrada-tienda mt-1.5" data-cotizar @disabled($metodoActual !== 'envio')>
                                     <option value="">Elija…</option>
                                     @foreach ($municipios as $municipio)
-                                        <option value="{{ $municipio->id }}" data-departamento="{{ $municipio->departamento_id }}" @selected((string) old('municipio_id') === (string) $municipio->id)>{{ $municipio->nombre }}</option>
+                                        <option value="{{ $municipio->id }}" data-departamento="{{ $municipio->departamento_id }}" @selected((string) old('municipio_id', $direccionGuardada?->municipio_id) === (string) $municipio->id)>{{ $municipio->nombre }}</option>
                                     @endforeach
                                 </select>
                                 @error('municipio_id')<p class="error-campo">{{ $message }}</p>@enderror
                             </div>
                         </div>
-                        <x-campo nombre="direccion" etiqueta="Dirección" maxlength="255" autocomplete="street-address" placeholder="3a. calle 4-15 zona 10" requerido :disabled="$metodoActual !== 'envio'" />
-                        <x-campo nombre="referencia" etiqueta="Referencia para encontrar la dirección" maxlength="255" placeholder="Portón negro, frente al parque" :disabled="$metodoActual !== 'envio'" />
+                        <x-campo nombre="direccion" etiqueta="Dirección" maxlength="255" autocomplete="street-address" placeholder="3a. calle 4-15 zona 10" requerido :disabled="$metodoActual !== 'envio'" :valor="$direccionGuardada?->direccion" />
+                        <x-campo nombre="referencia" etiqueta="Referencia para encontrar la dirección" maxlength="255" placeholder="Portón negro, frente al parque" :disabled="$metodoActual !== 'envio'" :valor="$direccionGuardada?->referencia" />
                     </div>
 
                     <div class="mt-6" data-seccion-retiro @if ($metodoActual !== 'retiro') hidden @endif>
@@ -133,7 +133,7 @@
                 <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
                     <h2 class="text-base font-semibold text-stone-900">4. Factura</h2>
                     <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                        <x-campo nombre="nit" etiqueta="NIT" :valor="old('nit', 'CF')" requerido maxlength="15" ayuda="Deje CF si no necesita factura a su nombre." />
+                        <x-campo nombre="nit" etiqueta="NIT" :valor="old('nit', $cliente?->nit ?? 'CF')" requerido maxlength="15" ayuda="Deje CF si no necesita factura a su nombre." />
                         <x-campo nombre="nombre_facturacion" etiqueta="Nombre en la factura" maxlength="120" ayuda="Si lo deja vacío, usamos su nombre o «Consumidor final»." />
                     </div>
                     <div class="mt-5">

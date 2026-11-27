@@ -71,6 +71,12 @@ $rutasVitrina = function () {
                 Route::get('/', 'show')->name('show');
                 Route::put('avisos', 'avisos')->name('avisos');
                 Route::post('salir', 'salir')->name('salir');
+                // Perfil: datos, direcciones guardadas y contraseña. Las direcciones se buscan por el cliente de la sesión.
+                Route::put('datos', [Vitrina\PerfilController::class, 'datos'])->name('datos');
+                Route::post('direcciones', [Vitrina\PerfilController::class, 'agregarDireccion'])->middleware('throttle:carrito')->name('direcciones.store');
+                Route::put('direcciones/{direccion}', [Vitrina\PerfilController::class, 'actualizarDireccion'])->whereNumber('direccion')->name('direcciones.update');
+                Route::delete('direcciones/{direccion}', [Vitrina\PerfilController::class, 'eliminarDireccion'])->whereNumber('direccion')->name('direcciones.destroy');
+                Route::put('seguridad', [Vitrina\PerfilController::class, 'contrasena'])->middleware('throttle:contrasena')->name('seguridad');
             });
         });
 

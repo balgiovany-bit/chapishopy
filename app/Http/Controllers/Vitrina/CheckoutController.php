@@ -18,6 +18,7 @@ use App\Servicios\Pagos\ServicioPagos;
 use App\Servicios\Pedidos\ServicioPedidos;
 use App\Servicios\Vitrina\ServicioCarrito;
 use App\Servicios\Vitrina\ServicioCuentaCliente;
+use App\Servicios\Vitrina\ServicioPerfilCliente;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,7 @@ class CheckoutController extends Controller
         private readonly ServicioPagos $pagos,
         private readonly ServicioMetodosPago $metodosPago,
         private readonly ServicioCuentaCliente $cuentas,
+        private readonly ServicioPerfilCliente $perfil,
     ) {}
 
     public function show(Request $request): View|RedirectResponse
@@ -52,6 +54,8 @@ class CheckoutController extends Controller
         if ($resumen->hayAvisos()) {
             return redirect()->route('vitrina.carrito.show')->with('error', 'Algunos productos de su carrito necesitan atención antes de continuar.');
         }
+
+        $cliente = $this->cuentas->actual();
 
         // Se muestran los 22 departamentos; los que no tienen tarifa aparecen marcados y no se eligen.
         $conCobertura = TarifaEnvio::where('activa', true)->distinct()->pluck('departamento_id')->flip();
@@ -67,7 +71,9 @@ class CheckoutController extends Controller
             'metodos' => MetodoEntrega::cases(),
             'metodosPago' => $this->metodosPago->disponibles(),
             // Con sesión, el formulario viene lleno con sus datos (el comprador puede cambiarlos).
-            'cliente' => $this->cuentas->actual(),
+            'cliente' => $cliente,
+            // Y con su dirección principal, si guardó alguna.
+            'direccionGuardada' => $cliente ? $this->perfil->principal($cliente) : null,
         ]);
     }
 
