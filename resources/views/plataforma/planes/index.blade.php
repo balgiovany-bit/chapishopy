@@ -1,5 +1,11 @@
 <x-layouts.plataforma titulo="Planes">
-    <x-encabezado-pagina antetitulo="Plataforma" titulo="Planes" descripcion="Catálogo de planes y sus límites. Precios en quetzales, IVA incluido." />
+    <x-encabezado-pagina antetitulo="Plataforma" titulo="Planes" descripcion="Catálogo de planes, sus límites y la personalización que incluye cada uno. Precios en quetzales, IVA incluido.">
+        @can(App\Enums\RolPlataforma::PLANES)
+            <x-slot:acciones>
+                <x-boton :href="route('plataforma.planes.create')" icono="mas">Nuevo plan</x-boton>
+            </x-slot:acciones>
+        @endcan
+    </x-encabezado-pagina>
 
     <div class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         @forelse ($planes as $plan)
@@ -23,10 +29,22 @@
                     @endforeach
                     <div class="flex justify-between"><dt class="text-stone-500">Comisión por venta</dt><dd class="font-medium text-stone-900 tabular-nums">{{ $plan->comision_porcentaje }} %</dd></div>
                 </dl>
-                <p class="mt-auto pt-6 text-xs text-stone-500">{{ $plan->suscripciones_count }} suscripciones</p>
+                <ul class="mt-5 space-y-1.5 border-t border-stone-100 pt-4 text-xs">
+                    @foreach (App\Enums\FuncionPlan::cases() as $funcion)
+                        <li class="flex items-center gap-2 {{ $plan->incluye($funcion) ? 'text-stone-700' : 'text-stone-400 line-through' }}">
+                            <x-icono :nombre="$plan->incluye($funcion) ? 'check' : 'cerrar'" clase="size-3.5 shrink-0" />{{ $funcion->etiqueta() }}
+                        </li>
+                    @endforeach
+                </ul>
+                <div class="mt-auto flex items-center justify-between pt-6">
+                    <p class="text-xs text-stone-500">{{ $plan->suscripciones_count }} suscripciones</p>
+                    @can(App\Enums\RolPlataforma::PLANES)
+                        <a href="{{ route('plataforma.planes.edit', $plan) }}" class="text-sm font-medium text-marca-700 hover:underline">Editar</a>
+                    @endcan
+                </div>
             </article>
         @empty
-            <div class="tarjeta md:col-span-2 xl:col-span-3"><x-estado-vacio icono="capas" titulo="No hay planes" descripcion="Ejecute el seeder de planes." /></div>
+            <div class="tarjeta md:col-span-2 xl:col-span-3"><x-estado-vacio icono="capas" titulo="No hay planes" descripcion="Cree el primero con «Nuevo plan»." /></div>
         @endforelse
     </div>
 </x-layouts.plataforma>

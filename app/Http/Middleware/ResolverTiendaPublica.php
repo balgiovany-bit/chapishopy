@@ -6,6 +6,7 @@ use App\Multitienda\ContextoTienda;
 use App\Multitienda\Resolucion\EstrategiaResolucion;
 use App\Multitienda\Resolucion\PorSegmentoRuta;
 use App\Servicios\Contenido\ServicioApariencia;
+use App\Servicios\ServicioLimitesPlan;
 use App\Servicios\Vitrina\TemaVitrina;
 use Closure;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class ResolverTiendaPublica
         private readonly EstrategiaResolucion $estrategia,
         private readonly ContextoTienda $contexto,
         private readonly ServicioApariencia $apariencia,
+        private readonly ServicioLimitesPlan $limites,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -35,7 +37,7 @@ class ResolverTiendaPublica
 
         abort_if($tienda === null, Response::HTTP_NOT_FOUND);
 
-        $tienda->loadMissing('suscripcionVigente');
+        $tienda->loadMissing('suscripcionVigente.plan');
         $suscripcionApagada = $tienda->suscripcionVigente === null || ! $tienda->suscripcionVigente->permiteOperar();
 
         if ($tienda->estaSuspendida() || ($tienda->esPublica() && $suscripcionApagada)) {
@@ -49,7 +51,8 @@ class ResolverTiendaPublica
         // La apariencia lleva ámbito de tienda: se carga ya con el contexto fijado.
         $tienda->load('apariencia');
         View::share('tiendaPublica', $tienda);
-        View::share('tema', TemaVitrina::desde($tienda->apariencia, $this->apariencia->personalizacion()));
+        // Solo se aplica lo que incluye el plan vigente (ServicioLimitesPlan es el único que lo decide).
+        View::share('tema', TemaVitrina::desde($tienda->apariencia, $this->apariencia->personalizacion(), $this->limites->funcionesDe($tienda)));
 
         // route('vitrina.*') dentro de la vitrina no necesita repetir la tienda.
         URL::defaults([PorSegmentoRuta::PARAMETRO => $tienda->slug]);

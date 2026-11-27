@@ -356,7 +356,15 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
 
         Route::get('impersonaciones', [Plataforma\ImpersonacionController::class, 'index'])->name('impersonaciones.index');
         Route::get('auditoria', [Plataforma\AuditoriaController::class, 'index'])->name('auditoria.index');
-        Route::get('planes', [Plataforma\PlanController::class, 'index'])->name('planes.index');
+        Route::prefix('planes')->name('planes.')->controller(Plataforma\PlanController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::middleware('can:'.RolPlataforma::PLANES)->group(function () {
+                Route::get('crear', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('{plan}/editar', 'edit')->whereNumber('plan')->name('edit');
+                Route::put('{plan}', 'update')->whereNumber('plan')->name('update');
+            });
+        });
 
         Route::get('perfil', [Plataforma\PerfilController::class, 'edit'])->name('perfil.edit');
         Route::put('perfil/contrasena', [Plataforma\PerfilController::class, 'actualizarContrasena'])->name('perfil.contrasena');

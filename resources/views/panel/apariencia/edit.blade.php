@@ -143,6 +143,7 @@
                     <legend class="sr-only">Tipografía</legend>
                     <h3 class="text-base font-semibold text-stone-900">Tipografía</h3>
                     <p class="mt-1 text-sm text-stone-500">Todas se leen bien en el teléfono. Se cargan desde su propia tienda, sin servicios externos.</p>
+                    @include('panel.apariencia.aviso-plan', ['funcion' => App\Enums\FuncionPlan::TipografiasExtra])
                     <div class="mt-5 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
                         @foreach (P::OPCIONES['tipografia'] as $valor => $etiqueta)
                             <label class="group cursor-pointer">
@@ -276,6 +277,7 @@
                 <section class="tarjeta p-6">
                     <h3 class="text-base font-semibold text-stone-900">Qué se muestra y en qué orden</h3>
                     <p class="mt-1 text-sm text-stone-500">Marque las secciones que quiere mostrar y ordénelas con las flechas.</p>
+                    @include('panel.apariencia.aviso-plan', ['funcion' => App\Enums\FuncionPlan::SeccionesPortada])
                     <ol class="mt-5 divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200" data-lista-secciones>
                         @foreach ($secciones as $indice => $clave)
                             <li class="flex items-center gap-3 bg-white px-4 py-3 first:rounded-t-xl last:rounded-b-xl" data-seccion="{{ $clave }}">
@@ -439,11 +441,13 @@
                         <input type="checkbox" name="mostrar_marca_plataforma" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked(old('mostrar_marca_plataforma', $apariencia->mostrar_marca_plataforma))>
                         <span><span class="font-medium text-stone-900">Mostrar «Tienda creada con {{ config('app.name') }}»</span><span class="block text-xs text-stone-500">Un enlace discreto al pie de su vitrina.</span></span>
                     </label>
+                    @include('panel.apariencia.aviso-plan', ['funcion' => App\Enums\FuncionPlan::QuitarMarca])
                 </section>
 
                 <section class="tarjeta p-6">
                     <h3 class="text-base font-semibold text-stone-900">Redes sociales y WhatsApp</h3>
                     <p class="mt-1 text-sm text-stone-500">Pegue el enlace completo de cada perfil (empieza con https://). Aparecen en el pie de página.</p>
+                    @include('panel.apariencia.aviso-plan', ['funcion' => App\Enums\FuncionPlan::RedesYWhatsApp])
                     <div class="mt-5 grid gap-5 sm:grid-cols-2">
                         @foreach (P::REDES as $red => [$nombreRed, $sitios])
                             <x-campo :nombre="'vitrina[redes]['.$red.']'" :etiqueta="$nombreRed" :valor="old('vitrina.redes.'.$red, $p->redes[$red] ?? null)"

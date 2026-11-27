@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * Funciones de personalización de la vitrina que dependen del plan. Lo básico
+ * (plantilla, colores, logo, portada, textos, fondo, esquinas, fotos) lo
+ * tienen todos los planes; esto es lo que distingue a los superiores.
+ */
+enum FuncionPlan: string
+{
+    case TipografiasExtra = 'tipografias_extra';
+    case SeccionesPortada = 'secciones_portada';
+    case RedesYWhatsApp = 'redes_whatsapp';
+    case QuitarMarca = 'quitar_marca';
+
+    public function etiqueta(): string
+    {
+        return match ($this) {
+            self::TipografiasExtra => 'Tipografías adicionales',
+            self::SeccionesPortada => 'Secciones de la portada a la medida',
+            self::RedesYWhatsApp => 'Redes sociales y botón de WhatsApp',
+            self::QuitarMarca => 'Quitar «Tienda creada con TUTI»',
+        };
+    }
+
+    public function descripcion(): string
+    {
+        return match ($this) {
+            self::TipografiasExtra => 'Elegante, amable o ligera, además de la de la plantilla.',
+            self::SeccionesPortada => 'Ordenar y ocultar secciones, ventajas propias y «Sobre nosotros».',
+            self::RedesYWhatsApp => 'Enlaces a Facebook, Instagram, TikTok y YouTube, y botón flotante «Escríbanos».',
+            self::QuitarMarca => 'Ocultar el enlace a la plataforma del pie de la vitrina.',
+        };
+    }
+
+    /** @return list<string> */
+    public static function valores(): array
+    {
+        return array_map(fn (self $funcion) => $funcion->value, self::cases());
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Servicios;
 
+use App\Enums\FuncionPlan;
 use App\Enums\RolUsuario;
 use App\Models\Plan;
 use App\Models\Producto;
@@ -22,6 +23,16 @@ class ServicioLimitesPlan
     public function planDe(Tienda $tienda): ?Plan
     {
         return $tienda->suscripcionVigente?->plan;
+    }
+
+    /**
+     * Funciones de personalización que el plan vigente incluye. Sin plan, ninguna.
+     *
+     * @return list<FuncionPlan>
+     */
+    public function funcionesDe(Tienda $tienda): array
+    {
+        return $this->planDe($tienda)?->funcionesIncluidas() ?? [];
     }
 
     /** Empleados activos: todos los usuarios de la tienda menos el dueño. */

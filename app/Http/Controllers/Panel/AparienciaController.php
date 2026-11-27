@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\ActualizarAparienciaRequest;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Contenido\ServicioApariencia;
+use App\Servicios\ServicioLimitesPlan;
 use App\Servicios\Vitrina\EnlaceWhatsApp;
 use App\Servicios\Vitrina\TemaVitrina;
 use Illuminate\Http\RedirectResponse;
@@ -18,11 +19,13 @@ class AparienciaController extends Controller
     public function __construct(
         private readonly ContextoTienda $contexto,
         private readonly ServicioApariencia $apariencia,
+        private readonly ServicioLimitesPlan $limites,
     ) {}
 
     public function edit(): View
     {
         $this->authorize('update', $this->contexto->tienda());
+        $tienda = $this->contexto->tienda();
         $apariencia = $this->apariencia->actual();
         $personalizacion = $this->apariencia->personalizacion();
 
@@ -31,7 +34,10 @@ class AparienciaController extends Controller
             'personalizacion' => $personalizacion,
             'tema' => TemaVitrina::desde($apariencia, $personalizacion),
             'plantillas' => PlantillaVitrina::cases(),
-            'tieneWhatsApp' => EnlaceWhatsApp::para($this->contexto->tienda(), '') !== null,
+            'tieneWhatsApp' => EnlaceWhatsApp::para($tienda, '') !== null,
+            // Lo que el plan no incluye se muestra con candado; la vitrina no lo aplica.
+            'funciones' => $this->limites->funcionesDe($tienda),
+            'plan' => $this->limites->planDe($tienda),
         ]);
     }
 

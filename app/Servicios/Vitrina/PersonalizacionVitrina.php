@@ -2,6 +2,7 @@
 
 namespace App\Servicios\Vitrina;
 
+use App\Enums\FuncionPlan;
 use App\Enums\PlantillaVitrina;
 
 /**
@@ -222,6 +223,34 @@ final class PersonalizacionVitrina
             'ventajas' => $this->ventajas,
             'redes' => $this->redes,
         ];
+    }
+
+    /**
+     * Lo que se muestra con el plan vigente: lo que el plan no incluye vuelve al
+     * valor por defecto. Lo guardado no se toca, así que al subir de plan
+     * reaparece tal como el comercio lo dejó.
+     *
+     * @param  list<FuncionPlan>  $funciones
+     */
+    public function limitadaA(array $funciones): self
+    {
+        $datos = $this->aArreglo();
+        $defecto = self::porDefecto()->aArreglo();
+
+        if (! in_array(FuncionPlan::TipografiasExtra, $funciones, true)) {
+            $datos['tipografia'] = $defecto['tipografia'];
+        }
+        if (! in_array(FuncionPlan::SeccionesPortada, $funciones, true)) {
+            foreach (['secciones', 'ventajas', 'nosotros_titulo', 'nosotros_texto'] as $campo) {
+                $datos[$campo] = $defecto[$campo];
+            }
+        }
+        if (! in_array(FuncionPlan::RedesYWhatsApp, $funciones, true)) {
+            $datos['redes'] = [];
+            $datos['whatsapp_flotante'] = false;
+        }
+
+        return self::desdeArreglo($datos);
     }
 
     /** Tipografía real: «según la plantilla» se resuelve aquí. */

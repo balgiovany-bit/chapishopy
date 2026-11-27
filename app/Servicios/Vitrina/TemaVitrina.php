@@ -2,6 +2,7 @@
 
 namespace App\Servicios\Vitrina;
 
+use App\Enums\FuncionPlan;
 use App\Enums\PlantillaVitrina;
 use App\Models\TiendaApariencia;
 
@@ -51,16 +52,28 @@ final class TemaVitrina
         public readonly PersonalizacionVitrina $personalizacion,
     ) {}
 
-    public static function desde(?TiendaApariencia $apariencia, ?PersonalizacionVitrina $personalizacion = null): self
+    /**
+     * @param  list<FuncionPlan>|null  $funciones  las del plan vigente; null = sin recortar (vista previa del panel)
+     */
+    public static function desde(?TiendaApariencia $apariencia, ?PersonalizacionVitrina $personalizacion = null, ?array $funciones = null): self
     {
+        $personalizacion ??= PersonalizacionVitrina::porDefecto();
+        $mostrarMarca = $apariencia?->mostrar_marca_plataforma ?? true;
+
+        if ($funciones !== null) {
+            $personalizacion = $personalizacion->limitadaA($funciones);
+            // Sin la función del plan, la marca de la plataforma se muestra siempre.
+            $mostrarMarca = $mostrarMarca || ! in_array(FuncionPlan::QuitarMarca, $funciones, true);
+        }
+
         return new self(
             $apariencia?->plantilla ?? PlantillaVitrina::Clasica,
             self::color($apariencia?->color_primario, self::PRIMARIO_POR_DEFECTO),
             self::color($apariencia?->color_secundario, self::SECUNDARIO_POR_DEFECTO),
             $apariencia?->logo_public_id,
             $apariencia?->banner_public_id,
-            $apariencia?->mostrar_marca_plataforma ?? true,
-            $personalizacion ?? PersonalizacionVitrina::porDefecto(),
+            $mostrarMarca,
+            $personalizacion,
         );
     }
 

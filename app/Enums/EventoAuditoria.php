@@ -39,6 +39,13 @@ enum EventoAuditoria: string
     case DevolucionAprobada = 'devolucion_aprobada';
     case DevolucionRechazada = 'devolucion_rechazada';
     case ReembolsoRegistrado = 'reembolso_registrado';
+    case PlanCreado = 'plan_creado';
+    case PlanActualizado = 'plan_actualizado';
+    case SolicitudCreada = 'solicitud_creada';
+    case SolicitudRespondida = 'solicitud_respondida';
+    case SolicitudActualizada = 'solicitud_actualizada';
+    case ComunicadoPublicado = 'comunicado_publicado';
+    case ComunicadoRetirado = 'comunicado_retirado';
 
     public function etiqueta(): string
     {
@@ -78,6 +85,13 @@ enum EventoAuditoria: string
             self::DevolucionAprobada => 'Devolución aprobada',
             self::DevolucionRechazada => 'Devolución rechazada',
             self::ReembolsoRegistrado => 'Reembolso registrado',
+            self::PlanCreado => 'Plan creado',
+            self::PlanActualizado => 'Plan actualizado',
+            self::SolicitudCreada => 'Solicitud de soporte creada',
+            self::SolicitudRespondida => 'Solicitud de soporte respondida',
+            self::SolicitudActualizada => 'Solicitud de soporte actualizada',
+            self::ComunicadoPublicado => 'Comunicado publicado',
+            self::ComunicadoRetirado => 'Comunicado retirado',
         };
     }
 

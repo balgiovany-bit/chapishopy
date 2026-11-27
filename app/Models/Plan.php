@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FuncionPlan;
 use Database\Factories\PlanFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,7 +23,7 @@ class Plan extends Model
     protected $fillable = [
         'nombre', 'slug', 'descripcion', 'precio_mensual',
         'limite_productos', 'limite_variantes_producto', 'limite_imagenes_producto', 'limite_empleados',
-        'comision_porcentaje', 'activo', 'orden',
+        'comision_porcentaje', 'activo', 'orden', 'funciones',
     ];
 
     protected function casts(): array
@@ -37,7 +38,20 @@ class Plan extends Model
             'limite_empleados' => 'integer',
             'activo' => 'boolean',
             'orden' => 'integer',
+            'funciones' => 'array',
         ];
+    }
+
+    /** Nulo es "todas": un plan anterior a las funciones por plan no pierde nada. */
+    public function incluye(FuncionPlan $funcion): bool
+    {
+        return $this->funciones === null || in_array($funcion->value, $this->funciones, true);
+    }
+
+    /** @return list<FuncionPlan> */
+    public function funcionesIncluidas(): array
+    {
+        return array_values(array_filter(FuncionPlan::cases(), fn (FuncionPlan $funcion) => $this->incluye($funcion)));
     }
 
     public function suscripciones(): HasMany
