@@ -5,6 +5,7 @@
 
         <form method="POST" action="{{ route('vitrina.cuenta.ingresar.store') }}" class="mt-8 space-y-5 rounded-caja bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
             @csrf
+            <x-vitrina.boton-google />
             <x-campo nombre="email" etiqueta="Correo" tipo="email" requerido autocomplete="email" />
             <x-campo nombre="password" etiqueta="Contraseña" tipo="password" requerido autocomplete="current-password" />
             <button type="submit" class="boton boton-tienda w-full" data-texto-enviando="Ingresando…">Ingresar</button>

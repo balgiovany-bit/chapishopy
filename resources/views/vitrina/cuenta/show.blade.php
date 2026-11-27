@@ -118,6 +118,9 @@
         {{-- Contraseña --}}
         <section id="seguridad" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-seguridad">
             <h2 id="titulo-seguridad" class="text-base font-semibold text-stone-900">Contraseña</h2>
+            @if ($cliente->google_id)
+                <p class="mt-1 text-sm text-stone-500">Usted entra con Google. Si también quiere entrar con contraseña, cierre sesión y use «¿Olvidó su contraseña?» para crear una.</p>
+            @endif
             <form method="POST" action="{{ route('vitrina.cuenta.seguridad') }}" class="mt-5 grid gap-5 sm:grid-cols-2" data-envio-unico>
                 @csrf
                 @method('PUT')

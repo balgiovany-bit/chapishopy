@@ -42,4 +42,15 @@ return [
         'api_secret' => env('CLOUDINARY_API_SECRET'),
     ],
 
+    /*
+     * Ingreso del comprador con Google (Socialite). Una sola dirección de
+     * retorno para toda la plataforma: es la que se registra en Google Cloud.
+     * Sin client_id, el botón no aparece y las rutas responden 404.
+     */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', rtrim((string) env('APP_URL'), '/').'/cuenta/google/retorno'),
+    ],
+
 ];

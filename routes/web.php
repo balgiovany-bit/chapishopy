@@ -29,6 +29,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', InicioController::class)->name('inicio');
 
+// Retorno único de Google para toda la plataforma: reenvía a la tienda donde empezó el ingreso.
+Route::get('cuenta/google/retorno', [Vitrina\IngresoGoogleController::class, 'retorno'])->middleware('throttle:inicio-sesion')->name('cuenta.google.retorno');
+
 Route::middleware('guest:web')->group(function () {
     Route::get('registro', [RegistroTiendaController::class, 'create'])->name('registro.create');
     Route::post('registro', [RegistroTiendaController::class, 'store'])->middleware('throttle:registro')->name('registro.store');
@@ -62,6 +65,8 @@ $rutasVitrina = function () {
                 Route::post('registro', 'registroStore')->middleware('throttle:registro')->name('registro.store');
                 Route::get('recuperar', 'recuperar')->name('recuperar');
                 Route::post('recuperar', 'recuperarStore')->middleware('throttle:contrasena')->name('recuperar.store');
+                Route::get('google', [Vitrina\IngresoGoogleController::class, 'redirigir'])->middleware('throttle:inicio-sesion')->name('google');
+                Route::get('google/completar', [Vitrina\IngresoGoogleController::class, 'completar'])->middleware('throttle:inicio-sesion')->name('google.completar');
             });
             // Enlaces firmados que llegan por correo.
             Route::get('verificar/{cliente}/{huella}', 'verificar')->middleware('signed')->name('verificar');

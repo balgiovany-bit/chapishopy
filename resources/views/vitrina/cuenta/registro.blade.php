@@ -5,6 +5,7 @@
 
         <form method="POST" action="{{ route('vitrina.cuenta.registro.store') }}" class="mt-8 space-y-5 rounded-caja bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
             @csrf
+            <x-vitrina.boton-google />
             <x-campo nombre="nombre" etiqueta="Nombre completo" requerido autocomplete="name" maxlength="120" />
             <x-campo nombre="email" etiqueta="Correo" tipo="email" requerido autocomplete="email" />
             <x-campo nombre="password" etiqueta="Contraseña" tipo="password" requerido autocomplete="new-password" ayuda="Al menos 10 caracteres, con letras y números." />

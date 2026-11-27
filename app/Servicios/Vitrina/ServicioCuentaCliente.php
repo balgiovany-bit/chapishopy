@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Socialite\AbstractUser as UsuarioSocial;
 
 /**
  * Cuenta del comprador en la tienda activa (guard "cliente").
@@ -130,6 +131,73 @@ class ServicioCuentaCliente
         $request->session()->regenerate();
         $this->carritos->asociarCliente($tokenCarrito, $cliente);
         $this->auditoria->registrar(EventoAuditoria::InicioSesionExitoso, actor: $cliente, guard: 'cliente');
+    }
+
+    /**
+     * Ingreso con Google. Solo con correo verificado por Google: eso prueba
+     * que el correo es suyo, así que se vincula a la cuenta que ya tuviera con
+     * ese correo en esta tienda (sin tocar sus datos) o se crea una nueva, ya
+     * verificada y con una contraseña aleatoria que nadie conoce. Del token de
+     * Google no se guarda nada.
+     *
+     * @throws ValidationException
+     */
+    public function ingresarConGoogle(UsuarioSocial $usuario, ?string $tokenCarrito, Request $request): void
+    {
+        $datos = $usuario->getRaw();
+        $verificado = ($datos['email_verified'] ?? $datos['verified_email'] ?? false);
+        $email = Str::lower(trim((string) $usuario->getEmail()));
+        $googleId = (string) $usuario->getId();
+
+        if (! in_array($verificado, [true, 'true'], true) || filter_var($email, FILTER_VALIDATE_EMAIL) === false
+            || $googleId === '' || strlen($googleId) > 64) {
+            $this->auditoria->registrar(EventoAuditoria::InicioSesionFallido, datos: ['email' => $email, 'metodo' => 'google'], tiendaId: (int) $this->contexto->id(), guard: 'cliente');
+
+            throw ValidationException::withMessages(['email' => 'Google no confirmó ese correo. Use otra cuenta de Google o regístrese con su correo.']);
+        }
+
+        $cliente = Cliente::where('google_id', $googleId)->first() ?? Cliente::where('email', $email)->first();
+
+        if ($cliente !== null && $cliente->google_id !== null && $cliente->google_id !== $googleId) {
+            throw ValidationException::withMessages(['email' => 'Ese correo ya está vinculado a otra cuenta de Google. Ingrese con su correo y contraseña.']);
+        }
+
+        if ($cliente === null) {
+            $cliente = $this->crearDesdeGoogle($usuario, $email, $googleId);
+        } elseif ($cliente->google_id === null || $cliente->email_verified_at === null) {
+            $cliente->forceFill([
+                'google_id' => $googleId,
+                'email_verified_at' => $cliente->email_verified_at ?? now(),
+            ])->save();
+        }
+
+        Auth::guard('cliente')->login($cliente);
+        // Rotación de sesión: el identificador anterior deja de servir.
+        $request->session()->regenerate();
+        $this->carritos->asociarCliente($tokenCarrito, $cliente);
+        $this->auditoria->registrar(EventoAuditoria::InicioSesionExitoso, datos: ['metodo' => 'google'], actor: $cliente, guard: 'cliente');
+    }
+
+    private function crearDesdeGoogle(UsuarioSocial $usuario, string $email, string $googleId): Cliente
+    {
+        $nombre = trim((string) $usuario->getName());
+        $cliente = new Cliente([
+            'nombre' => mb_substr($nombre !== '' ? $nombre : Str::before($email, '@'), 0, 120),
+            'email' => $email,
+            // Aleatoria: quien quiera entrar también con contraseña la define con «Olvidé mi contraseña».
+            'password' => Str::password(40),
+            'acepta_marketing' => false,
+        ]);
+        $cliente->forceFill(['google_id' => $googleId, 'email_verified_at' => now()]);
+
+        try {
+            $cliente->save();
+        } catch (UniqueConstraintViolationException) {
+            // Entró a la vez desde dos pestañas: la otra ya la creó.
+            return Cliente::where('google_id', $googleId)->firstOrFail();
+        }
+
+        return $cliente;
     }
 
     /** Misma respuesta exista o no el correo. */
