@@ -71,6 +71,12 @@ class Tienda extends Model
         return $this->hasMany(Impersonacion::class);
     }
 
+    /** Solicitudes de soporte y quejas de esta tienda: la única puerta de la tienda a ellas. */
+    public function solicitudesSoporte(): HasMany
+    {
+        return $this->hasMany(SolicitudSoporte::class);
+    }
+
     /** Uno a uno. Lleva ámbito de tienda: se carga con el contexto ya fijado. */
     public function apariencia(): HasOne
     {

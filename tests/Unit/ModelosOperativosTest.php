@@ -28,7 +28,8 @@ class ModelosOperativosTest extends TestCase
         'App\Models\Suscripcion' => 'La administra la plataforma; la tienda la lee por su relación.',
         'App\Models\Impersonacion' => 'Bitácora de plataforma.',
         'App\Models\RegistroAuditoria' => 'Bitácora de plataforma; incluye eventos sin tienda.',
-    ];
+        'App\Models\SolicitudSoporte' => 'Registro de plataforma (autorizado el 27/11/2026): bandeja común del equipo; la tienda llega por su relación y SolicitudSoportePolicy.',
+        'App\Models\MensajeSoporte' => 'Hereda el acceso de su solicitud de soporte.',    ];
 
     public function test_todo_modelo_operativo_lleva_el_trait_de_ambito(): void
     {

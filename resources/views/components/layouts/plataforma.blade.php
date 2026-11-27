@@ -23,6 +23,7 @@
                     <x-enlace-nav oscuro :href="route('plataforma.inicio')" icono="tablero" :activo="request()->routeIs('plataforma.inicio')">Resumen</x-enlace-nav>
                     <x-enlace-nav oscuro :href="route('plataforma.tiendas.index')" icono="tienda" :activo="request()->routeIs('plataforma.tiendas.*')">Tiendas</x-enlace-nav>
                     <x-enlace-nav oscuro :href="route('plataforma.planes.index')" icono="capas" :activo="request()->routeIs('plataforma.planes.*')">Planes</x-enlace-nav>
+                    <x-enlace-nav oscuro :href="route('plataforma.soporte.index')" icono="correo" :activo="request()->routeIs('plataforma.soporte.*')">Soporte y quejas</x-enlace-nav>
                 </div>
                 <div>
                     <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-stone-500 uppercase">Control</p>

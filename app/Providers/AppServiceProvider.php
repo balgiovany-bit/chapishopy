@@ -119,6 +119,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('dos-factores', fn (Request $request) => Limit::perMinute(10)->by($request->session()->getId().'|'.$request->ip()));
         RateLimiter::for('contrasena', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('registro', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
+        // Quejas de compradores sin cuenta: abiertas al público, así que con tope por dirección.
+        RateLimiter::for('quejas', fn (Request $request) => Limit::perHour(20)->by($request->ip()));
         // Carga de imágenes: por tienda, para que una tienda no degrade a las demás.
         RateLimiter::for('imagenes', fn (Request $request) => Limit::perMinute(20)->by('tienda:'.$request->user()?->tienda_id));
         RateLimiter::for('vista-previa', fn (Request $request) => Limit::perMinute(30)->by('vista-previa:'.$request->user()?->getAuthIdentifier()));

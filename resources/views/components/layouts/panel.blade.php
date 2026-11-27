@@ -113,6 +113,9 @@
                         @unless ($soporte)
                             <x-enlace-nav :href="route('panel.perfil.edit')" icono="escudo" :activo="request()->routeIs('panel.perfil.*', 'panel.dos-factores.*')">Seguridad</x-enlace-nav>
                         @endunless
+                        @if ($tienda)
+                            <x-enlace-nav :href="route('panel.soporte.index')" icono="soporte" :activo="request()->routeIs('panel.soporte.*')">Soporte y quejas</x-enlace-nav>
+                        @endif
                     </div>
                 </div>
             </nav>

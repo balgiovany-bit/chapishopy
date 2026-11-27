@@ -59,6 +59,7 @@
                 @endforeach
                 <li><a href="{{ route('vitrina.carrito.show') }}" class="hover:underline">Mi carrito</a></li>
                 <li><a href="{{ route('vitrina.cuenta.show') }}" class="hover:underline">Mi cuenta</a></li>
+                <li><a href="{{ route('vitrina.quejas.create') }}" class="hover:underline">Quejas y sugerencias</a></li>
             </ul>
         </div>
     </div>

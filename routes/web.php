@@ -57,6 +57,14 @@ $rutasVitrina = function () {
 
     // Lo que muestra datos de un comprador no se guarda en caché.
     Route::middleware('sin.cache')->group(function () {
+        // Quejas y sugerencias: el seguimiento es por enlace firmado (sin caducidad) y de esta tienda.
+        Route::prefix('quejas')->name('quejas.')->controller(Vitrina\QuejaController::class)->group(function () {
+            Route::get('nueva', 'create')->name('create');
+            Route::post('/', 'store')->middleware('throttle:quejas')->name('store');
+            Route::get('{solicitud}', 'show')->whereNumber('solicitud')->middleware('signed')->name('show');
+            Route::post('{solicitud}/mensajes', 'responder')->whereNumber('solicitud')->middleware(['signed', 'throttle:quejas'])->name('responder');
+        });
+
         // Cuenta del comprador: de esta tienda y solo de esta (guard "cliente" con el ámbito de la URL).
         Route::prefix('cuenta')->name('cuenta.')->controller(Vitrina\CuentaController::class)->group(function () {
             Route::middleware('cliente.invitado')->group(function () {
@@ -212,6 +220,15 @@ Route::prefix('panel')->name('panel.')->group(function () {
                     Route::post('responder', 'responder')->name('responder');
                 });
 
+            // Soporte y quejas: registro de plataforma; SolicitudSoportePolicy deja ver solo los de esta tienda.
+            Route::prefix('soporte')->name('soporte.')->controller(Panel\SoporteController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('nueva', 'create')->name('create');
+                Route::post('/', 'store')->middleware('throttle:carrito')->name('store');
+                Route::get('{solicitud}', 'show')->whereNumber('solicitud')->middleware('can:view,solicitud')->name('show');
+                Route::post('{solicitud}/mensajes', 'responder')->whereNumber('solicitud')->middleware(['can:responder,solicitud', 'throttle:carrito'])->name('responder');
+            });
+
             // Facturación: todo el equipo consulta y descarga; dueño y administrador reintentan.
             Route::prefix('documentos')->name('documentos.')->controller(Panel\DocumentoFiscalController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.DocumentoFiscal::class)->name('index');
@@ -353,6 +370,16 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
                 Route::patch('{administrador}/estado', 'cambiarEstado')->whereNumber('administrador')->name('estado');
                 Route::put('{administrador}/contrasena', 'restablecerContrasena')->whereNumber('administrador')->name('contrasena');
             });
+
+        // Bandeja de soporte: todo el equipo la ve; responder y cambiar estado exige el permiso de soporte.
+        Route::prefix('soporte')->name('soporte.')->controller(Plataforma\SoporteController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{solicitud}', 'show')->whereNumber('solicitud')->name('show');
+            Route::middleware('can:'.RolPlataforma::SOPORTE)->group(function () {
+                Route::post('{solicitud}/mensajes', 'responder')->whereNumber('solicitud')->name('responder');
+                Route::patch('{solicitud}', 'update')->whereNumber('solicitud')->name('update');
+            });
+        });
 
         Route::get('impersonaciones', [Plataforma\ImpersonacionController::class, 'index'])->name('impersonaciones.index');
         Route::get('auditoria', [Plataforma\AuditoriaController::class, 'index'])->name('auditoria.index');
