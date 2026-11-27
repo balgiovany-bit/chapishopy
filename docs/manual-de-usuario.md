@@ -49,7 +49,18 @@ En **Usuarios**, el dueño invita a su equipo:
 
 ### Vitrina
 
-- **Apariencia**: plantilla (clásica, moderna o minimalista), colores, logo, portada y destacados.
+- **Apariencia** (solo el dueño). Se ordena en cinco partes y todo se ve al momento en la vista previa
+  de la derecha; los compradores lo ven al pulsar **Guardar apariencia**.
+  - **Estilo**: plantilla (clásica, moderna o minimalista), colores (hay ocho paletas listas que se
+    leen bien todo el día), tipografía, esquinas y color de fondo.
+  - **Portada**: estilo suave o intensa, texto pequeño, título, frase de bienvenida, texto del botón,
+    imagen de portada y un anuncio de una línea para promociones u horarios.
+  - **Secciones**: qué se muestra en la portada y en qué orden (ventajas, categorías, destacados,
+    novedades y "Sobre nosotros"), las ventajas con su ícono y el texto de "Sobre nosotros".
+  - **Productos**: forma de las fotos, tres o cuatro productos por fila y si se ve la descripción corta.
+  - **Logo, pie y redes**: logo, color del pie, enlaces a Facebook, Instagram, TikTok y YouTube, y un
+    botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi tienda**).
+  - Un campo vacío usa el texto de la plantilla. Ningún texto admite HTML: se muestra tal cual.
 - **Páginas**: "Quiénes somos", "Envíos", "Devoluciones"… Se escriben en Markdown y se pueden ver
   antes de publicarlas.
 

@@ -1,7 +1,8 @@
 # TUTI (Tienda Universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. **Estado al 26/11/2026,
-después del intento fallido con Oracle Cloud.**
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. **Estado al 27/11/2026,
+después de ampliar la personalización de la vitrina.** Lo que le toca hacer al usuario está junto,
+en la sección 7.0.
 
 ## 0. Mensaje para abrir el chat nuevo
 
@@ -20,14 +21,13 @@ Copie y pegue esto como primer mensaje:
 ## 1. Resumen en cinco líneas
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
-- **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **378 pruebas en verde** (2 420 aserciones), y Pint, `composer audit` y `npm audit` pasan limpios.
+- **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **396 pruebas en verde** (2 600 aserciones), y Pint, `composer audit` y `npm audit` pasan limpios.
 - **Qué falta para cerrar.** Solo la **fase 10**: publicar en internet. Toda la infraestructura y la documentación están listas. **Oracle Cloud no funcionó** y hay que elegir otro proveedor (sección 7.1).
-- **Lo último que se hizo.**
-  - Se redimensionó todo para la VM Always Free de **2 OCPU y 12 GB** (antes se suponía 4 y 24).
-  - La prueba de carga ahora mide integridad del inventario, no latencia.
-  - La marca pasó a **TUTI · Tu Tienda Universal Guatemala**.
-  - Todos los commits están subidos a `origin/main`.
-- **Pendiente inmediato.** Elegir el proveedor del servidor. El usuario lo está consultando en otro chat con el mensaje que resume la sección 7.1.
+- **Lo último que se hizo (27/11/2026).**
+  - **Personalización ampliada de la vitrina** y presentación más suave para la vista (sección 5.4).
+  - Symfony subió de parche a 8.1.12 por avisos de seguridad publicados el 25/11.
+  - Cuatro commits locales **sin subir** (sección 6).
+- **Pendiente inmediato.** Lo del usuario, en la sección 7.0. Lo primero: revisar la nueva pantalla de apariencia y elegir el proveedor del servidor.
 
 **Lea antes de escribir código:**
 
@@ -196,14 +196,43 @@ Además:
   - Sale de `APP_NAME="TUTI"` y de `config('plataforma.lema')` (`PLATAFORMA_LEMA`, cuyo valor por defecto es "Tu Tienda Universal Guatemala"). Ninguna vista lleva el nombre escrito, y `MarcaPlataformaTest` lo vigila.
   - El prefijo de la cookie de sesión, de la caché y de Redis se deriva de `APP_NAME` y pasó a `tuti-`. Cambiar el nombre después de abrir al público cierra las sesiones y deja huérfanos los trabajos en cola.
 
+### 5.4 Personalización de la vitrina (27/11/2026)
+
+El usuario pidió una vitrina "bonita pero no cansada para la vista" y que el comercio pueda personalizarla a fondo. Detalle técnico en el último anexo del diseño; uso en el manual (sección "Vitrina").
+
+- **Sin cambios al modelo de datos.** Todo va como JSON en `tienda_configuraciones`, clave `vitrina_personalizacion`. Lo lee `ServicioApariencia::personalizacion()` y lo normaliza `PersonalizacionVitrina`, que valida contra listas blancas al guardar y otra vez al leer.
+- **Qué puede cambiar el dueño:** tipografía, esquinas, fondo, portada suave o intensa con textos propios, anuncio, secciones y su orden, ventajas con ícono, "Sobre nosotros", forma de las fotos, productos por fila, descripción corta, pie, redes y botón de WhatsApp.
+- **Panel → Apariencia** en cinco partes, con ocho paletas sugeridas y vista previa en vivo (`panel/apariencia/vista-previa.blade.php`, lógica en `resources/js/contenido/contenido.js`).
+- **Por defecto, más descanso visual:** portada suave, fondo marfil, pie claro. La franja fija de la plantilla clásica ahora es el anuncio configurable.
+- **CSS:** atributos `data-*` en el `<body>` y variables (`rounded-caja`, `rounded-control`, `bg-fondo-tienda`, `font-titulos`). Toda vista nueva de la vitrina debe usarlas en lugar de `rounded-2xl` o `font-serif` fijos.
+- **Fuentes:** Lora y Nunito en `vite.config.js`. Los alias son `instrument-sans`, `lora` y `nunito` (no el nombre de la familia).
+- **Comprobado en vivo:** capturas de las tres vitrinas, de la pantalla de apariencia y de una vitrina personalizada.
+
 ## 6. Repositorio
 
-- `origin/main` está en `29bedc5` ("Reescribir el traspaso con el estado al 26/11/2026"). Ya se subieron los cinco commits del último tramo (`5532527` a `76f5dae`) y el traspaso anterior.
-- La corrección de este traspaso va en un commit local aparte, **sin subir**. Espera la autorización del usuario.
+- `origin/main` sigue en `29bedc5`. Hay **cinco commits locales sin subir**:
+  - `48a6bd9` traspaso tras Oracle;
+  - `03781d3` pruebas de la personalización (fallaban);
+  - `849e987` Symfony 8.1.12;
+  - `3d65041` la personalización;
+  - el commit de documentación de este tramo.
+- Ninguno toca `.env`, `.env.docker` ni `auth.json`. Esperan la autorización del usuario.
 
 **Antes de subir**, repita la verificación de la sección 2. Compruebe también el remoto (`git remote get-url origin`) y la raíz (`git rev-parse --show-toplevel`).
 
 ## 7. Lo que falta, en orden
+
+### 7.0 Lo que le toca al usuario (lista rápida)
+
+Nada de esto lo puede hacer el asistente. El detalle de cada punto está en la subsección indicada.
+
+1. **Revisar la nueva apariencia** (5.4). Con `php artisan serve` corriendo, entre a `/panel/ingresar` como `dueno@cafe-antigua.test`, abra **Apariencia**, pruebe paletas, tipografías y textos, guarde y mire `/tienda/cafe-antigua`. Diga qué le gustaría distinto.
+2. **Autorizar el push** de los cinco commits locales (sección 6), cuando le parezca bien.
+3. **Elegir el proveedor del servidor** y contar qué falló con Oracle (7.1).
+4. **Crear la VM, abrir los puertos 80 y 443, crear el subdominio en DuckDNS y el espejo público del repositorio** (7.2, "lo que hace el usuario"). Entregar la IP con SSH funcionando.
+5. **Generar la contraseña de aplicación de Gmail** y escribirla usted mismo en `.env` o `.env.docker`. Nunca por el chat (7.3).
+6. **Hacer la prueba del evaluador** desde un teléfono para cerrar la fase 10 (7.2, paso 8).
+7. **Gestiones con terceros**, que no bloquean la entrega (7.5): sandbox de la pasarela real, contrato FEL, credenciales de Cloudinary y precios definitivos de los planes.
 
 ### 7.1 Elegir el proveedor del servidor (espera al usuario)
 
@@ -352,6 +381,8 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
   - Si necesita un script de Python, escríbalo a un archivo en el scratchpad.
   - `curl` en la consola manda las tildes como Latin-1. Codifíquelas en la URL (`L%C3%B3pez`).
 - **Capturas.** Edge headless (`msedge --headless=new --screenshot`) tiene un viewport mínimo de 496 px.
+  - Para capturar el panel sin tocar la base de desarrollo, una prueba desechable en el scratchpad guarda el HTML. Como `TestCase` usa `withoutVite()`, hay que insertar a mano el `<link>` del CSS compilado (`public/build/manifest.json`).
+- **Fuentes de Vite.** `@fonts([...])` recibe los alias (`instrument-sans`), no el nombre de la familia; con el nombre lanza `ViteException` y la página da 500.
 
 ## 10. Mapa de documentos
 

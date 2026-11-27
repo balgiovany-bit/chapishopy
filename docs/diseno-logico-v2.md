@@ -794,3 +794,21 @@ Decisiones del responsable (25/11/2026): Redis con la extensión phpredis compil
   - pie de los correos y remitente;
   - emisor del doble factor y certificador simulado del PDF.
   - El prefijo de la cookie de sesión, de la caché y de Redis se deriva de `APP_NAME`, así que pasa a `tuti-`. Por eso conviene fijarlo antes del primer despliegue: cambiarlo después cierra todas las sesiones abiertas y deja huérfanos los trabajos que estén en la cola.
+
+## Anexo: personalización ampliada de la vitrina (27/11/2026)
+
+- **Sin tablas ni columnas nuevas.** Lo que el comercio elige además de plantilla, colores, logo y portada se guarda como un JSON en `tienda_configuraciones`, clave `vitrina_personalizacion`: justo el uso que el diseño le da a esa tabla ("lo que varía sin merecer columna"). Tiene ámbito de tienda y su llave única `(tienda_id, clave)` ya existía.
+- **Qué se elige** (`App\Servicios\Vitrina\PersonalizacionVitrina`):
+  - tipografía (según la plantilla, moderna, elegante, amable o ligera), esquinas, fondo (marfil, blanco, gris cálido o tinte del color) y pie (claro, tinte u oscuro);
+  - portada suave o intensa, con texto pequeño, título, frase y texto del botón propios;
+  - anuncio de una línea arriba de todas las páginas;
+  - secciones de la portada (ventajas, categorías, destacados, novedades, sobre nosotros), cuáles se ven y en qué orden;
+  - hasta cuatro ventajas con ícono, y un bloque "Sobre nosotros" de texto plano;
+  - forma de las fotos de producto, tres o cuatro por fila en computadora y si se muestra la descripción corta;
+  - redes (Facebook, Instagram, TikTok, YouTube) y botón flotante de WhatsApp con el teléfono de la tienda (`EnlaceWhatsApp`).
+- **Seguridad.** Igual que los colores, todo vuelve a validarse al leerse: un valor fuera de la lista blanca cae al valor por defecto. Las vistas eligen clases y parciales con `match` y `@switch`, nunca con un texto de la base. Los textos se imprimen escapados (los saltos de línea los respeta `whitespace-pre-line`). Las redes exigen `https`, el host exacto de la red, sin usuario, contraseña ni puerto (`EnlaceRedSocial`). Se audita como `TiendaActualizada` con el campo `personalizacion`.
+- **CSS sin estilos en línea.** El `<body>` lleva `data-tipografia`, `data-esquinas`, `data-fondo`, `data-portada` y `data-pie`; `app.css` traduce esos atributos a variables (`--radius-caja`, `--radius-control`, `--color-fondo-tienda`, `--fuente-titulos`). La CSP no cambia.
+- **Fuentes.** Lora y Nunito se agregan en `vite.config.js` igual que Instrument Sans: se descargan al compilar y se sirven desde el propio dominio, sin abrir `font-src`. No es una dependencia nueva. Cada página precarga solo las que usa (`TemaVitrina::fuentes()` y el parámetro `fuentes` de `layouts.base`).
+- **Valores por defecto más suaves.** Sin personalizar, la vitrina usa portada suave (tinte del color en lugar del bloque saturado), fondo marfil y pie claro. La franja fija "Precios en quetzales…" de la plantilla clásica pasó a ser el anuncio, que el comercio escribe o deja vacío.
+- **Panel.** La pantalla de apariencia se organizó en Estilo, Portada, Secciones, Productos y "Logo, pie y redes", con ocho paletas sugeridas (todas con contraste de 6:1 o más sobre blanco, lo vigila una prueba) y una vista previa que usa las mismas clases que la vitrina. Sin JavaScript, el orden de las secciones se elige con un número.
+- Pruebas: `PersonalizacionVitrinaTest` (de integración, con dos tiendas) y la unitaria del mismo nombre.
