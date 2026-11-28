@@ -158,6 +158,26 @@
                         <p class="mt-3 text-sm leading-relaxed whitespace-pre-line text-stone-600">{{ $producto->descripcion }}</p>
                     </section>
                 @endif
+
+                @if ($producto->marca || $producto->categoria || $conOpciones)
+                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-detalles">
+                        <h2 id="titulo-detalles" class="text-sm font-semibold text-stone-900">Detalles</h2>
+                        <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+                            @if ($producto->marca)
+                                <dt class="text-stone-500">Marca</dt>
+                                <dd><a href="{{ route('vitrina.marca', ['marca' => $producto->marca->slug]) }}" class="text-stone-800 underline-offset-2 hover:underline">{{ $producto->marca->nombre }}</a></dd>
+                            @endif
+                            @if ($producto->categoria)
+                                <dt class="text-stone-500">Categoría</dt>
+                                <dd><a href="{{ route('vitrina.categoria', ['categoria' => $producto->categoria->slug]) }}" class="text-stone-800 underline-offset-2 hover:underline">{{ $producto->categoria->nombre }}</a></dd>
+                            @endif
+                            @foreach ($selector['opciones'] as $opcion)
+                                <dt class="text-stone-500">{{ $opcion['nombre'] }}</dt>
+                                <dd class="text-stone-800">{{ collect($opcion['valores'])->pluck('valor')->implode(', ') }}</dd>
+                            @endforeach
+                        </dl>
+                    </section>
+                @endif
             </div>
         </div>
 
