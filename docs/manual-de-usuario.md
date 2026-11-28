@@ -38,7 +38,13 @@ En **Usuarios**, el dueño invita a su equipo:
 
 ### Catálogo
 
-- **Categorías**, con imagen opcional.
+- **Categorías y subcategorías**, con imagen opcional. Cree primero las principales («Ropa») y dentro
+  de cada una sus subcategorías con **+ Subcategoría** («Camisas»). En el producto elija la más
+  específica.
+- **Marcas** (opcional): créelas en **Marcas** y elíjalas en cada producto. En la vitrina cada marca
+  tiene su página.
+- El **enlace** de productos, categorías y páginas se crea solo con el nombre; solo se cambia en
+  «Opciones avanzadas».
 - **Productos.** Un producto sin opciones tiene un solo precio y stock. Con opciones (por ejemplo
   Talla y Color), **Crear variantes** crea todas las combinaciones; cada una tiene su precio, SKU y
   stock.
@@ -84,8 +90,12 @@ En **Cobros** el dueño elige qué métodos ofrece:
 
 ### Pedidos
 
-Cada pedido pasa por estos estados: **Pendiente** → **Pagado** → **En preparación** → **En ruta**
-(con courier y guía) → **Entregado**. Cancelar un pedido devuelve su stock.
+Cada pedido pasa por estos estados: **Pendiente** → **Pagado** → **En preparación** → **En ruta** →
+**Entregado**. Cancelar un pedido devuelve su stock.
+
+- **Despacho.** Al pasar un envío a **En ruta** elija la empresa de paquetería (Cargo Expreso, Guatex,
+  Forza, Correos, mensajería propia u «Otra») y escriba el número de guía: son obligatorios. El
+  comprador ve las etapas y la guía en su pedido y en «Mi cuenta».
 
 - **Pedidos sin pagar.** Los de tarjeta se cancelan solos a los 60 minutos y los de transferencia a
   las 48 horas. Los de contra entrega no vencen.
@@ -148,6 +158,16 @@ Además:
 - **Catálogo para Google Merchant y otros canales**: `/tienda/<su-tienda>/feed.xml`.
 - **WhatsApp**: si la tienda tiene teléfono, la ficha de producto ofrece "Preguntar por WhatsApp".
 
+### Soporte, quejas y directorio
+
+- **Soporte y quejas** (menú del panel): pida ayuda al equipo de la plataforma y responda aquí mismo.
+  Las quejas y sugerencias que dejan sus compradores desde la vitrina («Quejas y sugerencias», al pie)
+  también llegan aquí, y su respuesta la ve el comprador en su enlace. El empleado solo consulta.
+- **Directorio**: en **Mi tienda** escriba de qué se trata su tienda y elija su rubro. Así aparece en
+  `/tiendas`, el directorio público de la plataforma (solo tiendas publicadas y al día).
+- **Avisos de la plataforma**: los comunicados de mantenimiento o novedades aparecen arriba del panel.
+  Si su plan está por vencer, también lo verá ahí y le llegará un correo.
+
 ---
 
 ## 2. Para el comprador
@@ -185,8 +205,11 @@ Además:
 
 ## 3. Para el administrador de la plataforma
 
-- **Ingreso.** Entra en `/plataforma`, siempre con doble factor. Las cuentas solo se crean desde la
-  consola (`php artisan plataforma:crear-administrador`).
+- **Ingreso.** Entra en `/plataforma`, siempre con doble factor.
+- **Equipo y roles** (Plataforma → Equipo, solo superadministrador): **Superadministrador** hace todo;
+  **Soporte** atiende solicitudes y entra a tiendas como soporte; **Monitoreo** solo consulta. Se
+  agregan con una contraseña temporal; cada uno activa su doble factor al entrar. Siempre debe
+  quedar un superadministrador activo.
 - **Tiendas**:
   - Crearlas e invitar al dueño.
   - Ver su estado.
@@ -195,7 +218,18 @@ Además:
 - **Soporte (impersonación).** Para ayudar a un comercio, **Entrar como soporte** abre su panel por
   30 minutos, con una barra visible y un motivo obligatorio. Todo lo que se hace queda registrado con
   su nombre. Durante el soporte no se pueden cambiar credenciales de pago.
+- **Doble factor perdido.** Si el dueño perdió el teléfono, primero puede entrar con un código de
+  recuperación. Si también los perdió, soporte verifica su identidad y usa **Reiniciar doble factor**
+  en la ficha de la tienda, con el motivo.
+- **Soporte y quejas.** Bandeja con las solicitudes de los comercios y las quejas de los compradores,
+  de todas las tiendas: filtros, asignación, prioridad, estado, respuestas y notas internas (que solo
+  ve el equipo).
+- **Comunicados** (solo superadministrador): avisos que aparecen arriba del panel de todas las
+  tiendas mientras están vigentes.
 - **Planes y bitácora**:
-  - Los planes muestran sus límites y comisiones.
+  - Los planes se editan (precio, límites, comisión) y en cada uno se marca qué personalización de
+    la vitrina incluye. La vitrina aplica solo lo que el plan incluye.
+  - Las suscripciones avisan al dueño por correo 7 días y 1 día antes de vencer, al vencer y al
+    suspenderse.
   - La **Bitácora** registra inicios de sesión, accesos denegados, cambios de estado, emisiones de
     documentos, cambios de credenciales y toda acción bajo impersonación.

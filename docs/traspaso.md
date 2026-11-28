@@ -21,13 +21,14 @@ Copie y pegue esto como primer mensaje:
 ## 1. Resumen en cinco líneas
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
-- **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **413 pruebas en verde** (2 728 aserciones), y Pint, `composer audit` y `npm audit` pasan limpios.
+- **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **466 pruebas en verde**, y Pint, `composer audit` y `npm audit` pasan limpios.
 - **Qué falta para cerrar.** Solo la **fase 10**: publicar en internet. Toda la infraestructura y la documentación están listas. **Oracle Cloud no funcionó** y hay que elegir otro proveedor (sección 7.1).
 - **Lo último que se hizo (27/11/2026).**
   - **Personalización ampliada de la vitrina** y presentación más suave para la vista (sección 5.4).
   - **Perfil del comprador** e **ingreso con Google** (sección 5.5).
+  - **Plataforma ampliada y ajustes de la revisión** (28/11, sección 5.6).
   - Symfony subió de parche a 8.1.12 por avisos de seguridad publicados el 25/11.
-  - Nueve commits locales **sin subir** (sección 6).
+  - Todos los commits desde `48a6bd9` están **sin subir** (sección 6).
 - **Pendiente inmediato.** Lo del usuario, en la sección 7.0. Lo primero: revisar la nueva pantalla de apariencia y elegir el proveedor del servidor.
 
 **Lea antes de escribir código:**
@@ -219,16 +220,29 @@ Detalle en el último anexo del diseño; uso en el manual (sección 2).
 - **Retorno único:** `/cuenta/google/retorno`. Es la URI que se registra en Google Cloud.
 - **Credenciales de desarrollo:** `credenciales-desarrollo.txt` en la raíz, excluido de Git solo en esta máquina (`.git/info/exclude`). No lo suba ni lo copie a la VM.
 
+### 5.6 Plataforma ampliada y ajustes de la revisión (27 y 28/11/2026)
+
+Todo autorizado por el usuario; detalle en el último anexo del diseño y en el manual.
+
+- **Equipo de plataforma con roles** (superadministrador, soporte, monitoreo) en Plataforma → Equipo.
+- **Planes editables** con funciones de personalización por plan. La migración dejó **Gratis** solo con lo básico, **Emprendedor** con todo menos quitar la marca y **Comercio** con todo. Por eso Café de Altura Antigua (plan Gratis) ya no muestra tipografías extra, redes ni WhatsApp.
+- **Centro de soporte y quejas**: comercios desde el panel; compradores desde «Quejas y sugerencias», con enlace firmado; bandeja común del equipo.
+- **Comunicados** a todos los paneles, y **avisos de suscripción** por correo (`suscripciones:avisar`, cada hora).
+- **Paquetería**: lista de empresas, empresa y guía obligatorias al despachar, etapas para el comprador. Los enlaces de rastreo (`plataforma.transportistas`) están vacíos hasta confirmarlos con cada empresa.
+- **Marcas**, **descripción y rubro** de la tienda y **directorio** `/tiendas`.
+- **Ajustes de la revisión**:
+  - «Dirección» pasó a llamarse «Enlace» y se genera solo.
+  - El botón de guardar se activa solo con cambios.
+  - Flujo de subcategorías, aviso de últimas unidades y tarjetas aceptadas.
+  - Reinicio del doble factor por soporte.
+  - Detalles del producto.
+- **Trampas nuevas (sección 9):**
+  - Después de una petición con `auth:plataforma`, `actingAs($usuario)` sin guard autentica en `plataforma`. En pruebas que cambian de área, use `actingAs($usuario, 'web')`.
+  - `preg_replace` con un patrón mal escapado devuelve `null`, y `file_put_contents` deja el archivo vacío. Así se vaciaron dos veces `bootstrap/app.php` y `config/cache.php` (restaurados desde Git). Edite con la herramienta de edición, no con scripts.
+
 ## 6. Repositorio
 
-- `origin/main` sigue en `29bedc5`. Hay **diez commits locales sin subir**:
-  - `48a6bd9` traspaso tras Oracle;
-  - `03781d3` pruebas de la personalización (fallaban) y `3d65041` la personalización;
-  - `849e987` Symfony 8.1.12;
-  - `bd804e2` documentación de la personalización;
-  - `310d282` pruebas del perfil (fallaban) y `fbf7203` el perfil;
-  - `005e39a` pruebas de Google (fallaban) y `3eab939` el ingreso con Google;
-  - el commit de documentación de este tramo.
+- `origin/main` sigue en `29bedc5`. Todos los commits desde `48a6bd9` (traspaso tras Oracle) están **sin subir**. Los de pruebas que "aún fallan" van seguidos de su implementación. Liste con `git log --oneline origin/main..HEAD`.
 - Ninguno toca `.env`, `.env.docker` ni `auth.json`; los `.example` solo traen las llaves de Google vacías. Esperan la autorización del usuario.
 
 **Antes de subir**, repita la verificación de la sección 2. Compruebe también el remoto (`git remote get-url origin`) y la raíz (`git rev-parse --show-toplevel`).
@@ -239,17 +253,23 @@ Detalle en el último anexo del diseño; uso en el manual (sección 2).
 
 Nada de esto lo puede hacer el asistente. El detalle de cada punto está en la subsección indicada.
 
-0. **Correo con Gmail: falta guardar `.env`.** El 27/11 el usuario dijo tenerlo listo, pero ni `.env` ni `.env.docker` habían cambiado: Laravel seguía en Mailpit. Usuario y remitente: la misma cuenta de Gmail que generó la contraseña de aplicación (7.3).
-1. **Revisar la nueva apariencia** (5.4). Con `php artisan serve` corriendo, entre a `/panel/ingresar` como `dueno@cafe-antigua.test`, abra **Apariencia**, pruebe paletas, tipografías y textos, guarde y mire `/tienda/cafe-antigua`. Diga qué le gustaría distinto.
-2. **Autorizar el push** de los diez commits locales (sección 6), cuando le parezca bien.
-3. **Elegir el proveedor del servidor** y contar qué falló con Oracle (7.1).
-4. **Crear la VM, abrir los puertos 80 y 443, crear el subdominio en DuckDNS y el espejo público del repositorio** (7.2, "lo que hace el usuario"). Entregar la IP con SSH funcionando.
-5. **Activar Google para los compradores** (5.5), cuando quiera:
+0. **Correo con Gmail: configurado el 27/11.** El correo de prueba salió y Gmail lo aceptó; `MAIL_FROM_ADDRESS` es `${MAIL_USERNAME}`. Falta la **compra de prueba con su correo** para ver la factura con el PDF en su bandeja (7.3). Recuerde encender el worker (`php artisan queue:work`).
+1. **Revisar lo nuevo** (5.4 a 5.6). Con `php artisan serve` corriendo:
+   - Como dueño (`/panel/ingresar`, `dueno@cafe-antigua.test`): **Apariencia**, **Marcas**, **Soporte y quejas** y la descripción y el rubro en **Mi tienda**.
+   - Como administrador (`/plataforma/ingresar`): **Equipo**, **Planes**, **Soporte y quejas** y **Comunicados**.
+   - En la vitrina: `/tiendas` y «Quejas y sugerencias».
+   - Diga qué cambiaría.
+2. **Revisar el reparto de funciones por plan** en Plataforma → Planes. Si quiere que una tienda de ejemplo muestre todo para la demostración, súbala de plan o edite el plan Gratis.
+3. **Confirmar los enlaces de rastreo** de cada empresa de paquetería (si los conoce) para llenar `plataforma.transportistas`.
+4. **Autorizar el push** de los commits locales (sección 6), cuando le parezca bien.
+5. **Elegir el proveedor del servidor** y contar qué falló con Oracle (7.1).
+6. **Crear la VM, abrir los puertos 80 y 443, crear el subdominio en DuckDNS y el espejo público del repositorio** (7.2, "lo que hace el usuario"). Entregar la IP con SSH funcionando.
+7. **Activar Google para los compradores** (5.5), cuando quiera:
    - En <https://console.cloud.google.com> cree un proyecto y configure la **pantalla de consentimiento OAuth** (tipo externo; nombre TUTI; solo los permisos básicos `email`, `profile` y `openid`).
    - En **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**, registre como URI de redirección autorizada `http://localhost:8000/cuenta/google/retorno` (pruebas) y, cuando exista el dominio, `https://SU-DOMINIO/cuenta/google/retorno`.
    - Escriba usted mismo `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `.env` (y luego en `.env.docker`). Nunca por el chat. Para probar en local, entre por `http://localhost:8000`, no por `127.0.0.1`, o registre también esa dirección.
-6. **Hacer la prueba del evaluador** desde un teléfono para cerrar la fase 10 (7.2, paso 8).
-7. **Gestiones con terceros**, que no bloquean la entrega (7.5): sandbox de la pasarela real, contrato FEL, credenciales de Cloudinary y precios definitivos de los planes.
+8. **Hacer la prueba del evaluador** desde un teléfono para cerrar la fase 10 (7.2, paso 8).
+9. **Gestiones con terceros**, que no bloquean la entrega (7.5): sandbox de la pasarela real (también para cobrar la suscripción al registrarse), contrato FEL, credenciales de Cloudinary y precios definitivos de los planes.
 
 ### 7.1 Elegir el proveedor del servidor (espera al usuario)
 

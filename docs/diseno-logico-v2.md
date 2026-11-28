@@ -826,3 +826,26 @@ Decisiones del responsable (25/11/2026): Redis con la extensión phpredis compil
 - **Reglas.** Solo correos con `email_verified`. Si ya había un cliente con ese correo, se vincula sin tocar sus datos (y queda verificado); si tenía otra cuenta de Google, se rechaza. Si no había, se crea verificado, sin avisos y con contraseña aleatoria. No se guarda token, foto ni otro dato de Google. Sin `GOOGLE_CLIENT_ID` no hay botón y las rutas dan 404.
 - **Con la estrategia de subdominio** (hoy no se usa) la sesión tendría que compartirse con el dominio base (`SESSION_DOMAIN=.dominio`) para que el retorno vea la tienda.
 - Pruebas: `PerfilCompradorTest` e `IngresoGoogleTest`.
+
+## Anexo: plataforma ampliada y ajustes de la revisión (27 y 28/11/2026)
+
+Cambios al modelo autorizados por el responsable el 27/11/2026:
+
+| Cambio | Para qué |
+| --- | --- |
+| `administradores_plataforma.rol` (`superadministrador`, `soporte`, `monitoreo`) | Equipo con roles. Los permisos viven en `RolPlataforma` y se aplican con Gates (`plataforma.equipo`, `.planes`, `.tiendas`, `.impersonar`, `.soporte`, `.comunicados`). Ver es común a todos. Siempre queda un superadministrador activo |
+| `planes.funciones` (JSON, nulo = todas) | Personalización incluida por plan (`FuncionPlan`: tipografías extra, secciones de portada, redes y WhatsApp, quitar la marca). La vitrina recorta lo no incluido (`PersonalizacionVitrina::limitadaA`) sin borrar lo guardado |
+| `solicitudes_soporte`, `mensajes_soporte` | Centro de soporte y quejas. **Excepción a la regla de ámbito**, como la auditoría: el equipo tiene una bandeja común; la tienda llega solo por `$tienda->solicitudesSoporte()` y `SolicitudSoportePolicy`; el comprador por enlace firmado verificado contra la tienda de la URL. Notas internas invisibles fuera del equipo |
+| `suscripciones.aviso_enviado` | Último aviso de vencimiento enviado (7 días, 1 día, vencida, suspendida). La actualización condicional sobre esta columna evita repetirlo |
+| `marcas` (por tienda, borrado lógico, `vigente` en la llave única) y `productos.marca_id` | Marcas del catálogo y su página en la vitrina |
+| `tiendas.descripcion`, `tiendas.rubro` (`RubroTienda`) | «De qué se trata la tienda» y el directorio público `/tiendas` por rubro |
+| `comunicados` (sin `tienda_id`) | Avisos de la plataforma a todos los paneles, con vigencia y retiro |
+| `clientes.google_id` (anexo anterior) | Ingreso con Google |
+
+Sin cambios al modelo:
+
+- **Paquetería.** Se usan `pedidos.courier` y `guia_envio`. La empresa sale de `plataforma.transportistas` (o «otra»), y empresa y guía son obligatorias al despachar un envío. El enlace de rastreo sale de una plantilla de configuración, vacía hasta confirmarla con cada empresa.
+- **Doble factor perdido.** Primero, los códigos de recuperación. Si también se perdieron, soporte lo reinicia desde la ficha de la tienda, con motivo (`DosFactoresDesactivado` con `por_soporte`).
+- **Enlace («slug»).** Ya no se llama «Dirección», queda en opciones avanzadas y se genera del nombre.
+- Botón de guardar desactivado hasta que cambie algo en los formularios PUT o PATCH; «¡Últimas N unidades!» solo con stock bajo; tarjetas aceptadas (`pasarela.marcas_tarjeta`).
+- **Cobro de la suscripción al registrarse.** Pendiente de una pasarela real.
