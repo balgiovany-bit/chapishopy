@@ -128,6 +128,34 @@
         <div class="franja-tejida absolute inset-x-0 bottom-0 h-1.5" aria-hidden="true"></div>
     </section>
 
+    {{-- Tiendas que ya venden --}}
+    @if ($tiendas->isNotEmpty())
+        <section id="tiendas" class="scroll-mt-20 bg-white py-20">
+            <div class="mx-auto max-w-7xl px-5 sm:px-8">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-semibold tracking-wider text-marca-700 uppercase">Tiendas</p>
+                        <h2 class="mt-3 text-3xl font-bold tracking-tight text-stone-950">Ya venden con {{ config('app.name') }}</h2>
+                    </div>
+                    <a href="{{ route('directorio') }}" class="text-sm font-semibold text-marca-700 hover:underline">Ver todas las tiendas →</a>
+                </div>
+                <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($tiendas as $tienda)
+                        <li>
+                            <a href="{{ route('vitrina.portada', ['tienda' => $tienda['slug']]) }}" class="group flex h-full gap-4 rounded-2xl bg-stone-50 p-5 ring-1 ring-stone-200 transition hover:ring-stone-300">
+                                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-marca-50 text-lg font-bold text-marca-700" aria-hidden="true">{{ mb_strtoupper(mb_substr($tienda['nombre'], 0, 1)) }}</span>
+                                <span class="min-w-0">
+                                    <span class="block font-semibold text-stone-900 group-hover:text-marca-700">{{ $tienda['nombre'] }}</span>
+                                    <span class="mt-1 line-clamp-2 block text-sm text-stone-600">{{ $tienda['descripcion'] ?? App\Enums\RubroTienda::tryFrom((string) $tienda['rubro'])?->etiqueta() }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
     {{-- Planes --}}
     <section id="planes" class="scroll-mt-20 py-24">
         <div class="mx-auto max-w-7xl px-5 sm:px-8">

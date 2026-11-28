@@ -45,7 +45,7 @@ class TiendaController extends Controller
         $this->authorize('update', $tienda);
 
         $datos = $request->safe()->only([
-            'nombre', 'email', 'telefono', 'nit', 'regimen_fiscal', 'codigo_establecimiento', 'direccion', 'departamento_id', 'municipio_id',
+            'nombre', 'descripcion', 'rubro', 'email', 'telefono', 'nit', 'regimen_fiscal', 'codigo_establecimiento', 'direccion', 'departamento_id', 'municipio_id',
         ]);
         // Los datos del emisor del DTE son opcionales en el formulario: si no llegan, se conservan.
         if (($datos['codigo_establecimiento'] ?? null) === null) {

@@ -15,7 +15,7 @@
         ? App\Servicios\Vitrina\EnlaceWhatsApp::para($tiendaPublica, 'Hola, tengo una consulta sobre '.$tiendaPublica->nombre.'.')
         : null;
 @endphp
-<x-layouts.base :titulo="$titulo" modulo="vitrina" indexable :descripcion="$descripcion ?? $tiendaPublica->nombre"
+<x-layouts.base :titulo="$titulo" modulo="vitrina" indexable :descripcion="$descripcion ?? ($tiendaPublica->descripcion ?: $tiendaPublica->nombre)"
     :sufijo="$tiendaPublica->nombre" :color-tema="$tema->primario" :fuentes="$tema->fuentes()"
     data-plantilla="{{ $atributos['data-plantilla'] }}" data-tipografia="{{ $atributos['data-tipografia'] }}"
     data-esquinas="{{ $atributos['data-esquinas'] }}" data-fondo="{{ $atributos['data-fondo'] }}"

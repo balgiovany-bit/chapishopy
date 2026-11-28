@@ -7,6 +7,7 @@
                 <a href="{{ route('inicio') }}#funciones" class="hover:text-stone-900">Funciones</a>
                 <a href="{{ route('inicio') }}#como-funciona" class="hover:text-stone-900">Cómo funciona</a>
                 <a href="{{ route('inicio') }}#planes" class="hover:text-stone-900">Planes</a>
+                <a href="{{ route('directorio') }}" class="hover:text-stone-900">Tiendas</a>
             </nav>
             <div class="flex items-center gap-2">
                 <x-boton variante="fantasma" :href="route('panel.ingresar')" class="hidden sm:inline-flex">Ingresar</x-boton>

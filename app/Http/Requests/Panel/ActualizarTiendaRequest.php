@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Panel;
 
 use App\Enums\RegimenFiscal;
+use App\Enums\RubroTienda;
 use App\Http\Requests\Solicitud;
 use App\Multitienda\ContextoTienda;
 use App\Rules\NitGuatemala;
@@ -40,6 +41,9 @@ class ActualizarTiendaRequest extends Solicitud
     {
         return [
             'nombre' => ['required', 'string', 'min:2', 'max:120'],
+            // De qué se trata la tienda: texto plano para el directorio y la vitrina.
+            'descripcion' => ['nullable', 'string', 'max:300'],
+            'rubro' => ['nullable', 'string', Rule::enum(RubroTienda::class)],
             'email' => ['nullable', 'string', 'email', 'max:255'],
             'telefono' => ['nullable', 'string', new TelefonoGuatemala],
             // El NIT del comercio emite sus facturas: dígito verificador o CUI válido. Nunca CF.

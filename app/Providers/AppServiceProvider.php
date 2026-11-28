@@ -10,6 +10,8 @@ use App\Models\Marca;
 use App\Models\Opcion;
 use App\Models\Pagina;
 use App\Models\Producto;
+use App\Models\Suscripcion;
+use App\Models\Tienda;
 use App\Models\TiendaApariencia;
 use App\Models\ValorOpcion;
 use App\Models\Variante;
@@ -32,6 +34,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -107,6 +110,11 @@ class AppServiceProvider extends ServiceProvider
         foreach ([Producto::class, Variante::class, Categoria::class, Marca::class, ImagenProducto::class, Opcion::class, ValorOpcion::class, VarianteValor::class, TiendaApariencia::class, Pagina::class] as $modelo) {
             $modelo::saved($invalidar);
             $modelo::deleted($invalidar);
+        }
+
+        // El directorio público depende de la tienda (nombre, estado, rubro) y de su suscripción.
+        foreach ([Tienda::class, Suscripcion::class] as $modelo) {
+            $modelo::saved(fn () => Cache::forget('directorio:tiendas'));
         }
     }
 

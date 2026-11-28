@@ -13,6 +13,9 @@
     <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div class="min-w-0">
             <p class="font-titulos text-lg font-semibold {{ $titulo }}">{{ $tienda->nombre }}</p>
+            @if ($tienda->descripcion)
+                <p class="mt-2 max-w-sm text-sm leading-relaxed">{{ $tienda->descripcion }}</p>
+            @endif
             <ul class="mt-4 space-y-2 text-sm">
                 @if ($tienda->direccion)
                     <li class="flex gap-2"><x-icono nombre="mundo" clase="mt-0.5 size-4 shrink-0 opacity-70" /> {{ $tienda->direccion }}</li>

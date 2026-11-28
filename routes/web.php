@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RolPlataforma;
+use App\Http\Controllers\DirectorioController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\Panel;
 use App\Http\Controllers\Panel\Catalogo;
@@ -30,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', InicioController::class)->name('inicio');
+Route::get('tiendas', DirectorioController::class)->middleware('throttle:busqueda')->name('directorio');
 
 // Retorno único de Google para toda la plataforma: reenvía a la tienda donde empezó el ingreso.
 Route::get('cuenta/google/retorno', [Vitrina\IngresoGoogleController::class, 'retorno'])->middleware('throttle:inicio-sesion')->name('cuenta.google.retorno');

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\EstadoTienda;
 use App\Enums\RegimenFiscal;
 use App\Enums\RolUsuario;
+use App\Enums\RubroTienda;
 use Database\Factories\TiendaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,7 +27,7 @@ class Tienda extends Model
     protected $table = 'tiendas';
 
     protected $fillable = [
-        'nombre', 'slug', 'nit', 'regimen_fiscal', 'codigo_establecimiento', 'telefono', 'email', 'direccion',
+        'nombre', 'descripcion', 'rubro', 'slug', 'nit', 'regimen_fiscal', 'codigo_establecimiento', 'telefono', 'email', 'direccion',
         'departamento_id', 'municipio_id',
     ];
 
@@ -42,6 +43,7 @@ class Tienda extends Model
         return [
             'estado' => EstadoTienda::class,
             'regimen_fiscal' => RegimenFiscal::class,
+            'rubro' => RubroTienda::class,
             'codigo_establecimiento' => 'integer',
         ];
     }

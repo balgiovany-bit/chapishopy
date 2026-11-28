@@ -3,14 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Plan;
+use App\Servicios\Plataforma\ServicioDirectorio;
 use Illuminate\View\View;
 
 /** Página pública de la plataforma. */
 class InicioController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(ServicioDirectorio $directorio): View
     {
         return view('inicio', [
+            'tiendas' => $directorio->tiendas()->take(6),
             'planes' => Plan::where('activo', true)
                 ->orderBy('orden')
                 ->orderBy('precio_mensual')

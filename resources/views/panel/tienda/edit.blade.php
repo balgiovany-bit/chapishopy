@@ -11,6 +11,24 @@
                 <div class="border-b border-stone-100 px-6 py-4"><h2 class="text-sm font-semibold text-stone-900">Datos generales</h2></div>
                 <div class="space-y-5 p-6">
                     <x-campo nombre="nombre" etiqueta="Nombre de la tienda" :valor="$tienda->nombre" requerido maxlength="120" />
+                    <div class="grid gap-5 sm:grid-cols-[1fr_14rem]">
+                        <div>
+                            <label for="campo-descripcion" class="etiqueta">¿De qué se trata su tienda? <span class="font-normal text-stone-400">(opcional)</span></label>
+                            <textarea id="campo-descripcion" name="descripcion" rows="2" maxlength="300" class="entrada {{ $errors->has('descripcion') ? 'entrada-error' : '' }}"
+                                placeholder="Café de altura tostado cada semana en Antigua Guatemala.">{{ old('descripcion', $tienda->descripcion) }}</textarea>
+                            @error('descripcion')<p class="error-campo">{{ $message }}</p>@else<p class="ayuda">Una o dos frases. Se muestra en el directorio de {{ config('app.name') }} y en los buscadores.</p>@enderror
+                        </div>
+                        <div>
+                            <label for="campo-rubro" class="etiqueta">Rubro</label>
+                            <select id="campo-rubro" name="rubro" class="entrada">
+                                <option value="">Sin elegir</option>
+                                @foreach (App\Enums\RubroTienda::cases() as $rubro)
+                                    <option value="{{ $rubro->value }}" @selected(old('rubro', $tienda->rubro?->value) === $rubro->value)>{{ $rubro->etiqueta() }}</option>
+                                @endforeach
+                            </select>
+                            @error('rubro')<p class="error-campo">{{ $message }}</p>@else<p class="ayuda">Para encontrarla en el directorio.</p>@enderror
+                        </div>
+                    </div>
                     <div>
                         <p class="etiqueta">Dirección web de su tienda</p>
                         <p class="mt-1.5 rounded-lg bg-stone-50 px-3.5 py-2.5 font-mono text-sm break-all text-stone-800 ring-1 ring-stone-200">{{ route('vitrina.portada', ['tienda' => $tienda->slug]) }}</p>
