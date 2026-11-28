@@ -3,6 +3,7 @@
 namespace App\Servicios\Vitrina;
 
 use App\Models\Categoria;
+use App\Models\Marca;
 use App\Models\Pagina;
 use App\Models\Producto;
 use App\Models\Variante;
@@ -82,6 +83,21 @@ class CatalogoVitrina
         );
     }
 
+    public function marca(string $slug): ?Marca
+    {
+        return $this->recordar('marca:'.$slug, fn () => Marca::where('slug', $slug)->first(['id', 'tienda_id', 'nombre', 'slug']));
+    }
+
+    /** Productos visibles de la marca, paginados. */
+    public function productosDeMarca(Marca $marca, int $pagina): LengthAwarePaginator
+    {
+        return $this->paginar(
+            'marca:'.$marca->id.':pagina:'.$pagina,
+            $this->tarjetas()->where('marca_id', $marca->id)->orderBy('nombre')->orderBy('id'),
+            $pagina,
+        );
+    }
+
     /**
      * Ficha completa: fotos, opciones y variantes activas con sus valores.
      *
@@ -94,6 +110,7 @@ class CatalogoVitrina
                 ->where('slug', $slug)
                 ->with([
                     'categoria:id,tienda_id,parent_id,nombre,slug',
+                    'marca:id,tienda_id,nombre,slug',
                     'imagenes:id,tienda_id,producto_id,public_id,orden,texto_alternativo',
                     'opciones.valores',
                     'variantesActivas.valores',

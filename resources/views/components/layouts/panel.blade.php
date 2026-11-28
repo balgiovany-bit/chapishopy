@@ -67,6 +67,7 @@
                     <div class="space-y-1">
                         <x-enlace-nav :href="route('panel.productos.index')" icono="cubo" :activo="request()->routeIs('panel.productos.*')">Productos</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.categorias.index')" icono="etiqueta" :activo="request()->routeIs('panel.categorias.*')">Categorías</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.marcas.index')" icono="destellos" :activo="request()->routeIs('panel.marcas.*')">Marcas</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.pedidos.index')" icono="bolsa" :activo="request()->routeIs('panel.pedidos.*')">Pedidos</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.documentos.index')" icono="documento" :activo="request()->routeIs('panel.documentos.*')">Facturas</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.devoluciones.index')" icono="reanudar" :activo="request()->routeIs('panel.devoluciones.*')">Devoluciones</x-enlace-nav>

@@ -17,7 +17,7 @@ class Producto extends Model
     protected $table = 'productos';
 
     protected $fillable = [
-        'categoria_id', 'nombre', 'slug', 'descripcion', 'descripcion_corta',
+        'categoria_id', 'marca_id', 'nombre', 'slug', 'descripcion', 'descripcion_corta',
         'destacado', 'meta_titulo', 'meta_descripcion',
     ];
 
@@ -32,6 +32,11 @@ class Producto extends Model
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class);
+    }
+
+    public function marca(): BelongsTo
+    {
+        return $this->belongsTo(Marca::class);
     }
 
     public function opciones(): HasMany

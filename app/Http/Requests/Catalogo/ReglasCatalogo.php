@@ -18,6 +18,14 @@ trait ReglasCatalogo
             ->whereNull('deleted_at');
     }
 
+    /** Igual que la categoría: la marca debe existir, estar vigente y ser de la tienda activa. */
+    protected function marcaDeLaTienda(): Exists
+    {
+        return Rule::exists('marcas', 'id')
+            ->where('tienda_id', app(ContextoTienda::class)->id())
+            ->whereNull('deleted_at');
+    }
+
     protected function reglasSlug(): array
     {
         return ['nullable', 'string', 'max:160', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'];

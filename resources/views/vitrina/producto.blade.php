@@ -49,6 +49,10 @@
 
             {{-- Compra --}}
             <div class="lg:py-2">
+                @if ($producto->marca)
+                    <a href="{{ route('vitrina.marca', ['marca' => $producto->marca->slug]) }}"
+                        class="mb-2 inline-block text-xs font-semibold tracking-[0.16em] text-tienda-tinta uppercase underline-offset-4 hover:underline">{{ $producto->marca->nombre }}</a>
+                @endif
                 <h1 class="{{ $estilo === 'minimalista' ? 'font-titulos text-3xl sm:text-4xl' : 'text-3xl font-bold tracking-tight sm:text-4xl' }} text-stone-900 text-balance">{{ $producto->nombre }}</h1>
 
                 <div class="mt-4 flex flex-wrap items-baseline gap-3" aria-live="polite">

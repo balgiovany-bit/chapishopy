@@ -7,6 +7,7 @@ use App\Http\Requests\Catalogo\ActualizarProductoRequest;
 use App\Http\Requests\Catalogo\CrearProductoRequest;
 use App\Http\Requests\Catalogo\FiltrarProductosRequest;
 use App\Models\Categoria;
+use App\Models\Marca;
 use App\Models\Producto;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Catalogo\ServicioProductos;
@@ -57,6 +58,7 @@ class ProductoController extends Controller
     {
         return view('panel.catalogo.productos.create', [
             'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre', 'parent_id']),
+            'marcas' => Marca::orderBy('nombre')->get(['id', 'nombre']),
         ]);
     }
 
@@ -87,6 +89,7 @@ class ProductoController extends Controller
         return view('panel.catalogo.productos.edit', [
             'producto' => $producto,
             'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre', 'parent_id']),
+            'marcas' => Marca::orderBy('nombre')->get(['id', 'nombre']),
             'combinaciones' => $this->variantes->combinacionesFaltantes($producto),
             'plan' => $this->limites->planDe($this->contexto->tienda()),
         ]);

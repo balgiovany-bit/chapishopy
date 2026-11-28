@@ -22,6 +22,7 @@ class ActualizarProductoRequest extends Solicitud
             'nombre' => ['required', 'string', 'min:2', 'max:150'],
             'slug' => $this->reglasSlug(),
             'categoria_id' => ['nullable', 'integer', $this->categoriaDeLaTienda()],
+            'marca_id' => ['nullable', 'integer', $this->marcaDeLaTienda()],
             'descripcion_corta' => ['nullable', 'string', 'max:300'],
             'descripcion' => ['nullable', 'string', 'max:5000'],
             'destacado' => ['boolean'],
@@ -34,6 +35,7 @@ class ActualizarProductoRequest extends Solicitud
     {
         return [
             'categoria_id' => 'la categoría',
+            'marca_id' => 'la marca',
             'descripcion_corta' => 'la descripción corta',
             'meta_titulo' => 'el título para buscadores',
             'meta_descripcion' => 'la descripción para buscadores',

@@ -13,6 +13,7 @@ use App\Models\Cliente;
 use App\Models\Cupon;
 use App\Models\Devolucion;
 use App\Models\DocumentoFiscal;
+use App\Models\Marca;
 use App\Models\Pagina;
 use App\Models\Pedido;
 use App\Models\Producto;
@@ -50,6 +51,7 @@ Route::middleware('guest:web')->group(function () {
 $rutasVitrina = function () {
     Route::get('/', [Vitrina\CatalogoController::class, 'portada'])->name('portada');
     Route::get('categoria/{categoria}', [Vitrina\CatalogoController::class, 'categoria'])->name('categoria');
+    Route::get('marca/{marca}', [Vitrina\CatalogoController::class, 'marca'])->name('marca');
     Route::get('producto/{producto}', [Vitrina\CatalogoController::class, 'producto'])->name('producto');
     Route::get('buscar', [Vitrina\CatalogoController::class, 'buscar'])->middleware('throttle:busqueda')->name('buscar');
     Route::get('paginas/{pagina}', [Vitrina\CatalogoController::class, 'pagina'])->name('pagina');
@@ -275,6 +277,14 @@ Route::prefix('panel')->name('panel.')->group(function () {
             });
 
             // Catálogo. Las rutas anidadas usan scopeBindings: /productos/A/variantes/{de B} no existe.
+            Route::prefix('marcas')->name('marcas.')->controller(Catalogo\MarcaController::class)->group(function () {
+                Route::get('/', 'index')->middleware('can:viewAny,'.Marca::class)->name('index');
+                Route::post('/', 'store')->middleware('can:create,'.Marca::class)->name('store');
+                Route::get('{marca}/editar', 'edit')->middleware('can:update,marca')->name('edit');
+                Route::put('{marca}', 'update')->middleware('can:update,marca')->name('update');
+                Route::delete('{marca}', 'destroy')->middleware('can:delete,marca')->name('destroy');
+            });
+
             Route::prefix('categorias')->name('categorias.')->controller(Catalogo\CategoriaController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Categoria::class)->name('index');
                 Route::post('/', 'store')->middleware('can:create,'.Categoria::class)->name('store');

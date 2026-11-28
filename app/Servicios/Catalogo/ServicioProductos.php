@@ -46,6 +46,7 @@ class ServicioProductos
                     'nombre' => $datos['nombre'],
                     'slug' => $this->slugDisponible($datos['slug'] ?? null ?: $datos['nombre']),
                     'categoria_id' => $datos['categoria_id'] ?? null,
+                    'marca_id' => $datos['marca_id'] ?? null,
                     'descripcion_corta' => $datos['descripcion_corta'] ?? null,
                     'descripcion' => $datos['descripcion'] ?? null,
                 ]);

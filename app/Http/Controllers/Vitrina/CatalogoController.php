@@ -38,6 +38,17 @@ class CatalogoController extends Controller
         ]);
     }
 
+    public function marca(ConsultaVitrinaRequest $request, string $marca): View
+    {
+        $encontrada = $this->catalogo->marca($marca);
+        abort_if($encontrada === null, 404);
+
+        return view('vitrina.marca', [
+            'marca' => $encontrada,
+            'productos' => $this->catalogo->productosDeMarca($encontrada, $request->pagina()),
+        ]);
+    }
+
     public function producto(string $producto): View
     {
         $ficha = $this->catalogo->producto($producto);

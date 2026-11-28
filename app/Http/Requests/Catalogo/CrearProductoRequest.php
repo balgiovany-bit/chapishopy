@@ -38,6 +38,7 @@ class CrearProductoRequest extends Solicitud
             'nombre' => ['required', 'string', 'min:2', 'max:150'],
             'slug' => $this->reglasSlug(),
             'categoria_id' => ['nullable', 'integer', $this->categoriaDeLaTienda()],
+            'marca_id' => ['nullable', 'integer', $this->marcaDeLaTienda()],
             'descripcion_corta' => ['nullable', 'string', 'max:300'],
             'descripcion' => ['nullable', 'string', 'max:5000'],
             'tiene_opciones' => ['boolean'],

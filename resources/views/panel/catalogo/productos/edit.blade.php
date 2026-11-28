@@ -168,6 +168,7 @@
                                 </select>
                                 @error('categoria_id')<p class="error-campo">{{ $message }}</p>@enderror
                             </div>
+                            @include('panel.catalogo.productos.campo-marca', ['actual' => $producto->marca_id])
                         </div>
                         <x-campo nombre="descripcion_corta" etiqueta="Descripción corta" :valor="$producto->descripcion_corta" maxlength="300" />
                         <div>

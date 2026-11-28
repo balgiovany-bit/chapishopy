@@ -2,6 +2,7 @@
 
 use App\Models\Categoria;
 use App\Models\ImagenProducto;
+use App\Models\Marca;
 use App\Models\Opcion;
 use App\Models\Pagina;
 use App\Models\Producto;
@@ -149,6 +150,7 @@ return [
         Pivot::class,
         Categoria::class,
         ImagenProducto::class,
+        Marca::class,
         Opcion::class,
         Pagina::class,
         Producto::class,
