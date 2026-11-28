@@ -167,6 +167,11 @@
                         Su plan {{ $tienda->suscripcionVigente->plan->nombre }} vence el <x-fecha :valor="$tienda->suscripcionVigente->finVigencia()" formato="j \d\e F" />. Renuévelo para que su tienda siga vendiendo sin interrupción.
                     </x-alerta>
                 @endif
+                @foreach ($comunicadosPlataforma ?? [] as $comunicado)
+                    <x-alerta :tipo="$comunicado['tono']->alerta()" :titulo="$comunicado['tono']->etiqueta().' de '.config('app.name').': '.$comunicado['titulo']" class="mb-4" descartable>
+                        <span class="whitespace-pre-line">{{ $comunicado['cuerpo'] }}</span>
+                    </x-alerta>
+                @endforeach
                 <x-alertas-sesion class="mb-6" />
                 {{ $slot }}
             </main>

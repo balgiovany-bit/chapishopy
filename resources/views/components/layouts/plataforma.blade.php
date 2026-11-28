@@ -30,6 +30,9 @@
                     <div class="space-y-1">
                         <x-enlace-nav oscuro :href="route('plataforma.impersonaciones.index')" icono="soporte" :activo="request()->routeIs('plataforma.impersonaciones.*')">Impersonaciones</x-enlace-nav>
                         <x-enlace-nav oscuro :href="route('plataforma.auditoria.index')" icono="bitacora" :activo="request()->routeIs('plataforma.auditoria.*')">Auditoría</x-enlace-nav>
+                        @can(App\Enums\RolPlataforma::COMUNICADOS)
+                            <x-enlace-nav oscuro :href="route('plataforma.comunicados.index')" icono="info" :activo="request()->routeIs('plataforma.comunicados.*')">Comunicados</x-enlace-nav>
+                        @endcan
                         @can(App\Enums\RolPlataforma::EQUIPO)
                             <x-enlace-nav oscuro :href="route('plataforma.equipo.index')" icono="usuarios" :activo="request()->routeIs('plataforma.equipo.*')">Equipo</x-enlace-nav>
                         @endcan

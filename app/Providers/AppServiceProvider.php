@@ -27,6 +27,7 @@ use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
 use App\Servicios\Catalogo\Imagenes\AlmacenSimulado;
 use App\Servicios\Fiscal\Certificacion\Certificador;
 use App\Servicios\Fiscal\Certificacion\CertificadorSimulado;
+use App\Servicios\Plataforma\ServicioComunicados;
 use App\Servicios\Vitrina\CacheVitrina;
 use App\View\Composers\CompositorVitrina;
 use Carbon\Carbon;
@@ -90,6 +91,8 @@ class AppServiceProvider extends ServiceProvider
         $this->invalidarVitrinaAlEditarCatalogo();
 
         View::composer('components.layouts.vitrina', CompositorVitrina::class);
+        // Comunicados de la plataforma, arriba de cada pantalla del panel de las tiendas.
+        View::composer('components.layouts.panel', fn ($vista) => $vista->with('comunicadosPlataforma', app(ServicioComunicados::class)->vigentes()));
     }
 
     /**

@@ -395,6 +395,13 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
             });
         });
 
+        Route::prefix('comunicados')->name('comunicados.')->controller(Plataforma\ComunicadoController::class)
+            ->middleware('can:'.RolPlataforma::COMUNICADOS)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::patch('{comunicado}/retirar', 'retirar')->whereNumber('comunicado')->name('retirar');
+            });
+
         Route::get('impersonaciones', [Plataforma\ImpersonacionController::class, 'index'])->name('impersonaciones.index');
         Route::get('auditoria', [Plataforma\AuditoriaController::class, 'index'])->name('auditoria.index');
         Route::prefix('planes')->name('planes.')->controller(Plataforma\PlanController::class)->group(function () {

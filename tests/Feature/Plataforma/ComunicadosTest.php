@@ -50,11 +50,11 @@ class ComunicadosTest extends TestCase
         $this->assertTrue(RegistroAuditoria::where('evento', EventoAuditoria::ComunicadoPublicado)->exists());
 
         foreach ([$cafe, $otra] as $tienda) {
-            $this->actingAs($this->duenoDe($tienda))->get(route('panel.inicio'))->assertOk()
+            $this->actingAs($this->duenoDe($tienda), 'web')->get(route('panel.inicio'))->assertOk()
                 ->assertSee('Mantenimiento programado')
                 ->assertSee('El domingo de 2:00 a 3:00');
         }
-        $this->actingAs($this->crearEmpleado($cafe))->get(route('panel.inicio'))->assertOk()->assertSee('Mantenimiento programado');
+        $this->actingAs($this->crearEmpleado($cafe), 'web')->get(route('panel.inicio'))->assertOk()->assertSee('Mantenimiento programado');
     }
 
     public function test_solo_el_superadministrador_publica_o_retira(): void
@@ -84,7 +84,7 @@ class ComunicadosTest extends TestCase
         $this->actingAs($this->miembro(RolPlataforma::Superadministrador), 'plataforma')
             ->patch(route('plataforma.comunicados.retirar', $retirado))->assertSessionHasNoErrors();
 
-        $this->actingAs($this->duenoDe($tienda))->get(route('panel.inicio'))->assertOk()
+        $this->actingAs($this->duenoDe($tienda), 'web')->get(route('panel.inicio'))->assertOk()
             ->assertSee('Aviso vigente')
             ->assertDontSee('Aviso futuro')
             ->assertDontSee('Aviso vencido')
@@ -101,7 +101,7 @@ class ComunicadosTest extends TestCase
         $this->post(route('plataforma.comunicados.store'), $this->datos(['visible_hasta' => now()->subDay()->format('Y-m-d\TH:i')]))->assertSessionHasErrors('visible_hasta');
         $this->post(route('plataforma.comunicados.store'), $this->datos(['cuerpo' => '<script>alert(1)</script>']))->assertSessionHasNoErrors();
 
-        $html = $this->actingAs($this->duenoDe($tienda))->get(route('panel.inicio'))->getContent();
+        $html = $this->actingAs($this->duenoDe($tienda), 'web')->get(route('panel.inicio'))->getContent();
         $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
         $this->assertStringContainsString('&lt;script&gt;', $html);
     }
