@@ -1,8 +1,10 @@
 # TUTI (Tienda Universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. **Estado al 27/11/2026,
-después de la personalización de la vitrina, el perfil del comprador y el ingreso con Google.** Lo que le toca hacer al usuario está junto,
-en la sección 7.0.
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. **Estado al 28/11/2026:**
+personalización de la vitrina, perfil del comprador, ingreso con Google, plataforma ampliada
+(equipo, planes, soporte, comunicados) y los ajustes de la revisión del usuario. Todo está en
+**commits locales, sin subir**, por decisión del usuario (28/11). Lo que le toca hacer al usuario está
+junto, en la sección 7.0.
 
 ## 0. Mensaje para abrir el chat nuevo
 
@@ -13,6 +15,7 @@ Copie y pegue esto como primer mensaje:
 > `docs/traspaso.md` completo y los anexos al final de `docs/diseno-logico-v2.md`.
 > Las fases 0 a 9 están cerradas y la 10 está lista, pero falta el servidor: el intento con Oracle
 > Cloud no funcionó y estoy eligiendo otro proveedor. No intente conectarse a nada ni desplegar.
+> Antes de probar, encienda Docker Desktop (MySQL y Mailpit), el servidor y el worker (sección 3).
 > Siga la sección 7 del traspaso. Pruebas primero, un commit por cambio, nada de push sin mi
 > autorización, y al final deme el reporte.
 
@@ -23,13 +26,14 @@ Copie y pegue esto como primer mensaje:
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **466 pruebas en verde**, y Pint, `composer audit` y `npm audit` pasan limpios.
 - **Qué falta para cerrar.** Solo la **fase 10**: publicar en internet. Toda la infraestructura y la documentación están listas. **Oracle Cloud no funcionó** y hay que elegir otro proveedor (sección 7.1).
-- **Lo último que se hizo (27/11/2026).**
+- **Lo último que se hizo (27 y 28/11/2026).**
   - **Personalización ampliada de la vitrina** y presentación más suave para la vista (sección 5.4).
   - **Perfil del comprador** e **ingreso con Google** (sección 5.5).
-  - **Plataforma ampliada y ajustes de la revisión** (28/11, sección 5.6).
+  - **Plataforma ampliada y ajustes de la revisión** (sección 5.6).
   - Symfony subió de parche a 8.1.12 por avisos de seguridad publicados el 25/11.
-  - Todos los commits desde `48a6bd9` están **sin subir** (sección 6).
-- **Pendiente inmediato.** Lo del usuario, en la sección 7.0. Lo primero: revisar la nueva pantalla de apariencia y elegir el proveedor del servidor.
+  - **Correo real con Gmail** configurado en `.env` (correo de prueba aceptado).
+  - Todo en **commits locales sin subir**: el usuario pidió el 28/11 que se queden locales (sección 6).
+- **Pendiente inmediato.** Lo del usuario, en la sección 7.0: revisar lo nuevo, la compra de prueba con factura por Gmail y elegir el proveedor del servidor. **Sin tareas de código abiertas**: la próxima sesión empieza por lo que el usuario pida tras revisar.
 
 **Lea antes de escribir código:**
 
@@ -56,14 +60,16 @@ Son instrucciones textuales del usuario. Aplican en cada sesión:
 6. **Al darle instrucciones al usuario**, un solo comando por mensaje, y se espera su salida antes de seguir.
 7. **Tono del reporte final.** En español, claro, con lo que se hizo, lo que se verificó y lo que falta.
 
-## 3. Entorno local (verificado el 26/11/2026)
+## 3. Entorno local (verificado el 28/11/2026)
 
 | Qué | Dónde |
 | --- | --- |
 | Proyecto | `C:\dev\tienda-universal`. Se trabaja con el **PHP 8.4 del host**, no dentro de Docker |
 | MySQL | Contenedor `bal_prestamo_mysql`, puerto **3311** (compartido con otro proyecto) |
 | Bases | `tienda_universal` (desarrollo, con datos de ejemplo) y `tienda_universal_pruebas` (configurada en `phpunit.xml`). Las pruebas corren contra MySQL, no SQLite |
-| Correo | Contenedor `tienda_mailpit`. SMTP `127.0.0.1:1025`; bandeja en <http://127.0.0.1:8025> |
+| Correo | **Gmail real** desde el 27/11 (`smtp.gmail.com:587`, contraseña de aplicación del usuario en `.env`, remitente `${MAIL_USERNAME}`). Los correos salen de verdad: no encole correos a direcciones de los datos de ejemplo que puedan existir. Mailpit (`tienda_mailpit`, <http://127.0.0.1:8025>) queda para volver a pruebas locales cambiando `MAIL_HOST`/`MAIL_PORT` |
+| Docker | Si la sesión de Windows se reinicia, Docker Desktop queda apagado: enciéndalo (o `Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"`) y luego `docker start bal_prestamo_mysql tienda_mailpit` |
+| Credenciales de desarrollo | `credenciales-desarrollo.txt` en la raíz (fuera de Git) |
 | Sesión, caché, colas | `database` en desarrollo. Redis se usa en el `docker-compose` |
 | Cloudinary | Sin credenciales: se usa `AlmacenSimulado` |
 | Remoto | `https://gitlab.mindef.mil.gt/alumnos26/tienda-universal-bal.git` |
@@ -242,8 +248,13 @@ Todo autorizado por el usuario; detalle en el último anexo del diseño y en el 
 
 ## 6. Repositorio
 
-- `origin/main` sigue en `29bedc5`. Todos los commits desde `48a6bd9` (traspaso tras Oracle) están **sin subir**. Los de pruebas que "aún fallan" van seguidos de su implementación. Liste con `git log --oneline origin/main..HEAD`.
-- Ninguno toca `.env`, `.env.docker` ni `auth.json`; los `.example` solo traen las llaves de Google vacías. Esperan la autorización del usuario.
+- **Los commits se quedan locales.** El 28/11 el usuario primero pidió subir y enseguida corrigió: "que los commits sean locales". `origin/main` sigue en `29bedc5`. Hay 28 commits locales desde `48a6bd9`, incluido este traspaso; liste con `git log --oneline origin/main..HEAD`.
+- **No haga push** hasta que el usuario lo autorice de nuevo de forma expresa (regla 1 de la sección 2).
+- Verificación ya hecha el 28/11, para cuando se suba:
+  - Ningún commit toca `.env`, `.env.docker`, `auth.json` ni el archivo de credenciales.
+  - El contenido no trae llaves: solo contraseñas inventadas de las pruebas y las llaves de Google vacías en los `.example`.
+  - Repítala antes de subir, porque puede haber commits nuevos.
+- Los commits de pruebas que "aún fallan" van seguidos de su implementación.
 
 **Antes de subir**, repita la verificación de la sección 2. Compruebe también el remoto (`git remote get-url origin`) y la raíz (`git rev-parse --show-toplevel`).
 
@@ -261,7 +272,7 @@ Nada de esto lo puede hacer el asistente. El detalle de cada punto está en la s
    - Diga qué cambiaría.
 2. **Revisar el reparto de funciones por plan** en Plataforma → Planes. Si quiere que una tienda de ejemplo muestre todo para la demostración, súbala de plan o edite el plan Gratis.
 3. **Confirmar los enlaces de rastreo** de cada empresa de paquetería (si los conoce) para llenar `plataforma.transportistas`.
-4. **Autorizar el push** de los commits locales (sección 6), cuando le parezca bien.
+4. **Decidir cuándo subir** los commits locales (sección 6). Por ahora pidió que se queden locales.
 5. **Elegir el proveedor del servidor** y contar qué falló con Oracle (7.1).
 6. **Crear la VM, abrir los puertos 80 y 443, crear el subdominio en DuckDNS y el espejo público del repositorio** (7.2, "lo que hace el usuario"). Entregar la IP con SSH funcionando.
 7. **Activar Google para los compradores** (5.5), cuando quiera:
@@ -328,9 +339,8 @@ Después, **lo que se hace con el acceso**. Guíe al usuario un comando a la vez
 
 ### 7.3 Correo real con Gmail (espera al usuario)
 
-1. El usuario genera una **contraseña de aplicación de Gmail** y la escribe él mismo en `.env` (o en `.env.docker` en la VM). **Nunca la pida por el chat ni la escriba en un archivo versionado.**
-2. Reinicie el worker.
-3. Haga una compra y confirme que la factura llega a una bandeja real con el PDF adjunto.
+1. ✅ La contraseña de aplicación está en `.env` (la escribió el usuario; nunca se pidió por el chat). Se corrigieron `MAIL_HOST`, `MAIL_PORT` y `MAIL_FROM_ADDRESS="${MAIL_USERNAME}"`, y el correo de prueba a su propio Gmail fue aceptado. En la VM habrá que ponerla en `.env.docker` igual.
+2. ⏳ **Falta:** con el worker corriendo, el usuario compra en `/tienda/cafe-antigua` con su correo y pago con tarjeta (simulador). Confirme que llegan la confirmación y la factura con el PDF. Si no llegan, revise el log del worker y la carpeta de spam.
 
 ### 7.4 Afinar detalles con el usuario
 
