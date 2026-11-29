@@ -7,7 +7,8 @@
 #   docker compose --env-file .env.docker up -d
 #   docker compose --env-file .env.docker run --rm app1 php artisan migrate --force
 #
-# Dimensionado para la VM Always Free de Oracle: 2 OCPU (2 núcleos arm64) y 12 GB.
+# Dimensionado para la VM de Google Cloud e2-standard-2: 2 vCPU (amd64) y 8 GB. Los topes
+# de memoria suman 6 400 MiB.
 # Cada servicio tiene tope de memoria y de CPU. El reparto completo y su justificación
 # están en docs/despliegue.md, "Capacidad de la VM". Los topes de CPU son límites, no
 # reservas: suman más de 2 a propósito, para que ningún servicio se quede con toda la

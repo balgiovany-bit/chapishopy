@@ -14,7 +14,7 @@ Ocho decisiones quedaron fijas y de ellas sale todo lo demás. Las cuatro primer
 | URL pública | Ruta con slug, resolución abstraída | `/tienda/{slug}` hoy, pero la tienda se resuelve en un solo middleware con tres estrategias intercambiables, para agregar subdominio o dominio propio sin tocar rutas |
 | Alcance comercial | Cupones, devoluciones con NCRE, carrito persistente, contenido y reseñas | El carrito sale de la sesión y pasa a base de datos. `facturas` gana `tipo_dte` y referencia al documento que corrige |
 | Dominio propio | No hay | El HTTPS sale de un subdominio gratuito y los correos reales salen por SMTP con remitente verificado, no por dominio propio |
-| Despliegue Q0 | Oracle Cloud Always Free, VM ARM | Un solo host corre el `docker-compose` completo: Nginx con dos réplicas, MySQL, Redis, worker y scheduler. Los PaaS gratuitos quedan descartados porque suspenden el contenedor |
+| Despliegue Q0 | Google Cloud, prueba gratuita (VM amd64 de 2 vCPU y 8 GB). Oracle Cloud quedó descartado el 29/11/2026 por falta de capacidad | Un solo host corre el `docker-compose` completo: Nginx con dos réplicas, MySQL, Redis, worker y scheduler. Los PaaS gratuitos quedan descartados porque suspenden el contenedor |
 | Frontend | Blade y JavaScript Vanilla modular | Sin Livewire ni framework SPA. El panel queda liviano y sin dependencias que haya que justificar |
 
 Una consecuencia de la primera decisión conviene nombrarla aparte, porque define el rol legal del sistema: el vendedor de registro es el comercio, no la plataforma. La factura la emite el NIT del comercio, el dinero entra a su cuenta y Tienda Universal es la infraestructura que lo hace posible. Eso evita que el proyecto se convierta en agregador de pagos, que es una figura regulada.
@@ -449,9 +449,11 @@ Una tarea programada busca carritos activos sin actividad por más de un día, c
 
 ## Infraestructura y costo Q0
 
-Un solo host corre todo. La elección de Oracle Cloud Always Free sobre un PaaS gratuito no es preferencia: los planes gratuitos de tipo PaaS suspenden el contenedor por inactividad, y un contenedor suspendido se lleva consigo el worker de colas y el scheduler, que es exactamente donde viven la facturación, los correos y la liberación de stock.
+Un solo host corre todo. La elección de una VM sobre un PaaS gratuito no es preferencia: los planes gratuitos de tipo PaaS suspenden el contenedor por inactividad, y un contenedor suspendido se lleva consigo el worker de colas y el scheduler, que es exactamente donde viven la facturación, los correos y la liberación de stock.
 
-**Capacidad del host.** VM Ampere A1 (ARM, arquitectura **arm64**) con la asignación Always Free de una cuenta nueva: **2 OCPU (2 núcleos) y 12 GB de RAM**. Oracle la redujo el 15 de junio de 2026; antes eran 4 OCPU y 24 GB. Se conservan **200 GB** de almacenamiento en bloque y **10 TB** de transferencia al mes. Todos los servicios tienen tope de memoria y de CPU: suman 6 400 MiB y dejan 5 888 MiB para el sistema operativo, Docker, la caché de disco y la construcción de imágenes. El reparto, servicio por servicio, está en `docs/despliegue.md`, sección 2.1. Todas las imágenes tienen variante oficial arm64.
+**Proveedor (decisión del responsable, 29/11/2026).** El plan era Oracle Cloud Always Free. La verificación de la cuenta pasó, pero la forma `VM.Standard.A1.Flex` no tuvo capacidad en ninguno de los tres dominios de disponibilidad de Ashburn, y la región principal de la cuenta no se puede cambiar. Azure for Students y el crédito de DigitalOcean del GitHub Student Pack piden un correo institucional, que no está disponible. Queda **Google Cloud con su prueba gratuita**: 300 dólares de crédito por 90 días, sin cargos mientras la cuenta siga en prueba. **Nunca se pasa a cuenta de pago**: al cerrarse la prueba, la VM se detiene, así que el respaldo fuera de la VM y la mudanza a otro servidor no son opcionales. Si Google rechaza la tarjeta, el respaldo es un VPS de Hetzner de unos 10 dólares al mes, también amd64.
+
+**Capacidad del host.** VM `e2-standard-2`: **2 vCPU** (amd64, dos hilos de un mismo núcleo físico), **8 GB de RAM** y **30 GB** de disco. Los topes de memoria y CPU se diseñaron para la VM de Oracle de 12 GB y **se conservan sin recortar**: suman 6 400 MiB y dejan 1 792 MiB para el sistema operativo, Docker y la caché de disco. La construcción de imágenes en cada despliegue se cubre con 2 GiB de swap. El reparto, servicio por servicio, está en `docs/despliegue.md`, sección 2.1. Las imágenes son multiarquitectura (amd64 y arm64).
 
 ### Los servicios del `docker-compose`
 
@@ -498,7 +500,7 @@ El desarrollo y la demostración son Q0. Operarlo de verdad tiene estos costos, 
 | Concepto | Costo aproximado | Nota |
 | --- | --- | --- |
 | Dominio propio | Q90 a Q150 al año | Desbloquea correo con dominio, subdominio por tienda y certificado comodín |
-| Hosting | Q0 en el tier gratuito de Oracle; US$12 a US$25 al mes en un VPS equivalente | El tier gratuito pide tarjeta solo para verificar identidad y su capacidad varía por región |
+| Hosting | Q0 durante los 90 días de la prueba de Google Cloud; unos US$10 al mes en un VPS equivalente (Hetzner) | La prueba pide tarjeta solo para verificar identidad y se cierra a los 90 días o al agotar el crédito |
 | Certificador FEL con API | [Q100 a Q500 al mes según proveedor y volumen](https://livinginguatemala.com/es/formar-empresa/fel-providers-comparacion/) | Lo paga cada comercio, no la plataforma |
 | Pasarela de pagos | Comisión por transacción, a cotizar directamente | La paga cada comercio con su propia cuenta |
 | Correo transaccional | Q0 hasta unos miles de correos al mes | Con dominio propio verificado |
@@ -555,7 +557,7 @@ Once fases en lugar de diez. La capa SaaS entra en la fase 1 y las devoluciones 
 | 7 | Devoluciones | Registro de devolución, reingreso de stock, nota de crédito | Una devolución parcial reingresa el stock marcado y emite una NCRE por el monto devuelto |
 | 8 | Correos y canales | Correo transaccional, carrito abandonado, reseñas, feed XML de catálogo, enlace de WhatsApp | Llega un correo real a una bandeja real con la factura adjunta |
 | 9 | Endurecimiento y carga | `docker-compose` propio, Nginx con dos réplicas, cabeceras de seguridad, límites de tasa, k6 | Reporte de k6 con 150 usuarios simultáneos y el inventario íntegro |
-| 10 | Despliegue y documentación | Oracle Cloud, HTTPS, espejo del repositorio, manual y documento final | El evaluador entra desde su teléfono y completa una compra |
+| 10 | Despliegue y documentación | Google Cloud, HTTPS, espejo del repositorio, manual y documento final | El evaluador entra desde su teléfono y completa una compra |
 
 ### Por qué este orden
 
@@ -586,7 +588,8 @@ La mitigación se diseña ahora y cuesta poco: el cobro vive detrás de una inte
 | Riesgo | Mitigación |
 | --- | --- |
 | El repositorio institucional no es alcanzable desde la nube | El despliegue tira de un espejo público, no del GitLab interno. Ya estaba previsto como tarea de la fase 10; conviene crear el espejo antes, no al final |
-| La capacidad del tier gratuito de Oracle varía por región y la cuenta pide tarjeta para verificar identidad | Crear la cuenta y la instancia en la fase 1, no en la fase 10. Si no hay capacidad, se intenta en otra región antes de que importe |
+| La capacidad del tier gratuito de Oracle varía por región y la cuenta pide tarjeta para verificar identidad | Se materializó: sin capacidad A1 en Ashburn. Se pasó a la prueba gratuita de Google Cloud (29/11/2026) |
+| La prueba de Google Cloud se cierra a los 90 días o al agotar el crédito, y la VM se detiene | Respaldo diario copiado fuera de la VM y procedimiento de mudanza a otro servidor, probado antes de que haga falta |
 | Las contraseñas de aplicación de la cuenta de correo pueden no estar disponibles | Verificar el envío real en la fase 1, con un correo de prueba, no en la fase 8 |
 | Once fases con un solo desarrollador | El recorte está decidido de antemano, en la sección anterior |
 
@@ -789,6 +792,7 @@ Decisiones del responsable (25/11/2026): Redis con la extensión phpredis compil
   - Worker: `--memory=200`.
   - Topes de memoria y CPU por servicio en el `docker-compose`.
   - La prueba de carga ya no tiene metas de latencia: su único umbral es `errores_aplicacion = 0`, y el resto del criterio se comprueba en la base con `inventario:verificar --tienda=carga`.
+- **Cambio a Google Cloud** (29/11/2026, sección "Infraestructura y costo Q0"). La VM es una `e2-standard-2` amd64 de 2 vCPU y 8 GB. Los valores anteriores se conservan tal cual. Se agregan 2 GiB de swap para cubrir la construcción de imágenes, y `scripts/desplegar.sh` solo revisa `iptables` cuando `INPUT` rechaza por defecto.
 - **Nombre comercial: TUTI · Tu Tienda Universal Guatemala.** El proyecto sigue llamándose Tienda Universal; lo que ven comercios y compradores sale de `APP_NAME` (`TUTI`) y `PLATAFORMA_LEMA`:
   - logotipo, títulos de página y pies;
   - pie de los correos y remitente;

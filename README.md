@@ -26,7 +26,7 @@ Las fases 0 a 9 están cerradas, cada una con su prueba de cierre. La 10 tiene l
 | 7 · Devoluciones | `DevolucionesTest` (devolución parcial con NCRE) |
 | 8 · Correos y canales | `CorreosTransaccionalesTest`; entrega real comprobada con Mailpit |
 | 9 · Endurecimiento y carga | `docs/prueba-de-carga.md`: k6 con 150 usuarios, 0 errores, inventario íntegro |
-| 10 · Despliegue y documentación | Lista para ejecutar: `docs/despliegue.md`, `docs/manual-de-usuario.md`, `docs/documento-final.md`. Falta crear la VM de Oracle Cloud |
+| 10 · Despliegue y documentación | Lista para ejecutar: `docs/despliegue.md`, `docs/manual-de-usuario.md`, `docs/documento-final.md`. Falta crear la VM de Google Cloud |
 
 Lo que sigue simulado o pendiente (pasarela y certificador FEL reales, Gmail, Cloudinary, la VM) está
 en la sección 5 de [docs/documento-final.md](docs/documento-final.md).

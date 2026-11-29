@@ -33,7 +33,7 @@ siete compran un producto con stock de sobra.
 ## Resultados en la máquina de desarrollo
 
 > Esta corrida fue en la máquina de desarrollo, sin topes de CPU por servicio, y con las metas de
-> latencia que tenía entonces el script. Para la VM de 2 núcleos, el script ya no tiene metas de
+> latencia que tenía entonces el script. Para la VM de 2 vCPU, el script ya no tiene metas de
 > latencia y el criterio que vale es el de la sección "Criterio de éxito en la VM".
 
 
@@ -96,10 +96,10 @@ cambió es cuánto tiempo se retienen los bloqueos.
   que no se emiten facturas ni se generan PDF. La facturación corre en la cola, fuera de la petición
   web.
 
-## Criterio de éxito en la VM (2 OCPU, 12 GB)
+## Criterio de éxito en la VM (2 vCPU, 8 GB)
 
 Esta prueba mide que el **inventario quede íntegro** bajo concurrencia, **no la latencia**. Con 2
-núcleos, 150 usuarios simultáneos saturan el CPU: las respuestas tardan segundos y algunas pueden
+vCPU, 150 usuarios simultáneos saturan el CPU: las respuestas tardan segundos y algunas pueden
 llegar a k6 como 502/504 cuando Nginx deja de esperar (60 s). Eso es esperado y **no reprueba**.
 
 ### Éxito: se cumplen las cuatro condiciones
@@ -192,7 +192,7 @@ Córrala **antes de abrir la plataforma al público**: al terminar se borra la b
 
 ### Comprobación con los topes de la VM (máquina de desarrollo, 26/11/2026)
 
-Misma corrida con los topes de memoria y CPU de 2 OCPU y 12 GB aplicados a cada servicio:
+Misma corrida con los topes de memoria y CPU de la VM aplicados a cada servicio (los mismos en la VM de Oracle de 12 GB y en la de Google Cloud de 8 GB):
 
 | Condición | Resultado |
 | --- | --- |

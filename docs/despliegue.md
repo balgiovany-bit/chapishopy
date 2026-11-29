@@ -1,7 +1,7 @@
 # Despliegue de TUTI (Tienda Universal)
 
-Guía para publicar la plataforma en una VM gratuita de Oracle Cloud con HTTPS y un subdominio
-gratuito de DuckDNS. Al terminar, cualquiera entra desde su teléfono a
+Guía para publicar la plataforma en una VM de Google Cloud (prueba gratuita) con HTTPS y un
+subdominio gratuito de DuckDNS. Al terminar, cualquiera entra desde su teléfono a
 `https://su-subdominio.duckdns.org` y compra.
 
 Todo corre en una sola VM con Docker:
@@ -14,7 +14,7 @@ Todo corre en una sola VM con Docker:
 
 La arquitectura y su prueba de carga están en `docs/prueba-de-carga.md`.
 
-> Lo que necesita usted, porque requiere su identidad o su tarjeta: la cuenta de Oracle Cloud, el
+> Lo que necesita usted, porque requiere su identidad o su tarjeta: la cuenta de Google Cloud, el
 > subdominio de DuckDNS, la cuenta de Gmail con contraseña de aplicación y, opcionalmente, Cloudinary.
 
 ---
@@ -33,76 +33,98 @@ El GitLab institucional no es alcanzable desde la nube, así que la VM clona un 
    git push espejo main
    ```
 
-## 2. La VM en Oracle Cloud (Always Free)
+## 2. La VM en Google Cloud (prueba gratuita)
 
-1. Cree la cuenta en <https://cloud.oracle.com> (pide tarjeta solo para verificar identidad).
-2. **Compute → Instances → Create instance**:
-   - Imagen: **Ubuntu 24.04** (la variante para ARM, *aarch64*).
-   - Forma: **VM.Standard.A1.Flex** (Ampere, **ARM64**), **2 OCPU y 12 GB de RAM**. Es la asignación
-     Always Free de una cuenta nueva desde el 15 de junio de 2026. Todo el proyecto está dimensionado
-     para ella (sección 2.1).
-   - Volumen de arranque: **100 GB** de los 200 GB gratuitos. Deja lugar a las imágenes, la base y los
-     respaldos.
-   - Descargue la llave SSH.
-   - Si la región no tiene capacidad, pruebe otra disponibilidad o región.
-3. **Networking → la VCN de la instancia → Security List → Add Ingress Rules**:
-   - TCP **80** y **443** desde `0.0.0.0/0`.
-   - Opcional: UDP **443** para HTTP/3. Sin él, los navegadores usan HTTP/2 sobre TCP.
-4. **Firewall dentro de la instancia.** Abrir los puertos en la Security List **no basta**. Las
-   imágenes de Ubuntu de Oracle traen reglas de `iptables` restrictivas: la cadena `INPUT` termina en
-   un `REJECT` que rechaza todo lo que no esté permitido antes. Entre por SSH
-   (`ssh -i llave.key ubuntu@IP_PUBLICA`) y agregue las reglas **antes** de ese `REJECT`. La posición
-   se calcula, no se supone:
+La cuenta es **de prueba**: 300 dólares de crédito por 90 días, sin cargos mientras siga en ese
+estado. **Nunca se pasa a cuenta de pago.** Al agotarse el crédito o cumplirse los 90 días, Google
+detiene la VM. Por eso los respaldos salen de la VM desde el primer día (sección 8): en algún momento
+la aplicación se muda a otro servidor.
 
-   ```bash
-   # Posición del REJECT en INPUT (las reglas nuevas se insertan justo antes).
-   N=$(sudo iptables -L INPUT -n --line-numbers | awk '$2 == "REJECT" {print $1; exit}')
-   echo "REJECT en la posición $N"
-   sudo iptables -I INPUT "$N" -m state --state NEW -p tcp --dport 443 -j ACCEPT
-   sudo iptables -I INPUT "$N" -m state --state NEW -p tcp --dport 80 -j ACCEPT
-   sudo iptables -I INPUT "$N" -m state --state NEW -p udp --dport 443 -j ACCEPT   # opcional, HTTP/3
+1. Cree la cuenta en <https://console.cloud.google.com> con la prueba gratuita. La tarjeta es solo
+   para verificar identidad. Cree un proyecto y active la API de **Compute Engine**. La consola la
+   ofrece la primera vez que se entra en esa sección.
+2. **Compute Engine → Instancias de VM → Crear instancia**:
+   - **Región.** Una de EE. UU. La más cercana a Guatemala es `us-south1` (Dallas).
+   - **Tipo de máquina.** Serie **E2**, tipo **e2-standard-2**: 2 vCPU y 8 GB de RAM, arquitectura
+     **x86/64 (amd64)**. Todo el proyecto está dimensionado para ella (sección 2.1).
+   - **Disco de arranque.** **Ubuntu 24.04 LTS** en su variante **x86/64**, disco persistente
+     equilibrado de **30 GB**.
+   - **Firewall.** Marque **Permitir tráfico HTTP** y **Permitir tráfico HTTPS**. Esas casillas:
+     - crean las reglas `default-allow-http` y `default-allow-https`, que abren TCP 80 y 443 desde
+       `0.0.0.0/0`;
+     - ponen las etiquetas `http-server` y `https-server` en la VM.
 
-   # Compruebe: las reglas de 80 y 443 deben aparecer ANTES de la línea REJECT.
-   sudo iptables -L INPUT -n --line-numbers
-
-   # Guárdelas para que sobrevivan al reinicio. Hágalo ANTES de instalar Docker (paso 6).
-   sudo netfilter-persistent save
-   ```
-
-   Hágalo antes de instalar Docker. Docker agrega sus propias reglas al arrancar, y un
-   `netfilter-persistent save` posterior las dejaría guardadas como si fueran fijas.
-
-   Si en el futuro necesita volver a guardar, borre antes las líneas de Docker de
-   `/etc/iptables/rules.v4`.
-
-   Docker publica los puertos de Caddy con reglas propias (NAT y la cadena `FORWARD`), así que el
-   tráfico a los contenedores no depende solo de `INPUT`. Aun así, las reglas de `INPUT` hacen falta
-   para todo lo que escuche directamente en la VM, y son la forma de verificar que el firewall de la
-   instancia no es lo que bloquea. La prueba que decide es la comprobación desde fuera de la sección 5.
-5. Confirme la arquitectura:
+     El puerto 22 ya lo abre la regla `default-allow-ssh` de la red `default`.
+   - **HTTP/3 (opcional).** En **Red de VPC → Firewall → Crear regla**, permita UDP **443** con la
+     etiqueta de destino `https-server`. Sin esa regla, los navegadores usan HTTP/2 sobre TCP.
+3. **IP fija.** La IP externa que trae la VM es *efímera*: cambia si la VM se detiene y vuelve a
+   arrancar, y DuckDNS quedaría apuntando a otra máquina. En **Red de VPC → Direcciones IP**,
+   promuévala a **estática**. Su costo sale del crédito.
+4. **SSH.** Agregue su llave pública en la VM (**Editar → Seguridad y acceso → Llaves SSH**). El
+   usuario es el que aparece al final de la llave. Desde su equipo, compruebe que entra:
 
    ```bash
-   uname -m        # debe decir: aarch64
+   ssh USUARIO@IP_PUBLICA "echo ok"
    ```
 
-6. Instale Docker. El script oficial detecta ARM64 solo:
+5. **Firewall dentro de la instancia: primero se mira, no se cambia.** Las imágenes de Ubuntu de
+   Google Cloud no traen las reglas de `iptables` restrictivas de Oracle, y `ufw` viene inactivo. El
+   firewall que importa es el de la red de VPC (paso 2). Compruébelo antes de instalar Docker:
+
+   ```bash
+   sudo iptables -L INPUT -n --line-numbers   # se espera: policy ACCEPT, sin REJECT ni DROP
+   sudo ufw status                             # se espera: Status: inactive
+   ```
+
+   Si aparece un `REJECT` o un `DROP` en `INPUT`, o `ufw` está activo, **deténgase** y revíselo antes
+   de seguir. Docker agrega sus propias reglas al arrancar, y mezclarlas con otras complica el
+   diagnóstico. Docker publica los puertos de Caddy por NAT y por la cadena `FORWARD`, así que con
+   `INPUT` abierto y `ufw` inactivo no hace falta tocar nada.
+
+6. **Memoria de intercambio.** Las imágenes de Google Cloud no traen swap. Con 8 GB, el margen sobre
+   los topes es estrecho mientras se construyen las imágenes (sección 2.1), así que se agregan 2 GiB
+   como red de seguridad:
+
+   ```bash
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+   sudo mkswap /swapfile && sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   free -h        # la línea Swap debe mostrar 2.0Gi
+   ```
+
+7. Confirme la arquitectura:
+
+   ```bash
+   uname -m        # debe decir: x86_64
+   ```
+
+8. Instale Docker:
 
    ```bash
    curl -fsSL https://get.docker.com | sudo sh
-   sudo usermod -aG docker ubuntu && newgrp docker
-   docker info --format '{{.Architecture}}'   # debe decir: aarch64
+   sudo usermod -aG docker "$USER" && newgrp docker
+   docker info --format '{{.Architecture}}'   # debe decir: x86_64
    ```
+
+> **Si Google rechaza la tarjeta**, el respaldo es un VPS de Hetzner de unos 10 dólares al mes, también
+> amd64 y con al menos 8 GB. Los pasos 4 a 8 son los mismos. Cambian dos cosas:
+>
+> - El firewall del proveedor es el **Firewall de Hetzner Cloud**, que se crea desde la consola con
+>   TCP 22, 80 y 443 de entrada.
+> - La IP ya es fija, así que el paso 3 no hace falta.
 
 ### 2.1 Capacidad de la VM y reparto de recursos
 
-Recursos Always Free (cuenta nueva, desde el 15/06/2026):
+`e2-standard-2`:
 
-- **2 OCPU.** En Ampere, cada OCPU es un núcleo ARM64.
-- **12 GB de RAM** (12 288 MiB).
-- **200 GB** de almacenamiento en bloque.
-- **10 TB** de transferencia al mes.
+- **2 vCPU.** En Google Cloud una vCPU es un hilo de hardware, así que las dos comparten un núcleo
+  físico. Rinden menos que los 2 núcleos completos de Oracle, para los que se hizo el reparto, pero
+  no son de núcleo compartido: las dos están siempre disponibles.
+- **8 GB de RAM** (8 192 MiB). `free -h` muestra un poco menos, porque el kernel se reserva una parte.
+- **30 GB** de disco persistente.
 
-Cada servicio del `docker-compose` tiene **tope de memoria y de CPU** (`deploy.resources.limits`):
+Cada servicio del `docker-compose` tiene **tope de memoria y de CPU** (`deploy.resources.limits`). Los
+topes **no se recortaron** al pasar de 12 a 8 GB, porque caben enteros:
 
 | Servicio | Memoria (tope) | CPU (tope) | De dónde sale el número |
 | --- | ---: | ---: | --- |
@@ -115,17 +137,27 @@ Cada servicio del `docker-compose` tiene **tope de memoria y de CPU** (`deploy.r
 | `caddy` | 256 MiB | 0.5 | TLS y certificados. En reposo usa unos 30 MiB |
 | `web` (Nginx) | 128 MiB | 0.5 | En reposo usa unos 25 MiB |
 | **Total asignado** | **6 400 MiB** | — | |
-| **Margen** | **5 888 MiB** | — | Sistema operativo y agentes de Oracle (~1 GiB), el demonio de Docker (~150 MiB), caché de disco del kernel (la usa MySQL) y, sobre todo, la **construcción de imágenes** en cada despliegue (Composer, `npm ci` y Vite: 1.5 a 2 GiB de pico) |
+| **Margen** | **1 792 MiB** | — | Sistema operativo y agentes de Google (~400 MiB), el demonio de Docker (~150 MiB) y la caché de disco del kernel |
 
-**Procesos PHP.** 16 procesos en total, 8 por réplica, sobre 2 núcleos. Más procesos no darían más
+**Construcción de imágenes.** Cada despliegue construye con Composer, `npm ci` y Vite, con un pico de
+1.5 a 2 GiB, y lo hace mientras los servicios siguen corriendo. Si todos los servicios estuvieran en su
+tope en ese momento, el margen no alcanzaría. En la práctica no pasa:
+
+- en reposo, el stack entero usa unos 600 MiB;
+- con la prueba de carga, ningún servicio se acercó a su tope.
+
+Para el peor caso está la swap de 2 GiB (sección 2, paso 6). En Oracle sobraban casi 6 GiB y la swap
+no hacía falta.
+
+**Procesos PHP.** 16 procesos en total, 8 por réplica, sobre 2 vCPU. Más procesos no darían más
 rendimiento: solo harían fila por el CPU. Alcanzan porque una petición pasa buena parte de su tiempo
-esperando a MySQL o a Redis, y mientras tanto otro proceso usa el núcleo.
+esperando a MySQL o a Redis, y mientras tanto otro proceso usa el CPU.
 
-**Topes de CPU.** Son límites, no reservas: suman 6.25 sobre 2 núcleos a propósito. Sirven para que
+**Topes de CPU.** Son límites, no reservas: suman 6.25 sobre 2 vCPU a propósito. Sirven para que
 ningún servicio se quede con toda la máquina. Por ejemplo, el worker generando PDF no puede pasar de
-tres cuartos de núcleo, y la web sigue respondiendo.
+tres cuartos de vCPU, y la web sigue respondiendo.
 
-**Comprobación local** (25/11/2026, con estos topes):
+**Comprobación local** (25/11/2026, con estos topes, en una máquina amd64 como la VM):
 
 - El stack arrancó con todos los valores aplicados: buffer pool de 1 536 MiB en una instancia,
   `performance_schema` apagado, `max_connections` 100, `volatile-lru`, `pm.max_children` 8 y
@@ -134,15 +166,19 @@ tres cuartos de núcleo, y la web sigue respondiendo.
   Redis 26 MiB y Nginx 26 MiB.
 - Con la prueba de carga de 150 usuarios no se acercó a ningún tope.
 
-**Arquitectura.** Todas las imágenes del `docker-compose` tienen variante oficial `linux/arm64`,
-verificada en los manifiestos de Docker Hub el 26/11/2026:
+**Arquitectura.** La VM es **amd64** (`x86_64`), la misma arquitectura de la máquina de desarrollo
+donde corrieron todas las pruebas y la prueba de carga.
+
+Las imágenes del `docker-compose` siguen siendo multiarquitectura, con variante oficial `linux/amd64`
+y `linux/arm64` (verificado en los manifiestos de Docker Hub el 26/11/2026):
 
 - `mysql:8.0`, `redis:7-alpine`, `nginx:1.27-alpine` y `caddy:2-alpine`.
 - `php:8.4-fpm-alpine`, `composer:2` y `node:22-alpine`, que se usan para construir.
 - `grafana/k6`, para la prueba de carga.
 
-La imagen de la aplicación se construye **en la VM**, así que la extensión `redis` (que se compila con
-`pecl`) se compila para ARM64 sin hacer nada especial. Ni el `Dockerfile`, ni el `docker-compose`, ni
+Por eso esta guía sirve igual si alguna vez hay que mudarse a una VM ARM. La imagen de la aplicación
+se construye **en la VM**, así que la extensión `redis` (que se compila con `pecl`) queda para la
+arquitectura de esa máquina sin hacer nada especial. Ni el `Dockerfile`, ni el `docker-compose`, ni
 `scripts/desplegar.sh` fijan una arquitectura.
 
 ## 3. El subdominio en DuckDNS
@@ -174,7 +210,7 @@ Edite `.env.docker`. **Nunca copie las llaves de desarrollo: genere todas nuevas
 | `CORREO_CERTIFICADOS` | Su correo, para los avisos de Let's Encrypt |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | Dos contraseñas largas y distintas (`openssl rand -hex 24`) |
 | `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | La cuenta de Gmail |
-| `MAIL_PASSWORD` | Una **contraseña de aplicación** de esa cuenta (Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicaciones), nunca la contraseña de la cuenta |
+| `MAIL_PASSWORD` | Una **contraseña de aplicación** de esa cuenta (Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicaciones), nunca la contraseña de la cuenta. Google Cloud bloquea la salida por el puerto 25, pero Gmail usa el 587 (`MAIL_PORT`), que sí sale |
 | `CLOUDINARY_*` | Opcional. Vacío usa el almacén simulado |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opcional: botón «Continuar con Google» del comprador. Vacío lo oculta. En Google Cloud se registra como URI de retorno `https://DOMINIO/cuenta/google/retorno` |
 | `DEPENDENCIAS_DESARROLLO` | `true` solo si va a sembrar los datos de demostración (paso 6) |
@@ -194,16 +230,16 @@ El script hace, en orden:
 5. Levanta todo lo demás.
 6. Reinicia el worker.
 
-**Comprobación desde fuera** (desde su laptop, no desde la VM; si algo falla aquí, revise el paso 4 de
-la sección 2 y la Security List):
+**Comprobación desde fuera** (desde su laptop, no desde la VM; si algo falla aquí, revise las reglas
+de firewall de la red de VPC y el paso 5 de la sección 2):
 
 ```bash
 curl -I http://IP_PUBLICA                                # 308: Caddy redirige a HTTPS
 curl -I https://tienda-universal.duckdns.org/up          # 200 con certificado válido
 ```
 
-Si `curl` se queda esperando hasta agotar el tiempo, un firewall está descartando el paquete (la
-Security List o `iptables`). Si responde "connection refused", el paquete llegó a la VM pero nada
+Si `curl` se queda esperando hasta agotar el tiempo, un firewall está descartando el paquete (el de la
+red de VPC, o `iptables` dentro de la VM). Si responde "connection refused", el paquete llegó a la VM pero nada
 escucha en ese puerto: revise `$C ps`.
 
 Cree la cuenta de administrador de la plataforma. Es la única forma de crearla, y la contraseña se
@@ -253,8 +289,12 @@ Desde un teléfono, en `https://tienda-universal.duckdns.org/tienda/cafe-antigua
 | Verificar el inventario | `$C exec app1 php artisan inventario:verificar` |
 | Respaldo de la base | `$C exec -T mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction tienda_universal' \| gzip > respaldo-$(date +%F).sql.gz` |
 | Restaurar un respaldo | `gunzip -c respaldo.sql.gz \| $C exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tienda_universal'` |
+| Espacio en disco | `df -h /`. Cada despliegue deja imágenes viejas; con 30 GB, libérelas de vez en cuando con `docker image prune -f` y `docker builder prune -f --filter until=168h` |
 
 Programe el respaldo diario con `crontab -e` y copie los archivos fuera de la VM.
+
+> **La cuenta de Google Cloud es de prueba** y la VM se detiene al cerrarse. No cuente con recuperar
+> nada de ella después de esa fecha: el respaldo y su copia fuera de la VM no son opcionales.
 
 ## 9. Seguridad del despliegue
 

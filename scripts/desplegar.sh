@@ -16,18 +16,22 @@ fi
 
 C="docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml"
 
-# Nada en este script ni en las imágenes fija una arquitectura: en la VM de Oracle (Ampere)
-# todo se construye y corre como arm64. Se muestra solo para dejarlo en el registro.
+# Nada en este script ni en las imágenes fija una arquitectura: en la VM de Google Cloud todo
+# se construye y corre como amd64 (x86_64). Se muestra solo para dejarlo en el registro.
 echo "→ Arquitectura: $(uname -m)"
 
-# Las imágenes de Ubuntu de Oracle traen iptables restrictivo. Si faltan las reglas que abren
-# 80 y 443 (docs/despliegue.md, sección 2, paso 4), se avisa; no se detiene el despliegue.
+# En Google Cloud, INPUT queda abierto y el firewall es el de la red de VPC. Solo si INPUT
+# rechaza por defecto (como en Oracle) se comprueba que 80 y 443 estén abiertos
+# (docs/despliegue.md, sección 2, paso 5). Solo avisa; no detiene el despliegue.
 if command -v iptables >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
-    for puerto in 80 443; do
-        if ! sudo -n iptables -C INPUT -m state --state NEW -p tcp --dport "$puerto" -j ACCEPT 2>/dev/null; then
-            echo "AVISO: iptables no tiene la regla que abre el puerto $puerto. Vea docs/despliegue.md, sección 2, paso 4." >&2
-        fi
-    done
+    reglas_entrada="$(sudo -n iptables -S INPUT 2>/dev/null || true)"
+    if grep -qE '^-P INPUT DROP|^-A INPUT .*-j (REJECT|DROP)' <<<"$reglas_entrada"; then
+        for puerto in 80 443; do
+            if ! grep -qE -- "-p tcp .*--dport $puerto .*-j ACCEPT" <<<"$reglas_entrada"; then
+                echo "AVISO: INPUT de iptables rechaza por defecto y no abre el puerto $puerto. Vea docs/despliegue.md, sección 2, paso 5." >&2
+            fi
+        done
+    fi
 fi
 
 echo "→ Trayendo cambios"

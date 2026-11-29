@@ -38,7 +38,7 @@ facturación electrónica, aislados entre sí.
   - Caddy para HTTPS.
   - Nginx delante de dos réplicas de PHP-FPM.
   - Worker de colas y scheduler.
-  - MySQL y Redis, en una VM gratuita de Oracle Cloud.
+  - MySQL y Redis, en una VM de Google Cloud (prueba gratuita).
 - **Capas** (`CLAUDE.md` §4):
   - Rutas con middleware.
   - Form Requests para validar.
@@ -161,4 +161,4 @@ Resumen de los controles de `CLAUDE.md` §6, todos implementados:
 | Envío real de correo | Probado con Mailpit; falta poner una contraseña de aplicación de Gmail en el entorno |
 | Cloudinary | Sin credenciales: las imágenes usan el almacén simulado |
 | Códigos INE de municipio | Sin fuente oficial cargada |
-| Despliegue en Oracle Cloud | Infraestructura y guía listas (`docs/despliegue.md`); falta crear la cuenta y la VM. El cierre de la fase 10, "el evaluador entra desde su teléfono y completa una compra", depende de ese paso |
+| Despliegue en Google Cloud | Infraestructura y guía listas (`docs/despliegue.md`); falta crear la cuenta y la VM. Oracle Cloud se descartó por falta de capacidad. El cierre de la fase 10, "el evaluador entra desde su teléfono y completa una compra", depende de ese paso |
