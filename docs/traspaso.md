@@ -3,14 +3,25 @@
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo.
 
 > **29/11/2026: el servidor será Google Cloud** (prueba gratuita, `e2-standard-2`, amd64, 2 vCPU y
-> 8 GB). Oracle se descartó por falta de capacidad. La guía ya está adaptada (sección 7.1). Esta nota
-> manda sobre lo que el resto del documento diga de Oracle, de ARM o de recortar a 4 GB.
+> 8 GB). Oracle se descartó por falta de capacidad. Esta nota manda sobre lo que el resto del
+> documento diga de Oracle, de ARM o de recortar a 4 GB.
+>
+> **Lo que se hizo el 29/11** (sección 7.1, cuatro commits locales):
+>
+> - La guía de despliegue se adaptó a Google Cloud.
+> - Se corrigió un 502 de Nginx que estaba escondido.
+> - Se agregaron el respaldo, la restauración y la mudanza a otro servidor, probados de punta a punta.
+>
+> **Se espera del usuario:** el reporte del servidor y su respuesta sobre la swap de 2 GiB (sección 7.0).
 
-**Estado al 28/11/2026:**
-personalización de la vitrina, perfil del comprador, ingreso con Google, plataforma ampliada
-(equipo, planes, soporte, comunicados) y los ajustes de la revisión del usuario. Todo está en
-**commits locales, sin subir**, por decisión del usuario (28/11). Lo que le toca hacer al usuario está
-junto, en la sección 7.0.
+**Estado al 29/11/2026:**
+
+- **Del 27 y 28/11:** personalización de la vitrina, perfil del comprador, ingreso con Google,
+  plataforma ampliada (equipo, planes, soporte, comunicados) y los ajustes de la revisión del usuario.
+- **Del 29/11:** la infraestructura para Google Cloud, con respaldo y mudanza.
+
+Todo está en **commits locales, sin subir**, por decisión del usuario (28/11). Lo que le toca hacer al
+usuario está junto, en la sección 7.0.
 
 ## 0. Mensaje para abrir el chat nuevo
 
@@ -39,7 +50,13 @@ Copie y pegue esto como primer mensaje:
   - Symfony subió de parche a 8.1.12 por avisos de seguridad publicados el 25/11.
   - **Correo real con Gmail** configurado en `.env` (correo de prueba aceptado).
   - Todo en **commits locales sin subir**: el usuario pidió el 28/11 que se queden locales (sección 6).
-- **Pendiente inmediato.** Lo del usuario, en la sección 7.0: revisar lo nuevo, la compra de prueba con factura por Gmail y elegir el proveedor del servidor. **Sin tareas de código abiertas**: la próxima sesión empieza por lo que el usuario pida tras revisar.
+- **Pendiente inmediato.** Lo del usuario, en la sección 7.0:
+  - el reporte del servidor de Google Cloud;
+  - si autoriza la swap;
+  - revisar lo nuevo;
+  - la compra de prueba con factura por Gmail.
+
+  **Sin tareas de código abiertas.** Con el reporte en la mano, se sigue la sección 7.2.
 
 **Lea antes de escribir código:**
 
@@ -141,7 +158,7 @@ Tiendas de ejemplo para la vitrina:
 | 7 | Devoluciones | ✅ | `DevolucionesTest` (parcial, reingreso, NCRE) |
 | 8 | Correos y canales | ✅ en Mailpit | `CorreosTransaccionalesTest` (factura con PDF adjunto), `CarritoAbandonadoTest` |
 | 9 | Endurecimiento y carga | ✅ | `docs/prueba-de-carga.md` (k6, 150 usuarios), `InventarioIntegroTest` |
-| 10 | Despliegue y documentación | ⏳ **Lista, falta el servidor** (Oracle no funcionó) | Se cierra cuando el evaluador entra desde su teléfono y completa una compra |
+| 10 | Despliegue y documentación | ⏳ **Lista, falta el servidor** (Google Cloud, lo está creando el usuario) | Se cierra cuando el evaluador entra desde su teléfono y completa una compra |
 
 **Comprobado en vivo**, además de las pruebas:
 
@@ -254,7 +271,7 @@ Todo autorizado por el usuario; detalle en el último anexo del diseño y en el 
 
 ## 6. Repositorio
 
-- **Los commits se quedan locales.** El 28/11 el usuario primero pidió subir y enseguida corrigió: "que los commits sean locales". `origin/main` sigue en `29bedc5`. Hay 28 commits locales desde `48a6bd9`, incluido este traspaso; liste con `git log --oneline origin/main..HEAD`.
+- **Los commits se quedan locales.** El 28/11 el usuario primero pidió subir y enseguida corrigió: "que los commits sean locales". `origin/main` sigue en `29bedc5`. Al 29/11 hay 33 commits locales, contando la actualización de este traspaso; liste con `git log --oneline origin/main..HEAD`.
 - **No haga push** hasta que el usuario lo autorice de nuevo de forma expresa (regla 1 de la sección 2).
 - Verificación ya hecha el 28/11, para cuando se suba:
   - Ningún commit toca `.env`, `.env.docker`, `auth.json` ni el archivo de credenciales.
@@ -279,8 +296,16 @@ Nada de esto lo puede hacer el asistente. El detalle de cada punto está en la s
 2. **Revisar el reparto de funciones por plan** en Plataforma → Planes. Si quiere que una tienda de ejemplo muestre todo para la demostración, súbala de plan o edite el plan Gratis.
 3. **Confirmar los enlaces de rastreo** de cada empresa de paquetería (si los conoce) para llenar `plataforma.transportistas`.
 4. **Decidir cuándo subir** los commits locales (sección 6). Por ahora pidió que se queden locales.
-5. **Elegir el proveedor del servidor** y contar qué falló con Oracle (7.1).
-6. **Crear la VM, abrir los puertos 80 y 443, crear el subdominio en DuckDNS y el espejo público del repositorio** (7.2, "lo que hace el usuario"). Entregar la IP con SSH funcionando.
+5. ✅ **Proveedor elegido: Google Cloud** (7.1). Oracle falló por capacidad.
+6. **Crear la VM en Google Cloud** (lo está haciendo en otra sesión). Siga `docs/despliegue.md`, sección 2, pasos 1 a 4:
+   - **IP estática** antes de crear el subdominio;
+   - TCP 22, 80 y 443 en el firewall de la VPC;
+   - SSH con llave.
+
+   Luego cree el subdominio en DuckDNS y el espejo **vacío** en GitHub, y entregue el reporte del servidor (7.1).
+6.1. **Decidir la swap de 2 GiB en la VM** (guía, sección 2, paso 6). Es un cambio en la VM, aunque no toca el firewall. Se propuso porque con 8 GB el margen sobre los topes es de 1 792 MiB, y construir las imágenes llega a 2 GiB. **Sin respuesta todavía.**
+6.2. **Guardar `APP_KEY` y `PASARELA_LLAVE_CIFRADO`** del `.env.docker` de la VM en un gestor de contraseñas, en cuanto se generen (guía, sección 8.1). Sin ellas, un respaldo de la base no sirve: nadie pasa el doble factor y las credenciales de pasarela no se pueden leer.
+6.3. **Copiar los respaldos fuera de la VM** con `scp`, al menos una vez por semana y siempre antes de que cierre la prueba de Google Cloud (90 días desde que creó la cuenta).
 7. **Activar Google para los compradores** (5.5), cuando quiera:
    - En <https://console.cloud.google.com> cree un proyecto y configure la **pantalla de consentimiento OAuth** (tipo externo; nombre TUTI; solo los permisos básicos `email`, `profile` y `openid`).
    - En **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**, registre como URI de redirección autorizada `http://localhost:8000/cuenta/google/retorno` (pruebas) y, cuando exista el dominio, `https://SU-DOMINIO/cuenta/google/retorno`.
@@ -302,13 +327,32 @@ Nada de esto lo puede hacer el asistente. El detalle de cada punto está en la s
 - **Nunca se pasa a cuenta de pago.** Al cerrarse la prueba, la VM se detiene. Por eso el respaldo y la restauración tienen que estar **probados antes** de que haga falta mudarse.
 - **Firewall interno.** No se toca `ufw` ni `iptables` en la VM hasta inspeccionarlos con el reporte en la mano.
 
-**Lo que ya se hizo en local** (commit `318f8b3`):
+**Lo que ya se hizo en local el 29/11** (commits locales, sin subir):
 
-- `docs/despliegue.md` reescrito para Google Cloud: IP estática, revisión del firewall sin cambiarlo y 2 GiB de swap.
-- `scripts/desplegar.sh` solo avisa por `iptables` cuando `INPUT` rechaza por defecto.
-- El diseño registra la decisión.
+| Commit | Qué |
+| --- | --- |
+| `318f8b3` | **Guía para Google Cloud.** Cubre la VM `e2-standard-2`, el firewall de la VPC, la **IP estática** (la efímera cambia al detener la VM), el SSH, la revisión del firewall interno **sin cambiarlo**, 2 GiB de swap (pendiente de autorización) y Docker. Hetzner queda como respaldo. `desplegar.sh` solo avisa por `iptables` si `INPUT` rechaza por defecto (antes avisaba en falso fuera de Oracle). Se actualizaron el diseño, `prueba-de-carga.md`, `documento-final.md` y el README. Los **valores no cambiaron**, solo los comentarios |
+| `ef3e552` | Este traspaso, con la decisión |
+| `2eb8a65` | **Nginx vuelve a resolver `app1` y `app2`** (`resolve` en el upstream, con `resolver 127.0.0.11` y `zone`). Antes guardaba la IP del arranque: si un despliegue o una restauración recreaba PHP sin recrear Nginx, la tienda daba 502. Se encontró al probar el respaldo. Comprobado: tras recrear solo PHP, `/up` siguió en 200 |
+| `4e745f2` | **Respaldo, restauración y mudanza.** `scripts/respaldar.sh`, `scripts/restaurar.sh` y las secciones 8.1 y 8.2 de la guía. `respaldos/` queda fuera de Git y de la imagen |
 
-**Pendiente del lado del asistente: respaldo y mudanza.** Hoy solo existen los dos comandos de la sección 8 de la guía. No hay scripts, la restauración nunca se probó y falta el procedimiento de mudanza.
+**Cómo se probó el respaldo** (29/11, en local):
+
+- Proyecto de Docker aparte, `-p tutiprueba`, con la imagen reconstruida.
+- 1 104 pedidos generados con k6.
+- Respaldo, `down -v`, despliegue vacío y restauración: 15 s.
+- `CHECKSUM TABLE` idéntico en las 52 tablas, inventario íntegro y vitrina en 200.
+- Se rechazan un archivo truncado, una confirmación equivocada y la falta del argumento.
+- La rotación funciona.
+- Todo lo de la prueba se borró: contenedores, volúmenes, red y `respaldos/`.
+
+No se corrió `php artisan test`, porque no cambió código PHP: siguen las 466 de la última corrida.
+
+**Lo que conviene saber del servidor:**
+
+- **CPU.** En Google, 2 vCPU son dos hilos de un mismo núcleo: cerca de la mitad del procesador de la VM de Oracle. La prueba de carga se puede saturar más, pero su criterio no mide la velocidad: mide que el inventario quede íntegro.
+- **No conviene una máquina más grande.** La `e2-standard-2` cuesta unos 50 a 60 dólares al mes (estimación, sin verificar en la calculadora de precios) y cabe en el crédito. Una de 4 vCPU lo agotaría antes de los 90 días.
+- **Correo.** Google bloquea la salida por el puerto 25. Gmail usa el 587, que sí sale.
 
 **Se espera del usuario el reporte del servidor:**
 
@@ -326,10 +370,14 @@ Lo que hace el usuario está en la sección 2 de la guía, pasos 1 a 4, más Duc
 Después, **lo que se hace con el acceso**. Guíe al usuario un comando a la vez:
 
 1. **Firewall dentro de la VM: solo mirar.** Sección 2, paso 5 de la guía: `sudo iptables -L INPUT -n --line-numbers` y `sudo ufw status`. En Google Cloud se espera `INPUT` abierto y `ufw` inactivo. Si no es así, se detiene y se consulta con el usuario antes de cambiar nada.
-2. **Swap de 2 GiB** (paso 6), **confirmar `x86_64`** (paso 7) e **instalar Docker** (paso 8).
-3. **Clonar el espejo y crear `.env.docker`** a partir de `.env.docker.example`, con llaves **nuevas**: nunca las de desarrollo.
+2. **Swap de 2 GiB** (paso 6), solo si el usuario la autorizó (7.0, punto 6.1). Luego **confirmar `x86_64`** (paso 7) e **instalar Docker** (paso 8).
+3. **Subir al espejo y clonarlo.** Subir al espejo es un push: necesita la autorización expresa del usuario (sección 6). Después, crear `.env.docker` a partir de `.env.docker.example` con llaves **nuevas**, nunca las de desarrollo. El usuario guarda `APP_KEY` y `PASARELA_LLAVE_CIFRADO` en su gestor de contraseñas (7.0, punto 6.2).
 4. **Desplegar** con `./scripts/desplegar.sh`.
 5. **Crear la cuenta de plataforma** con `php artisan plataforma:crear-administrador`, dentro del contenedor.
+5.1. **Respaldo diario:**
+   - la línea de cron de la guía, sección 8.1;
+   - un primer `./scripts/respaldar.sh` a mano;
+   - el usuario lo copia a su laptop con `scp`, para comprobar que el camino funciona.
 6. **Comprobar desde fuera:**
    - `curl -I http://IP` debe dar 308;
    - `https://DOMINIO/up` debe dar 200.
@@ -390,6 +438,12 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 17. **Marca TUTI** (26/11/2026), según la sección 5.3.
 18. **Ingreso con Google** (27/11/2026) con Socialite y `clientes.google_id`, solo correos verificados y retorno único reenviado a la tienda (5.5).
 19. **No hay superusuario sin ámbito.** El usuario preguntó el 27/11 por uno que "pueda hacer de todo": el administrador de plataforma ve los agregados, la bitácora y las tiendas, y opera dentro de una tienda solo por impersonación (30 minutos, con motivo y registrada). Un acceso que salte el ámbito contradice `CLAUDE.md` (sección 5) y se pregunta antes.
+20. **Servidor** (29/11/2026, decisión del usuario):
+    - **Google Cloud**, prueba gratuita, `e2-standard-2` amd64 de 2 vCPU y 8 GB; si se rechaza la tarjeta, Hetzner amd64.
+    - **Los topes no se recortan:** dos réplicas y 6 400 MiB.
+    - **TLS** con Caddy y Let's Encrypt contra DuckDNS, sin túneles. **El Caddyfile no se toca.**
+    - **Nunca se pasa a cuenta de pago.** Al cerrar la prueba, se muda la aplicación con la guía, sección 8.2.
+    - **El firewall interno** de la VM no se toca sin inspeccionarlo antes.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
@@ -425,6 +479,13 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 - **Docker Compose.** Siempre con `--env-file .env.docker`. En Git Bash, anteponga `MSYS_NO_PATHCONV=1` para rutas como `/scripts`.
 - **MySQL con varias instancias de buffer pool** redondea su tamaño hacia arriba (1 536 → 2 048). Por eso va `--innodb-buffer-pool-instances=1`.
 - **Nginx sin keepalive hacia PHP-FPM.** Con `fastcgi_keep_conn` se agotaban los procesos.
+- **Nginx y las IP de PHP.** El upstream lleva `resolve`. Si se quita, recrear `app1` o `app2` sin recrear `web` da 502 en todo. Un k6 con todas las respuestas en "saturación" y cero pedidos es este síntoma.
+- **Probar la infraestructura sin tocar nada más.**
+  - Un proyecto aparte: `docker compose -p tutiprueba --env-file .env.docker -f docker-compose.yml -f docker-compose.carga.yml -f OVERRIDE.yml`.
+  - En el `OVERRIDE.yml` del scratchpad, el puerto de `web` se cambia con `ports: !override ["8099:80"]`.
+  - Los scripts de `scripts/` aceptan ese comando en `TUTI_COMPOSE`.
+  - Reconstruya la imagen antes: la vieja no trae las migraciones nuevas.
+  - Al terminar, `down -v` con el mismo `-p`, y compruebe que no quedan contenedores, volúmenes ni red.
 - **`public/hot` viejo** deja las páginas sin estilos: bórrelo si `npm run dev` no está corriendo.
 - **Windows:**
   - Escriba archivos con la herramienta de archivos. Python escribe CRLF y los heredocs pierden las barras invertidas de `App\...`.
@@ -440,7 +501,8 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 | --- | --- |
 | `CLAUDE.md` | Reglas del proyecto (manda sobre todo) |
 | `docs/diseno-logico-v2.md` | Diseño y anexos de implementación por fase |
-| `docs/despliegue.md` | Guía paso a paso de Oracle Cloud, DuckDNS, Caddy y la operación |
+| `docs/despliegue.md` | Guía paso a paso de Google Cloud, DuckDNS, Caddy, la operación, el respaldo (8.1) y la mudanza (8.2) |
+| `scripts/desplegar.sh`, `scripts/respaldar.sh`, `scripts/restaurar.sh` | Desplegar, respaldar la base y restaurarla, en la VM |
 | `docs/prueba-de-carga.md` | Prueba k6: resultados, criterio de éxito en la VM y cómo repetirla |
 | `docs/manual-de-usuario.md` | Manual para comercios, compradores y plataforma |
 | `docs/documento-final.md` | Documento de entrega del proyecto |
