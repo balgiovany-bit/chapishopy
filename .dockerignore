@@ -21,5 +21,6 @@ docs
 !.env.example
 !.env.docker.example
 auth.json
+respaldos
 *.log
 CLAUDE.md

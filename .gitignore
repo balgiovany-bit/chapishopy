@@ -29,3 +29,6 @@ Thumbs.db
 # Entorno de docker compose y resultados de la prueba de carga
 .env.docker
 storage/carga/
+
+# Respaldos de la base (scripts/respaldar.sh): datos personales de los compradores
+/respaldos/

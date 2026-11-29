@@ -287,14 +287,128 @@ Desde un teléfono, en `https://tienda-universal.duckdns.org/tienda/cafe-antigua
 | Ver registros | `$C logs -f --tail=100 app1 worker` |
 | Estado de los servicios | `$C ps` |
 | Verificar el inventario | `$C exec app1 php artisan inventario:verificar` |
-| Respaldo de la base | `$C exec -T mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction tienda_universal' \| gzip > respaldo-$(date +%F).sql.gz` |
-| Restaurar un respaldo | `gunzip -c respaldo.sql.gz \| $C exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tienda_universal'` |
+| Respaldo de la base | `./scripts/respaldar.sh` (sección 8.1) |
+| Restaurar un respaldo | `./scripts/restaurar.sh respaldos/tuti-AAAAMMDD-HHMMSS.sql.gz` (sección 8.1) |
 | Espacio en disco | `df -h /`. Cada despliegue deja imágenes viejas; con 30 GB, libérelas de vez en cuando con `docker image prune -f` y `docker builder prune -f --filter until=168h` |
-
-Programe el respaldo diario con `crontab -e` y copie los archivos fuera de la VM.
 
 > **La cuenta de Google Cloud es de prueba** y la VM se detiene al cerrarse. No cuente con recuperar
 > nada de ella después de esa fecha: el respaldo y su copia fuera de la VM no son opcionales.
+
+### 8.1 Respaldo y restauración
+
+**Qué hay que guardar para poder levantar la plataforma en otro lado:**
+
+| Qué | Cómo | Con qué frecuencia |
+| --- | --- | --- |
+| La base de datos | `./scripts/respaldar.sh` | Diario, con cron, y una copia fuera de la VM |
+| `APP_KEY` y `PASARELA_LLAVE_CIFRADO` de `.env.docker` | A mano, en un gestor de contraseñas u otro lugar cifrado. Nunca en Git ni en un chat | Una vez, y otra si se rotan |
+
+**Las dos llaves pesan tanto como la base.** Los secretos del doble factor van cifrados con `APP_KEY`,
+y el doble factor es obligatorio para los dueños y para la plataforma. Con otra `APP_KEY`, nadie entra
+al panel. Las credenciales de pasarela de cada tienda van cifradas con `PASARELA_LLAVE_CIFRADO`: con
+otra llave no se pueden leer. Todo lo demás de `.env.docker` (contraseñas de la base, Gmail, DuckDNS)
+se puede escribir de nuevo.
+
+Lo que **no** se respalda, porque se pierde sin daño:
+
+- **Redis.** Tiene sesiones, caché y colas. En una mudanza la cola se vacía antes (sección 8.2).
+- **Los certificados de Caddy.** Caddy pide uno nuevo solo.
+- **Las imágenes de los productos.** Están en Cloudinary, o son de relleno con el almacén simulado.
+
+**`scripts/respaldar.sh`:**
+
+- Vuelca la base con `--single-transaction`, sin detener la aplicación.
+- Comprueba que el volcado terminó completo, y si no, no lo guarda.
+- Deja `respaldos/tuti-AAAAMMDD-HHMMSS.sql.gz` (hora UTC) con su `.sha256` y permisos `600`, porque
+  lleva datos personales de los compradores.
+- Conserva los últimos 14. Se cambia con `RESPALDOS_CONSERVAR`.
+
+Respaldo diario a las 03:30 de Guatemala (09:30 UTC). En la VM, `crontab -e`:
+
+```cron
+30 9 * * * cd "$HOME/tienda-universal" && mkdir -p respaldos && ./scripts/respaldar.sh >> respaldos/registro.log 2>&1
+```
+
+**Copia fuera de la VM.** Desde su laptop, al menos una vez por semana y siempre antes de que cierre la
+prueba de Google Cloud:
+
+```bash
+scp "USUARIO@IP_PUBLICA:tienda-universal/respaldos/tuti-*" ./respaldos-tuti/
+```
+
+Guárdela en un lugar privado: no en Git ni en una carpeta compartida.
+
+**`scripts/restaurar.sh ARCHIVO`:**
+
+1. Comprueba el archivo: que el gzip esté íntegro, la suma `.sha256` si viene al lado y que el volcado
+   esté completo.
+2. Pide escribir `RESTAURAR`.
+3. Detiene la aplicación, el worker y el scheduler.
+4. Borra la base y la crea vacía. Los permisos del usuario de la aplicación se conservan.
+5. Carga el respaldo y aplica las migraciones que el código tenga de más.
+6. Vacía la caché y levanta todo.
+7. Corre `inventario:verificar`.
+
+Si la restauración es en el mismo servidor, la cola de Redis puede tener trabajos que apunten a pedidos
+posteriores al respaldo. Esos trabajos fallan y quedan registrados; no tocan otros datos.
+
+**Probado el 29/11/2026**, en local, en un proyecto de Docker aparte y con 1 104 pedidos de la prueba
+de carga:
+
+- Respaldo de 232 KB.
+- Se borraron los volúmenes y se desplegó vacío, como en un servidor nuevo.
+- La restauración tardó 15 s.
+- `CHECKSUM TABLE` fue idéntico en las 52 tablas, el inventario quedó íntegro y la vitrina respondió
+  200.
+- Se rechazaron un archivo truncado y una confirmación distinta de `RESTAURAR`.
+- La rotación conservó solo los últimos.
+
+### 8.2 Mudanza a otro servidor
+
+Para cuando cierre la prueba de Google Cloud o haya que cambiar de proveedor. El dominio sigue siendo
+el mismo subdominio de DuckDNS.
+
+1. **Servidor nuevo.** Siga las secciones 2 a 5 en la máquina nueva.
+   - En `.env.docker` ponga **las mismas** `APP_KEY` y `PASARELA_LLAVE_CIFRADO` (sección 8.1).
+   - Lo demás puede ser nuevo, incluso las contraseñas de la base.
+   - **No** cree la cuenta de plataforma: viene en el respaldo.
+   - DuckDNS sigue apuntando al servidor viejo. Caddy no conseguirá certificado todavía, y eso es
+     normal.
+2. **Servidor viejo, si todavía responde.**
+   - Cierre la entrada para que nadie compre durante la mudanza:
+
+     ```bash
+     $C stop caddy web app1 app2 scheduler
+     ```
+
+   - Deje que el worker termine la cola (facturas y correos pendientes). Repita hasta que el tamaño sea 0:
+
+     ```bash
+     $C exec worker php artisan queue:monitor redis:default
+     ```
+
+   - Haga el último respaldo con `./scripts/respaldar.sh`.
+
+   Si el servidor viejo ya no responde, use la última copia que tenga fuera de la VM. Se pierde lo que
+   pasó después de esa copia.
+3. **Copiar el respaldo** (el `.sql.gz` y su `.sha256`) del servidor viejo a su laptop, y de ahí a
+   `tienda-universal/respaldos/` en el nuevo, con `scp`.
+4. **Restaurar en el nuevo:**
+
+   ```bash
+   ./scripts/restaurar.sh respaldos/tuti-AAAAMMDD-HHMMSS.sql.gz
+   ```
+
+5. **Apuntar DuckDNS** a la IP nueva y esperar a que `nslookup SUBDOMINIO.duckdns.org` la devuelva.
+   Caddy obtiene el certificado solo en uno o dos minutos. Si tarda, `$C restart caddy`.
+6. **Comprobar desde fuera:**
+   - las pruebas de la sección 5;
+   - entrar a la plataforma con su doble factor, porque eso prueba que `APP_KEY` es la correcta;
+   - abrir `/tienda/cafe-antigua`.
+7. **Pagos durante la mudanza.** Un webhook que llegó con el servidor cerrado no se pierde. La
+   conciliación (`pagos:conciliar`, cada cinco minutos) consulta a la pasarela los pagos pendientes de
+   hasta 48 horas.
+8. **Apagar el viejo** solo después de comprobar el nuevo.
 
 ## 9. Seguridad del despliegue
 
