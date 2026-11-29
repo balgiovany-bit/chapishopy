@@ -1,6 +1,12 @@
 # TUTI (Tienda Universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. **Estado al 28/11/2026:**
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo.
+
+> **29/11/2026: el servidor será Google Cloud** (prueba gratuita, `e2-standard-2`, amd64, 2 vCPU y
+> 8 GB). Oracle se descartó por falta de capacidad. La guía ya está adaptada (sección 7.1). Esta nota
+> manda sobre lo que el resto del documento diga de Oracle, de ARM o de recortar a 4 GB.
+
+**Estado al 28/11/2026:**
 personalización de la vitrina, perfil del comprador, ingreso con Google, plataforma ampliada
 (equipo, planes, soporte, comunicados) y los ajustes de la revisión del usuario. Todo está en
 **commits locales, sin subir**, por decisión del usuario (28/11). Lo que le toca hacer al usuario está
@@ -13,8 +19,8 @@ Copie y pegue esto como primer mensaje:
 > Retomamos el proyecto Tienda Universal (marca comercial TUTI · Tu Tienda Universal Guatemala) en
 > `C:\dev\tienda-universal`. Antes de hacer nada, lea en este orden: `CLAUDE.md`,
 > `docs/traspaso.md` completo y los anexos al final de `docs/diseno-logico-v2.md`.
-> Las fases 0 a 9 están cerradas y la 10 está lista, pero falta el servidor: el intento con Oracle
-> Cloud no funcionó y estoy eligiendo otro proveedor. No intente conectarse a nada ni desplegar.
+> Las fases 0 a 9 están cerradas y la 10 está lista, pero falta el servidor: será una VM de Google
+> Cloud y la estoy creando yo. No intente conectarse a nada ni desplegar hasta que le pase el reporte.
 > Antes de probar, encienda Docker Desktop (MySQL y Mailpit), el servidor y el worker (sección 3).
 > Siga la sección 7 del traspaso. Pruebas primero, un commit por cambio, nada de push sin mi
 > autorización, y al final deme el reporte.
@@ -25,7 +31,7 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **466 pruebas en verde**, y Pint, `composer audit` y `npm audit` pasan limpios.
-- **Qué falta para cerrar.** Solo la **fase 10**: publicar en internet. Toda la infraestructura y la documentación están listas. **Oracle Cloud no funcionó** y hay que elegir otro proveedor (sección 7.1).
+- **Qué falta para cerrar.** Solo la **fase 10**: publicar en internet. Toda la infraestructura y la documentación están listas. **Oracle Cloud no funcionó**; el servidor será una VM de **Google Cloud** que está creando el usuario (sección 7.1).
 - **Lo último que se hizo (27 y 28/11/2026).**
   - **Personalización ampliada de la vitrina** y presentación más suave para la vista (sección 5.4).
   - **Perfil del comprador** e **ingreso con Google** (sección 5.5).
@@ -178,8 +184,8 @@ Todo está descrito en el último anexo del diseño:
 
 **Redimensionado para la VM de 2 OCPU y 12 GB.** Los valores están en `docker-compose.yml`, `docker/php/www.conf` y `docker/php/php.ini`. La justificación de cada uno está en `docs/despliegue.md`, sección 2.1.
 
-> Este reparto se hizo para Oracle. Si el nuevo proveedor da una máquina de 4 GB, hay que recortarlo
-> (sección 7.2) y volver a correr las pruebas y la prueba de carga local antes de desplegar.
+> Este reparto se hizo para Oracle y **se conserva sin recortar** en la VM de Google Cloud de 8 GB
+> (decisión del usuario, 29/11/2026). Ver la sección 7.1.
 
 | Servicio | Memoria | CPU | Valor clave |
 | --- | ---: | ---: | --- |
@@ -282,50 +288,45 @@ Nada de esto lo puede hacer el asistente. El detalle de cada punto está en la s
 8. **Hacer la prueba del evaluador** desde un teléfono para cerrar la fase 10 (7.2, paso 8).
 9. **Gestiones con terceros**, que no bloquean la entrega (7.5): sandbox de la pasarela real (también para cobrar la suscripción al registrarse), contrato FEL, credenciales de Cloudinary y precios definitivos de los planes.
 
-### 7.1 Elegir el proveedor del servidor (espera al usuario)
+### 7.1 El servidor: Google Cloud (decidido el 29/11/2026)
 
-El 26/11/2026 el usuario intentó Oracle Cloud y **no funcionó**. Todavía no se sabe la causa exacta (tarjeta rechazada, falta de capacidad A1, verificación de la cuenta u otra). Pregúntesela antes de proponer nada.
+**Qué pasó con Oracle.** La tarjeta y la verificación pasaron. Falló la capacidad: "Capacidad insuficiente en la unidad VM.Standard.A1.Flex" en los tres dominios de disponibilidad de Ashburn, y la región principal de la cuenta no se puede cambiar. Azure for Students y DigitalOcean del Student Pack también quedan fuera, porque piden un correo institucional.
 
-El usuario lo está consultando en otro chat con un mensaje que resume:
+**Lo decidido por el usuario:**
 
-- **Lo portable.** Todo corre con `docker compose` en una sola máquina Linux, con imágenes amd64 y arm64. Lo único propio de Oracle son las reglas de iptables de la guía.
-- **Lo mínimo.** Ubuntu 22.04 o 24.04, IP pública, puertos 80 y 443, SSH, 20 GB de disco, **4 GB de RAM** (idealmente 2 vCPU), en línea durante la evaluación.
-- **Lo que no se acepta.** Hosting sin Docker Compose o cambiar MySQL, salvo que sea la única salida.
-- **Orden de preferencia propuesto:**
-  1. Rescatar Oracle: otra verificación de tarjeta, otra región, pasar a Pay As You Go o una A1 más pequeña.
-  2. Azure for Students, con una VM de 2 vCPU y 4 GB.
-  3. Crédito de DigitalOcean del GitHub Student Developer Pack, con un droplet de 4 GB.
-  4. VPS barato (Hetzner o similar), 2 vCPU y 4 GB.
-  5. Último recurso, solo para la demostración: la PC del usuario con Docker y Cloudflare Tunnel. Es una herramienta nueva, así que necesita autorización.
+- **La máquina.** Google Cloud, prueba gratuita (300 dólares por 90 días). `e2-standard-2` con Ubuntu 24.04, **amd64**, 2 vCPU, 8 GB de RAM y 30 GB de disco, IP pública y TCP 22, 80 y 443 abiertos en el firewall de la VPC.
+- **Si Google rechaza la tarjeta**, un VPS de Hetzner de unos 10 dólares al mes, también amd64.
+- **Topes sin recortar.** Se mantienen las **dos réplicas** y los 6 400 MiB. El perfil de 3,5 GB para 4 GB nunca se aplicó y ya no hace falta.
+- **TLS.** Se queda como está: Caddy con Let's Encrypt contra DuckDNS. Nada de túneles ni de Tailscale. **No se toca el Caddyfile.**
+- **Imágenes.** Siguen siendo multiarquitectura; el despliegue real es amd64.
+- **Nunca se pasa a cuenta de pago.** Al cerrarse la prueba, la VM se detiene. Por eso el respaldo y la restauración tienen que estar **probados antes** de que haga falta mudarse.
+- **Firewall interno.** No se toca `ufw` ni `iptables` en la VM hasta inspeccionarlos con el reporte en la mano.
 
-El usuario debe volver con **el proveedor elegido** y, cuando exista, **la IP pública con SSH funcionando**.
+**Lo que ya se hizo en local** (commit `318f8b3`):
+
+- `docs/despliegue.md` reescrito para Google Cloud: IP estática, revisión del firewall sin cambiarlo y 2 GiB de swap.
+- `scripts/desplegar.sh` solo avisa por `iptables` cuando `INPUT` rechaza por defecto.
+- El diseño registra la decisión.
+
+**Pendiente del lado del asistente: respaldo y mudanza.** Hoy solo existen los dos comandos de la sección 8 de la guía. No hay scripts, la restauración nunca se probó y falta el procedimiento de mudanza.
+
+**Se espera del usuario el reporte del servidor:**
+
+- la salida de `lsb_release -d`, `uname -m`, `free -h`, `nproc` y `df -h /`;
+- la IP, el usuario SSH y la prueba de `ssh`;
+- el subdominio de DuckDNS ya apuntando;
+- la URL del espejo vacío en GitHub.
 
 ### 7.2 Publicar en el servidor: cierra la fase 10 (espera al usuario)
 
-**No empiece hasta que el usuario entregue el acceso.** La guía completa es `docs/despliegue.md`, escrita para Oracle.
+**No empiece hasta que el usuario entregue el reporte del servidor.** La guía completa es `docs/despliegue.md`, ya adaptada a Google Cloud. La adaptación local está hecha y los topes no se recortan (7.1).
 
-Primero, **lo que se hace en local al conocer el proveedor**:
-
-1. **Adaptar `docs/despliegue.md`** al proveedor: creación de la VM, firewall del proveedor y si aplica o no la sección de iptables de Oracle.
-2. **Si la máquina tiene menos de 12 GB, recortar los topes** de `docker-compose.yml`, `docker/php/www.conf` y `docker/php/php.ini`. Para 4 GB:
-   - una sola réplica de PHP-FPM;
-   - buffer pool de MySQL de unos 512 MiB;
-   - menos `pm.max_children`;
-   - total reservado de unos 3,5 GB.
-
-   Luego actualice la sección 2.1 de la guía y el criterio de `docs/prueba-de-carga.md`, corra las pruebas y la prueba de carga local con los topes nuevos, y haga un commit propio.
-
-Después, **lo que hace el usuario**:
-
-1. **Crear la cuenta y la VM** en el proveedor elegido, con Ubuntu 22.04 o 24.04.
-2. **Abrir TCP 80 y 443** en el firewall del proveedor.
-3. **Crear el subdominio en DuckDNS** y apuntarlo a la IP pública.
-4. **Crear un espejo público** del repositorio en GitHub o GitLab.com. El GitLab institucional no se alcanza desde la nube (sección 1 de la guía).
+Lo que hace el usuario está en la sección 2 de la guía, pasos 1 a 4, más DuckDNS (sección 3) y el espejo vacío (sección 1). Luego entrega el reporte.
 
 Después, **lo que se hace con el acceso**. Guíe al usuario un comando a la vez:
 
-1. **Firewall dentro de la VM.** En Oracle es la sección 2, paso 4 de la guía: reglas de 80 y 443 antes del `REJECT`, y `netfilter-persistent save` **antes** de instalar Docker. En otros proveedores, revise con `sudo iptables -L INPUT -n` y `sudo ufw status` si hace falta algo.
-2. **Confirmar la arquitectura** con `uname -m` (`aarch64` o `x86_64`; las dos sirven). Luego instalar Docker.
+1. **Firewall dentro de la VM: solo mirar.** Sección 2, paso 5 de la guía: `sudo iptables -L INPUT -n --line-numbers` y `sudo ufw status`. En Google Cloud se espera `INPUT` abierto y `ufw` inactivo. Si no es así, se detiene y se consulta con el usuario antes de cambiar nada.
+2. **Swap de 2 GiB** (paso 6), **confirmar `x86_64`** (paso 7) e **instalar Docker** (paso 8).
 3. **Clonar el espejo y crear `.env.docker`** a partir de `.env.docker.example`, con llaves **nuevas**: nunca las de desarrollo.
 4. **Desplegar** con `./scripts/desplegar.sh`.
 5. **Crear la cuenta de plataforma** con `php artisan plataforma:crear-administrador`, dentro del contenedor.
