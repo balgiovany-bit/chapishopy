@@ -2,14 +2,20 @@
 
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado el **30/11/2026**.
 
-**Dónde estamos, en tres líneas:**
+**Dónde estamos:**
 
 - La aplicación **está en internet**: <https://chapishopy.duckdns.org>, en una VM de Google Cloud, con
   HTTPS, datos de demostración, respaldo diario y la cuenta de plataforma del usuario con doble factor.
 - Las fases 0 a 9 están cerradas. A la fase 10 solo le falta **la prueba del evaluador** desde un
   teléfono, que hace el usuario (7.0).
-- **El usuario no da el proyecto por terminado: quiere pulir la aplicación.** Ese es el trabajo que
-  sigue (7.1).
+- **El usuario no da el proyecto por terminado.** Al recorrerla en internet dijo: «prácticamente la
+  aplicación no sirve». Lo que se averiguó está en 7.1. El trabajo que sigue es **pulirla**.
+- **Forma de trabajo decidida (30/11/2026): primero en local, después en internet.** El usuario prueba
+  en `http://localhost:8000` y dice qué falla. Se corrige en local, él lo aprueba y solo entonces se
+  sube y se despliega, con su autorización (sección 6, «Cómo llega un cambio al servidor»).
+- **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
+  la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
+  contraseña de demostración del servidor.
 
 ## 0. Mensaje para abrir el chat nuevo
 
@@ -18,10 +24,10 @@ Copie y pegue esto como primer mensaje:
 > Retomamos el proyecto Chapishopy (nombre técnico Tienda Universal) en `C:\dev\tienda-universal`.
 > Antes de hacer nada, lea en este orden: `CLAUDE.md`, `docs/traspaso.md` completo y los anexos al
 > final de `docs/diseno-logico-v2.md`. La aplicación ya está publicada en
-> https://chapishopy.duckdns.org (VM de Google Cloud, acceso por SSH en la sección 3.1). No la doy
-> por terminada: quiero pulirla. Empiece por la sección 7.1 del traspaso: pregúnteme qué vi al
-> revisarla y propóngame el orden de trabajo. Pruebas primero, un commit por cambio, nada de push
-> ni de cambios en el servidor sin mi autorización, y al final deme el reporte.
+> https://chapishopy.duckdns.org, pero no la doy por terminada: quiero pulirla. Trabajamos **primero
+> en local** (http://localhost:8000) y después actualizamos internet. Encienda lo local (sección 3)
+> y siga la sección 7.1: le voy a pasar lo que encuentre al probar. Pruebas primero, un commit por
+> cambio, nada de push ni de cambios en el servidor sin mi autorización, y al final deme el reporte.
 
 ---
 
@@ -112,7 +118,12 @@ php artisan inventario:verificar      # integridad del stock contra su libro de 
 php artisan schedule:work             # tareas programadas en desarrollo
 ```
 
-**Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`. El dueño y el administrador activan el doble factor en su primer ingreso.
+**Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`, y el detalle está en la parte 1 de `credenciales-desarrollo.txt`. El dueño y el administrador activan el doble factor en su primer ingreso.
+
+- **Ya tienen el doble factor activado** desde pruebas anteriores: `admin@chapishopy.test`, `dueno@cafe-antigua.test`, `dueno@textiles-xela.test` y `dueno@libreria-la-sexta.test`. Puede que el usuario no tenga esos códigos. Si no puede entrar, ofrezca reiniciarle el doble factor **solo en la base local**.
+- Para probar sin trabas: `dueno@ceramica-chinautla.test` o `dueno@dulces-de-antano.test`.
+- En local también hay dos tiendas creadas por el usuario: `sumachimaltenango` (con `balgiovany@gmail.com`) y `vary-repuestos`, en borrador.
+- El servidor y el worker que se encienden desde una sesión del asistente se apagan al cerrar esa sesión. En el chat nuevo, vuelva a encenderlos.
 
 | Área | URL | Correo |
 | --- | --- | --- |
@@ -311,9 +322,29 @@ Desde un **teléfono**, con datos móviles:
 
 ### 7.1 Pulido de la aplicación (el trabajo que sigue)
 
-El usuario dijo: «no doy por terminado, creo que falta pulir la aplicación». **No dijo qué**:
+**Lo que dijo el usuario el 30/11/2026:**
 
-- **Lo primero es preguntarle qué vio** y qué le molesta.
+- «No doy por terminado, creo que falta pulir la aplicación».
+- Después de recorrerla en internet: «**prácticamente la aplicación no sirve**». No dijo qué falló: rechazó la pregunta para concretarlo y pasó a pedir las credenciales para probar en local.
+
+**Lo que mostraron los registros del servidor** (nginx y Laravel, las 3 horas anteriores):
+
+- **Ningún error 5xx ni excepción.** Todas las páginas que abrió respondieron 200.
+- Abrió la plataforma completa, varias vitrinas, productos, páginas, carrito vacío y las pantallas de ingreso, registro y recuperación del comprador.
+- **No hubo ninguna compra ni ningún «agregar al carrito».**
+- Abrió `/panel/ingresar` pero **no envió el formulario**: no entró como dueño. Es probable que no tuviera a mano la `DEMO_CONTRASENA`, que ahora está en `credenciales-desarrollo.txt`.
+- Lo único que dio error fueron robots buscando `.git`, `.env`, `backup.sql` y similares, todos con 404.
+- Un `GET /plataforma/salir` dio 405, porque cerrar sesión es por `POST`. Revise si algún enlace de salida usa `GET`.
+
+**Diagnóstico probable, que el usuario todavía no ha confirmado:** la aplicación funciona, pero **la
+demostración se ve vacía y falsa**. Las causas son los puntos 1 y 1b de la tabla de abajo:
+
+- **Fotos de relleno** en todos los productos.
+- **Un catálogo genérico repetido**: 8 de las 10 tiendas tienen los mismos 3 productos («Producto de muestra», «Artículo de temporada», «Playera estampada», aunque sean una librería o una ferretería). Solo Café Antigua y Textiles Xela tienen productos propios, y también son 3.
+
+**Qué hacer:**
+
+- **Primero, pídale al usuario la lista concreta** de lo que no sirve después de probar en local. No arregle nada por suposición.
 - Mientras tanto, proponga un recorrido ordenado. Cada pantalla de la vitrina, el panel y la plataforma se revisa **en el teléfono (375 px) y en escritorio**.
 - Para las capturas, use Edge headless (trampas, sección 9).
 - Cada ajuste lleva su prueba, su commit y Pint (sección 8 de `CLAUDE.md`).
@@ -323,6 +354,7 @@ El usuario dijo: «no doy por terminado, creo que falta pulir la aplicación». 
 | # | Qué | Detalle | Quién decide |
 | --- | --- | --- | --- |
 | 1 | **Las fotos de producto no se guardan** | Sin credenciales de Cloudinary se usa `AlmacenSimulado`: genera un `public_id` y muestra un dibujo de relleno de color. Un comercio que sube una foto en la VM **no la ve**. Es lo más visible de la demostración | El usuario crea una cuenta gratuita de Cloudinary y escribe `CLOUDINARY_*` en `.env.docker`. Después se despliega. Verifique antes que `AlmacenCloudinary` funcione con una cuenta real: **nunca se probó** contra Cloudinary |
+| 1b | **Catálogo de ejemplo pobre y repetido** | `CatalogoSeeder`: 8 tiendas usan `GENERICO` (3 productos iguales), y todas tienen solo 3. Para que la demostración se vea real hace falta un catálogo propio por rubro, de 8 a 12 productos con descripciones. Cambiarlo en internet obliga a volver a sembrar: con `down -v` o borrando datos se pierde la cuenta del usuario y lo que haya creado, así que hay que planearlo con él y con un respaldo | Proponer y preguntar |
 | 2 | Funciones por plan en la demostración | Café de Altura Antigua está en el plan Gratis, así que no muestra tipografías extra, redes ni WhatsApp. Para lucir la vitrina conviene subirla de plan desde Plataforma → Tiendas | Usuario |
 | 3 | Ingreso con Google apagado en producción | Faltan `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. La URI de retorno es `https://chapishopy.duckdns.org/cuenta/google/retorno`. Pasos en 7.4 | Usuario |
 | 4 | Enlaces de rastreo de paquetería vacíos | `plataforma.transportistas`. El comprador ve la empresa y la guía, pero no un enlace | Usuario: necesita confirmar el formato de cada empresa |
