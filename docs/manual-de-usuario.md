@@ -1,6 +1,6 @@
-# Manual de usuario de TUTI · Tu Tienda Universal Guatemala
+# Manual de usuario de Chapishopy
 
-TUTI es una plataforma donde varios comercios de Guatemala tienen cada uno su tienda en
+Chapishopy es una plataforma donde varios comercios de Guatemala tienen cada uno su tienda en
 línea, con su catálogo, sus pedidos y sus facturas, separados de los demás.
 
 Hay tres tipos de usuario, cada uno con su propia entrada:

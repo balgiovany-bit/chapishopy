@@ -1,4 +1,4 @@
-# Despliegue de TUTI (Tienda Universal)
+# Despliegue de Chapishopy
 
 Guía para publicar la plataforma en una VM de Google Cloud (prueba gratuita) con HTTPS y un
 subdominio gratuito de DuckDNS. Al terminar, cualquiera entra desde su teléfono a
@@ -29,7 +29,7 @@ El GitLab institucional no es alcanzable desde la nube, así que la VM clona un 
 
    ```bash
    git ls-files | grep -E '(^|/)\.env$|\.env\.docker$|auth\.json' && echo "¡ALTO: hay secretos versionados!"
-   git remote add espejo git@github.com:SU-USUARIO/tienda-universal.git
+   git remote add espejo git@github.com:SU-USUARIO/chapishopy.git
    git push espejo main
    ```
 
@@ -183,9 +183,9 @@ arquitectura de esa máquina sin hacer nada especial. Ni el `Dockerfile`, ni el 
 
 ## 3. El subdominio en DuckDNS
 
-1. Entre en <https://www.duckdns.org> y cree un subdominio, por ejemplo `tienda-universal`.
+1. Entre en <https://www.duckdns.org> y cree un subdominio, por ejemplo `chapishopy`.
 2. Escriba en **current ip** la IP pública de la VM y guarde.
-3. Desde su equipo, `nslookup tienda-universal.duckdns.org` debe responder esa IP.
+3. Desde su equipo, `nslookup chapishopy.duckdns.org` debe responder esa IP.
 
 Caddy obtiene y renueva solo el certificado de Let's Encrypt (desafío HTTP-01).
 
@@ -194,7 +194,7 @@ Caddy obtiene y renueva solo el certificado de Let's Encrypt (desafío HTTP-01).
 En la VM:
 
 ```bash
-git clone https://github.com/SU-USUARIO/tienda-universal.git && cd tienda-universal
+git clone https://github.com/SU-USUARIO/chapishopy.git && cd chapishopy
 cp .env.docker.example .env.docker
 chmod 600 .env.docker
 ```
@@ -205,8 +205,8 @@ Edite `.env.docker`. **Nunca copie las llaves de desarrollo: genere todas nuevas
 | --- | --- |
 | `APP_KEY` | `docker run --rm php:8.4-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)), PHP_EOL;"` |
 | `PASARELA_LLAVE_CIFRADO` | Otra igual, **distinta** de `APP_KEY` |
-| `APP_URL` | `https://tienda-universal.duckdns.org` |
-| `DOMINIO` | `tienda-universal.duckdns.org` |
+| `APP_URL` | `https://chapishopy.duckdns.org` |
+| `DOMINIO` | `chapishopy.duckdns.org` |
 | `CORREO_CERTIFICADOS` | Su correo, para los avisos de Let's Encrypt |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | Dos contraseñas largas y distintas (`openssl rand -hex 24`) |
 | `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | La cuenta de Gmail |
@@ -235,7 +235,7 @@ de firewall de la red de VPC y el paso 5 de la sección 2):
 
 ```bash
 curl -I http://IP_PUBLICA                                # 308: Caddy redirige a HTTPS
-curl -I https://tienda-universal.duckdns.org/up          # 200 con certificado válido
+curl -I https://chapishopy.duckdns.org/up          # 200 con certificado válido
 ```
 
 Si `curl` se queda esperando hasta agotar el tiempo, un firewall está descartando el paquete (el de la
@@ -270,7 +270,7 @@ desde el panel, en Seguridad.
 
 ## 7. Prueba del evaluador
 
-Desde un teléfono, en `https://tienda-universal.duckdns.org/tienda/cafe-antigua`:
+Desde un teléfono, en `https://chapishopy.duckdns.org/tienda/cafe-antigua`:
 
 1. Elegir un producto y agregarlo al carrito.
 2. En el checkout, envío a un municipio, NIT o CF y **pago con tarjeta**. Se abre el simulador de
@@ -288,7 +288,7 @@ Desde un teléfono, en `https://tienda-universal.duckdns.org/tienda/cafe-antigua
 | Estado de los servicios | `$C ps` |
 | Verificar el inventario | `$C exec app1 php artisan inventario:verificar` |
 | Respaldo de la base | `./scripts/respaldar.sh` (sección 8.1) |
-| Restaurar un respaldo | `./scripts/restaurar.sh respaldos/tuti-AAAAMMDD-HHMMSS.sql.gz` (sección 8.1) |
+| Restaurar un respaldo | `./scripts/restaurar.sh respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz` (sección 8.1) |
 | Espacio en disco | `df -h /`. Cada despliegue deja imágenes viejas; con 30 GB, libérelas de vez en cuando con `docker image prune -f` y `docker builder prune -f --filter until=168h` |
 
 > **La cuenta de Google Cloud es de prueba** y la VM se detiene al cerrarse. No cuente con recuperar
@@ -319,21 +319,21 @@ Lo que **no** se respalda, porque se pierde sin daño:
 
 - Vuelca la base con `--single-transaction`, sin detener la aplicación.
 - Comprueba que el volcado terminó completo, y si no, no lo guarda.
-- Deja `respaldos/tuti-AAAAMMDD-HHMMSS.sql.gz` (hora UTC) con su `.sha256` y permisos `600`, porque
+- Deja `respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz` (hora UTC) con su `.sha256` y permisos `600`, porque
   lleva datos personales de los compradores.
 - Conserva los últimos 14. Se cambia con `RESPALDOS_CONSERVAR`.
 
 Respaldo diario a las 03:30 de Guatemala (09:30 UTC). En la VM, `crontab -e`:
 
 ```cron
-30 9 * * * cd "$HOME/tienda-universal" && mkdir -p respaldos && ./scripts/respaldar.sh >> respaldos/registro.log 2>&1
+30 9 * * * cd "$HOME/chapishopy" && mkdir -p respaldos && ./scripts/respaldar.sh >> respaldos/registro.log 2>&1
 ```
 
 **Copia fuera de la VM.** Desde su laptop, al menos una vez por semana y siempre antes de que cierre la
 prueba de Google Cloud:
 
 ```bash
-scp "USUARIO@IP_PUBLICA:tienda-universal/respaldos/tuti-*" ./respaldos-tuti/
+scp "USUARIO@IP_PUBLICA:chapishopy/respaldos/chapishopy-*" ./respaldos-chapishopy/
 ```
 
 Guárdela en un lugar privado: no en Git ni en una carpeta compartida.
@@ -392,11 +392,11 @@ el mismo subdominio de DuckDNS.
    Si el servidor viejo ya no responde, use la última copia que tenga fuera de la VM. Se pierde lo que
    pasó después de esa copia.
 3. **Copiar el respaldo** (el `.sql.gz` y su `.sha256`) del servidor viejo a su laptop, y de ahí a
-   `tienda-universal/respaldos/` en el nuevo, con `scp`.
+   `chapishopy/respaldos/` en el nuevo, con `scp`.
 4. **Restaurar en el nuevo:**
 
    ```bash
-   ./scripts/restaurar.sh respaldos/tuti-AAAAMMDD-HHMMSS.sql.gz
+   ./scripts/restaurar.sh respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz
    ```
 
 5. **Apuntar DuckDNS** a la IP nueva y esperar a que `nslookup SUBDOMINIO.duckdns.org` la devuelva.

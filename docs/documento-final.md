@@ -1,6 +1,6 @@
-# TUTI · Tu Tienda Universal Guatemala: documento final
+# Chapishopy · Tu tienda en línea, hecha en Guatemala: documento final
 
-TUTI es el nombre comercial del proyecto Tienda Universal.
+Chapishopy es el nombre comercial de la plataforma (el repositorio conserva el nombre técnico `tienda-universal`).
 
 Plataforma SaaS de comercio electrónico para Guatemala: un solo despliegue de Laravel donde varios
 comercios independientes tienen su tienda en línea, con catálogo, inventario, pedidos, cobros y

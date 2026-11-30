@@ -1,6 +1,6 @@
-# TUTI · Tu Tienda Universal Guatemala
+# Chapishopy · Tu tienda en línea, hecha en Guatemala
 
-Nombre comercial de **Tienda Universal** (el nombre del proyecto y del repositorio). La marca sale de
+Nombre comercial de la plataforma. La carpeta, el repositorio y la base conservan el nombre técnico `tienda-universal`. La marca sale de
 `APP_NAME` y `PLATAFORMA_LEMA`: cambiarla es cambiar esos dos valores, no las vistas.
 
 Plataforma SaaS multi-tenant de comercio electrónico para Guatemala. Un solo despliegue de Laravel
@@ -62,7 +62,7 @@ Todas usan la contraseña `Contrasena-Prueba-2026` (constante `UserFactory::CONT
 
 | Área | URL | Correo |
 | --- | --- | --- |
-| Plataforma | `/plataforma/ingresar` | `admin@tienda-universal.test` |
+| Plataforma | `/plataforma/ingresar` | `admin@chapishopy.test` |
 | Panel (dueño) | `/panel/ingresar` | `dueno@cafe-antigua.test` (y las otras nueve tiendas) |
 | Panel (empleado) | `/panel/ingresar` | `empleado@cafe-antigua.test` |
 

@@ -1,4 +1,4 @@
-# Tienda Universal — Instrucciones del proyecto
+# Chapishopy — Instrucciones del proyecto
 
 Plataforma SaaS multi-tenant de comercio electrónico para Guatemala. Un solo despliegue de
 Laravel donde varios comercios independientes se registran y cada uno administra su catálogo,
@@ -52,7 +52,7 @@ datos entre comercios, pérdida de dinero o facturas inválidas.
 | JavaScript Vanilla modular | — | Un archivo por módulo, cargado con `@vite` |
 | Vite | — | Compilación de recursos |
 
-Carpeta del proyecto: `C:\dev\tienda-universal`. Base de datos `tienda_universal`.
+Carpeta del proyecto: `C:\dev\tienda-universal`. Base de datos `tienda_universal`. Son nombres técnicos: la marca que ven los usuarios es **Chapishopy** y sale de `APP_NAME`.
 
 **Dependencias prohibidas sin autorización expresa:** React, Vue, Angular, Alpine.js, Livewire,
 jQuery, motores de plantillas distintos de Blade, y cualquier paquete de Composer o npm que no esté

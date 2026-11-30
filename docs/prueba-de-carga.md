@@ -169,7 +169,7 @@ Córrala **antes de abrir la plataforma al público**: al terminar se borra la b
 
    ```bash
    mkdir -p storage/carga
-   docker run --rm -e BASE=https://tienda-universal.duckdns.org \
+   docker run --rm -e BASE=https://chapishopy.duckdns.org \
      -v "$PWD/tests/carga:/scripts:ro" -v "$PWD/storage/carga:/resultados" \
      grafana/k6 run --summary-export=/resultados/resumen-vm.json /scripts/compra.js
    ```

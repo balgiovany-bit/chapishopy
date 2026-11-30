@@ -1,6 +1,16 @@
-# TUTI (Tienda Universal): traspaso de contexto
+# Chapishopy (proyecto tienda-universal): traspaso de contexto
 
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo.
+
+> **30/11/2026: la marca pasó a ser Chapishopy** (pedido del usuario: «ya no Tienda Universal ni
+> TUTI»). Lema por defecto: «Tu tienda en línea, hecha en Guatemala». Cambió todo lo que ven
+> comercios y compradores, los datos de ejemplo, las imágenes de Docker (`chapishopy/app`), los
+> respaldos (`chapishopy-AAAAMMDD-HHMMSS.sql.gz`) y los ejemplos de la guía (espejo
+> `chapishopy.git`, subdominio `chapishopy.duckdns.org`). La cuenta de plataforma de desarrollo es
+> ahora `admin@chapishopy.test`. **Se conservan, a propósito, los nombres técnicos**: la carpeta
+> `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y
+> `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada.
+> Donde el resto del documento diga TUTI, léase Chapishopy.
 
 > **29/11/2026: el servidor será Google Cloud** (prueba gratuita, `e2-standard-2`, amd64, 2 vCPU y
 > 8 GB). Oracle se descartó por falta de capacidad. Esta nota manda sobre lo que el resto del
@@ -27,7 +37,7 @@ usuario está junto, en la sección 7.0.
 
 Copie y pegue esto como primer mensaje:
 
-> Retomamos el proyecto Tienda Universal (marca comercial TUTI · Tu Tienda Universal Guatemala) en
+> Retomamos el proyecto Chapishopy (nombre técnico Tienda Universal) en
 > `C:\dev\tienda-universal`. Antes de hacer nada, lea en este orden: `CLAUDE.md`,
 > `docs/traspaso.md` completo y los anexos al final de `docs/diseno-logico-v2.md`.
 > Las fases 0 a 9 están cerradas y la 10 está lista, pero falta el servidor: será una VM de Google
@@ -121,7 +131,7 @@ Después de cambiar código o `.env`, **reinicie el worker**.
 **Comandos frecuentes:**
 
 ```bash
-php artisan test                      # 378 pruebas; tarda unos 2 minutos
+php artisan test                      # 467 pruebas; tarda unos 2 minutos
 vendor/bin/pint                       # formato
 composer audit && npm audit           # antes de cada entrega
 npm run build                         # recursos (las pruebas no lo necesitan)
@@ -133,7 +143,7 @@ php artisan schedule:work             # tareas programadas en desarrollo
 
 | Área | URL | Correo |
 | --- | --- | --- |
-| Plataforma | `/plataforma/ingresar` | `admin@tienda-universal.test` |
+| Plataforma | `/plataforma/ingresar` | `admin@chapishopy.test` |
 | Panel, dueño | `/panel/ingresar` | `dueno@cafe-antigua.test` (también `dueno@{slug}.test` de las otras 9 tiendas) |
 | Panel, empleado | `/panel/ingresar` | `empleado@{slug}.test` |
 | Vitrina | `/tienda/{slug}` | Sin cuenta, o con la cuenta del comprador en `/tienda/{slug}/cuenta` |
@@ -223,9 +233,9 @@ Además:
   - Las guarda **antes** de instalar Docker.
   - `scripts/desplegar.sh` avisa si faltan.
 - **Prueba de carga.** Su único umbral es `errores_aplicacion = 0`. El criterio de éxito tiene 4 condiciones y está en `docs/prueba-de-carga.md`. Se comprobó en local con los topes aplicados: 1 187 pedidos, edición limitada 50 de 50, cero errores.
-- **Marca TUTI.**
-  - Sale de `APP_NAME="TUTI"` y de `config('plataforma.lema')` (`PLATAFORMA_LEMA`, cuyo valor por defecto es "Tu Tienda Universal Guatemala"). Ninguna vista lleva el nombre escrito, y `MarcaPlataformaTest` lo vigila.
-  - El prefijo de la cookie de sesión, de la caché y de Redis se deriva de `APP_NAME` y pasó a `tuti-`. Cambiar el nombre después de abrir al público cierra las sesiones y deja huérfanos los trabajos en cola.
+- **Marca** (hoy Chapishopy; ver la nota del 30/11 al inicio).
+  - Sale de `APP_NAME="Chapishopy"` y de `config('plataforma.lema')` (`PLATAFORMA_LEMA`, cuyo valor por defecto es "Tu tienda en línea, hecha en Guatemala"). Ninguna vista lleva el nombre escrito, y `MarcaPlataformaTest` lo vigila.
+  - El prefijo de la cookie de sesión, de la caché y de Redis se deriva de `APP_NAME` y pasó a `chapishopy-`. Cambiar el nombre después de abrir al público cierra las sesiones y deja huérfanos los trabajos en cola.
 
 ### 5.4 Personalización de la vitrina (27/11/2026)
 
@@ -307,7 +317,7 @@ Nada de esto lo puede hacer el asistente. El detalle de cada punto está en la s
 6.2. **Guardar `APP_KEY` y `PASARELA_LLAVE_CIFRADO`** del `.env.docker` de la VM en un gestor de contraseñas, en cuanto se generen (guía, sección 8.1). Sin ellas, un respaldo de la base no sirve: nadie pasa el doble factor y las credenciales de pasarela no se pueden leer.
 6.3. **Copiar los respaldos fuera de la VM** con `scp`, al menos una vez por semana y siempre antes de que cierre la prueba de Google Cloud (90 días desde que creó la cuenta).
 7. **Activar Google para los compradores** (5.5), cuando quiera:
-   - En <https://console.cloud.google.com> cree un proyecto y configure la **pantalla de consentimiento OAuth** (tipo externo; nombre TUTI; solo los permisos básicos `email`, `profile` y `openid`).
+   - En <https://console.cloud.google.com> cree un proyecto y configure la **pantalla de consentimiento OAuth** (tipo externo; nombre Chapishopy; solo los permisos básicos `email`, `profile` y `openid`).
    - En **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**, registre como URI de redirección autorizada `http://localhost:8000/cuenta/google/retorno` (pruebas) y, cuando exista el dominio, `https://SU-DOMINIO/cuenta/google/retorno`.
    - Escriba usted mismo `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `.env` (y luego en `.env.docker`). Nunca por el chat. Para probar en local, entre por `http://localhost:8000`, no por `127.0.0.1`, o registre también esa dirección.
 8. **Hacer la prueba del evaluador** desde un teléfono para cerrar la fase 10 (7.2, paso 8).
@@ -435,7 +445,7 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
     - IVA hacia adentro (÷ 1.12) con un solo redondeo, repartido por mayor residuo; FPEQ sin desglose.
     - El PDF no se guarda: se genera del XML al descargarlo.
 16. `DEVUELTO` lo pone solo el sistema y no libera stock.
-17. **Marca TUTI** (26/11/2026), según la sección 5.3.
+17. **Marca Chapishopy** (30/11/2026; antes TUTI, del 26/11), según la sección 5.3.
 18. **Ingreso con Google** (27/11/2026) con Socialite y `clientes.google_id`, solo correos verificados y retorno único reenviado a la tienda (5.5).
 19. **No hay superusuario sin ámbito.** El usuario preguntó el 27/11 por uno que "pueda hacer de todo": el administrador de plataforma ve los agregados, la bitácora y las tiendas, y opera dentro de una tienda solo por impersonación (30 minutos, con motivo y registrada). Un acceso que salte el ámbito contradice `CLAUDE.md` (sección 5) y se pregunta antes.
 20. **Servidor** (29/11/2026, decisión del usuario):
@@ -483,7 +493,7 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 - **Probar la infraestructura sin tocar nada más.**
   - Un proyecto aparte: `docker compose -p tutiprueba --env-file .env.docker -f docker-compose.yml -f docker-compose.carga.yml -f OVERRIDE.yml`.
   - En el `OVERRIDE.yml` del scratchpad, el puerto de `web` se cambia con `ports: !override ["8099:80"]`.
-  - Los scripts de `scripts/` aceptan ese comando en `TUTI_COMPOSE`.
+  - Los scripts de `scripts/` aceptan ese comando en `CHAPISHOPY_COMPOSE`.
   - Reconstruya la imagen antes: la vieja no trae las migraciones nuevas.
   - Al terminar, `down -v` con el mismo `-p`, y compruebe que no quedan contenedores, volúmenes ni red.
 - **`public/hot` viejo** deja las páginas sin estilos: bórrelo si `npm run dev` no está corriendo.

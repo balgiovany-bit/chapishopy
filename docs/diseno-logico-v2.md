@@ -1,4 +1,4 @@
-# Tienda Universal — Diseño Lógico v2 (SaaS multi-tienda)
+# Chapishopy — Diseño Lógico v2 (SaaS multi-tienda)
 
 Documento de diseño de referencia · 24 de noviembre de 2026
 
@@ -17,7 +17,7 @@ Ocho decisiones quedaron fijas y de ellas sale todo lo demás. Las cuatro primer
 | Despliegue Q0 | Google Cloud, prueba gratuita (VM amd64 de 2 vCPU y 8 GB). Oracle Cloud quedó descartado el 29/11/2026 por falta de capacidad | Un solo host corre el `docker-compose` completo: Nginx con dos réplicas, MySQL, Redis, worker y scheduler. Los PaaS gratuitos quedan descartados porque suspenden el contenedor |
 | Frontend | Blade y JavaScript Vanilla modular | Sin Livewire ni framework SPA. El panel queda liviano y sin dependencias que haya que justificar |
 
-Una consecuencia de la primera decisión conviene nombrarla aparte, porque define el rol legal del sistema: el vendedor de registro es el comercio, no la plataforma. La factura la emite el NIT del comercio, el dinero entra a su cuenta y Tienda Universal es la infraestructura que lo hace posible. Eso evita que el proyecto se convierta en agregador de pagos, que es una figura regulada.
+Una consecuencia de la primera decisión conviene nombrarla aparte, porque define el rol legal del sistema: el vendedor de registro es el comercio, no la plataforma. La factura la emite el NIT del comercio, el dinero entra a su cuenta y Chapishopy es la infraestructura que lo hace posible. Eso evita que el proyecto se convierta en agregador de pagos, que es una figura regulada.
 
 ## Arquitectura de la aplicación
 
@@ -322,7 +322,7 @@ El redondeo se hace una sola vez, al nivel del documento, no renglón por rengl�
 
 Una factura ya certificada no se edita. Para corregirla o revertirla existe la [Nota de Crédito, que sirve para anulaciones, descuentos o devoluciones sobre facturas emitidas](https://sovos.com/es/iva/reglas-fiscales/cumplimiento-del-iva-en-guatemala/). El sistema la emite cuando una devolución queda aprobada, con `tipo_dte` en `NCRE` y `documento_origen_id` apuntando a la factura que corrige. Una devolución parcial emite una nota por el monto devuelto, no por el total del pedido.
 
-El catálogo completo de la SAT tiene diez tipos de DTE, entre ellos [factura, factura cambiaria, factura especial, factura de pequeño contribuyente, notas de crédito y débito, y recibos](https://edicomgroup.com/es/factura-electronica/guatemala). Tienda Universal implementa tres: FACT, FPEQ y NCRE. Los demás no aparecen en un flujo de comercio electrónico al consumidor final.
+El catálogo completo de la SAT tiene diez tipos de DTE, entre ellos [factura, factura cambiaria, factura especial, factura de pequeño contribuyente, notas de crédito y débito, y recibos](https://edicomgroup.com/es/factura-electronica/guatemala). Chapishopy implementa tres: FACT, FPEQ y NCRE. Los demás no aparecen en un flujo de comercio electrónico al consumidor final.
 
 ### Dos valores que no van fijos en el código
 
@@ -793,11 +793,12 @@ Decisiones del responsable (25/11/2026): Redis con la extensión phpredis compil
   - Topes de memoria y CPU por servicio en el `docker-compose`.
   - La prueba de carga ya no tiene metas de latencia: su único umbral es `errores_aplicacion = 0`, y el resto del criterio se comprueba en la base con `inventario:verificar --tienda=carga`.
 - **Cambio a Google Cloud** (29/11/2026, sección "Infraestructura y costo Q0"). La VM es una `e2-standard-2` amd64 de 2 vCPU y 8 GB. Los valores anteriores se conservan tal cual. Se agregan 2 GiB de swap para cubrir la construcción de imágenes, y `scripts/desplegar.sh` solo revisa `iptables` cuando `INPUT` rechaza por defecto.
-- **Nombre comercial: TUTI · Tu Tienda Universal Guatemala.** El proyecto sigue llamándose Tienda Universal; lo que ven comercios y compradores sale de `APP_NAME` (`TUTI`) y `PLATAFORMA_LEMA`:
+- **Nombre comercial: Chapishopy** (30/11/2026; reemplaza a «TUTI · Tu Tienda Universal Guatemala», del 26/11). La carpeta, el repositorio y la base conservan el nombre técnico `tienda-universal`; lo que ven comercios y compradores sale de `APP_NAME` (`Chapishopy`) y `PLATAFORMA_LEMA` («Tu tienda en línea, hecha en Guatemala»):
   - logotipo, títulos de página y pies;
   - pie de los correos y remitente;
   - emisor del doble factor y certificador simulado del PDF.
-  - El prefijo de la cookie de sesión, de la caché y de Redis se deriva de `APP_NAME`, así que pasa a `tuti-`. Por eso conviene fijarlo antes del primer despliegue: cambiarlo después cierra todas las sesiones abiertas y deja huérfanos los trabajos que estén en la cola.
+  - El prefijo de la cookie de sesión, de la caché y de Redis se deriva de `APP_NAME`, así que pasa a `chapishopy-`. Por eso conviene fijarlo antes del primer despliegue: cambiarlo después cierra todas las sesiones abiertas y deja huérfanos los trabajos que estén en la cola.
+  - `MarcaPlataformaTest` falla si alguna de las marcas anteriores reaparece en el código, la configuración, los datos de ejemplo, los scripts o Docker.
 
 ## Anexo: personalización ampliada de la vitrina (27/11/2026)
 
