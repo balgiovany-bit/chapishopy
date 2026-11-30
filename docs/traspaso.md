@@ -16,7 +16,7 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo.
 >
 > - Google Cloud `e2-standard-2` en `us-south1-a`, Ubuntu 24.04.5, `x86_64`, 2 vCPU, 7.7 GiB, disco de
 >   30 GB. IP estática `chapishopy-ip`; `chapishopy.duckdns.org` ya resuelve a ella. Usuario SSH
->   `chapishopy`, con la llave en `C:\Users\C2DA1LA\.ssh\chapishopy` del equipo del usuario.
+>   `chapishopy`, con la llave `chapishopy` en la carpeta `.ssh` del equipo del usuario.
 > - **El crédito vence el 1/3/2027** (costo estimado de 61.32 USD al mes). Antes de esa fecha hay que
 >   tener la mudanza lista (guía, sección 8.2).
 > - El usuario dejó apagado el Agente de operaciones de Google y activó instantáneas diarias del disco
@@ -25,12 +25,15 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo.
 > - Swap de 2 GiB (autorizada por el usuario) activa y en `/etc/fstab`.
 > - Docker 29.10.1 y Compose v5.8.1. El usuario `chapishopy` está en el grupo `docker` y el servicio
 >   arranca solo.
-> - Llave de solo lectura `~/.ssh/github_despliegue` en la VM, con `~/.ssh/config` para `github.com` y
->   la huella de GitHub verificada. Sirve para clonar el espejo si es privado.
-> - La revisión de secretos antes del push (sección 2) se hizo el 30/11 y salió limpia.
->
-> **Se espera del usuario:** la URL del espejo vacío (privado, con la llave de despliegue
-> agregada) y la autorización expresa para subir a ese espejo. Luego se sigue con el paso 3 de la 7.2.
+> - Llave `~/.ssh/github_despliegue` en la VM, con `~/.ssh/config` para `github.com` y la huella de
+>   GitHub verificada. No hace falta mientras el espejo sea público: se clona por HTTPS.
+> - **Espejo público:** `https://github.com/balgiovany-bit/chapishopy` (remoto `espejo`). El usuario
+>   autorizó subir a él el 30/11. Antes se revisó **todo el historial**, no solo lo pendiente: no hay
+>   archivos de secretos ni llaves con valor. GitLab (`origin`) sigue sin tocar.
+> - **Los datos de demostración ya no usan la contraseña pública fuera de desarrollo.** Exigen
+>   `DEMO_CONTRASENA` y no siembran la cuenta de plataforma (`DatosDemostracionTest`). Antes, sembrar
+>   la demostración en la VM dejaba `admin@…` con la contraseña del repositorio y el doble factor sin
+>   activar: cualquiera podía activarlo primero y quedarse con la plataforma.
 
 > **29/11/2026: el servidor será Google Cloud** (prueba gratuita, `e2-standard-2`, amd64, 2 vCPU y
 > 8 GB). Oracle se descartó por falta de capacidad. Esta nota manda sobre lo que el resto del
