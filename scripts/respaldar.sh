@@ -4,7 +4,7 @@
 #
 #   ./scripts/respaldar.sh
 #
-# Deja respaldos/tuti-AAAAMMDD-HHMMSS.sql.gz (hora UTC) con su .sha256, comprueba que el volcado
+# Deja respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz (hora UTC) con su .sha256, comprueba que el volcado
 # terminó completo y conserva los últimos RESPALDOS_CONSERVAR (14 si no se indica).
 #
 # Lo que NO hace, a propósito:
@@ -21,8 +21,8 @@ if [ ! -f .env.docker ]; then
     exit 1
 fi
 
-# TUTI_COMPOSE solo se cambia para probar el script contra otro proyecto de Docker.
-C="${TUTI_COMPOSE:-docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml}"
+# CHAPISHOPY_COMPOSE solo se cambia para probar el script contra otro proyecto de Docker.
+C="${CHAPISHOPY_COMPOSE:-docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml}"
 CONSERVAR="${RESPALDOS_CONSERVAR:-14}"
 DESTINO="respaldos"
 
@@ -31,7 +31,7 @@ umask 077
 mkdir -p "$DESTINO"
 chmod 700 "$DESTINO"
 
-nombre="tuti-$(date -u +%Y%m%d-%H%M%S).sql.gz"
+nombre="chapishopy-$(date -u +%Y%m%d-%H%M%S).sql.gz"
 parcial="$DESTINO/.$nombre.parcial"
 trap 'rm -f "$parcial"' EXIT
 
@@ -55,7 +55,7 @@ mv "$parcial" "$DESTINO/$nombre"
 
 echo "→ Conservando los últimos $CONSERVAR"
 shopt -s nullglob
-respaldos=("$DESTINO"/tuti-*.sql.gz)   # el nombre lleva la fecha, así que el orden es cronológico
+respaldos=("$DESTINO"/chapishopy-*.sql.gz)   # el nombre lleva la fecha, así que el orden es cronológico
 sobran=$(( ${#respaldos[@]} - CONSERVAR ))
 for (( i = 0; i < sobran; i++ )); do
     rm -f "${respaldos[$i]}" "${respaldos[$i]}.sha256"

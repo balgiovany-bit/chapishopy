@@ -41,7 +41,7 @@ class EquipoPlataformaTest extends TestCase
         $this->actingAs($super, 'plataforma')
             ->post(route('plataforma.equipo.store'), [
                 'nombre' => 'Lucía Soporte',
-                'email' => 'Lucia@TUTI.test',
+                'email' => 'Lucia@Chapishopy.test',
                 'rol' => 'soporte',
                 'password' => self::CLAVE,
                 'password_confirmation' => self::CLAVE,
@@ -49,7 +49,7 @@ class EquipoPlataformaTest extends TestCase
             ->assertRedirect(route('plataforma.equipo.index'))
             ->assertSessionHasNoErrors();
 
-        $lucia = AdministradorPlataforma::where('email', 'lucia@tuti.test')->sole();
+        $lucia = AdministradorPlataforma::where('email', 'lucia@chapishopy.test')->sole();
         $this->assertSame(RolPlataforma::Soporte, $lucia->rol);
         $this->assertTrue(Hash::check(self::CLAVE, $lucia->password));
         $this->assertTrue($lucia->activo);
@@ -62,7 +62,7 @@ class EquipoPlataformaTest extends TestCase
     public function test_datos_invalidos_se_rechazan(): void
     {
         $super = $this->miembro(RolPlataforma::Superadministrador);
-        $base = ['nombre' => 'Ana', 'email' => 'ana@tuti.test', 'rol' => 'soporte', 'password' => self::CLAVE, 'password_confirmation' => self::CLAVE];
+        $base = ['nombre' => 'Ana', 'email' => 'ana@chapishopy.test', 'rol' => 'soporte', 'password' => self::CLAVE, 'password_confirmation' => self::CLAVE];
 
         $this->actingAs($super, 'plataforma');
         $this->post(route('plataforma.equipo.store'), ['rol' => 'dios'] + $base)->assertSessionHasErrors('rol');
@@ -83,7 +83,7 @@ class EquipoPlataformaTest extends TestCase
             $this->actingAs($miembro, 'plataforma');
 
             $this->get(route('plataforma.equipo.index'))->assertForbidden();
-            $this->post(route('plataforma.equipo.store'), ['nombre' => 'X', 'email' => 'x@tuti.test', 'rol' => 'superadministrador', 'password' => self::CLAVE, 'password_confirmation' => self::CLAVE])->assertForbidden();
+            $this->post(route('plataforma.equipo.store'), ['nombre' => 'X', 'email' => 'x@chapishopy.test', 'rol' => 'superadministrador', 'password' => self::CLAVE, 'password_confirmation' => self::CLAVE])->assertForbidden();
             $this->get(route('plataforma.tiendas.create'))->assertForbidden();
             $this->patch(route('plataforma.tiendas.estado', $tienda), ['estado' => 'suspendida', 'motivo' => 'Prueba de permisos del rol'])->assertForbidden();
             $this->post(route('plataforma.tiendas.suscripcion', $tienda), ['plan_id' => $plan->id, 'estado' => 'activa', 'motivo' => 'Prueba de permisos'])->assertForbidden();

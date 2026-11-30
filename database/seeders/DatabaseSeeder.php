@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
 
         AdministradorPlataforma::factory()->create([
             'nombre' => 'Administración Plataforma',
-            'email' => 'admin@tienda-universal.test',
+            'email' => 'admin@chapishopy.test',
         ]);
 
         $planes = Plan::orderBy('orden')->get();

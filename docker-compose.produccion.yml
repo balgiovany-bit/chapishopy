@@ -21,7 +21,7 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      DOMINIO: ${DOMINIO:?Defina DOMINIO (por ejemplo tienda-universal.duckdns.org)}
+      DOMINIO: ${DOMINIO:?Defina DOMINIO (por ejemplo chapishopy.duckdns.org)}
       CORREO_CERTIFICADOS: ${CORREO_CERTIFICADOS:?Defina CORREO_CERTIFICADOS para los avisos de Let's Encrypt}
     volumes:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro

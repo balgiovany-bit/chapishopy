@@ -1,4 +1,4 @@
-# Tienda Universal: Nginx delante de dos réplicas de PHP-FPM, más el worker de
+# Chapishopy: Nginx delante de dos réplicas de PHP-FPM, más el worker de
 # colas, el scheduler, MySQL 8 y Redis. Un solo host corre todo (diseño,
 # "Infraestructura y costo Q0").
 #
@@ -23,7 +23,7 @@ x-app: &app
     target: app
     args:
       DEPENDENCIAS_DESARROLLO: ${DEPENDENCIAS_DESARROLLO:-false}
-  image: tienda-universal/app:latest
+  image: chapishopy/app:latest
   env_file: .env.docker
   restart: unless-stopped
   depends_on:
@@ -70,7 +70,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       target: web
-    image: tienda-universal/web:latest
+    image: chapishopy/web:latest
     restart: unless-stopped
     depends_on: [app1, app2]
     ports:

@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Los tres tipos de DTE que emite TUTI, de los diez del catálogo de la SAT. */
+/** Los tres tipos de DTE que emite Chapishopy, de los diez del catálogo de la SAT. */
 enum TipoDte: string
 {
     case Fact = 'FACT';

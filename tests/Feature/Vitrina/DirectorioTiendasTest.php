@@ -11,7 +11,7 @@ use Tests\Concerns\CreaEscenarios;
 use Tests\TestCase;
 
 /**
- * Descripción y rubro de la tienda, y el directorio público de TUTI. Solo
+ * Descripción y rubro de la tienda, y el directorio público de Chapishopy. Solo
  * aparecen tiendas publicadas con la suscripción al día; todo texto del
  * comercio se imprime escapado.
  */

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Imagen de Tienda Universal en cuatro etapas:
+# Imagen de Chapishopy en cuatro etapas:
 #   vendor   → dependencias de Composer sin las de desarrollo
 #   recursos → CSS y JS compilados con Vite
 #   app      → PHP-FPM 8.4 con las extensiones que la aplicación usa (también corre la cola y el scheduler)

@@ -37,7 +37,7 @@ class VitrinaSeeder extends Seeder
     private const PAGINAS = [
         ['Envíos y entregas', "Enviamos a los **22 departamentos** de Guatemala.\n\n## Tiempos de entrega\n\n- Ciudad capital: 1 a 2 días hábiles.\n- Interior: 2 a 5 días hábiles.\n\nEl costo del envío se calcula al finalizar la compra según su municipio."],
         ['Cambios y devoluciones', "Si su producto llegó dañado o no es lo que pidió, escríbanos dentro de los **8 días** siguientes a la entrega.\n\n- El producto debe estar sin uso y en su empaque.\n- Le devolvemos el dinero por el mismo medio de pago."],
-        ['Quiénes somos', "Somos un comercio guatemalteco que vende en línea con *TUTI*.\n\n> Cada pedido sale con su factura electrónica."],
+        ['Quiénes somos', "Somos un comercio guatemalteco que vende en línea con *Chapishopy*.\n\n> Cada pedido sale con su factura electrónica."],
     ];
 
     public function run(): void

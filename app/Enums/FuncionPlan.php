@@ -20,7 +20,7 @@ enum FuncionPlan: string
             self::TipografiasExtra => 'Tipografías adicionales',
             self::SeccionesPortada => 'Secciones de la portada a la medida',
             self::RedesYWhatsApp => 'Redes sociales y botón de WhatsApp',
-            self::QuitarMarca => 'Quitar «Tienda creada con TUTI»',
+            self::QuitarMarca => 'Quitar «Tienda creada con '.config('app.name').'»',
         };
     }
 

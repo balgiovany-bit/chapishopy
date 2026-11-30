@@ -24,7 +24,7 @@ return [
     'certificador' => [
         'simulado' => true,
         'nit' => env('FEL_CERTIFICADOR_NIT', '0'),
-        'nombre' => 'Certificador simulado de '.env('APP_NAME', 'TUTI').' (sin validez fiscal)',
+        'nombre' => 'Certificador simulado de '.env('APP_NAME', 'Chapishopy').' (sin validez fiscal)',
     ],
 
     // Reintentos de la cola ante fallas pasajeras del certificador, en segundos.

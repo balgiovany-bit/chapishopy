@@ -1,6 +1,6 @@
 <x-layouts.plataforma titulo="Equipo">
     <x-encabezado-pagina antetitulo="Plataforma" titulo="Equipo"
-        descripcion="Las personas que administran TUTI y lo que cada una puede hacer. Nadie ve datos de una tienda sin entrar como soporte, con motivo.">
+        descripcion="Las personas que administran {{ config('app.name') }} y lo que cada una puede hacer. Nadie ve datos de una tienda sin entrar como soporte, con motivo.">
         <x-slot:acciones>
             <x-boton :href="route('plataforma.equipo.create')" icono="mas">Agregar a alguien</x-boton>
         </x-slot:acciones>

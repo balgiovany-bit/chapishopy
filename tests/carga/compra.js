@@ -1,4 +1,4 @@
-// Prueba de carga de Tienda Universal con k6 (docs/prueba-de-carga.md).
+// Prueba de carga de Chapishopy con k6 (docs/prueba-de-carga.md).
 //
 // 150 compradores simultáneos recorren la vitrina de la tienda "carga":
 // portada → ficha → agregar al carrito → checkout con retiro y contra entrega.

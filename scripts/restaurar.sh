@@ -2,7 +2,7 @@
 # Restaura un respaldo hecho con scripts/respaldar.sh (docs/despliegue.md, secciones 8.1 y 8.2).
 # Se corre desde la carpeta del repositorio, en un servidor ya desplegado:
 #
-#   ./scripts/restaurar.sh respaldos/tuti-AAAAMMDD-HHMMSS.sql.gz
+#   ./scripts/restaurar.sh respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz
 #
 # REEMPLAZA LA BASE ENTERA y pide escribir RESTAURAR antes de tocar nada. En orden:
 #
@@ -19,7 +19,7 @@ cd "$(dirname "$0")/.."
 
 archivo="${1:-}"
 if [ -z "$archivo" ] || [ ! -f "$archivo" ]; then
-    echo "Uso: ./scripts/restaurar.sh respaldos/tuti-AAAAMMDD-HHMMSS.sql.gz" >&2
+    echo "Uso: ./scripts/restaurar.sh respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz" >&2
     exit 1
 fi
 if [ ! -f .env.docker ]; then
@@ -27,8 +27,8 @@ if [ ! -f .env.docker ]; then
     exit 1
 fi
 
-# TUTI_COMPOSE solo se cambia para probar el script contra otro proyecto de Docker.
-C="${TUTI_COMPOSE:-docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml}"
+# CHAPISHOPY_COMPOSE solo se cambia para probar el script contra otro proyecto de Docker.
+C="${CHAPISHOPY_COMPOSE:-docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml}"
 
 echo "→ Comprobando el archivo"
 gzip -t "$archivo"
