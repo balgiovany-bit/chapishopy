@@ -16,7 +16,9 @@ use App\Models\Tienda;
 use App\Models\User;
 use App\Multitienda\ContextoTienda;
 use App\Rules\NitGuatemala;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
 /**
@@ -24,8 +26,11 @@ use RuntimeException;
  * con una sola. Mitad en régimen general y mitad pequeño contribuyente, para
  * poder demostrar los dos tipos de documento fiscal. Nunca corre en producción.
  *
- * Todas las cuentas usan la contraseña UserFactory::CONTRASENA. El dueño y el
- * administrador deben activar el doble factor en su primer ingreso.
+ * En desarrollo todas las cuentas usan la contraseña UserFactory::CONTRASENA.
+ * Fuera de desarrollo (la demostración en la VM) esa contraseña es pública,
+ * así que se exige DEMO_CONTRASENA y no se siembra la cuenta de plataforma:
+ * se crea con plataforma:crear-administrador. El dueño y el administrador
+ * deben activar el doble factor en su primer ingreso.
  */
 class DatabaseSeeder extends Seeder
 {
@@ -37,12 +42,23 @@ class DatabaseSeeder extends Seeder
             throw new RuntimeException('Los datos de desarrollo no se cargan en producción. Use PlanesSeeder y UbicacionesSeeder.');
         }
 
+        $desarrollo = app()->environment('local', 'testing');
+        $contrasena = $desarrollo ? UserFactory::CONTRASENA : (string) config('plataforma.demo_contrasena');
+
+        if (mb_strlen($contrasena) < 12 || (! $desarrollo && $contrasena === UserFactory::CONTRASENA)) {
+            throw new RuntimeException('Fuera de desarrollo, defina DEMO_CONTRASENA en .env.docker: al menos 12 caracteres y distinta de la de prueba del repositorio.');
+        }
+
+        $hash = Hash::make($contrasena);
+
         $this->call([PlanesSeeder::class, UbicacionesSeeder::class]);
 
-        AdministradorPlataforma::factory()->create([
-            'nombre' => 'Administración Plataforma',
-            'email' => 'admin@chapishopy.test',
-        ]);
+        if ($desarrollo) {
+            AdministradorPlataforma::factory()->create([
+                'nombre' => 'Administración Plataforma',
+                'email' => 'admin@chapishopy.test',
+            ]);
+        }
 
         $planes = Plan::orderBy('orden')->get();
         $contexto = app(ContextoTienda::class);
@@ -91,20 +107,22 @@ class DatabaseSeeder extends Seeder
             $dueno = User::factory()->for($tienda)->create([
                 'name' => 'Dueño de '.$nombre,
                 'email' => "dueno@{$slug}.test",
+                'password' => $hash,
                 'rol' => RolUsuario::Dueno,
                 'invitacion_aceptada_at' => now()->subDays(3),
             ]);
 
             User::factory()->for($tienda)->create([
                 'email' => "empleado@{$slug}.test",
+                'password' => $hash,
                 'rol' => RolUsuario::Empleado,
                 'invitado_por' => $dueno->id,
                 'invitacion_aceptada_at' => now()->subDays(2),
             ]);
 
             // Clientes y direcciones son operativos: se crean dentro del ámbito de la tienda.
-            $contexto->ejecutarEn($tienda, function () use ($municipio) {
-                Cliente::factory()->count(self::CLIENTES_POR_TIENDA)->create()->each(function (Cliente $cliente) use ($municipio) {
+            $contexto->ejecutarEn($tienda, function () use ($municipio, $hash) {
+                Cliente::factory()->count(self::CLIENTES_POR_TIENDA)->create(['password' => $hash])->each(function (Cliente $cliente) use ($municipio) {
                     $direccion = new DireccionCliente([
                         'nombre_contacto' => $cliente->nombre,
                         'telefono' => $cliente->telefono,

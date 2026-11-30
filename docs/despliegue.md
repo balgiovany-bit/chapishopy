@@ -214,6 +214,7 @@ Edite `.env.docker`. **Nunca copie las llaves de desarrollo: genere todas nuevas
 | `CLOUDINARY_*` | Opcional. Vacío usa el almacén simulado |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opcional: botón «Continuar con Google» del comprador. Vacío lo oculta. En Google Cloud se registra como URI de retorno `https://DOMINIO/cuenta/google/retorno` |
 | `DEPENDENCIAS_DESARROLLO` | `true` solo si va a sembrar los datos de demostración (paso 6) |
+| `DEMO_CONTRASENA` | Solo con datos de demostración: contraseña propia de las cuentas de ejemplo, de 12 caracteres o más (paso 6) |
 
 ## 5. Primer despliegue
 
@@ -263,10 +264,14 @@ $C run --rm -e APP_ENV=demo app1 php artisan db:seed --force
 
 Incluye catálogo, apariencia, páginas, tarifas, cupones y cobros.
 
-Los dueños de las tiendas de ejemplo entran con `dueno@<slug>.test` y la contraseña de prueba del
-repositorio (`UserFactory::CONTRASENA`). **Esa contraseña es pública**: en una VM accesible desde
-internet, cambie la de cada cuenta que vaya a mostrar antes de compartir la dirección. Se cambia
-desde el panel, en Seguridad.
+Antes de sembrar, escriba en `.env.docker` una `DEMO_CONTRASENA` propia (12 caracteres o más). La
+contraseña de prueba del repositorio es pública, así que fuera de desarrollo el sembrado se niega a
+correr sin una propia o con esa.
+
+- Los dueños y empleados de las tiendas de ejemplo entran con `dueno@<slug>.test` o
+  `empleado@<slug>.test` y su `DEMO_CONTRASENA`.
+- **No se siembra la cuenta de plataforma.** La única es la que creó con
+  `plataforma:crear-administrador` (sección 5).
 
 ## 7. Prueba del evaluador
 

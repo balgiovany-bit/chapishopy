@@ -18,6 +18,13 @@ return [
     | Días de prueba al dar de alta una tienda en un plan de paga, y días de
     | gracia después del vencimiento antes de pasar a suspendida.
     */
+    /*
+    | Contraseña de las cuentas de ejemplo cuando los datos de demostración se
+    | siembran fuera de desarrollo (APP_ENV=demo en la VM). La de prueba del
+    | repositorio es pública, así que ahí se exige una propia.
+    */
+    'demo_contrasena' => env('DEMO_CONTRASENA'),
+
     'dias_prueba' => (int) env('PLATAFORMA_DIAS_PRUEBA', 14),
     'dias_gracia' => (int) env('PLATAFORMA_DIAS_GRACIA', 7),
 
