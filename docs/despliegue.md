@@ -235,7 +235,7 @@ El script hace, en orden:
 de firewall de la red de VPC y el paso 5 de la sección 2):
 
 ```bash
-curl -I http://IP_PUBLICA                                # 308: Caddy redirige a HTTPS
+curl -I http://IP_PUBLICA                                # 301 o 308: redirige a HTTPS
 curl -I https://chapishopy.duckdns.org/up          # 200 con certificado válido
 ```
 

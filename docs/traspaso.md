@@ -34,6 +34,23 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo.
 >   `DEMO_CONTRASENA` y no siembran la cuenta de plataforma (`DatosDemostracionTest`). Antes, sembrar
 >   la demostración en la VM dejaba `admin@…` con la contraseña del repositorio y el doble factor sin
 >   activar: cualquiera podía activarlo primero y quedarse con la plataforma.
+>
+> **30/11/2026: desplegado y en línea en `https://chapishopy.duckdns.org`** (7.2, pasos 3 a 6 y 5.1):
+>
+> - `.env.docker` en la VM con permisos `600`. Las cuatro llaves aleatorias (`APP_KEY`,
+>   `PASARELA_LLAVE_CIFRADO` y las dos de MySQL) se generaron en la VM sin mostrarse. El usuario
+>   escribió Gmail, `CORREO_CERTIFICADOS` y `DEMO_CONTRASENA`. `DEPENDENCIAS_DESARROLLO=true`.
+> - `desplegar.sh` terminó sin errores. Let's Encrypt entregó el certificado y `/up` da 200. HTTP por
+>   la IP responde **301** hacia el dominio (la guía decía 308; las dos son redirecciones válidas).
+>   Las cabeceras CSP, HSTS, `X-Frame-Options`, `nosniff` y `Referrer-Policy` están presentes.
+> - Demostración sembrada con `APP_ENV=demo`: 10 tiendas, 30 productos, 20 usuarios y **0 cuentas de
+>   plataforma**.
+> - Primer respaldo hecho y cron diario a las 9:30 UTC (3:30 en Guatemala).
+> - Ruido esperado: `suscripciones:avisar` escribirá a los `dueno@….test` de las tiendas en prueba
+>   cuando se acerque su vencimiento, y Gmail rebotará esos correos a la bandeja del usuario.
+>
+> **Falta del usuario:** crear la cuenta de plataforma (interactiva, la contraseña se pide sin eco),
+> copiar el respaldo a su laptop con `scp` y hacer la prueba del evaluador desde el teléfono.
 
 > **29/11/2026: el servidor será Google Cloud** (prueba gratuita, `e2-standard-2`, amd64, 2 vCPU y
 > 8 GB). Oracle se descartó por falta de capacidad. Esta nota manda sobre lo que el resto del
