@@ -1,112 +1,45 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo.
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado el **30/11/2026**.
 
-> **30/11/2026: la marca pasó a ser Chapishopy** (pedido del usuario: «ya no Tienda Universal ni
-> TUTI»). Lema por defecto: «Tu tienda en línea, hecha en Guatemala». Cambió todo lo que ven
-> comercios y compradores, los datos de ejemplo, las imágenes de Docker (`chapishopy/app`), los
-> respaldos (`chapishopy-AAAAMMDD-HHMMSS.sql.gz`) y los ejemplos de la guía (espejo
-> `chapishopy.git`, subdominio `chapishopy.duckdns.org`). La cuenta de plataforma de desarrollo es
-> ahora `admin@chapishopy.test`. **Se conservan, a propósito, los nombres técnicos**: la carpeta
-> `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y
-> `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada.
-> Donde el resto del documento diga TUTI, léase Chapishopy.
->
-> **30/11/2026: la VM existe y está preparada** (sección 7.2, pasos 1 y 2, hechos):
->
-> - Google Cloud `e2-standard-2` en `us-south1-a`, Ubuntu 24.04.5, `x86_64`, 2 vCPU, 7.7 GiB, disco de
->   30 GB. IP estática `chapishopy-ip`; `chapishopy.duckdns.org` ya resuelve a ella. Usuario SSH
->   `chapishopy`, con la llave `chapishopy` en la carpeta `.ssh` del equipo del usuario.
-> - **El crédito vence el 1/3/2027** (costo estimado de 61.32 USD al mes). Antes de esa fecha hay que
->   tener la mudanza lista (guía, sección 8.2).
-> - El usuario dejó apagado el Agente de operaciones de Google y activó instantáneas diarias del disco
->   (`default-schedule-1`). UDP 443 no está abierto, así que no hay HTTP/3 (es opcional).
-> - Firewall interno inspeccionado **sin cambios**: `INPUT` con `policy ACCEPT` y sin reglas, `ufw` inactivo.
-> - Swap de 2 GiB (autorizada por el usuario) activa y en `/etc/fstab`.
-> - Docker 29.10.1 y Compose v5.8.1. El usuario `chapishopy` está en el grupo `docker` y el servicio
->   arranca solo.
-> - Llave `~/.ssh/github_despliegue` en la VM, con `~/.ssh/config` para `github.com` y la huella de
->   GitHub verificada. No hace falta mientras el espejo sea público: se clona por HTTPS.
-> - **Espejo público:** `https://github.com/balgiovany-bit/chapishopy` (remoto `espejo`). El usuario
->   autorizó subir a él el 30/11. Antes se revisó **todo el historial**, no solo lo pendiente: no hay
->   archivos de secretos ni llaves con valor. GitLab (`origin`) sigue sin tocar.
-> - **Los datos de demostración ya no usan la contraseña pública fuera de desarrollo.** Exigen
->   `DEMO_CONTRASENA` y no siembran la cuenta de plataforma (`DatosDemostracionTest`). Antes, sembrar
->   la demostración en la VM dejaba `admin@…` con la contraseña del repositorio y el doble factor sin
->   activar: cualquiera podía activarlo primero y quedarse con la plataforma.
->
-> **30/11/2026: desplegado y en línea en `https://chapishopy.duckdns.org`** (7.2, pasos 3 a 6 y 5.1):
->
-> - `.env.docker` en la VM con permisos `600`. Las cuatro llaves aleatorias (`APP_KEY`,
->   `PASARELA_LLAVE_CIFRADO` y las dos de MySQL) se generaron en la VM sin mostrarse. El usuario
->   escribió Gmail, `CORREO_CERTIFICADOS` y `DEMO_CONTRASENA`. `DEPENDENCIAS_DESARROLLO=true`.
-> - `desplegar.sh` terminó sin errores. Let's Encrypt entregó el certificado y `/up` da 200. HTTP por
->   la IP responde **301** hacia el dominio (la guía decía 308; las dos son redirecciones válidas).
->   Las cabeceras CSP, HSTS, `X-Frame-Options`, `nosniff` y `Referrer-Policy` están presentes.
-> - Demostración sembrada con `APP_ENV=demo`: 10 tiendas, 30 productos, 20 usuarios y **0 cuentas de
->   plataforma**.
-> - Primer respaldo hecho y cron diario a las 9:30 UTC (3:30 en Guatemala).
-> - Ruido esperado: `suscripciones:avisar` escribirá a los `dueno@….test` de las tiendas en prueba
->   cuando se acerque su vencimiento, y Gmail rebotará esos correos a la bandeja del usuario.
->
-> **Falta del usuario:** crear la cuenta de plataforma (interactiva, la contraseña se pide sin eco),
-> copiar el respaldo a su laptop con `scp` y hacer la prueba del evaluador desde el teléfono.
+**Dónde estamos, en tres líneas:**
 
-> **29/11/2026: el servidor será Google Cloud** (prueba gratuita, `e2-standard-2`, amd64, 2 vCPU y
-> 8 GB). Oracle se descartó por falta de capacidad. Esta nota manda sobre lo que el resto del
-> documento diga de Oracle, de ARM o de recortar a 4 GB.
->
-> **Lo que se hizo el 29/11** (sección 7.1, cuatro commits locales):
->
-> - La guía de despliegue se adaptó a Google Cloud.
-> - Se corrigió un 502 de Nginx que estaba escondido.
-> - Se agregaron el respaldo, la restauración y la mudanza a otro servidor, probados de punta a punta.
->
-> **Se espera del usuario:** el reporte del servidor y su respuesta sobre la swap de 2 GiB (sección 7.0).
-
-**Estado al 29/11/2026:**
-
-- **Del 27 y 28/11:** personalización de la vitrina, perfil del comprador, ingreso con Google,
-  plataforma ampliada (equipo, planes, soporte, comunicados) y los ajustes de la revisión del usuario.
-- **Del 29/11:** la infraestructura para Google Cloud, con respaldo y mudanza.
-
-Todo está en **commits locales, sin subir**, por decisión del usuario (28/11). Lo que le toca hacer al
-usuario está junto, en la sección 7.0.
+- La aplicación **está en internet**: <https://chapishopy.duckdns.org>, en una VM de Google Cloud, con
+  HTTPS, datos de demostración, respaldo diario y la cuenta de plataforma del usuario con doble factor.
+- Las fases 0 a 9 están cerradas. A la fase 10 solo le falta **la prueba del evaluador** desde un
+  teléfono, que hace el usuario (7.0).
+- **El usuario no da el proyecto por terminado: quiere pulir la aplicación.** Ese es el trabajo que
+  sigue (7.1).
 
 ## 0. Mensaje para abrir el chat nuevo
 
 Copie y pegue esto como primer mensaje:
 
-> Retomamos el proyecto Chapishopy (nombre técnico Tienda Universal) en
-> `C:\dev\tienda-universal`. Antes de hacer nada, lea en este orden: `CLAUDE.md`,
-> `docs/traspaso.md` completo y los anexos al final de `docs/diseno-logico-v2.md`.
-> Las fases 0 a 9 están cerradas y la 10 está lista, pero falta el servidor: será una VM de Google
-> Cloud y la estoy creando yo. No intente conectarse a nada ni desplegar hasta que le pase el reporte.
-> Antes de probar, encienda Docker Desktop (MySQL y Mailpit), el servidor y el worker (sección 3).
-> Siga la sección 7 del traspaso. Pruebas primero, un commit por cambio, nada de push sin mi
-> autorización, y al final deme el reporte.
+> Retomamos el proyecto Chapishopy (nombre técnico Tienda Universal) en `C:\dev\tienda-universal`.
+> Antes de hacer nada, lea en este orden: `CLAUDE.md`, `docs/traspaso.md` completo y los anexos al
+> final de `docs/diseno-logico-v2.md`. La aplicación ya está publicada en
+> https://chapishopy.duckdns.org (VM de Google Cloud, acceso por SSH en la sección 3.1). No la doy
+> por terminada: quiero pulirla. Empiece por la sección 7.1 del traspaso: pregúnteme qué vi al
+> revisarla y propóngame el orden de trabajo. Pruebas primero, un commit por cambio, nada de push
+> ni de cambios en el servidor sin mi autorización, y al final deme el reporte.
 
 ---
 
-## 1. Resumen en cinco líneas
+## 1. Resumen
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
-- **Dónde está.** Las fases 0 a 9 están cerradas y probadas. Son **466 pruebas en verde**, y Pint, `composer audit` y `npm audit` pasan limpios.
-- **Qué falta para cerrar.** Solo la **fase 10**: publicar en internet. Toda la infraestructura y la documentación están listas. **Oracle Cloud no funcionó**; el servidor será una VM de **Google Cloud** que está creando el usuario (sección 7.1).
-- **Lo último que se hizo (27 y 28/11/2026).**
-  - **Personalización ampliada de la vitrina** y presentación más suave para la vista (sección 5.4).
-  - **Perfil del comprador** e **ingreso con Google** (sección 5.5).
-  - **Plataforma ampliada y ajustes de la revisión** (sección 5.6).
-  - Symfony subió de parche a 8.1.12 por avisos de seguridad publicados el 25/11.
-  - **Correo real con Gmail** configurado en `.env` (correo de prueba aceptado).
-  - Todo en **commits locales sin subir**: el usuario pidió el 28/11 que se queden locales (sección 6).
-- **Pendiente inmediato.** Lo del usuario, en la sección 7.0:
-  - el reporte del servidor de Google Cloud;
-  - si autoriza la swap;
-  - revisar lo nuevo;
-  - la compra de prueba con factura por Gmail.
-
-  **Sin tareas de código abiertas.** Con el reporte en la mano, se sigue la sección 7.2.
+- **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
+- **Pruebas.** **469 en verde** (30/11/2026). Pint limpio. `composer audit` y `npm audit` pasaron por última vez el 28/11: repítalos antes de la próxima entrega.
+- **Lo hecho el 30/11/2026**, en orden:
+  1. Cambio de marca a Chapishopy.
+  2. La VM preparada: firewall revisado sin cambios, swap y Docker.
+  3. Una **corrección de seguridad**: los datos de demostración ya no usan la contraseña pública fuera de desarrollo ni crean la cuenta de plataforma (`DatosDemostracionTest`).
+  4. El push al espejo público de GitHub.
+  5. El despliegue, la demostración, el respaldo diario y la cuenta de plataforma del usuario.
+- **Lo que sigue.**
+  - La prueba del evaluador, que hace el usuario (7.0).
+  - El **pulido** (7.1).
+  - La operación del servidor (7.2), con la mudanza antes del **1/3/2027**.
 
 **Lea antes de escribir código:**
 
@@ -118,12 +51,12 @@ Copie y pegue esto como primer mensaje:
 
 Son instrucciones textuales del usuario. Aplican en cada sesión:
 
-1. **"Nada de push hasta que yo lo autorice."** Cada push necesita su propia autorización. Que haya autorizado uno no vale para el siguiente.
-2. **Antes de cualquier push**, verifique y repórtelo:
-   - Ningún commit pendiente toca `.env`, `.env.docker` ni `auth.json`: `git log origin/main..HEAD --name-only`.
-   - El contenido de esos commits no trae llaves, tokens ni contraseñas.
+1. **"Nada de push hasta que yo lo autorice."** Cada push necesita su propia autorización, también al espejo. Que haya autorizado uno no vale para el siguiente. A `origin` (GitLab) no se sube nada: lo pidió así el 28/11.
+2. **Antes de cualquier push**, verifique y repórtelo (sección 6):
+   - Ningún commit toca `.env`, `.env.docker`, `auth.json` ni `credenciales-desarrollo.txt`, en todo el historial: el espejo es público.
+   - El contenido no trae llaves, tokens, contraseñas ni datos personales.
 3. **"Un secreto que entra al historial se considera comprometido aunque después se borre."** Si pasa, se rota. Borrarlo no basta.
-4. **"Todavía no existe la VM. No intente conectarse a nada ni ejecutar el despliegue."** Sigue vigente hasta que el usuario entregue el acceso.
+4. **El servidor es de producción** (sección 3.1). Puede mirar estado y registros. Para desplegar, editar `.env.docker`, tocar datos o cambiar la VM, pida autorización antes. **El usuario escribe las contraseñas en la VM; nunca las pida por el chat.**
 5. **El usuario delega.** Lo dijo así: "decida usted y continúe; solo deme el reporte". Pregunte solo lo de la sección 10 de `CLAUDE.md`, es decir:
    - el modelo de datos o una tabla nueva;
    - una dependencia nueva;
@@ -171,7 +104,7 @@ Después de cambiar código o `.env`, **reinicie el worker**.
 **Comandos frecuentes:**
 
 ```bash
-php artisan test                      # 467 pruebas; tarda unos 2 minutos
+php artisan test                      # 469 pruebas; tarda unos 2 minutos
 vendor/bin/pint                       # formato
 composer audit && npm audit           # antes de cada entrega
 npm run build                         # recursos (las pruebas no lo necesitan)
@@ -194,6 +127,26 @@ Tiendas de ejemplo para la vitrina:
 - `huerto-atitlan` está en borrador y responde 404.
 - `moda-zona-viva` está suspendida y muestra un aviso.
 
+### 3.1 Servidor en producción (desde el 30/11/2026)
+
+| Qué | Valor |
+| --- | --- |
+| Dirección | <https://chapishopy.duckdns.org> (DuckDNS, apunta a la IP estática `chapishopy-ip`) |
+| Máquina | Google Cloud `e2-standard-2`, `us-south1-a`, Ubuntu 24.04.5, `x86_64`, 2 vCPU, 7.7 GiB, disco de 30 GB, swap de 2 GiB |
+| SSH | Usuario `chapishopy`, con la llave `chapishopy` en `.ssh` del equipo del usuario: `ssh -i ~/.ssh/chapishopy chapishopy@<IP>`. La IP sale de `nslookup chapishopy.duckdns.org`. Desde Git Bash, la ruta de la llave es `/c/Users/<usuario>/.ssh/chapishopy` |
+| Código en la VM | `~/chapishopy`, clonado del espejo público por HTTPS |
+| Configuración | `~/chapishopy/.env.docker`, con permisos `600`. `APP_ENV=production`, `DEPENDENCIAS_DESARROLLO=true` (para la demostración), Gmail real y `DEMO_CONTRASENA` |
+| Compose | `C="docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml"`. Contenedores `chapishopy-*` |
+| Cuentas | Plataforma: la del usuario (superadministrador, doble factor activo). Demostración: `dueno@<slug>.test` y `empleado@<slug>.test` con la `DEMO_CONTRASENA` que eligió el usuario. **No existe `admin@chapishopy.test` en la VM** |
+| Respaldos | Cron diario a las 9:30 UTC (3:30 en Guatemala) en `~/chapishopy/respaldos/`, con 14 conservados. Copias en la laptop, en `C:\Users\<usuario>\respaldos-chapishopy\`, verificadas con `sha256sum -c` |
+| Crédito | Prueba gratuita de 300 USD, a unos 61 USD al mes. **Vence el 1/3/2027.** Nunca se pasa a cuenta de pago |
+| Otros | Agente de operaciones de Google apagado a propósito. Instantáneas diarias del disco (`default-schedule-1`). UDP 443 cerrado (sin HTTP/3, es opcional). En la VM queda una llave `~/.ssh/github_despliegue` sin uso, que solo serviría si el espejo pasa a privado |
+
+**Lo que se hace en la VM y lo que no.** Antes de cambiar algo en el servidor (desplegar, editar
+`.env.docker`, tocar datos), pregunte al usuario. Mirar registros y estado no necesita permiso. El
+usuario escribe él mismo las contraseñas y llaves de `.env.docker`, nunca por el chat. Las llaves
+aleatorias se pueden generar en la VM sin mostrarlas, como se hizo el 30/11.
+
 ## 4. Estado por fase
 
 | # | Fase | Estado | Prueba que lo demuestra |
@@ -208,7 +161,7 @@ Tiendas de ejemplo para la vitrina:
 | 7 | Devoluciones | ✅ | `DevolucionesTest` (parcial, reingreso, NCRE) |
 | 8 | Correos y canales | ✅ en Mailpit | `CorreosTransaccionalesTest` (factura con PDF adjunto), `CarritoAbandonadoTest` |
 | 9 | Endurecimiento y carga | ✅ | `docs/prueba-de-carga.md` (k6, 150 usuarios), `InventarioIntegroTest` |
-| 10 | Despliegue y documentación | ⏳ **Lista, falta el servidor** (Google Cloud, lo está creando el usuario) | Se cierra cuando el evaluador entra desde su teléfono y completa una compra |
+| 10 | Despliegue y documentación | ⏳ **Publicada** en https://chapishopy.duckdns.org (30/11/2026); falta la prueba del evaluador (7.0) | Se cierra cuando el evaluador entra desde su teléfono y completa una compra |
 
 **Comprobado en vivo**, además de las pruebas:
 
@@ -295,7 +248,7 @@ Detalle en el último anexo del diseño; uso en el manual (sección 2).
 
 - **Perfil** en `/tienda/{slug}/cuenta`: datos (nombre, teléfono, NIT), hasta cinco direcciones con una principal y cambio de contraseña. El checkout se llena con el NIT y la dirección principal. Sin cambios al modelo.
 - **Ingreso con Google**, autorizado por el usuario: dependencia `laravel/socialite` y columna `clientes.google_id` (migración `2026_12_05_000001`, ya aplicada en la base de desarrollo).
-- **Está apagado** mientras `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` estén vacíos: sin botón y con las rutas en 404. Las credenciales las crea el usuario (7.0).
+- **Está apagado** mientras `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` estén vacíos: sin botón y con las rutas en 404. Las credenciales las crea el usuario (7.4).
 - **Retorno único:** `/cuenta/google/retorno`. Es la URI que se registra en Google Cloud.
 - **Credenciales de desarrollo:** `credenciales-desarrollo.txt` en la raíz, excluido de Git solo en esta máquina (`.git/info/exclude`). No lo suba ni lo copie a la VM.
 
@@ -321,132 +274,88 @@ Todo autorizado por el usuario; detalle en el último anexo del diseño y en el 
 
 ## 6. Repositorio
 
-- **Los commits se quedan locales.** El 28/11 el usuario primero pidió subir y enseguida corrigió: "que los commits sean locales". `origin/main` sigue en `29bedc5`. Al 29/11 hay 33 commits locales, contando la actualización de este traspaso; liste con `git log --oneline origin/main..HEAD`.
-- **No haga push** hasta que el usuario lo autorice de nuevo de forma expresa (regla 1 de la sección 2).
-- Verificación ya hecha el 28/11, para cuando se suba:
-  - Ningún commit toca `.env`, `.env.docker`, `auth.json` ni el archivo de credenciales.
-  - El contenido no trae llaves: solo contraseñas inventadas de las pruebas y las llaves de Google vacías en los `.example`.
-  - Repítala antes de subir, porque puede haber commits nuevos.
-- Los commits de pruebas que "aún fallan" van seguidos de su implementación.
+Hay **dos remotos**:
 
-**Antes de subir**, repita la verificación de la sección 2. Compruebe también el remoto (`git remote get-url origin`) y la raíz (`git rev-parse --show-toplevel`).
+| Remoto | URL | Estado al 30/11/2026 |
+| --- | --- | --- |
+| `origin` | GitLab institucional (`gitlab.mindef.mil.gt/alumnos26/tienda-universal-bal.git`) | Sigue en `29bedc5`. El usuario pidió el 28/11 que los commits **no** se suban ahí. No se toca sin que lo pida |
+| `espejo` | `https://github.com/balgiovany-bit/chapishopy` (**público**) | Al día con `main` local (`fd586bf`). Es de donde clona la VM |
+
+- **Cada push necesita su autorización expresa**, también al espejo (sección 2, regla 1).
+- Como el espejo es **público**, antes de cada push revise el **historial completo**, no solo lo pendiente: archivos de secretos, llaves con valor y datos personales. El 30/11 salió limpio.
+- Los commits de pruebas que «aún fallan» van seguidos de su implementación.
+
+**Cómo llega un cambio al servidor:**
+
+1. Commit local, con pruebas en verde y Pint.
+2. Revisar secretos y pedir autorización para el push.
+3. `git push espejo main`.
+4. Pedir autorización para desplegar y correr `cd ~/chapishopy && ./scripts/desplegar.sh` en la VM. El script hace `git pull`, construye, migra y reinicia.
+5. Comprobar `https://chapishopy.duckdns.org/up` y los registros (`$C logs --since 10m app1 app2 worker scheduler`).
+
+Un cambio que toca solo `docs/` no necesita despliegue: basta un `git pull` en la VM.
 
 ## 7. Lo que falta, en orden
 
-### 7.0 Lo que le toca al usuario (lista rápida)
+### 7.0 Cerrar la fase 10: la prueba del evaluador (la hace el usuario)
 
-Nada de esto lo puede hacer el asistente. El detalle de cada punto está en la subsección indicada.
+Desde un **teléfono**, con datos móviles:
 
-0. **Correo con Gmail: configurado el 27/11.** El correo de prueba salió y Gmail lo aceptó; `MAIL_FROM_ADDRESS` es `${MAIL_USERNAME}`. Falta la **compra de prueba con su correo** para ver la factura con el PDF en su bandeja (7.3). Recuerde encender el worker (`php artisan queue:work`).
-1. **Revisar lo nuevo** (5.4 a 5.6). Con `php artisan serve` corriendo:
-   - Como dueño (`/panel/ingresar`, `dueno@cafe-antigua.test`): **Apariencia**, **Marcas**, **Soporte y quejas** y la descripción y el rubro en **Mi tienda**.
-   - Como administrador (`/plataforma/ingresar`): **Equipo**, **Planes**, **Soporte y quejas** y **Comunicados**.
-   - En la vitrina: `/tiendas` y «Quejas y sugerencias».
-   - Diga qué cambiaría.
-2. **Revisar el reparto de funciones por plan** en Plataforma → Planes. Si quiere que una tienda de ejemplo muestre todo para la demostración, súbala de plan o edite el plan Gratis.
-3. **Confirmar los enlaces de rastreo** de cada empresa de paquetería (si los conoce) para llenar `plataforma.transportistas`.
-4. **Decidir cuándo subir** los commits locales (sección 6). Por ahora pidió que se queden locales.
-5. ✅ **Proveedor elegido: Google Cloud** (7.1). Oracle falló por capacidad.
-6. **Crear la VM en Google Cloud** (lo está haciendo en otra sesión). Siga `docs/despliegue.md`, sección 2, pasos 1 a 4:
-   - **IP estática** antes de crear el subdominio;
-   - TCP 22, 80 y 443 en el firewall de la VPC;
-   - SSH con llave.
+1. Entrar a `https://chapishopy.duckdns.org/tienda/cafe-antigua` y agregar un producto al carrito.
+2. Hacer el checkout con su correo real, un municipio, CF y **pago con tarjeta**.
+3. En el simulador, elegir **Aprobar pago**.
+4. El pedido debe pasar a **Pagado**. Comprobar que se descarga la factura y que llegan a su Gmail la confirmación y el PDF.
 
-   Luego cree el subdominio en DuckDNS y el espejo **vacío** en GitHub, y entregue el reporte del servidor (7.1).
-6.1. **Decidir la swap de 2 GiB en la VM** (guía, sección 2, paso 6). Es un cambio en la VM, aunque no toca el firewall. Se propuso porque con 8 GB el margen sobre los topes es de 1 792 MiB, y construir las imágenes llega a 2 GiB. **Sin respuesta todavía.**
-6.2. **Guardar `APP_KEY` y `PASARELA_LLAVE_CIFRADO`** del `.env.docker` de la VM en un gestor de contraseñas, en cuanto se generen (guía, sección 8.1). Sin ellas, un respaldo de la base no sirve: nadie pasa el doble factor y las credenciales de pasarela no se pueden leer.
-6.3. **Copiar los respaldos fuera de la VM** con `scp`, al menos una vez por semana y siempre antes de que cierre la prueba de Google Cloud (90 días desde que creó la cuenta).
-7. **Activar Google para los compradores** (5.5), cuando quiera:
-   - En <https://console.cloud.google.com> cree un proyecto y configure la **pantalla de consentimiento OAuth** (tipo externo; nombre Chapishopy; solo los permisos básicos `email`, `profile` y `openid`).
-   - En **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**, registre como URI de redirección autorizada `http://localhost:8000/cuenta/google/retorno` (pruebas) y, cuando exista el dominio, `https://SU-DOMINIO/cuenta/google/retorno`.
-   - Escriba usted mismo `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `.env` (y luego en `.env.docker`). Nunca por el chat. Para probar en local, entre por `http://localhost:8000`, no por `127.0.0.1`, o registre también esa dirección.
-8. **Hacer la prueba del evaluador** desde un teléfono para cerrar la fase 10 (7.2, paso 8).
-9. **Gestiones con terceros**, que no bloquean la entrega (7.5): sandbox de la pasarela real (también para cobrar la suscripción al registrarse), contrato FEL, credenciales de Cloudinary y precios definitivos de los planes.
+**Al 30/11 todavía no la había hecho.** Si algo falla, revise
+`$C logs --since 30m worker app1 app2` en la VM y la carpeta de spam. Con esa prueba se cierra la fase 10.
 
-### 7.1 El servidor: Google Cloud (decidido el 29/11/2026)
+### 7.1 Pulido de la aplicación (el trabajo que sigue)
 
-**Qué pasó con Oracle.** La tarjeta y la verificación pasaron. Falló la capacidad: "Capacidad insuficiente en la unidad VM.Standard.A1.Flex" en los tres dominios de disponibilidad de Ashburn, y la región principal de la cuenta no se puede cambiar. Azure for Students y DigitalOcean del Student Pack también quedan fuera, porque piden un correo institucional.
+El usuario dijo: «no doy por terminado, creo que falta pulir la aplicación». **No dijo qué**:
 
-**Lo decidido por el usuario:**
+- **Lo primero es preguntarle qué vio** y qué le molesta.
+- Mientras tanto, proponga un recorrido ordenado. Cada pantalla de la vitrina, el panel y la plataforma se revisa **en el teléfono (375 px) y en escritorio**.
+- Para las capturas, use Edge headless (trampas, sección 9).
+- Cada ajuste lleva su prueba, su commit y Pint (sección 8 de `CLAUDE.md`).
 
-- **La máquina.** Google Cloud, prueba gratuita (300 dólares por 90 días). `e2-standard-2` con Ubuntu 24.04, **amd64**, 2 vCPU, 8 GB de RAM y 30 GB de disco, IP pública y TCP 22, 80 y 443 abiertos en el firewall de la VPC.
-- **Si Google rechaza la tarjeta**, un VPS de Hetzner de unos 10 dólares al mes, también amd64.
-- **Topes sin recortar.** Se mantienen las **dos réplicas** y los 6 400 MiB. El perfil de 3,5 GB para 4 GB nunca se aplicó y ya no hace falta.
-- **TLS.** Se queda como está: Caddy con Let's Encrypt contra DuckDNS. Nada de túneles ni de Tailscale. **No se toca el Caddyfile.**
-- **Imágenes.** Siguen siendo multiarquitectura; el despliegue real es amd64.
-- **Nunca se pasa a cuenta de pago.** Al cerrarse la prueba, la VM se detiene. Por eso el respaldo y la restauración tienen que estar **probados antes** de que haga falta mudarse.
-- **Firewall interno.** No se toca `ufw` ni `iptables` en la VM hasta inspeccionarlos con el reporte en la mano.
+**Pendientes ya comprobados, de más a menos visibles:**
 
-**Lo que ya se hizo en local el 29/11** (commits locales, sin subir):
+| # | Qué | Detalle | Quién decide |
+| --- | --- | --- | --- |
+| 1 | **Las fotos de producto no se guardan** | Sin credenciales de Cloudinary se usa `AlmacenSimulado`: genera un `public_id` y muestra un dibujo de relleno de color. Un comercio que sube una foto en la VM **no la ve**. Es lo más visible de la demostración | El usuario crea una cuenta gratuita de Cloudinary y escribe `CLOUDINARY_*` en `.env.docker`. Después se despliega. Verifique antes que `AlmacenCloudinary` funcione con una cuenta real: **nunca se probó** contra Cloudinary |
+| 2 | Funciones por plan en la demostración | Café de Altura Antigua está en el plan Gratis, así que no muestra tipografías extra, redes ni WhatsApp. Para lucir la vitrina conviene subirla de plan desde Plataforma → Tiendas | Usuario |
+| 3 | Ingreso con Google apagado en producción | Faltan `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. La URI de retorno es `https://chapishopy.duckdns.org/cuenta/google/retorno`. Pasos en 7.4 | Usuario |
+| 4 | Enlaces de rastreo de paquetería vacíos | `plataforma.transportistas`. El comprador ve la empresa y la guía, pero no un enlace | Usuario: necesita confirmar el formato de cada empresa |
+| 5 | Avisos de suscripción a direcciones `.test` | `suscripciones:avisar` (cada hora) escribirá a los `dueno@<slug>.test` cuando las tiendas en prueba se acerquen a su vencimiento, y Gmail rebotará esos correos a la bandeja del usuario. Opciones: mover las fechas de las suscripciones de ejemplo, o no enviar a dominios reservados (`.test`). La segunda es un cambio de código | Preguntar |
+| 6 | HSTS duplicado | La cabecera `Strict-Transport-Security` sale dos veces: la pone Laravel (`CabecerasSeguridad`) y la pone Caddy. Los navegadores la aceptan, así que es solo estética. Arreglarlo implica tocar el Caddyfile (`header >Strict-Transport-Security …`), y **eso está vetado sin preguntar** (decisión 20) | Preguntar |
+| 7 | Precios de los planes | Provisionales: Gratis Q0, Emprendedor Q149, Comercio Q449 | Usuario |
+| 8 | HTTP/3 | Requiere abrir UDP 443 en el firewall de la VPC (guía, sección 2). Es opcional | Usuario |
 
-| Commit | Qué |
-| --- | --- |
-| `318f8b3` | **Guía para Google Cloud.** Cubre la VM `e2-standard-2`, el firewall de la VPC, la **IP estática** (la efímera cambia al detener la VM), el SSH, la revisión del firewall interno **sin cambiarlo**, 2 GiB de swap (pendiente de autorización) y Docker. Hetzner queda como respaldo. `desplegar.sh` solo avisa por `iptables` si `INPUT` rechaza por defecto (antes avisaba en falso fuera de Oracle). Se actualizaron el diseño, `prueba-de-carga.md`, `documento-final.md` y el README. Los **valores no cambiaron**, solo los comentarios |
-| `ef3e552` | Este traspaso, con la decisión |
-| `2eb8a65` | **Nginx vuelve a resolver `app1` y `app2`** (`resolve` en el upstream, con `resolver 127.0.0.11` y `zone`). Antes guardaba la IP del arranque: si un despliegue o una restauración recreaba PHP sin recrear Nginx, la tienda daba 502. Se encontró al probar el respaldo. Comprobado: tras recrear solo PHP, `/up` siguió en 200 |
-| `4e745f2` | **Respaldo, restauración y mudanza.** `scripts/respaldar.sh`, `scripts/restaurar.sh` y las secciones 8.1 y 8.2 de la guía. `respaldos/` queda fuera de Git y de la imagen |
+**Fuera de la aplicación, en el equipo del usuario.** Su `.gitconfig` global tiene `http.sslverify false`
+para todos los servidores. Se le recomendó limitarlo al GitLab institucional, con
+`git config --global --unset http.sslverify` y
+`git config --global http.https://gitlab.mindef.mil.gt/.sslVerify false`. Lo hace él, porque el
+asistente no tiene permiso para esa prueba. Pregúntele si ya lo hizo.
 
-**Cómo se probó el respaldo** (29/11, en local):
+### 7.2 Operación del servidor (rutina)
 
-- Proyecto de Docker aparte, `-p tutiprueba`, con la imagen reconstruida.
-- 1 104 pedidos generados con k6.
-- Respaldo, `down -v`, despliegue vacío y restauración: 15 s.
-- `CHECKSUM TABLE` idéntico en las 52 tablas, inventario íntegro y vitrina en 200.
-- Se rechazan un archivo truncado, una confirmación equivocada y la falta del argumento.
-- La rotación funciona.
-- Todo lo de la prueba se borró: contenedores, volúmenes, red y `respaldos/`.
+- **Cada semana**, el usuario copia los respaldos a su laptop:
+  `scp -i "$env:USERPROFILE\.ssh\chapishopy" "chapishopy@<IP>:chapishopy/respaldos/chapishopy-*" "$env:USERPROFILE\respaldos-chapishopy\"`.
+- **Antes del 1/3/2027**, mudar la aplicación siguiendo la guía, sección 8.2. El crédito vence y Google detiene la VM. Recuérdeselo desde febrero.
+- **Espacio en disco.** Al 30/11 hay 21 GB libres. Cada despliegue deja imágenes viejas: `docker image prune -f` de vez en cuando.
+- **Opcional:** la prueba de carga contra la VM, siguiendo `docs/prueba-de-carga.md`, «Cómo correrla contra la VM». Ponga el correo en modo registro y, al terminar, `down -v` y despliegue de nuevo. **Ojo:** `down -v` borra la base de la demostración y la cuenta del usuario. Hágala solo con su permiso y con un respaldo recién copiado.
 
-No se corrió `php artisan test`, porque no cambió código PHP: siguen las 466 de la última corrida.
+### 7.3 Correo real con Gmail
 
-**Lo que conviene saber del servidor:**
+- **En local**, `.env` usa Gmail desde el 27/11.
+- **En la VM**, `.env.docker` lo tiene configurado desde el 30/11.
+- Falta confirmar la entrega de punta a punta con la prueba del evaluador (7.0).
 
-- **CPU.** En Google, 2 vCPU son dos hilos de un mismo núcleo: cerca de la mitad del procesador de la VM de Oracle. La prueba de carga se puede saturar más, pero su criterio no mide la velocidad: mide que el inventario quede íntegro.
-- **No conviene una máquina más grande.** La `e2-standard-2` cuesta unos 50 a 60 dólares al mes (estimación, sin verificar en la calculadora de precios) y cabe en el crédito. Una de 4 vCPU lo agotaría antes de los 90 días.
-- **Correo.** Google bloquea la salida por el puerto 25. Gmail usa el 587, que sí sale.
+### 7.4 Activar Google para los compradores (cuando el usuario quiera)
 
-**Se espera del usuario el reporte del servidor:**
-
-- la salida de `lsb_release -d`, `uname -m`, `free -h`, `nproc` y `df -h /`;
-- la IP, el usuario SSH y la prueba de `ssh`;
-- el subdominio de DuckDNS ya apuntando;
-- la URL del espejo vacío en GitHub.
-
-### 7.2 Publicar en el servidor: cierra la fase 10 (espera al usuario)
-
-**No empiece hasta que el usuario entregue el reporte del servidor.** La guía completa es `docs/despliegue.md`, ya adaptada a Google Cloud. La adaptación local está hecha y los topes no se recortan (7.1).
-
-Lo que hace el usuario está en la sección 2 de la guía, pasos 1 a 4, más DuckDNS (sección 3) y el espejo vacío (sección 1). Luego entrega el reporte.
-
-Después, **lo que se hace con el acceso**. Guíe al usuario un comando a la vez:
-
-1. **Firewall dentro de la VM: solo mirar.** Sección 2, paso 5 de la guía: `sudo iptables -L INPUT -n --line-numbers` y `sudo ufw status`. En Google Cloud se espera `INPUT` abierto y `ufw` inactivo. Si no es así, se detiene y se consulta con el usuario antes de cambiar nada.
-2. **Swap de 2 GiB** (paso 6), solo si el usuario la autorizó (7.0, punto 6.1). Luego **confirmar `x86_64`** (paso 7) e **instalar Docker** (paso 8).
-3. **Subir al espejo y clonarlo.** Subir al espejo es un push: necesita la autorización expresa del usuario (sección 6). Después, crear `.env.docker` a partir de `.env.docker.example` con llaves **nuevas**, nunca las de desarrollo. El usuario guarda `APP_KEY` y `PASARELA_LLAVE_CIFRADO` en su gestor de contraseñas (7.0, punto 6.2).
-4. **Desplegar** con `./scripts/desplegar.sh`.
-5. **Crear la cuenta de plataforma** con `php artisan plataforma:crear-administrador`, dentro del contenedor.
-5.1. **Respaldo diario:**
-   - la línea de cron de la guía, sección 8.1;
-   - un primer `./scripts/respaldar.sh` a mano;
-   - el usuario lo copia a su laptop con `scp`, para comprobar que el camino funciona.
-6. **Comprobar desde fuera:**
-   - `curl -I http://IP` debe dar 308;
-   - `https://DOMINIO/up` debe dar 200.
-7. **Opcional: la prueba de carga contra la VM**, antes de abrir al público. Siga `docs/prueba-de-carga.md`, sección "Cómo correrla contra la VM":
-   - Ponga el correo en modo registro (`MAIL_MAILER=log`) y suba los límites de tasa.
-   - Al terminar, `down -v` y despliegue de nuevo.
-8. **Prueba del evaluador** (sección 7 de la guía): una compra completa desde un teléfono. Con eso se cierra la fase 10.
-
-### 7.3 Correo real con Gmail (espera al usuario)
-
-1. ✅ La contraseña de aplicación está en `.env` (la escribió el usuario; nunca se pidió por el chat). Se corrigieron `MAIL_HOST`, `MAIL_PORT` y `MAIL_FROM_ADDRESS="${MAIL_USERNAME}"`, y el correo de prueba a su propio Gmail fue aceptado. En la VM habrá que ponerla en `.env.docker` igual.
-2. ⏳ **Falta:** con el worker corriendo, el usuario compra en `/tienda/cafe-antigua` con su correo y pago con tarjeta (simulador). Confirme que llegan la confirmación y la factura con el PDF. Si no llegan, revise el log del worker y la carpeta de spam.
-
-### 7.4 Afinar detalles con el usuario
-
-El usuario lo pidió así: "termina todo y luego solo afinamos detalles". Cuando proponga ajustes de interfaz o de flujo:
-
-- aplique la misma disciplina de siempre: prueba, commit propio, Pint;
-- revise con la lista de la sección 8 de `CLAUDE.md`.
+1. En <https://console.cloud.google.com> cree un proyecto y configure la **pantalla de consentimiento OAuth**: tipo externo, nombre Chapishopy y solo `email`, `profile` y `openid`.
+2. Entre a **Credenciales → ID de cliente de OAuth → Aplicación web** y registre como URI de redirección `https://chapishopy.duckdns.org/cuenta/google/retorno`. Agregue también `http://localhost:8000/cuenta/google/retorno` para pruebas locales.
+3. El usuario escribe `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `.env.docker` (y en `.env` si prueba en local). Luego se despliega.
 
 ### 7.5 Dependen de terceros (no bloquean la entrega)
 
@@ -454,11 +363,25 @@ El usuario lo pidió así: "termina todo y luego solo afinamos detalles". Cuando
 | --- | --- |
 | Sandbox de una pasarela real (Recurrente u otra) | Se cobra con el simulador. La pasarela real entra como otra implementación de `PasarelaPagos`, sin tocar el webhook |
 | Contrato con un certificador FEL | Facturas con `CertificadorSimulado`, sin validez fiscal (el PDF lo advierte) |
-| Credenciales de Cloudinary | Las imágenes usan `AlmacenSimulado` |
+| Credenciales de Cloudinary | Las imágenes usan `AlmacenSimulado` (ver 7.1, punto 1) |
 | Fuente oficial de códigos INE de municipio | Quedan vacíos |
 | Precios definitivos de los planes | Provisionales: Gratis Q0, Emprendedor Q149, Comercio Q449 |
 
 Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y 7.
+
+### 7.6 Historia del servidor (referencia)
+
+- **Oracle Cloud se descartó** el 29/11 por «Capacidad insuficiente en la unidad VM.Standard.A1.Flex» en los tres dominios de Ashburn. La región de la cuenta no se puede cambiar. Azure for Students y DigitalOcean piden correo institucional. Si Google hubiera fallado, el plan B era Hetzner amd64.
+- **Topes sin recortar:** dos réplicas de PHP y 6 400 MiB (5.3). En Google, 2 vCPU son dos hilos de un mismo núcleo, más o menos la mitad del procesador de Oracle.
+- **Commits del 29/11:**
+  - guía adaptada a Google Cloud (`318f8b3`);
+  - Nginx que vuelve a resolver `app1` y `app2` (`2eb8a65`, que evita el 502 al recrear PHP sin recrear Nginx);
+  - respaldo, restauración y mudanza (`4e745f2`).
+- **Cómo se probó el respaldo (29/11, en local):**
+  - 1 104 pedidos, y luego respaldo, `down -v` y restauración en 15 s;
+  - `CHECKSUM TABLE` idéntico en las 52 tablas;
+  - se rechazan un archivo truncado y una confirmación equivocada.
+- **El 30/11**, en la VM real, `respaldar.sh` funcionó y la copia a la laptop pasó `sha256sum -c`. **La restauración todavía no se ha ensayado en la VM.**
 
 ## 8. Decisiones ya tomadas (no reabrir sin preguntar)
 
@@ -493,7 +416,9 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
     - **Los topes no se recortan:** dos réplicas y 6 400 MiB.
     - **TLS** con Caddy y Let's Encrypt contra DuckDNS, sin túneles. **El Caddyfile no se toca.**
     - **Nunca se pasa a cuenta de pago.** Al cerrar la prueba, se muda la aplicación con la guía, sección 8.2.
-    - **El firewall interno** de la VM no se toca sin inspeccionarlo antes.
+    - **El firewall interno** de la VM no se toca sin inspeccionarlo antes. Se inspeccionó el 30/11 y no hubo que cambiar nada.
+21. **Datos de demostración fuera de desarrollo** (30/11/2026): exigen `DEMO_CONTRASENA` (12 caracteres o más, distinta de la de prueba) y no crean la cuenta de plataforma. La única cuenta de plataforma en la VM es la que se crea con `plataforma:crear-administrador`.
+22. **Espejo público en GitHub** (30/11/2026, decisión del usuario). Por eso las revisiones de secretos cubren todo el historial.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
@@ -537,6 +462,12 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
   - Reconstruya la imagen antes: la vieja no trae las migraciones nuevas.
   - Al terminar, `down -v` con el mismo `-p`, y compruebe que no quedan contenedores, volúmenes ni red.
 - **`public/hot` viejo** deja las páginas sin estilos: bórrelo si `npm run dev` no está corriendo.
+- **En la VM:**
+  - Los contenedores `app1` y `app2` corren `php artisan optimize` al arrancar, así que guardan la configuración en caché. Después de editar `.env.docker`, use `./scripts/desplegar.sh` o `$C up -d --force-recreate`: un `restart` **no** vuelve a leer el archivo.
+  - Un `$C run --rm app1 …` no corre `optimize` y lee el entorno directo. Por eso `-e APP_ENV=demo` sirve para sembrar.
+  - Para consultar MySQL sin escribir la contraseña: `$C exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot $MYSQL_DATABASE -e "…"'`.
+  - Para correr comandos largos por SSH desde aquí, mándelos a un registro (`> ~/despliegue-N.log`) y ejecútelos en segundo plano: un despliegue tarda varios minutos.
+- **Git Bash convierte las rutas que empiezan con `/`**, también dentro de variables. Un `for p in /tienda/x; do curl "https://dominio$p"` se vuelve `C:/Program Files/Git/tienda/x`. Use `MSYS_NO_PATHCONV=1` o escriba la URL completa.
 - **Windows:**
   - Escriba archivos con la herramienta de archivos. Python escribe CRLF y los heredocs pierden las barras invertidas de `App\...`.
   - Si necesita un script de Python, escríbalo a un archivo en el scratchpad.
@@ -558,3 +489,4 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 | `docs/documento-final.md` | Documento de entrega del proyecto |
 | `docs/plan-fase-6.md` | Plan histórico de la facturación FEL |
 | `docs/traspaso.md` | Este documento |
+| `C:\Users\<usuario>\respaldos-chapishopy\` | Copias de los respaldos de la VM en la laptop (fuera del repositorio) |
