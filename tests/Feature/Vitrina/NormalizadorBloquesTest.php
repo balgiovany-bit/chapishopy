@@ -64,6 +64,21 @@ class NormalizadorBloquesTest extends TestCase
         $this->assertSame('baja', $bloque['ajustes']['altura']);
     }
 
+    public function test_el_texto_de_la_portada_y_del_carrusel_va_en_medio_salvo_que_se_elija_otra_posicion(): void
+    {
+        [$portada, $arriba, $carrusel, $invalida] = $this->normalizar([
+            ['tipo' => 'portada', 'ajustes' => ['alineacion' => 'centro']],
+            ['tipo' => 'portada', 'ajustes' => ['vertical' => 'arriba']],
+            ['tipo' => 'carrusel', 'ajustes' => []],
+            ['tipo' => 'portada', 'ajustes' => ['vertical' => 'flotando']],
+        ]);
+
+        $this->assertSame('centro', $portada['ajustes']['vertical'], 'Una portada guardada antes de esta opción queda con el texto en medio');
+        $this->assertSame('arriba', $arriba['ajustes']['vertical']);
+        $this->assertSame('centro', $carrusel['ajustes']['vertical']);
+        $this->assertSame('centro', $invalida['ajustes']['vertical']);
+    }
+
     public function test_las_tarjetas_de_productos_cambian_de_tamano_y_nacen_medianas(): void
     {
         [$chicas, $sinElegir, $invalidas] = $this->normalizar([

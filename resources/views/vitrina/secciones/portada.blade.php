@@ -6,9 +6,11 @@
     $altura = match ($b->a('altura')) {
         'baja' => 'min-h-[14rem] sm:min-h-[17rem]',
         'alta' => 'min-h-[24rem] sm:min-h-[30rem]',
-        'completa' => 'min-h-[calc(100svh-4rem)]',
+        // Con tope: en un monitor grande, «pantalla completa» era un muro de color.
+        'completa' => 'min-h-[min(calc(100svh-4rem),40rem)]',
         default => 'min-h-[18rem] sm:min-h-[23rem]',
     };
+    $vertical = in_array($b->a('vertical'), ['abajo', 'arriba'], true) ? $b->a('vertical') : 'centro';
     $velo = [0 => 'bg-black/0', 10 => 'bg-black/10', 20 => 'bg-black/20', 30 => 'bg-black/30', 40 => 'bg-black/40', 50 => 'bg-black/50', 60 => 'bg-black/60', 70 => 'bg-black/70', 80 => 'bg-black/80'][$b->a('oscurecer')] ?? 'bg-black/40';
     $esquema = $imagen ? 'oscuro' : $b->a('esquema');
 @endphp
@@ -33,7 +35,13 @@
                 <div class="destello absolute -bottom-40 -left-24 -z-10 size-[24rem] rounded-full bg-white/20 blur-3xl" aria-hidden="true"></div>
             @endif
 
-            <div @class(['mx-auto flex w-full max-w-7xl items-end px-6 py-10 sm:px-12 sm:py-14', 'justify-center text-center' => $centro, 'items-center' => $centro])>
+            <div data-texto-vertical="{{ $vertical }}" @class([
+                'mx-auto flex w-full max-w-7xl px-6 py-10 sm:px-12 sm:py-14',
+                'items-center' => $vertical === 'centro',
+                'items-end' => $vertical === 'abajo',
+                'items-start' => $vertical === 'arriba',
+                'justify-center text-center' => $centro,
+            ])>
                 <div @class(['revelar max-w-2xl', 'mx-auto' => $centro])>
                     @if ($b->texto('antetitulo') !== '')
                         <p class="inline-flex items-center rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.2em] uppercase ring-1 ring-current/20 backdrop-blur">{{ $b->texto('antetitulo') }}</p>

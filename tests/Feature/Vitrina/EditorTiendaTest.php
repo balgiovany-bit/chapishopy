@@ -92,6 +92,19 @@ class EditorTiendaTest extends TestCase
         $this->assertNull($this->bloquesGuardados($this->beta));
     }
 
+    public function test_una_portada_a_pantalla_completa_guardada_antes_muestra_el_texto_en_medio(): void
+    {
+        // Así quedó Textiles de Xela con el diseño «Impacto»: texto centrado y pegado abajo.
+        $this->guardar($this->alfa, [['tipo' => 'portada', 'ajustes' => ['altura' => 'completa', 'alineacion' => 'centro', 'titulo' => 'Diseñado para destacar']]]);
+
+        $this->get(route('vitrina.portada', ['tienda' => 'alfa']))->assertOk()
+            ->assertSee('data-texto-vertical="centro"', false)
+            ->assertSee('min-h-[min(calc(100svh-4rem),40rem)]', false);
+
+        $this->guardar($this->alfa, [['tipo' => 'portada', 'ajustes' => ['vertical' => 'abajo', 'titulo' => 'Abajo']]]);
+        $this->get(route('vitrina.portada', ['tienda' => 'alfa']))->assertOk()->assertSee('data-texto-vertical="abajo"', false);
+    }
+
     public function test_los_textos_del_comercio_se_muestran_escapados(): void
     {
         $this->guardar($this->alfa, [['tipo' => 'texto', 'ajustes' => ['titulo' => '<script>alert(1)</script>', 'texto' => '<img src=x onerror=alert(1)>']]]);

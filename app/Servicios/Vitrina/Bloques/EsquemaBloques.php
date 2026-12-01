@@ -52,6 +52,9 @@ final class EsquemaBloques
 
     private const ALINEACION = ['izquierda' => 'Izquierda', 'centro' => 'Centro'];
 
+    // En medio por defecto: abajo dejaba media portada vacía en pantallas grandes.
+    private const VERTICAL = ['centro' => 'En medio', 'abajo' => 'Abajo', 'arriba' => 'Arriba'];
+
     // La portada nace mediana: una alta empuja los productos fuera de la pantalla del teléfono.
     private const ALTURA = ['baja' => 'Baja', 'media' => 'Mediana', 'alta' => 'Alta', 'completa' => 'Pantalla completa'];
 
@@ -73,7 +76,8 @@ final class EsquemaBloques
                     'boton_enlace' => ['tipo' => 'enlace', 'etiqueta' => 'El botón lleva a', 'defecto' => 'catalogo'],
                     'boton2_texto' => ['tipo' => 'texto', 'etiqueta' => 'Segundo botón (opcional)', 'max' => 30],
                     'boton2_enlace' => ['tipo' => 'enlace', 'etiqueta' => 'El segundo botón lleva a'],
-                    'alineacion' => ['tipo' => 'opcion', 'etiqueta' => 'Posición del texto', 'opciones' => self::ALINEACION],
+                    'alineacion' => ['tipo' => 'opcion', 'etiqueta' => 'Texto a la izquierda o al centro', 'opciones' => self::ALINEACION],
+                    'vertical' => ['tipo' => 'opcion', 'etiqueta' => 'Altura del texto', 'opciones' => self::VERTICAL, 'defecto' => 'centro'],
                     'altura' => ['tipo' => 'opcion', 'etiqueta' => 'Altura', 'opciones' => self::ALTURA, 'defecto' => 'media'],
                     'ancho' => ['tipo' => 'opcion', 'etiqueta' => 'Ancho', 'opciones' => ['completo' => 'De borde a borde', 'caja' => 'En recuadro']],
                     'oscurecer' => ['tipo' => 'numero', 'etiqueta' => 'Oscurecer la imagen', 'min' => 0, 'max' => 80, 'paso' => 10, 'defecto' => 40, 'unidad' => '%'],
@@ -101,7 +105,8 @@ final class EsquemaBloques
                             ['titulo' => 'Hecho en Guatemala', 'subtitulo' => 'Calidad que se nota en cada detalle.', 'boton_texto' => 'Conocer más'],
                         ],
                     ],
-                    'alineacion' => ['tipo' => 'opcion', 'etiqueta' => 'Posición del texto', 'opciones' => self::ALINEACION],
+                    'alineacion' => ['tipo' => 'opcion', 'etiqueta' => 'Texto a la izquierda o al centro', 'opciones' => self::ALINEACION],
+                    'vertical' => ['tipo' => 'opcion', 'etiqueta' => 'Altura del texto', 'opciones' => self::VERTICAL, 'defecto' => 'centro'],
                     'altura' => ['tipo' => 'opcion', 'etiqueta' => 'Altura', 'opciones' => self::ALTURA, 'defecto' => 'media'],
                     'oscurecer' => ['tipo' => 'numero', 'etiqueta' => 'Oscurecer las imágenes', 'min' => 0, 'max' => 80, 'paso' => 10, 'defecto' => 40, 'unidad' => '%'],
                     'automatico' => ['tipo' => 'bandera', 'etiqueta' => 'Pasar solas', 'defecto' => true],

@@ -5,9 +5,10 @@
     $altura = match ($b->a('altura')) {
         'baja' => 'min-h-[14rem] sm:min-h-[17rem]',
         'alta' => 'min-h-[24rem] sm:min-h-[30rem]',
-        'completa' => 'min-h-[calc(100svh-4rem)]',
+        'completa' => 'min-h-[min(calc(100svh-4rem),40rem)]',
         default => 'min-h-[18rem] sm:min-h-[23rem]',
     };
+    $vertical = in_array($b->a('vertical'), ['abajo', 'arriba'], true) ? $b->a('vertical') : 'centro';
     $velo = [0 => 'bg-black/0', 10 => 'bg-black/10', 20 => 'bg-black/20', 30 => 'bg-black/30', 40 => 'bg-black/40', 50 => 'bg-black/50', 60 => 'bg-black/60', 70 => 'bg-black/70', 80 => 'bg-black/80'][$b->a('oscurecer')] ?? 'bg-black/40';
 @endphp
 <x-vitrina.seccion :bloque="$b" esquema="oscuro" :espacio="false" :pegada="$primero">
@@ -28,7 +29,13 @@
                         <div class="destello absolute -top-32 -right-20 -z-10 size-[28rem] rounded-full bg-tienda-secundario/40 blur-3xl" aria-hidden="true"></div>
                     @endif
                     <div class="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-linear-to-t from-black/45 to-transparent" aria-hidden="true"></div>
-                    <div @class(['mx-auto flex w-full max-w-7xl px-6 pt-16 pb-24 sm:px-12 sm:pt-24 sm:pb-28', 'items-center justify-center text-center' => $centro, 'items-end' => ! $centro])>
+                    <div data-texto-vertical="{{ $vertical }}" @class([
+                        'mx-auto flex w-full max-w-7xl px-6 pt-12 pb-20 sm:px-12 sm:pt-16 sm:pb-24',
+                        'items-center' => $vertical === 'centro',
+                        'items-end' => $vertical === 'abajo',
+                        'items-start' => $vertical === 'arriba',
+                        'justify-center text-center' => $centro,
+                    ])>
                         <div @class(['max-w-2xl', 'mx-auto' => $centro])>
                             @if ($d['antetitulo'] !== '')
                                 <p class="inline-flex rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.2em] uppercase ring-1 ring-white/25 backdrop-blur">{{ $d['antetitulo'] }}</p>
