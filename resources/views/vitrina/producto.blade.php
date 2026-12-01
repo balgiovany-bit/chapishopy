@@ -159,6 +159,18 @@
                     </section>
                 @endif
 
+                @if ($producto->especificaciones->isNotEmpty())
+                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-especificaciones">
+                        <h2 id="titulo-especificaciones" class="text-sm font-semibold text-stone-900">Especificaciones</h2>
+                        <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+                            @foreach ($producto->especificaciones->sortBy(fn ($e) => [$e->campo->orden, $e->campo->id]) as $especificacion)
+                                <dt class="text-stone-500">{{ $especificacion->campo->nombre }}</dt>
+                                <dd class="text-stone-800">{{ $especificacion->campo->mostrar($especificacion->valor) }}</dd>
+                            @endforeach
+                        </dl>
+                    </section>
+                @endif
+
                 @if ($producto->marca || $producto->categoria || $conOpciones)
                     <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-detalles">
                         <h2 id="titulo-detalles" class="text-sm font-semibold text-stone-900">Detalles</h2>

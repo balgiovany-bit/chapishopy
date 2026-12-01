@@ -176,6 +176,7 @@
                             <textarea id="campo-descripcion" name="descripcion" rows="5" maxlength="5000" class="entrada">{{ old('descripcion', $producto->descripcion) }}</textarea>
                             @error('descripcion')<p class="error-campo">{{ $message }}</p>@enderror
                         </div>
+                        @include('panel.catalogo.productos.especificaciones', ['valores' => $especificaciones])
                         <details class="rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
                             <summary class="cursor-pointer text-sm font-medium text-stone-700">Buscadores (SEO)</summary>
                             <div class="mt-4 space-y-4">

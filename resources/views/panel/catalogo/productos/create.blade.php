@@ -32,6 +32,7 @@
                 </div>
                 @include('panel.catalogo.productos.campo-marca', ['actual' => null])
                 <x-campo nombre="descripcion_corta" etiqueta="Descripción corta" maxlength="300" ayuda="Aparece en el listado de la vitrina." />
+                @include('panel.catalogo.productos.especificaciones', ['valores' => []])
             </div>
         </section>
 

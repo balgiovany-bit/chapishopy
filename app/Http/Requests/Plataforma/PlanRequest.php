@@ -42,6 +42,7 @@ class PlanRequest extends Solicitud
             'limite_variantes_producto' => $limite,
             'limite_imagenes_producto' => $limite,
             'limite_empleados' => $limite,
+            'limite_campos_propios' => $limite,
             'orden' => ['required', 'integer', 'min:0', 'max:255'],
             'activo' => ['boolean'],
             'funciones' => ['array'],

@@ -38,7 +38,7 @@
                 <p class="mt-1 text-xs text-stone-500">Deje vacío para «sin límite».</p>
             </div>
             <div class="grid gap-5 sm:grid-cols-4">
-                @foreach (['limite_productos' => 'Productos', 'limite_variantes_producto' => 'Variantes por producto', 'limite_imagenes_producto' => 'Fotos por producto', 'limite_empleados' => 'Empleados'] as $campo => $etiqueta)
+                @foreach (['limite_productos' => 'Productos', 'limite_variantes_producto' => 'Variantes por producto', 'limite_imagenes_producto' => 'Fotos por producto', 'limite_empleados' => 'Empleados', 'limite_campos_propios' => 'Campos propios de producto'] as $campo => $etiqueta)
                     <x-campo :nombre="$campo" :etiqueta="$etiqueta" inputmode="numeric" placeholder="Sin límite" :valor="$plan?->{$campo}" />
                 @endforeach
             </div>

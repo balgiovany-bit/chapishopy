@@ -29,6 +29,27 @@ function iniciarAlternarOpciones() {
     aplicar();
 }
 
+/**
+ * Campos de producto: lo que solo aplica a un tipo (las opciones de una lista,
+ * la unidad de un número) se muestra al elegir ese tipo. Lo oculto se
+ * deshabilita para que no viaje en el formulario.
+ */
+function iniciarSoloTipo() {
+    const selector = document.querySelector('[data-tipo-campo]');
+    if (!selector) {
+        return;
+    }
+    const aplicar = () => {
+        selector.form.querySelectorAll('[data-solo-tipo]').forEach((bloque) => {
+            const visible = bloque.dataset.soloTipo === selector.value;
+            bloque.hidden = !visible;
+            bloque.querySelectorAll('input, textarea, select').forEach((campo) => (campo.disabled = !visible));
+        });
+    };
+    selector.addEventListener('change', aplicar);
+    aplicar();
+}
+
 /** Filas de opción adicionales desde un <template>, hasta el máximo permitido. */
 function iniciarFilasDeOpcion() {
     const boton = document.querySelector('[data-agregar-opcion]');
@@ -95,4 +116,5 @@ iniciarSlugAutomatico();
 iniciarAlternarOpciones();
 iniciarFilasDeOpcion();
 iniciarMarcarTodas();
+iniciarSoloTipo();
 iniciarAjusteFotos();

@@ -28,6 +28,9 @@ class ActualizarProductoRequest extends Solicitud
             'destacado' => ['boolean'],
             'meta_titulo' => ['nullable', 'string', 'max:70'],
             'meta_descripcion' => ['nullable', 'string', 'max:160'],
+            // El tipo de cada valor lo revisa ServicioCamposProducto contra los campos de la tienda.
+            'especificaciones' => ['nullable', 'array', 'max:100'],
+            'especificaciones.*' => ['nullable', 'string', 'max:255'],
         ];
     }
 

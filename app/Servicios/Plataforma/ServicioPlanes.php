@@ -50,6 +50,7 @@ class ServicioPlanes
             'limite_variantes_producto' => $entero($datos['limite_variantes_producto'] ?? null),
             'limite_imagenes_producto' => $entero($datos['limite_imagenes_producto'] ?? null),
             'limite_empleados' => $entero($datos['limite_empleados'] ?? null),
+            'limite_campos_propios' => $entero($datos['limite_campos_propios'] ?? null),
             'orden' => (int) $datos['orden'],
             'activo' => (bool) $datos['activo'],
             'funciones' => array_values(array_unique($datos['funciones'] ?? [])),

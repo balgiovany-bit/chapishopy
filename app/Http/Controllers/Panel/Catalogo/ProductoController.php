@@ -10,6 +10,7 @@ use App\Models\Categoria;
 use App\Models\Marca;
 use App\Models\Producto;
 use App\Multitienda\ContextoTienda;
+use App\Servicios\Catalogo\ServicioCamposProducto;
 use App\Servicios\Catalogo\ServicioProductos;
 use App\Servicios\Catalogo\ServicioVariantes;
 use App\Servicios\Contenido\ServicioApariencia;
@@ -27,6 +28,7 @@ class ProductoController extends Controller
         private readonly ServicioVariantes $variantes,
         private readonly ServicioLimitesPlan $limites,
         private readonly ContextoTienda $contexto,
+        private readonly ServicioCamposProducto $campos,
     ) {}
 
     public function index(FiltrarProductosRequest $request): View
@@ -57,9 +59,12 @@ class ProductoController extends Controller
 
     public function create(): View
     {
+        $this->campos->asegurarBasicos($this->contexto->tienda());
+
         return view('panel.catalogo.productos.create', [
             'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre', 'parent_id']),
             'marcas' => Marca::orderBy('nombre')->get(['id', 'nombre']),
+            'campos' => $this->campos->campos(),
         ]);
     }
 
@@ -80,6 +85,7 @@ class ProductoController extends Controller
 
     public function edit(Producto $producto, ServicioApariencia $apariencia): View
     {
+        $this->campos->asegurarBasicos($this->contexto->tienda());
         $producto->load([
             'categoria:id,nombre',
             'imagenes',
@@ -92,6 +98,8 @@ class ProductoController extends Controller
             'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre', 'parent_id']),
             'marcas' => Marca::orderBy('nombre')->get(['id', 'nombre']),
             'combinaciones' => $this->variantes->combinacionesFaltantes($producto),
+            'campos' => $this->campos->campos(),
+            'especificaciones' => $producto->especificaciones()->pluck('valor', 'campo_producto_id')->all(),
             'plan' => $this->limites->planDe($this->contexto->tienda()),
             // El editor de fotos propone el recorte que usa la vitrina.
             'formaFoto' => $apariencia->personalizacion()->fotoEfectiva($apariencia->actual()->plantilla),

@@ -55,6 +55,12 @@ class Producto extends Model
         return $this->hasMany(Variante::class)->where('activa', true)->orderBy('id');
     }
 
+    /** Valores de sus campos («Marca del vehículo» = «Toyota»). */
+    public function especificaciones(): HasMany
+    {
+        return $this->hasMany(EspecificacionProducto::class);
+    }
+
     public function imagenes(): HasMany
     {
         return $this->hasMany(ImagenProducto::class)->orderBy('orden')->orderBy('id');

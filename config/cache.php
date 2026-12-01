@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\CampoProducto;
 use App\Models\Categoria;
+use App\Models\EspecificacionProducto;
 use App\Models\ImagenProducto;
 use App\Models\Marca;
 use App\Models\Opcion;
@@ -148,7 +150,9 @@ return [
     'serializable_classes' => [
         Collection::class,
         Pivot::class,
+        CampoProducto::class,
         Categoria::class,
+        EspecificacionProducto::class,
         ImagenProducto::class,
         Marca::class,
         Opcion::class,

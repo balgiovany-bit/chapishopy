@@ -106,6 +106,10 @@ class CatalogoVitrina
                     'imagenes:id,tienda_id,producto_id,public_id,orden,texto_alternativo',
                     'opciones.valores',
                     'variantesActivas.valores',
+                    // Solo los valores de campos vivos: un campo quitado deja de mostrarse.
+                    'especificaciones' => fn ($q) => $q->select(['id', 'tienda_id', 'producto_id', 'campo_producto_id', 'valor'])
+                        ->whereHas('campo')
+                        ->with('campo:id,tienda_id,nombre,tipo,unidad,orden'),
                 ])
                 ->first();
 

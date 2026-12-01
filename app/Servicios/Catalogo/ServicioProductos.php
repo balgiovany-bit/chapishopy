@@ -23,6 +23,7 @@ class ServicioProductos
         private readonly ServicioLimitesPlan $limites,
         private readonly ServicioOpciones $opciones,
         private readonly ServicioVariantes $variantes,
+        private readonly ServicioCamposProducto $campos,
     ) {}
 
     /**
@@ -37,8 +38,10 @@ class ServicioProductos
      */
     public function crear(array $datos, ?User $usuario): Producto
     {
+        $especificaciones = isset($datos['especificaciones']) ? $this->campos->validarValores($datos['especificaciones']) : null;
+
         try {
-            return DB::transaction(function () use ($datos, $usuario) {
+            return DB::transaction(function () use ($datos, $usuario, $especificaciones) {
                 $tienda = Tienda::whereKey($this->contexto->id())->lockForUpdate()->with('suscripcionVigente.plan')->firstOrFail();
                 $this->limites->verificarProductoAdicional($tienda);
 
@@ -60,6 +63,10 @@ class ServicioProductos
                     $this->variantes->crearUnica($producto, $datos['sku'] ?? null, (string) $datos['precio'], (int) $datos['stock'], $usuario);
                 }
 
+                if ($especificaciones !== null) {
+                    $this->campos->guardarValores($producto, $especificaciones);
+                }
+
                 return $producto;
             });
         } catch (UniqueConstraintViolationException) {
@@ -72,8 +79,9 @@ class ServicioProductos
      */
     public function actualizar(Producto $producto, array $datos): void
     {
+        $especificaciones = isset($datos['especificaciones']) ? $this->campos->validarValores($datos['especificaciones']) : null;
         $slugPedido = $datos['slug'] ?? null;
-        unset($datos['slug']);
+        unset($datos['slug'], $datos['especificaciones']);
 
         $producto->fill($datos);
 
@@ -82,7 +90,12 @@ class ServicioProductos
         }
 
         try {
-            $producto->save();
+            DB::transaction(function () use ($producto, $especificaciones) {
+                $producto->save();
+                if ($especificaciones !== null) {
+                    $this->campos->guardarValores($producto, $especificaciones);
+                }
+            });
         } catch (UniqueConstraintViolationException) {
             throw new ReglaCatalogo('Esa dirección acaba de ser tomada por otro producto.');
         }

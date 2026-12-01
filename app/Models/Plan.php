@@ -22,7 +22,7 @@ class Plan extends Model
 
     protected $fillable = [
         'nombre', 'slug', 'descripcion', 'precio_mensual',
-        'limite_productos', 'limite_variantes_producto', 'limite_imagenes_producto', 'limite_empleados',
+        'limite_productos', 'limite_variantes_producto', 'limite_imagenes_producto', 'limite_empleados', 'limite_campos_propios',
         'comision_porcentaje', 'activo', 'orden', 'funciones',
     ];
 
@@ -36,6 +36,7 @@ class Plan extends Model
             'limite_variantes_producto' => 'integer',
             'limite_imagenes_producto' => 'integer',
             'limite_empleados' => 'integer',
+            'limite_campos_propios' => 'integer',
             'activo' => 'boolean',
             'orden' => 'integer',
             'funciones' => 'array',

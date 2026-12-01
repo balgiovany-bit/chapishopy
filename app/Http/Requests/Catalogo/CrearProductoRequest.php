@@ -42,6 +42,9 @@ class CrearProductoRequest extends Solicitud
             'descripcion_corta' => ['nullable', 'string', 'max:300'],
             'descripcion' => ['nullable', 'string', 'max:5000'],
             'tiene_opciones' => ['boolean'],
+            // El tipo de cada valor lo revisa ServicioCamposProducto contra los campos de la tienda.
+            'especificaciones' => ['nullable', 'array', 'max:100'],
+            'especificaciones.*' => ['nullable', 'string', 'max:255'],
 
             'sku' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]+$/'],
             'precio' => $sinOpciones ? $this->reglasMonto() : ['exclude'],

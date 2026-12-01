@@ -23,6 +23,7 @@ class PlanFactory extends Factory
             'limite_variantes_producto' => 20,
             'limite_imagenes_producto' => 6,
             'limite_empleados' => 5,
+            'limite_campos_propios' => 10,
             'comision_porcentaje' => '3.00',
             'activo' => true,
             'orden' => 0,

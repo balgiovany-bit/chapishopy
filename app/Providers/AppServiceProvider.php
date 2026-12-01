@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Enums\RolPlataforma;
 use App\Models\AdministradorPlataforma;
+use App\Models\CampoProducto;
 use App\Models\Categoria;
+use App\Models\EspecificacionProducto;
 use App\Models\ImagenProducto;
 use App\Models\Marca;
 use App\Models\Opcion;
@@ -115,7 +117,7 @@ class AppServiceProvider extends ServiceProvider
             }
         };
 
-        foreach ([Producto::class, Variante::class, Categoria::class, Marca::class, ImagenProducto::class, Opcion::class, ValorOpcion::class, VarianteValor::class, TiendaApariencia::class, Pagina::class] as $modelo) {
+        foreach ([Producto::class, Variante::class, Categoria::class, Marca::class, ImagenProducto::class, Opcion::class, ValorOpcion::class, VarianteValor::class, TiendaApariencia::class, Pagina::class, CampoProducto::class, EspecificacionProducto::class] as $modelo) {
             $modelo::saved($invalidar);
             $modelo::deleted($invalidar);
         }

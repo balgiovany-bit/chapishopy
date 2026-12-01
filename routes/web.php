@@ -9,6 +9,7 @@ use App\Http\Controllers\PasarelaSimuladaController;
 use App\Http\Controllers\Plataforma;
 use App\Http\Controllers\RegistroTiendaController;
 use App\Http\Controllers\Vitrina;
+use App\Models\CampoProducto;
 use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Cupon;
@@ -294,6 +295,13 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::get('{marca}/editar', 'edit')->middleware('can:update,marca')->name('edit');
                 Route::put('{marca}', 'update')->middleware('can:update,marca')->name('update');
                 Route::delete('{marca}', 'destroy')->middleware('can:delete,marca')->name('destroy');
+            });
+
+            Route::prefix('campos')->name('campos.')->controller(Catalogo\CampoProductoController::class)->group(function () {
+                Route::get('/', 'index')->middleware('can:viewAny,'.CampoProducto::class)->name('index');
+                Route::post('/', 'store')->middleware('can:create,'.CampoProducto::class)->name('store');
+                Route::put('{campo}', 'update')->middleware('can:update,campo')->name('update');
+                Route::delete('{campo}', 'destroy')->middleware('can:delete,campo')->name('destroy');
             });
 
             Route::prefix('categorias')->name('categorias.')->controller(Catalogo\CategoriaController::class)->group(function () {
