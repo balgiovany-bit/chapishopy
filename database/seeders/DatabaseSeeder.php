@@ -22,9 +22,10 @@ use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
 /**
- * Datos de desarrollo: diez tiendas, porque un bug de aislamiento es invisible
- * con una sola. Mitad en régimen general y mitad pequeño contribuyente, para
- * poder demostrar los dos tipos de documento fiscal. Nunca corre en producción.
+ * Datos de desarrollo: tres tiendas, una por plan, para revisar a mano lo que
+ * cambia entre planes. Más de una porque un bug de aislamiento es invisible con
+ * una sola. Dos en régimen general y una pequeño contribuyente, para poder
+ * demostrar los dos tipos de documento fiscal. Nunca corre en producción.
  *
  * En desarrollo todas las cuentas usan la contraseña UserFactory::CONTRASENA.
  * Fuera de desarrollo (la demostración en la VM) esa contraseña es pública,
@@ -63,18 +64,12 @@ class DatabaseSeeder extends Seeder
         $planes = Plan::orderBy('orden')->get();
         $contexto = app(ContextoTienda::class);
 
-        // [nombre, slug, municipio de la tienda]
+        // [nombre, slug, municipio de la tienda]. Una por plan, en el orden de
+        // PlanesSeeder: Gratis, Emprendedor y Comercio.
         $comercios = [
             ['Café de Altura Antigua', 'cafe-antigua', 'Antigua Guatemala'],
             ['Textiles de Xela', 'textiles-xela', 'Quetzaltenango'],
             ['Cerámica Chinautla', 'ceramica-chinautla', 'Chinautla'],
-            ['Dulces de Antaño', 'dulces-de-antano', 'Guatemala'],
-            ['Ferretería El Progreso', 'ferreteria-el-progreso', 'Guastatoya'],
-            ['Librería La Sexta', 'libreria-la-sexta', 'Guatemala'],
-            ['Calzado Pastores', 'calzado-pastores', 'Pastores'],
-            ['Jade Maya Joyería', 'jade-maya', 'Antigua Guatemala'],
-            ['Huerto Orgánico Atitlán', 'huerto-atitlan', 'Panajachel'],
-            ['Moda Zona Viva', 'moda-zona-viva', 'Mixco'],
         ];
 
         foreach ($comercios as $indice => [$nombre, $slug, $municipioNombre]) {
@@ -88,12 +83,7 @@ class DatabaseSeeder extends Seeder
                 'departamento_id' => $municipio->departamento_id,
                 'municipio_id' => $municipio->id,
                 'direccion' => ($indice + 1).'a. calle '.($indice + 3).'-'.($indice + 10),
-                // Una en borrador y una suspendida, para ver esos estados.
-                'estado' => match ($indice) {
-                    8 => EstadoTienda::Borrador,
-                    9 => EstadoTienda::Suspendida,
-                    default => EstadoTienda::Activa,
-                },
+                'estado' => EstadoTienda::Activa,
             ]);
 
             $plan = $planes[$indice % $planes->count()];

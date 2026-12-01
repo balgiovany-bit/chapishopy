@@ -25,13 +25,6 @@ class VitrinaSeeder extends Seeder
         ['#6B3E26', '#E9B44C'], // café
         ['#9F1239', '#1D4ED8'], // textiles
         ['#9A3412', '#F59E0B'], // cerámica
-        ['#BE185D', '#FBCFE8'], // dulces
-        ['#1E3A8A', '#FACC15'], // ferretería
-        ['#0F766E', '#F97316'], // librería
-        ['#292524', '#D6D3D1'], // calzado
-        ['#047857', '#A7F3D0'], // jade
-        ['#3F6212', '#FDE047'], // huerto
-        ['#111827', '#F472B6'], // moda
     ];
 
     private const PAGINAS = [

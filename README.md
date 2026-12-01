@@ -41,7 +41,7 @@ npm install
 cp .env.example .env          # ajuste DB_* y SESSION_SECURE_COOKIE
 php artisan key:generate
 php artisan migrate
-php artisan db:seed           # solo en desarrollo: 10 tiendas, 1 administrador, 340 municipios
+php artisan db:seed           # solo en desarrollo: 3 tiendas (una por plan), 1 administrador, 340 municipios
 npm run build                 # o npm run dev mientras desarrolla
 php artisan serve
 php artisan schedule:work     # suscripciones, pedidos vencidos y recordatorios de carrito

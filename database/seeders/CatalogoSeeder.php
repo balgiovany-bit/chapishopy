@@ -30,6 +30,11 @@ class CatalogoSeeder extends Seeder
             'simples' => [['Camino de mesa', 'Hogar', '210.00', 6], ['Bolsa tejida', 'Ropa', '160.00', 9]],
             'combinado' => ['Camisa típica bordada', 'Ropa', [['Talla', 'S, M, G'], ['Color', 'Rojo, Azul']], '185.00'],
         ],
+        'ceramica-chinautla' => [
+            'categorias' => ['Cocina', 'Decoración'],
+            'simples' => [['Comal de barro', 'Cocina', '65.00', 12], ['Palomita de barro', 'Decoración', '35.00', 25]],
+            'combinado' => ['Olla de barro', 'Cocina', [['Tamaño', 'Pequeña, Mediana, Grande'], ['Acabado', 'Natural, Pintada']], '120.00'],
+        ],
     ];
 
     private const GENERICO = [

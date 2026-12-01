@@ -217,7 +217,7 @@ Catálogo de trampas conocidas. Antes de dar por terminado un módulo, se revisa
 | --- | --- |
 | Crear un modelo nuevo sin el trait de ámbito | Todo modelo operativo lo lleva; se verifica en el test |
 | Confiar solo en el scope y no escribir la policy | Las dos capas, siempre. Una sola defensa es una sola línea que alguien puede borrar |
-| Probar con una sola tienda en la base | Los seeds crean diez. Un bug de aislamiento es invisible con una sola |
+| Probar con una sola tienda en la base | Los seeds crean tres, una por plan, y las pruebas siempre al menos dos. Un bug de aislamiento es invisible con una sola |
 | Usar `withoutGlobalScopes()` para "arreglar" una consulta que no devuelve nada | Eso desactiva el aislamiento. Si una consulta no devuelve lo esperado, el problema es otro |
 | Un reporte o exportación escrito con SQL crudo | El global scope no lo alcanza. Ahí es donde se filtran los datos en sistemas por lo demás bien hechos |
 

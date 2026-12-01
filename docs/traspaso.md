@@ -120,23 +120,21 @@ php artisan schedule:work             # tareas programadas en desarrollo
 
 **Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`, y el detalle está en la parte 1 de `credenciales-desarrollo.txt`. El dueño y el administrador activan el doble factor en su primer ingreso.
 
-- **Ya tienen el doble factor activado** desde pruebas anteriores: `admin@chapishopy.test`, `dueno@cafe-antigua.test`, `dueno@textiles-xela.test` y `dueno@libreria-la-sexta.test`. Puede que el usuario no tenga esos códigos. Si no puede entrar, ofrezca reiniciarle el doble factor **solo en la base local**.
-- Para probar sin trabas: `dueno@ceramica-chinautla.test` o `dueno@dulces-de-antano.test`.
-- En local también hay dos tiendas creadas por el usuario: `sumachimaltenango` (con `balgiovany@gmail.com`) y `vary-repuestos`, en borrador.
+- **Solo tres tiendas de ejemplo, una por plan** (decisión del usuario, 30/11/2026: diez eran demasiadas para revisarlas a mano). La base local se volvió a sembrar desde cero ese día, con su permiso; se perdieron `sumachimaltenango` y `vary-repuestos`, que eran tiendas de prueba suyas. El doble factor de todas las cuentas se configura de nuevo en el primer ingreso.
+- **En el servidor siguen las diez tiendas** sembradas el 30/11. Reducirlas allá obliga a volver a sembrar la VM: se planea con el usuario y con un respaldo.
 - El servidor y el worker que se encienden desde una sesión del asistente se apagan al cerrar esa sesión. En el chat nuevo, vuelva a encenderlos.
 
 | Área | URL | Correo |
 | --- | --- | --- |
 | Plataforma | `/plataforma/ingresar` | `admin@chapishopy.test` |
-| Panel, dueño | `/panel/ingresar` | `dueno@cafe-antigua.test` (también `dueno@{slug}.test` de las otras 9 tiendas) |
+| Panel, dueño | `/panel/ingresar` | `dueno@cafe-antigua.test` (Gratis), `dueno@textiles-xela.test` (Emprendedor), `dueno@ceramica-chinautla.test` (Comercio) |
 | Panel, empleado | `/panel/ingresar` | `empleado@{slug}.test` |
 | Vitrina | `/tienda/{slug}` | Sin cuenta, o con la cuenta del comprador en `/tienda/{slug}/cuenta` |
 
 Tiendas de ejemplo para la vitrina:
 
-- `cafe-antigua` (clásica), `textiles-xela` (moderna) y `ceramica-chinautla` (minimalista).
-- `huerto-atitlan` está en borrador y responde 404.
-- `moda-zona-viva` está suspendida y muestra un aviso.
+- `cafe-antigua` (clásica), `textiles-xela` (moderna) y `ceramica-chinautla` (minimalista), cada una con su catálogo propio.
+- Ya no hay tiendas de ejemplo en borrador ni suspendidas. Para ver esos estados, cámbielos desde Plataforma → Tiendas.
 
 ### 3.1 Servidor en producción (desde el 30/11/2026)
 
