@@ -7,6 +7,29 @@
     <x-encabezado-pagina :antetitulo="$tienda->nombre" titulo="Hola, {{ explode(' ', $usuario->nombre)[0] }}"
         descripcion="El resumen de su tienda: ventas, lo que espera su atención y los pasos que faltan." />
 
+    @if ($invitarAsistente)
+        @php
+            $empezar = $pasoAsistente === 'tienda';
+        @endphp
+        <section class="relative mt-8 overflow-hidden rounded-2xl bg-marca-900 p-6 text-white sm:p-8">
+            <div class="tejido absolute inset-0" aria-hidden="true"></div>
+            <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div class="max-w-xl">
+                    <p class="text-sm font-semibold text-acento-300">{{ $empezar ? 'Su tienda, paso a paso' : 'Siga donde se quedó' }}</p>
+                    <h2 class="mt-1 text-xl font-bold sm:text-2xl">{{ $empezar ? 'Le acompañamos a dejar su tienda lista para vender' : 'Su tienda va avanzando' }}</h2>
+                    <p class="mt-2 text-sm text-marca-100/85">Una tarea por pantalla: qué vende, su estilo, su portada, sus productos, cómo entrega y cómo cobra. Unos 15 minutos.</p>
+                </div>
+                <div class="flex shrink-0 flex-col gap-2 sm:items-end">
+                    <x-boton variante="acento" icono="flecha-derecha" :href="$empezar ? route('panel.asistente.mostrar') : route('panel.asistente.mostrar', $pasoAsistente)">{{ $empezar ? 'Empezar el recorrido' : 'Continuar el recorrido' }}</x-boton>
+                    <form method="POST" action="{{ route('panel.asistente.omitir') }}">
+                        @csrf
+                        <button type="submit" class="text-xs text-marca-100/80 underline-offset-2 hover:underline">Lo haré por mi cuenta</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    @endif
+
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-estadistica etiqueta="Estado de la tienda" :valor="$tienda->estado->etiqueta()" icono="tienda" detalle="Dirección: {{ $tienda->slug }}" />
         <x-estadistica etiqueta="Plan" :valor="$suscripcion?->plan?->nombre ?? 'Sin plan'" icono="capas" tono="acento"

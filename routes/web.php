@@ -191,6 +191,20 @@ Route::prefix('panel')->name('panel.')->group(function () {
             Route::post('tienda/publicar', [Panel\TiendaController::class, 'publicar'])->name('tienda.publicar');
             Route::post('tienda/ocultar', [Panel\TiendaController::class, 'ocultar'])->name('tienda.ocultar');
 
+            // Asistente de inicio: una tarea por pantalla (solo el dueño, lo decide la policy en el controlador).
+            Route::prefix('asistente')->name('asistente.')->controller(Panel\AsistenteInicioController::class)->group(function () {
+                Route::post('tienda', 'tienda')->name('tienda');
+                Route::post('estilo', 'estilo')->middleware('throttle:imagenes')->name('estilo');
+                Route::post('portada', 'portada')->middleware('throttle:imagenes')->name('portada');
+                Route::post('categoria', 'categoria')->name('categoria');
+                Route::post('producto', 'producto')->middleware('throttle:imagenes')->name('producto');
+                Route::post('entrega', 'entrega')->name('entrega');
+                Route::post('cobro', 'cobro')->name('cobro');
+                Route::post('abrir', 'abrir')->name('abrir');
+                Route::post('omitir', 'omitir')->name('omitir');
+                Route::get('{paso?}', 'mostrar')->whereAlpha('paso')->name('mostrar');
+            });
+
             // Ventas: pedidos, envíos y cupones.
             Route::prefix('pedidos')->name('pedidos.')->controller(Panel\PedidoController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Pedido::class)->name('index');

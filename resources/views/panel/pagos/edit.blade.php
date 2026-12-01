@@ -2,6 +2,12 @@
     <x-encabezado-pagina antetitulo="Ventas" titulo="Cobros"
         descripcion="Cómo le pagan sus compradores. El dinero llega directo a su cuenta: la plataforma no lo custodia." />
 
+    <x-ayuda-pantalla :pasos="[
+        'Transferencia: escriba su banco, tipo y número de cuenta y a nombre de quién está. El comprador sube su comprobante y usted lo confirma en el pedido.',
+        'Contra entrega: márquelo si cobra al entregar. La factura sale cuando marca el pedido «Entregado y cobrado».',
+        'Tarjeta: necesita una cuenta con una pasarela de pago; pegue aquí sus llaves cuando la tenga.',
+    ]" />
+
     <div class="mt-6 flex flex-wrap gap-2">
         @forelse ($disponibles as $metodo)
             <x-insignia tono="exito">{{ $metodo->etiqueta() }}</x-insignia>

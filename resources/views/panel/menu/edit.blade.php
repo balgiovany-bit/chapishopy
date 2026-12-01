@@ -17,6 +17,14 @@
         </x-slot:acciones>
     </x-encabezado-pagina>
 
+    <x-ayuda-pantalla class="max-w-3xl" :pasos="[
+        'Si le basta con sus categorías, deje «Sus categorías» y no haga nada más.',
+        'Para elegir sus enlaces, marque «Los que usted elija», escriba el texto de cada uno y a dónde lleva.',
+        'Use las flechas para cambiar el orden; los renglones vacíos no se muestran.',
+        'Opcional: un botón destacado junto al carrito, por ejemplo «Ofertas».',
+        'Elija el estilo y pulse «Guardar menú».',
+    ]" />
+
     <form method="POST" action="{{ route('panel.menu.update') }}" class="mt-8 max-w-3xl space-y-6" data-envio-unico data-siempre-activo data-menu-vitrina>
         @csrf
         @method('PUT')

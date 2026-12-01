@@ -3,12 +3,14 @@
 namespace App\Servicios\Pedidos;
 
 use App\Enums\MetodoEntrega;
+use App\Models\Departamento;
 use App\Models\Municipio;
 use App\Models\PuntoRetiro;
 use App\Models\TarifaEnvio;
 use App\Servicios\Dinero;
 use App\Servicios\Excepciones\ReglaCheckout;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Resolución del costo de envío, de lo específico a lo general y sin
@@ -83,6 +85,25 @@ class ServicioEnvios
         }
 
         return $tarifa;
+    }
+
+    /**
+     * El mismo costo de envío a todo el país: una tarifa por departamento. La
+     * que ya existe para un departamento (sin municipio) se actualiza, así que
+     * repetirlo no duplica nada. Las tarifas por municipio no se tocan.
+     */
+    public function tarifaParaTodoElPais(string $costo, ?int $diasEstimados = null): void
+    {
+        DB::transaction(function () use ($costo, $diasEstimados) {
+            $existentes = TarifaEnvio::whereNull('municipio_id')->lockForUpdate()->get()->keyBy('departamento_id');
+
+            foreach (Departamento::orderBy('id')->pluck('id') as $departamentoId) {
+                $tarifa = $existentes->get($departamentoId) ?? new TarifaEnvio;
+                $tarifa->fill(['costo' => $costo, 'dias_estimados' => $diasEstimados, 'activa' => true]);
+                $tarifa->forceFill(['departamento_id' => $departamentoId, 'municipio_id' => null]);
+                $tarifa->save();
+            }
+        });
     }
 
     /**

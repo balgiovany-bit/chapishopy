@@ -139,6 +139,30 @@ enum RubroTienda: string
         };
     }
 
+    /**
+     * Categorías que se le sugieren al comercio al armar su catálogo.
+     *
+     * @return list<string>
+     */
+    public function categoriasSugeridas(): array
+    {
+        return match ($this) {
+            self::Alimentos => ['Café', 'Dulces típicos', 'Bebidas', 'Salsas y conservas', 'Panadería'],
+            self::Ropa => ['Blusas', 'Pantalones', 'Vestidos', 'Calzado', 'Accesorios'],
+            self::Artesania => ['Textiles', 'Cerámica', 'Madera', 'Bisutería', 'Decoración'],
+            self::Hogar => ['Cocina', 'Sala', 'Dormitorio', 'Baño', 'Decoración'],
+            self::Belleza => ['Cuidado de la piel', 'Cabello', 'Maquillaje', 'Perfumes', 'Uñas'],
+            self::Joyeria => ['Anillos', 'Collares', 'Aretes', 'Pulseras', 'Relojes'],
+            self::Tecnologia => ['Celulares', 'Accesorios', 'Computadoras', 'Audio', 'Cargadores'],
+            self::Libros => ['Novelas', 'Infantiles', 'Escolares', 'Papelería', 'Arte'],
+            self::Ferreteria => ['Herramientas', 'Electricidad', 'Plomería', 'Pintura', 'Construcción'],
+            self::Repuestos => ['Frenos', 'Motor', 'Suspensión', 'Eléctrico', 'Filtros y aceites', 'Llantas'],
+            self::Deportes => ['Fútbol', 'Ciclismo', 'Gimnasio', 'Ropa deportiva', 'Calzado'],
+            self::Mascotas => ['Alimento', 'Juguetes', 'Camas', 'Higiene', 'Accesorios'],
+            self::Otro => ['Novedades', 'Más vendidos', 'Ofertas'],
+        };
+    }
+
     /** Ejemplo corto de lo que se le prepara, para ayudar a elegir. */
     public function ejemplo(): string
     {

@@ -2,6 +2,13 @@
     <x-encabezado-pagina antetitulo="Catálogo" titulo="Datos de los productos"
         descripcion="Lo que se pide al crear cada producto y lo que ve el comprador en «Especificaciones». La talla y el color no van aquí: se agregan como opciones del producto, porque cada una lleva sus existencias." />
 
+    <x-ayuda-pantalla :pasos="[
+        'Los datos básicos vienen de su tipo de tienda: revíselos y quite los que no use.',
+        'Pulse «Editar» en uno para cambiar su nombre o volverlo obligatorio.',
+        'Con un plan de pago, agregue los suyos a la derecha: texto, número, lista de opciones o sí/no.',
+        'Todos aparecen al crear o editar un producto, en «Especificaciones».',
+    ]" />
+
     @if ($tienda->rubro === null)
         <div class="mt-6">
             <x-alerta tipo="aviso">

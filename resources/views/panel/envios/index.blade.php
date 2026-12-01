@@ -2,6 +2,13 @@
     <x-encabezado-pagina antetitulo="Ventas" titulo="Envíos y retiro"
         descripcion="El costo se busca primero por municipio y, si no hay, por departamento. Donde no haya tarifa, el comprador no podrá pedir envío." />
 
+    <x-ayuda-pantalla :pasos="[
+        'Agregue una tarifa por departamento; deje el municipio vacío para que valga en todo el departamento.',
+        'Si un municipio cuesta distinto (por ejemplo, la capital), agréguele su propia tarifa.',
+        'Opcional: un monto desde el que el envío es gratis.',
+        'Si sus clientes pueden recoger, agregue un punto de retiro con dirección y horario.',
+    ]" />
+
     <div class="mt-8 grid gap-8 xl:grid-cols-2">
         {{-- Tarifas --}}
         <section class="space-y-4">

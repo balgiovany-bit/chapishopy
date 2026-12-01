@@ -33,6 +33,14 @@
         @endif
     </x-encabezado-pagina>
 
+    <x-ayuda-pantalla :pasos="[
+        'Elija la plantilla: la forma general de su tienda.',
+        'Pulse una de las paletas de colores; la vista previa cambia al momento.',
+        'Suba su logo en «Logo, pie y redes».',
+        'Pulse «Guardar apariencia». Los compradores lo ven desde ese momento.',
+        'Las secciones de la página de inicio (portada, productos, galerías) se arman en el Editor de la tienda.',
+    ]" />
+
     <nav class="sticky top-0 z-20 -mx-1 mt-6 overflow-x-auto bg-stone-50/90 px-1 py-2 backdrop-blur" aria-label="Secciones de la apariencia">
         <ul class="flex gap-1 text-sm font-medium text-stone-600">
             @foreach ($navegacion as $ancla => $etiqueta)
