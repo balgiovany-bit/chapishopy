@@ -149,7 +149,7 @@ return [
     'string' => ':Attribute debe ser texto.',
     'timezone' => ':Attribute debe ser una zona horaria válida.',
     'unique' => ':Attribute ya está en uso.',
-    'uploaded' => ':Attribute no se pudo subir.',
+    'uploaded' => ':Attribute no se pudo subir. Puede que pese demasiado: pruebe con una foto más liviana o súbala sola.',
     'uppercase' => ':Attribute debe estar en mayúsculas.',
     'url' => ':Attribute debe ser una URL válida.',
     'ulid' => ':Attribute debe ser un ULID válido.',

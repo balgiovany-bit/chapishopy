@@ -44,6 +44,25 @@ class ImagenesProductoTest extends TestCase
         }
     }
 
+    public function test_un_envio_demasiado_pesado_explica_que_hacer_en_lugar_de_un_error(): void
+    {
+        // Sin depuración: la página de errores de desarrollo mostraría el código de esta prueba.
+        config(['app.debug' => false]);
+        $dueno = $this->crearDueno();
+        $producto = $this->producto($dueno);
+
+        // Más grande que post_max_size: PHP descarta todo el cuerpo.
+        $this->actingAs($dueno)->call('POST', route('panel.productos.imagenes.store', $producto), server: ['CONTENT_LENGTH' => (string) (1024 ** 3)])
+            ->assertStatus(413)
+            ->assertSee('pesan demasiado')
+            ->assertSee('de una en una');
+    }
+
+    public function test_una_foto_que_no_llego_completa_dice_que_pruebe_una_mas_liviana(): void
+    {
+        $this->assertStringContainsString('más liviana', __('validation.uploaded', ['attribute' => 'la foto']));
+    }
+
     public function test_rechaza_svg(): void
     {
         $dueno = $this->crearDueno();

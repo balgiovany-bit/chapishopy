@@ -11,8 +11,10 @@
 const PROPORCIONES = { cuadrada: 1, vertical: 4 / 5, horizontal: 4 / 3 };
 const LADO_LIENZO = 600; // unidades lógicas del lienzo del editor
 const MARGEN_MARCO = 40;
-const LADO_MAXIMO_SALIDA = 2000; // px; de sobra para la vitrina y lejos de los 5 MB
-const CALIDAD_JPEG = 0.9;
+// 1600 px es el ancho mayor que guarda el almacén: enviar más solo hace más lenta la subida.
+// Con calidad 0.85 cada foto queda por debajo de 1 MB y seis caben en un solo envío.
+const LADO_MAXIMO_SALIDA = 1600;
+const CALIDAD_JPEG = 0.85;
 const ZOOM_MAXIMO = 4;
 
 function proporcionDe(foto) {

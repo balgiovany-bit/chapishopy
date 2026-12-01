@@ -1,0 +1,1 @@
+@include('errors.plantilla', ['codigo' => 413, 'titulo' => 'Las fotos pesan demasiado', 'mensaje' => 'Las fotos pesan demasiado para enviarlas juntas. Vuelva atrás y súbalas de una en una, o use fotos más livianas (de hasta 5 MB cada una).'])
