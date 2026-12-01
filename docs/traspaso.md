@@ -16,14 +16,18 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **32 commits locales sin push** desde `50a84bf`
-  (10 del 30/11 y 22 del 01/12); nada está desplegado.
+- **Pulido en curso, todo en local y sin subir.** Hay **33 commits locales sin push** desde `50a84bf`
+  (10 del 30/11 y 23 del 01/12); nada está desplegado.
   - 30/11: **editor de la tienda** y **vitrina por secciones** (7.1, «Hecho en el pulido»).
-  - 01/12: tienda guiada paso a paso, datos de producto por tipo de tienda, categoría antes que
-    producto, menú editable, páginas secundarias con secciones, editor de texto visual con vista
-    previa, memoria al volver, bloqueo de doble envío, portada centrada y más baja, tamaño de
-    tarjetas y fotos que ya llegan (7.1, «Hecho el 01/12/2026»). Dos migraciones nuevas, ya
-    aplicadas en la base de desarrollo.
+  - 01/12: **recorrido de inicio** (asistente de nueve pasos), datos de producto por tipo de tienda,
+    categoría antes que producto, **logística del pedido** (contra entrega cobrada al entregar,
+    entrega fallida, retiro con código, hoja imprimible), menú editable, páginas secundarias con
+    secciones, editor de texto visual con vista previa, memoria al volver, bloqueo de doble envío,
+    portada centrada y más baja, tamaño de tarjetas y fotos que ya llegan (7.1, «Hecho el
+    01/12/2026»). Dos migraciones nuevas, ya aplicadas en la base de desarrollo.
+- **Visto solo con pruebas automáticas, nunca en el navegador con sesión iniciada:** el recorrido
+  de inicio, el editor de texto visual, la hoja de pedido impresa y las pantallas de logística.
+  Las capturas o el recorrido en vivo son lo primero si el usuario reporta algo raro ahí.
 - **Lo que dijo el usuario al cerrar el 01/12/2026:** «aún no he revisado todo, por ahora forma
   local». Es decir: **no** se sube ni se despliega nada. Lo siguiente es que él revise en local con
   la lista de 7.1, «Qué revisar en local», y diga qué falla.
@@ -54,6 +58,9 @@ Copie y pegue esto como primer mensaje:
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
 - **Pruebas.** **562 en verde** (01/12/2026). Antes, 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
   `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido` puede fallar si el segundo cambia entre dos peticiones (compara dos enlaces firmados): corre bien sola.
+- **Lo hecho el 01/12/2026:** 23 commits de pulido, todos en local. Tabla completa en 7.1, «Hecho el
+  01/12/2026», y detalle técnico en los últimos anexos de `docs/diseno-logico-v2.md`. El usuario los
+  pidió y aprobó uno a uno; las decisiones están en la sección 8 (23 a 30).
 - **Lo hecho el 30/11/2026**, en orden:
   1. Cambio de marca a Chapishopy.
   2. La VM preparada: firewall revisado sin cambios, swap y Docker.
@@ -61,9 +68,13 @@ Copie y pegue esto como primer mensaje:
   4. El push al espejo público de GitHub.
   5. El despliegue, la demostración, el respaldo diario y la cuenta de plataforma del usuario.
 - **Lo que sigue.**
-  - Que el usuario **revise en local** lo del 30/11 y el 01/12 (7.1, «Qué revisar en local») y
-    autorice el push y el despliegue. Es **urgente antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción
-    a direcciones `.test`, y el arreglo ya está hecho en local (7.1, punto 5).
+  - Que el usuario **revise en local** lo del 30/11 y el 01/12 (7.1, «Qué revisar en local», doce
+    puntos) y diga qué falla. Se corrige en local, con pruebas, un commit por cambio.
+  - Cuando él lo apruebe, **el push y el despliegue, cada uno con su autorización**. Es **urgente
+    antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción a direcciones `.test`,
+    y el arreglo ya está hecho en local (7.1, punto 5). Si el 3/12 sigue sin revisar, recuérdeselo:
+    puede autorizar solo ese arreglo. Al desplegar corren dos migraciones nuevas
+    (`2026_12_08_000001` y `2026_12_08_000002`); haga un respaldo antes (`scripts/respaldar.sh`).
   - La prueba del evaluador, que hace el usuario (7.0).
   - El **pulido** (7.1), con las ideas para seguir del editor.
   - La operación del servidor (7.2), con la mudanza antes del **1/3/2027**.
@@ -71,7 +82,7 @@ Copie y pegue esto como primer mensaje:
 **Lea antes de escribir código:**
 
 1. `CLAUDE.md` (raíz): once reglas inviolables, capas, filtros de seguridad, fases. Manda sobre todo lo demás.
-2. `docs/diseno-logico-v2.md`: el diseño (34 tablas, flujos). **Sus anexos al final** registran, fase por fase, dónde el código difiere del texto y por qué.
+2. `docs/diseno-logico-v2.md`: el diseño (34 tablas, flujos; el 01/12/2026 se sumaron `campos_producto` y `producto_especificaciones`). **Sus anexos al final** registran, fase por fase, dónde el código difiere del texto y por qué.
 3. Este documento.
 
 ## 2. Reglas del usuario que no se negocian
@@ -130,10 +141,20 @@ Sin el worker:
 
 Después de cambiar código o `.env`, **reinicie el worker**.
 
+**Estilos y JavaScript.** Si existe `public/hot`, las páginas cargan los recursos desde `npm run dev`
+(puerto 5173): enciéndalo, o borre `public/hot` y use lo compilado. `npm run build` se corrió por
+última vez el 01/12/2026, con todo lo de ese día. Cambiar un `.js` o una clase de Tailwind sin
+`npm run dev` encendido obliga a volver a compilar.
+
+**Al empezar una sesión nueva**, compruebe en este orden (un comando por mensaje si se lo pide al
+usuario): Docker Desktop y `bal_prestamo_mysql` encendidos, `php artisan migrate:status` sin
+pendientes, y luego el servidor, el worker y Vite. Lo que encendió una sesión anterior del
+asistente ya está apagado.
+
 **Comandos frecuentes:**
 
 ```bash
-php artisan test                      # 469 pruebas; tarda unos 2 minutos
+php artisan test                      # 562 pruebas; tarda unos 4 minutos
 vendor/bin/pint                       # formato
 composer audit && npm audit           # antes de cada entrega
 npm run build                         # recursos (las pruebas no lo necesitan)
@@ -442,8 +463,9 @@ diseño):
   (las de ejemplo no tienen archivo) y el PHP del equipo acepta 2 MB por archivo y 8 MB por envío.
   El usuario debe subir esos límites en su `php.ini` (`upload_max_filesize = 8M`,
   `post_max_size = 32M`) y reiniciar `php artisan serve`. En la VM ya quedan en 32 MB al desplegar.
-- **Pruebas:** 530 en verde antes de las páginas con secciones; ver el reporte del 01/12 para el
-  total final.
+- **Pruebas:** 562 en verde al cerrar el 01/12/2026 (pruebas nuevas: `CamposProductoTest`,
+  `CategoriaAntesDeProductoTest`, `MenuVitrinaTest`, `PaginasConSeccionesTest`,
+  `RecuperarContrasenaPanelTest`, `LogisticaPedidoTest`, `AsistenteInicioTest`).
 
 **Ideas para seguir con el editor**, de más a menos valor.
 
@@ -461,6 +483,11 @@ diseño):
    usuario. Antes se pregunta: es un servicio externo y en el plan gratis Google usa los datos.
 8. **Demostración con fotos reales.** Los datos de ejemplo usan el relleno neutro de
    `AlmacenSimulado`. Las fotos las sube el usuario, o se acuerda una fuente con licencia.
+9. **Aviso de contra entrega estancado.** Un pedido contra entrega que nadie atiende retiene su
+   stock para siempre: un aviso a la tienda tras unos días (tarea programada y correo).
+10. **Datos de demostración al día.** Los seeders no tienen rubro, campos de producto, menú ni
+    páginas con secciones: las tres tiendas de ejemplo se ven como antes del 01/12. Volver a sembrar
+    la base local borra lo que el usuario haya creado; se pregunta antes.
 
 **Pendientes ya comprobados, de más a menos visibles:**
 
