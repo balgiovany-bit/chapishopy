@@ -884,3 +884,57 @@ subirla. Sin credenciales de Cloudinary, `AlmacenSimulado` las cambiaba por un d
 - **Regla de `CLAUDE.md`.** Dice «Van a Cloudinary, nunca al disco de la aplicación». El volumen
   compartido respeta el motivo de esa regla (las dos réplicas ven lo mismo), pero el texto tiene que
   actualizarlo el responsable.
+
+## Anexo: editor de la tienda y vitrina por secciones (30/11/2026)
+
+El usuario pidió acercarse a Shopify: una tienda llamativa, «que valga la pena pagar», y que el
+comercio pueda editar su página como quiera. Se hizo sin tablas nuevas ni dependencias.
+
+- **Página de inicio por secciones.** Se guarda como JSON en `tienda_configuraciones`, clave
+  `vitrina_bloques` (`PaginaInicio`), con ámbito de tienda. Cada sección tiene `id`, `tipo`,
+  `visible` y `ajustes`.
+- **Esquema único** (`EsquemaBloques`): 15 tipos con sus campos (texto, párrafo, opción, bandera,
+  número, imagen, enlace, ícono, categoría, productos, fecha, esquema de colores y listas). De ahí
+  salen la normalización y el formulario del editor, que lo recibe como JSON.
+- **`NormalizadorBloques`** corre al guardar y al leer:
+  - Tipos y campos fuera del esquema se descartan.
+  - Textos recortados y sin caracteres de control, sin borrar caracteres válidos (`<` incluido);
+    se imprimen siempre escapados.
+  - Imágenes solo de `tiendas/{id}/bloques|apariencia/ULID` de la propia tienda.
+  - Enlaces: `catalogo`, `ofertas`, `inicio`, `whatsapp`, `categoria|producto|pagina:ID` o `https`
+    sin usuario ni puerto.
+  - Hasta 30 secciones.
+- **`ResolutorEnlaces`** busca los ids con el ámbito de la tienda: un id de otra tienda o
+  despublicado no da enlace.
+- **`PreparadorPagina`** carga lo que cada sección necesita; una sección sin contenido se omite.
+  `CatalogoVitrina::paraSeccion` guarda en caché los productos de cada sección.
+- **Sin guardar con el editor**, la página se arma con la personalización anterior
+  (`ServicioEditorTienda::desdePersonalizacion`): ninguna vitrina cambió sola.
+- **Planes.** Sin `FuncionPlan::SeccionesPortada` solo se muestran los tipos básicos y hasta seis
+  secciones; sin `RedesYWhatsApp`, ningún llamado a WhatsApp. Lo guardado no se toca (`limitadaA`).
+- **Editor** (`Panel\EditorTiendaController`, `resources/js/editor/editor.js`):
+  - Pantalla completa, con la barra de impersonación (`x-barra-impersonacion`).
+  - El JS arma el DOM con `createElement` y `textContent`, nunca con `innerHTML`.
+  - Publicar es `PUT /panel/editor`. Invalida la caché de la vitrina, queda en la auditoría y borra
+    del almacén las imágenes del editor que salieron de la página; nunca el banner de la apariencia.
+  - Imágenes por `POST /panel/editor/imagenes`, validadas con `ImagenSegura`.
+- **Vista previa en vivo.** Un formulario envía el borrador a un `<iframe>` (`POST
+  /panel/editor/vista-previa`, 90 por minuto). Esa respuesta es la **única** que se deja enmarcar:
+  `CabecerasSeguridad` lee el atributo `permitir_marco_propio` de la petición y pone `frame-ancestors
+  'self'` y `X-Frame-Options: SAMEORIGIN`. Todas las demás siguen con `'none'` y `DENY` (lo vigila
+  `EditorTiendaTest`).
+- **`/productos`** (`vitrina.catalogo`): todos los productos, ordenados por novedad, precio
+  (`withMin`) o nombre, con filtro de ofertas (`precio_comparacion > precio`, con `whereColumn`).
+- **Vitrina más llamativa.** Portadas de borde a borde, carruseles y filas deslizables con
+  desplazamiento nativo, cinta animada, cuenta regresiva y aparición al desplazarse
+  (`resources/js/vitrina/secciones.js`); todo respeta «reducir movimiento». Las tarjetas muestran
+  el % de descuento (con bcmath, solo para mostrar), «Nuevo» y la segunda foto al pasar el puntero.
+  La portada de Apariencia y sus secciones pasaron al editor; el anuncio se quedó en Apariencia.
+- **Pruebas:** `NormalizadorBloquesTest` y `EditorTiendaTest`. Cubren:
+  - quién entra y qué se guarda;
+  - el escapado;
+  - los enlaces y las imágenes de otra tienda;
+  - la vista previa y el marco;
+  - los planes;
+  - los productos elegidos y las ofertas;
+  - la página de todos los productos.

@@ -16,6 +16,13 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
+- **Pulido en curso (30/11/2026, en local, sin subir).** El usuario pidió acercarse a Shopify, con
+  una tienda llamativa y un editor de páginas a fondo. Se hizo el **editor de la tienda** y la
+  **vitrina por secciones** (sección 7.1, «Hecho en el pulido»). Hay **10 commits locales sin push**
+  desde `50a84bf`; nada está desplegado.
+- **Decisión pendiente del usuario:** actualizar en `CLAUDE.md` la regla «Van a Cloudinary, nunca al
+  disco de la aplicación». Las fotos ya van al volumen compartido `imagenes`, y el asistente no
+  tiene permiso para editar esa regla.
 
 ## 0. Mensaje para abrir el chat nuevo
 
@@ -35,7 +42,7 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
-- **Pruebas.** **469 en verde** (30/11/2026). Pint limpio. `composer audit` y `npm audit` pasaron por última vez el 28/11: repítalos antes de la próxima entrega.
+- **Pruebas.** **505 en verde** (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` pasaron por última vez el 28/11: repítalos antes de la próxima entrega.
 - **Lo hecho el 30/11/2026**, en orden:
   1. Cambio de marca a Chapishopy.
   2. La VM preparada: firewall revisado sin cambios, swap y Docker.
@@ -43,8 +50,11 @@ Copie y pegue esto como primer mensaje:
   4. El push al espejo público de GitHub.
   5. El despliegue, la demostración, el respaldo diario y la cuenta de plataforma del usuario.
 - **Lo que sigue.**
+  - Que el usuario **pruebe en local** el editor y la vitrina nueva, y autorice el push y el
+    despliegue. Es **urgente antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción
+    a direcciones `.test`, y el arreglo ya está hecho en local (7.1, punto 5).
   - La prueba del evaluador, que hace el usuario (7.0).
-  - El **pulido** (7.1).
+  - El **pulido** (7.1), con las ideas para seguir del editor.
   - La operación del servidor (7.2), con la mudanza antes del **1/3/2027**.
 
 **Lea antes de escribir código:**
@@ -346,6 +356,43 @@ demostración se ve vacía y falsa**. Las causas son los puntos 1 y 1b de la tab
 - Mientras tanto, proponga un recorrido ordenado. Cada pantalla de la vitrina, el panel y la plataforma se revisa **en el teléfono (375 px) y en escritorio**.
 - Para las capturas, use Edge headless (trampas, sección 9).
 - Cada ajuste lleva su prueba, su commit y Pint (sección 8 de `CLAUDE.md`).
+
+**Hecho en el pulido (30/11/2026), en local y sin subir.** Commits desde `50a84bf`, en orden:
+
+| Commit | Qué |
+| --- | --- |
+| Datos de ejemplo | Tres tiendas, una por plan: Café (Gratis), Textiles (Emprendedor), Cerámica (Comercio) |
+| Prueba de la frase 9/22 | Calcula en hora de Guatemala; fallaba el último día del mes después de las 18:00 |
+| Tablas en el teléfono | `.tabla` es `relative`: las etiquetas `sr-only` ensanchaban la página al doble |
+| Editor de fotos | Recortar, acercar, mover y girar cada foto de producto antes de subirla (canvas, sin dependencias) |
+| `AlmacenLocal` | Fotos en el volumen `imagenes` en WebP de 400, 800 y 1600 px; GD y exif en la imagen; Nginx las sirve; `respaldar.sh` las respalda. Probado en un Docker aparte |
+| Correos reservados | `OmitirDominiosReservados`: nunca se envía a `.test`, `.example` ni `example.org` |
+| Editor de la tienda y vitrina por secciones | Ver el último anexo del diseño. 15 tipos de sección, diseños listos, vista previa en vivo, deshacer, planes. También la página `/productos` y las tarjetas con % de descuento, «Nuevo» y segunda foto |
+
+- **Cómo se probó el editor.** Con Edge por CDP en la app real, haciendo el recorrido completo:
+  ingresar, editar con vista previa, agregar una sección, aplicar un diseño y publicar. Sin errores de
+  JavaScript, en escritorio y a 390 px.
+  - Para ingresar se puso un secreto de doble factor conocido a `dueno@textiles-xela.test` y **se
+    quitó al terminar**.
+  - Textiles de Xela quedó publicada con el diseño «Impacto».
+- **El editor en el teléfono** funciona, pero sin vista previa en vivo (no hay espacio). Se publica y
+  se mira la tienda.
+
+**Ideas para seguir con el editor**, de más a menos valor. Ninguna está empezada.
+
+1. **Páginas con secciones.** Hoy las `paginas` son Markdown. Darles secciones necesita una columna
+   o una clave por página, así que es un cambio de modelo y se pregunta antes.
+2. **Editor del encabezado y del pie**: menú propio, logo centrado, encabezado transparente sobre la
+   portada.
+3. **Ficha de producto editable**: insignias de confianza, pestañas de descripción, productos
+   relacionados.
+4. **Recortar en el editor** las imágenes de las secciones, reutilizando `ajuste-fotos.js`.
+5. **Imágenes que se suben al editor y nunca se publican** quedan huérfanas en el almacén: hace falta
+   una limpieza programada.
+6. **IA** para la descripción del producto desde su foto, con la API de Gemini y una llave que crea el
+   usuario. Antes se pregunta: es un servicio externo y en el plan gratis Google usa los datos.
+7. **Demostración con fotos reales.** Los datos de ejemplo usan el relleno neutro de
+   `AlmacenSimulado`. Las fotos las sube el usuario, o se acuerda una fuente con licencia.
 
 **Pendientes ya comprobados, de más a menos visibles:**
 

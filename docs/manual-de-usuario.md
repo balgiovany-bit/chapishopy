@@ -48,25 +48,43 @@ En **Usuarios**, el dueño invita a su equipo:
 - **Productos.** Un producto sin opciones tiene un solo precio y stock. Con opciones (por ejemplo
   Talla y Color), **Crear variantes** crea todas las combinaciones; cada una tiene su precio, SKU y
   stock.
-- **Fotos.** JPG, PNG o WebP. Se valida el contenido real del archivo.
+- **Fotos.** JPG, PNG o WebP. Antes de subir cada una se puede recortar, acercar, mover y girar; la
+  forma que se propone es la que usa su vitrina. Se valida el contenido real del archivo.
 - **Publicar** o **Despublicar** controla si el producto aparece en la vitrina.
 - **Límites del plan.** Su plan limita cuántos productos, variantes e imágenes puede tener. El panel
   avisa al llegar al límite.
 
 ### Vitrina
 
-- **Apariencia** (solo el dueño). Se ordena en cinco partes y todo se ve al momento en la vista previa
-  de la derecha; los compradores lo ven al pulsar **Guardar apariencia**.
+- **Editor de la tienda** (solo el dueño; menú **Vitrina → Editor de la tienda**). Arma la página
+  de inicio con secciones, como un constructor de páginas:
+  - **Agregar sección** abre la galería: portada con imagen, carrusel, productos (destacados, lo más
+    nuevo, ofertas, de una categoría o elegidos uno por uno, en cuadrícula o deslizables), categorías,
+    imagen con texto, texto destacado, íconos con texto, testimonios, preguntas frecuentes, galería,
+    promoción con cuenta regresiva, cinta en movimiento, logos, llamado a WhatsApp y separador.
+  - Las secciones se **arrastran** para ordenarlas (o con las flechas), se **ocultan** con el ojo, se
+    **duplican** y se eliminan. Cada una tiene sus textos, imágenes, botones con su destino (todos los
+    productos, ofertas, una categoría, una página, un producto, WhatsApp u otra dirección `https://`)
+    y sus colores.
+  - La **vista previa** de la derecha es la vitrina real con el borrador, en computadora o teléfono.
+    Un clic en una sección de la vista previa abre sus ajustes.
+  - **Diseños listos** (Impacto, Catálogo, Artesanal) reemplazan el borrador con un clic.
+  - **Deshacer** (Ctrl+Z) y **Publicar** (Ctrl+S). Nada cambia para los compradores hasta publicar.
+  - **Planes**: el plan Gratis incluye las secciones básicas y muestra hasta seis. Emprendedor y
+    Comercio tienen todas y sin límite. Lo que el plan no incluye se guarda, pero no se muestra.
+- **Apariencia** (solo el dueño). Lo que vale para todas las páginas de la tienda; todo se ve al
+  momento en la vista previa y los compradores lo ven al pulsar **Guardar apariencia**.
   - **Estilo**: plantilla (clásica, moderna o minimalista), colores (hay ocho paletas listas que se
     leen bien todo el día), tipografía, esquinas y color de fondo.
-  - **Portada**: estilo suave o intensa, texto pequeño, título, frase de bienvenida, texto del botón,
-    imagen de portada y un anuncio de una línea para promociones u horarios.
-  - **Secciones**: qué se muestra en la portada y en qué orden (ventajas, categorías, destacados,
-    novedades y "Sobre nosotros"), las ventajas con su ícono y el texto de "Sobre nosotros".
+  - **Página de inicio**: acceso al editor y el **anuncio**, una franja de una línea arriba de todo
+    para promociones u horarios.
   - **Productos**: forma de las fotos, tres o cuatro productos por fila y si se ve la descripción corta.
   - **Logo, pie y redes**: logo, color del pie, enlaces a Facebook, Instagram, TikTok y YouTube, y un
     botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi tienda**).
-  - Un campo vacío usa el texto de la plantilla. Ningún texto admite HTML: se muestra tal cual.
+  - Ningún texto admite HTML: se muestra tal cual.
+- **Todos los productos**: la vitrina tiene la página `/productos`, con orden por novedad, precio o
+  nombre y un filtro de ofertas. Las tarjetas muestran el porcentaje de descuento, «Nuevo» en los
+  productos de las últimas tres semanas y la segunda foto al pasar el puntero.
 - **Páginas**: "Quiénes somos", "Envíos", "Devoluciones"… Se escriben en Markdown y se pueden ver
   antes de publicarlas.
 
