@@ -414,6 +414,8 @@ teléfono (375 px), con las cuentas de la sección 3:
 11. **Logística**: un pedido contra entrega de punta a punta (preparar, despachar, marcar entregado y
     cobrado, ver la factura); uno que no se pudo entregar (reintentar y cancelar); uno de retiro con
     su código; **Imprimir hoja** y **Imprimir hojas por despachar** (vista de impresión del navegador).
+12. **Recorrido de inicio**: registrar una tienda nueva y seguir los nueve pasos hasta abrirla, en
+    escritorio y en el teléfono; dejarlo para después y retomarlo desde el menú.
 
 **Hecho el 01/12/2026**, en local y sin subir, un commit por cambio (detalle en el último anexo del
 diseño):
@@ -433,6 +435,7 @@ diseño):
 | Portada centrada | El texto quedaba pegado abajo (clases en conflicto). Ajuste «Altura del texto» y tope de 40rem a «pantalla completa» |
 | Memoria al volver | Menú lateral y listas recuerdan dónde estaba la persona (sesión del navegador) |
 | Logística del pedido | Contra entrega se cobra y factura al entregar; estados «No se pudo entregar» (reintentar o cancelar) y «Listo para recoger» con código de retiro; hoja de pedido imprimible; correos de listo, no entregado y entregado; el tablero solo cuenta lo cobrado |
+| Recorrido de inicio | Asistente de nueve pasos (`panel.asistente.*`) que guarda por los servicios del panel; invitación en el tablero; ayuda «¿Qué hago aquí?» en apariencia, menú, datos de productos, envíos y cobros |
 | Editor de texto visual | Las páginas de texto se editan seleccionando y pulsando formato, con vista previa al lado; se sigue guardando Markdown. El traductor se probó en Edge con 12 casos; la edición en vivo no se ha recorrido con sesión iniciada |
 
 - **Fotos en local.** La causa de que no se vieran: en la base local nunca se guardó una foto real
@@ -568,6 +571,7 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 27. **Recuperar credenciales por correo** (01/12/2026, recomendación aceptada): ya existía para el panel y el comprador. Sin SMS. El doble factor perdido se recupera con los códigos o con soporte de la plataforma.
 28. **Por ahora solo en local** (01/12/2026): nada se sube ni se despliega hasta que el usuario termine de revisar.
 29. **Logística del pedido** (01/12/2026, autorizado por el usuario): contra entrega se prepara sin cobrar y **se factura al entregar**; «No se pudo entregar» (`NO_ENTREGADO`) y «Listo para recoger» (`LISTO_RETIRO`) son estados propios; **en camino no se cancela**. El código de retiro se deriva con HMAC de la llave de la aplicación: no se guarda, pero **cambia si se rota `APP_KEY`**.
+30. **Recorrido de inicio** (01/12/2026, aprobado por el usuario): sin cambios al modelo; su estado (`asistente_inicio`: `omitido` o `terminado`) va en `tienda_configuraciones`. Solo el dueño. «Entregas» crea una tarifa por departamento con el mismo costo (`ServicioEnvios::tarifaParaTodoElPais`), sin duplicar.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 

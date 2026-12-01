@@ -25,10 +25,18 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
 3. **Mi tienda.** Complete el NIT, el régimen fiscal (general o pequeño contribuyente), la dirección,
    el código de establecimiento de su RTU y su régimen de ISR. Sin NIT y dirección no se pueden
    emitir facturas.
-4. **Ponga su tienda en marcha.** El inicio del panel muestra los pasos en orden, con su avance. Cada
+4. **Recorrido de inicio.** Mientras la tienda no abre, el inicio del panel invita al recorrido (menú
+   **Recorrido de inicio**): nueve pantallas con una tarea cada una, en este orden: bienvenida, su
+   tienda (qué vende, teléfono, NIT, cómo factura y dónde está), su estilo (plantilla, colores y
+   logo), su portada (un diseño listo con su título y su foto), categorías (con ideas según su tipo
+   de tienda), productos (con foto, queda publicado), entregas (envío a todo el país con un costo o
+   retiro en tienda), cobros (transferencia o contra entrega) y abrir la tienda. Cada paso se puede
+   saltar o dejar para después y retomar; todo se puede afinar luego en las pantallas del panel,
+   que tienen una ayuda «¿Qué hago aquí?».
+5. **Ponga su tienda en marcha.** El inicio del panel muestra los pasos en orden, con su avance. Cada
    uno se habilita al terminar los anteriores: tipo de tienda, datos fiscales y de contacto,
    categorías, productos, envíos y cobros. Colores, logo y páginas son recomendados.
-5. **Abrir.** El botón **Abrir mi tienda al público** aparece cuando lo esencial está listo; si algo
+6. **Abrir.** El botón **Abrir mi tienda al público** aparece cuando lo esencial está listo; si algo
    falta, el panel dice qué.
 
 ### Equipo

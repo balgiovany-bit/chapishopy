@@ -1009,3 +1009,28 @@ Revisión del flujo de compra a pedido del usuario; los cuatro arreglos los auto
 - **Hoja de pedido** imprimible: `panel.pedidos.hoja` y `panel.pedidos.hojas` (los pagados, en
   preparación y contra entrega por preparar, hasta 50). Botón con `data-imprimir`.
 - **Pruebas:** `LogisticaPedidoTest`.
+
+## Anexo: recorrido de inicio (01/12/2026)
+
+Pedido del usuario: que quien abre su tienda vaya paso a paso, como un recorrido, también para
+personalizarla. Sin cambios al modelo.
+
+- **Pasos** (`ServicioAsistenteInicio::PASOS`): bienvenida, tienda, estilo, portada, categoría,
+  producto, entrega, cobro y abrir. Una pantalla por paso (`panel/asistente/paso.blade.php` y un
+  parcial por paso), con avance, lista lateral, «Saltar por ahora» y «Hacerlo después».
+- **Cada paso guarda por los servicios de siempre:** `ServicioTiendas::actualizarDatos`,
+  `ServicioApariencia::actualizar` (conserva `mostrar_marca_plataforma`), `ServicioEditorTienda`
+  con un diseño de `Disenos` y el texto del dueño en la portada o en la primera diapositiva,
+  `ServicioCategorias`, `ServicioProductos` + `ServicioImagenes` (queda publicado),
+  `ServicioEnvios::tarifaParaTodoElPais` y `guardarPunto`, `ServicioMetodosPago::guardar`, y
+  `ServicioTiendas::publicarDesdePanel` para abrir.
+- **Validación:** una solicitud por paso en `App\Http\Requests\Panel\Asistente`. La de tienda hereda
+  la normalización y la autorización de `ActualizarTiendaRequest`; la de producto, las reglas de
+  `CrearProductoRequest` (categoría de la tienda incluida).
+- **Estado:** `tienda_configuraciones.asistente_inicio` (`omitido` o `terminado`). El tablero invita
+  mientras la tienda no abre y no se dejó para después; lo hecho se calcula con
+  `ServicioPuestaEnMarcha`, igual que la lista del tablero.
+- **Solo el dueño** (`TiendaPolicy::update`).
+- `RubroTienda::categoriasSugeridas()` da ideas de categorías por tipo de tienda.
+- Ayuda plegable `x-ayuda-pantalla` en apariencia, menú, datos de productos, envíos y cobros.
+- **Pruebas:** `AsistenteInicioTest`.
