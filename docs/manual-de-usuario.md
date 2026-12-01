@@ -134,12 +134,36 @@ En **Cobros** el dueño elige qué métodos ofrece:
 
 ### Pedidos
 
-Cada pedido pasa por estos estados: **Pendiente** → **Pagado** → **En preparación** → **En ruta** →
-**Entregado**. Cancelar un pedido devuelve su stock.
+Cada pedido pasa por estos estados, y el panel solo ofrece los que corresponden a ese pedido:
 
-- **Despacho.** Al pasar un envío a **En ruta** elija la empresa de paquetería (Cargo Expreso, Guatex,
-  Forza, Correos, mensajería propia u «Otra») y escriba el número de guía: son obligatorios. El
-  comprador ve las etapas y la guía en su pedido y en «Mi cuenta».
+| Cómo se paga y se entrega | Camino |
+| --- | --- |
+| Tarjeta o transferencia, con envío | Pendiente → Pagado → En preparación → En camino → Entregado |
+| Tarjeta o transferencia, retiro en tienda | Pendiente → Pagado → En preparación → Listo para recoger → Entregado |
+| Contra entrega, con envío | Pendiente → En preparación → En camino → **Entregado y cobrado** |
+| Contra entrega, retiro en tienda | Pendiente → En preparación → Listo para recoger → **Entregado y cobrado** |
+
+Cancelar un pedido devuelve su stock y anula su factura. Un pedido en camino no se cancela: el paquete
+está fuera.
+
+- **Contra entrega.** Se prepara y se despacha sin cobrar. Al marcarlo **Entregado y cobrado** el pago
+  queda registrado y se emite la factura. Hasta entonces no cuenta como venta en el tablero.
+- **Despacho.** Al pasar un envío a **En camino** elija la empresa de paquetería (Cargo Expreso,
+  Guatex, Forza, Correos, mensajería propia u «Otra») y escriba el número de guía: son obligatorios.
+  El comprador recibe un correo y ve las etapas y la guía en su pedido y en «Mi cuenta».
+- **No se pudo entregar.** Si el comprador no estaba, rechazó el paquete o la empresa lo devolvió,
+  márquelo así desde **En camino**: el comprador recibe un aviso. Después elija **Volver a enviar**
+  (con la guía nueva) o **Cancelar** (el stock vuelve al inventario). Si ya estaba pagado, devuelva el
+  dinero al comprador.
+- **Retiro en tienda.** Al marcarlo **Listo para recoger**, el comprador recibe un correo con la
+  dirección, el horario y un **código de retiro** de seis cifras. Entregue el pedido solo a quien
+  muestre ese código: lo ve en el pedido del panel. Si nadie lo recoge, cancélelo.
+- **Entregado.** El comprador recibe un correo de agradecimiento, con el enlace para opinar o pedir
+  una devolución.
+- **Hoja de pedido.** **Imprimir hoja** en cada pedido, o **Imprimir hojas por despachar** en la lista,
+  saca una hoja por pedido con los productos para marcar al empacar, la dirección, el teléfono, el
+  código de retiro, la guía, el monto a cobrar si es contra entrega y las firmas de quien empacó y de
+  quien recibió.
 
 - **Pedidos sin pagar.** Los de tarjeta se cancelan solos a los 60 minutos y los de transferencia a
   las 48 horas. Los de contra entrega no vencen.

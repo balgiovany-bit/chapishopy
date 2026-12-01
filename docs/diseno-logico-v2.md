@@ -985,3 +985,27 @@ tipo de tienda pida los datos que le corresponden, y que la vitrina se personali
 - **Pruebas:** `CamposProductoTest`, `CategoriaAntesDeProductoTest`, `MenuVitrinaTest`,
   `PaginasConSeccionesTest`, y las ampliadas de `PublicarTiendaTest`, `TablerosTest`,
   `TiendasPlataformaTest`, `NormalizadorBloquesTest` e `ImagenesProductoTest`.
+
+## Anexo: logística del pedido (01/12/2026)
+
+Revisión del flujo de compra a pedido del usuario; los cuatro arreglos los autorizó él.
+
+- **Estados nuevos**, sin migración (la columna es texto de 20): `LISTO_RETIRO` («Listo para
+  recoger») y `NO_ENTREGADO` («No se pudo entregar»). `EstadoPedido::siguientes()` es el máximo y
+  `TransicionesPedido` lo recorta según el pedido:
+  - `PENDIENTE → EN_PREPARACION` solo con contra entrega y su pago pendiente.
+  - `EN_PREPARACION → EN_RUTA` solo para envíos; `→ LISTO_RETIRO` solo para retiro.
+  - `EN_RUTA → ENTREGADO | NO_ENTREGADO` (ya no se cancela en camino).
+  - `NO_ENTREGADO → EN_RUTA | CANCELADO`; `LISTO_RETIRO → ENTREGADO | CANCELADO`.
+- **Contra entrega.** Al pasar a `ENTREGADO`, `ServicioEstadosPedido` aprueba el pago pendiente,
+  lo deja en la auditoría y emite la factura (`EmitirDocumentoFiscal`, después de confirmar). Antes
+  no hay factura. Sigue existiendo «Marcar como pagado» para quien pagó por adelantado.
+- **Ventas.** `Pedido::scopeCobrados` (estado pagado sin un contra entrega pendiente) reemplaza a la
+  lista de estados en el tablero, las métricas de plataforma y los clientes.
+- **Código de retiro.** `Pedido::codigoRetiro()`: seis cifras de un HMAC con `APP_KEY`; no se guarda.
+  Lo ven el comprador (correo y pedido) y la tienda (pedido y hoja).
+- **Correos** al comprador: `PedidoListoRetiro`, `PedidoNoEntregado` y `PedidoEntregado`, por el mismo
+  job de siempre.
+- **Hoja de pedido** imprimible: `panel.pedidos.hoja` y `panel.pedidos.hojas` (los pagados, en
+  preparación y contra entrega por preparar, hasta 50). Botón con `data-imprimir`.
+- **Pruebas:** `LogisticaPedidoTest`.
