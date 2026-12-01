@@ -1,6 +1,7 @@
 // El catálogo vive dentro del panel: hereda sus comportamientos y agrega los suyos.
 import '../panel/panel.js';
 import { iniciarSlugAutomatico } from '../comun/interfaz.js';
+import { iniciarAjusteFotos } from './ajuste-fotos.js';
 
 /**
  * Alta de producto: muestra la sección de variante única o la de opciones.
@@ -90,26 +91,8 @@ function iniciarMarcarTodas() {
     });
 }
 
-/** Lista los archivos elegidos (solo nombres, con textContent). */
-function iniciarVistaArchivos() {
-    document.querySelectorAll('[data-archivos-vista]').forEach((entrada) => {
-        const lista = document.getElementById(entrada.dataset.archivosVista);
-        if (!lista) {
-            return;
-        }
-        entrada.addEventListener('change', () => {
-            lista.replaceChildren();
-            [...entrada.files].forEach((archivo) => {
-                const elemento = document.createElement('li');
-                elemento.textContent = `${archivo.name} · ${(archivo.size / 1024 / 1024).toFixed(1)} MB`;
-                lista.appendChild(elemento);
-            });
-        });
-    });
-}
-
 iniciarSlugAutomatico();
 iniciarAlternarOpciones();
 iniciarFilasDeOpcion();
 iniciarMarcarTodas();
-iniciarVistaArchivos();
+iniciarAjusteFotos();

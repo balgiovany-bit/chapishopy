@@ -12,6 +12,7 @@ use App\Models\Producto;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Catalogo\ServicioProductos;
 use App\Servicios\Catalogo\ServicioVariantes;
+use App\Servicios\Contenido\ServicioApariencia;
 use App\Servicios\Excepciones\LimitePlanExcedido;
 use App\Servicios\Excepciones\ReglaCatalogo;
 use App\Servicios\ServicioLimitesPlan;
@@ -77,7 +78,7 @@ class ProductoController extends Controller
         return redirect()->route('panel.productos.edit', $producto)->with('exito', $mensaje);
     }
 
-    public function edit(Producto $producto): View
+    public function edit(Producto $producto, ServicioApariencia $apariencia): View
     {
         $producto->load([
             'categoria:id,nombre',
@@ -92,6 +93,8 @@ class ProductoController extends Controller
             'marcas' => Marca::orderBy('nombre')->get(['id', 'nombre']),
             'combinaciones' => $this->variantes->combinacionesFaltantes($producto),
             'plan' => $this->limites->planDe($this->contexto->tienda()),
+            // El editor de fotos propone el recorte que usa la vitrina.
+            'formaFoto' => $apariencia->personalizacion()->fotoEfectiva($apariencia->actual()->plantilla),
         ]);
     }
 

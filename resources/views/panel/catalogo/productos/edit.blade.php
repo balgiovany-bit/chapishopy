@@ -26,7 +26,7 @@
         $tieneOpciones = $producto->opciones->isNotEmpty();
     @endphp
 
-    <div class="mt-8 grid gap-6 xl:grid-cols-[1fr_360px]">
+    <div class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div class="min-w-0 space-y-6">
             {{-- Variantes --}}
             <section class="tarjeta overflow-hidden" id="variantes">
@@ -227,10 +227,22 @@
                         <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-stone-300 px-4 py-6 text-center transition hover:border-marca-400 hover:bg-marca-50/40">
                             <x-icono nombre="mas" clase="size-6 text-stone-400" />
                             <span class="text-sm font-medium text-stone-700">Elegir fotos</span>
-                            <span class="text-xs text-stone-500">JPG, PNG o WebP · hasta 5 MB · {{ App\Http\Requests\Catalogo\SubirImagenesRequest::MAXIMO_POR_PETICION }} a la vez</span>
-                            <input type="file" name="imagenes[]" accept="image/jpeg,image/png,image/webp" multiple required class="sr-only" data-archivos-vista="vista-archivos">
+                            <span class="text-xs text-stone-500">JPG, PNG o WebP · {{ App\Http\Requests\Catalogo\SubirImagenesRequest::MAXIMO_POR_PETICION }} a la vez · antes de subirlas puede recortarlas y girarlas</span>
+                            <input type="file" name="imagenes[]" accept="image/jpeg,image/png,image/webp" multiple required class="sr-only"
+                                data-ajuste-fotos data-forma="{{ $formaFoto }}" data-maximo="{{ App\Http\Requests\Catalogo\SubirImagenesRequest::MAXIMO_POR_PETICION }}"
+                                data-lista="fotos-elegidas" data-aviso="aviso-fotos">
                         </label>
-                        <ul id="vista-archivos" class="space-y-1 text-xs text-stone-600"></ul>
+                        <p id="aviso-fotos" class="error-campo" role="alert" hidden></p>
+                        <ul id="fotos-elegidas" class="grid grid-cols-3 gap-2" aria-label="Fotos listas para subir"></ul>
+                        <template data-plantilla-foto-elegida>
+                            <li class="space-y-1">
+                                <div data-miniatura class="overflow-hidden rounded-lg bg-stone-100 ring-1 ring-stone-200"></div>
+                                <div class="flex justify-between gap-1 text-xs">
+                                    <button type="button" data-ajustar class="font-medium text-marca-700 hover:underline">Ajustar</button>
+                                    <button type="button" data-quitar class="font-medium text-stone-500 hover:text-red-600">Quitar</button>
+                                </div>
+                            </li>
+                        </template>
                         @foreach (collect($errors->get('imagenes'))->merge(collect($errors->get('imagenes.*'))->flatten())->unique() as $mensaje)
                             <p class="error-campo">{{ $mensaje }}</p>
                         @endforeach
@@ -295,4 +307,43 @@
             @endcan
         </aside>
     </div>
+
+    {{-- Editor de fotos: recorta, acerca y gira en el navegador antes de subir. El servidor valida igual el archivo que recibe. --}}
+    <dialog data-editor-foto aria-labelledby="titulo-editor-foto"
+        class="m-auto w-[min(34rem,calc(100%-1.5rem))] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-white p-0 shadow-xl backdrop:bg-stone-900/60">
+        <form method="dialog" class="space-y-4 p-5">
+            <div class="flex items-baseline justify-between gap-3">
+                <h2 id="titulo-editor-foto" class="text-base font-semibold text-stone-900">Ajustar foto</h2>
+                <span data-editor-contador class="text-xs text-stone-500"></span>
+            </div>
+
+            <canvas data-editor-lienzo tabindex="0" aria-label="Vista previa. Arrastre la foto o use las flechas para encuadrarla."
+                class="block aspect-square w-full cursor-grab touch-none rounded-xl bg-stone-800 outline-none focus-visible:ring-2 focus-visible:ring-marca-500 active:cursor-grabbing"></canvas>
+            <p class="text-xs text-stone-500">Arrastre la foto para encuadrarla. Lo que queda dentro del marco es lo que verá el comprador.</p>
+
+            <fieldset>
+                <legend class="text-sm font-medium text-stone-700">Forma</legend>
+                <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    @foreach (['cuadrada' => 'Cuadrada', 'vertical' => 'Vertical', 'horizontal' => 'Horizontal', 'original' => 'Original'] as $valor => $etiqueta)
+                        <label class="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-700 ring-1 ring-stone-200 has-checked:bg-marca-50 has-checked:text-marca-800 has-checked:ring-marca-400">
+                            <input type="radio" name="forma_editor" value="{{ $valor }}" class="sr-only" data-editor-forma>
+                            {{ $etiqueta }}@if ($valor === $formaFoto) <span class="text-[10px] font-normal text-stone-500">(su vitrina)</span>@endif
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+
+            <div class="flex items-center gap-3">
+                <label for="zoom-editor" class="text-sm font-medium text-stone-700">Acercar</label>
+                <input id="zoom-editor" type="range" min="1" max="4" step="0.01" value="1" data-editor-zoom class="min-w-0 flex-1 accent-marca-600">
+                <button type="button" data-editor-girar class="boton boton-secundario boton-chico" aria-label="Girar a la derecha">Girar</button>
+                <button type="button" data-editor-centrar class="boton boton-secundario boton-chico">Centrar</button>
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-2 border-t border-stone-100 pt-4">
+                <button type="button" data-editor-descartar class="boton boton-secundario mr-auto">Quitar esta foto</button>
+                <button type="button" data-editor-aplicar class="boton boton-primario">Usar esta foto</button>
+            </div>
+        </form>
+    </dialog>
 </x-layouts.panel>
