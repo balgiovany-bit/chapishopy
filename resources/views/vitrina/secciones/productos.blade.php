@@ -1,15 +1,18 @@
 @php
+    // El tamaño también se nota en el teléfono: las grandes van de una en una; las pequeñas, de dos en dos.
     $columnas = match ($b->a('columnas')) {
-        '2' => 'lg:grid-cols-2',
-        '3' => 'lg:grid-cols-3',
-        '5' => 'lg:grid-cols-5',
-        default => 'lg:grid-cols-4',
+        '2' => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-2',
+        '3' => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+        '5' => 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5',
+        '6' => 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-6',
+        default => 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
     };
     $anchoTarjeta = match ($b->a('columnas')) {
-        '2' => 'lg:w-[calc((100%-1.5rem)/2)]',
-        '3' => 'lg:w-[calc((100%-3rem)/3)]',
-        '5' => 'lg:w-[calc((100%-6rem)/5)]',
-        default => 'lg:w-[calc((100%-4.5rem)/4)]',
+        '2' => 'w-[85%] sm:w-[48%] lg:w-[calc((100%-1.5rem)/2)]',
+        '3' => 'w-[80%] sm:w-[48%] lg:w-[calc((100%-3rem)/3)]',
+        '5' => 'w-[60%] sm:w-[32%] lg:w-[calc((100%-6rem)/5)]',
+        '6' => 'w-[45%] sm:w-[24%] lg:w-[calc((100%-7.5rem)/6)]',
+        default => 'w-[72%] sm:w-[42%] lg:w-[calc((100%-4.5rem)/4)]',
     };
 @endphp
 <x-vitrina.seccion :bloque="$b">
@@ -28,7 +31,7 @@
             <div class="relative mt-8" data-deslizable>
                 <div class="deslizable -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:gap-6" data-deslizable-pista>
                     @foreach ($datos['productos'] as $producto)
-                        <div class="w-[72%] shrink-0 snap-start sm:w-[42%] {{ $anchoTarjeta }}">
+                        <div class="shrink-0 snap-start {{ $anchoTarjeta }}">
                             <x-vitrina.tarjeta-producto :producto="$producto" :estilo="$estilo" class="h-full" />
                         </div>
                     @endforeach
@@ -43,7 +46,7 @@
                 </div>
             </div>
         @else
-            <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 {{ $columnas }}">
+            <div class="mt-8 grid gap-4 sm:gap-6 {{ $columnas }}">
                 @foreach ($datos['productos'] as $producto)
                     <x-vitrina.tarjeta-producto :producto="$producto" :estilo="$estilo" class="revelar" />
                 @endforeach

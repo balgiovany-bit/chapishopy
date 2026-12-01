@@ -207,7 +207,7 @@
                     <div class="absolute -bottom-24 left-10 -z-10 size-64 rounded-full bg-acento-400/25 blur-3xl" aria-hidden="true"></div>
                     <p class="text-xs font-semibold tracking-[0.2em] text-marca-300 uppercase">Editor de la tienda</p>
                     <h3 class="mt-2 text-2xl font-semibold tracking-tight">Arme su página de inicio como quiera</h3>
-                    <p class="mt-2 max-w-xl text-sm leading-relaxed text-stone-300">Portadas con imagen, carruseles, productos destacados, testimonios, preguntas frecuentes, promociones con cuenta regresiva y más. Agregue, ordene y vea los cambios al momento antes de publicar.</p>
+                    <p class="mt-2 max-w-xl text-sm leading-relaxed text-stone-300">Portadas con imagen, carruseles, productos destacados, reseñas, preguntas frecuentes, promociones con cuenta regresiva y más. Agregue, ordene y vea los cambios al momento antes de publicar.</p>
                     <a href="{{ route('panel.editor.edit') }}" class="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-stone-900 transition hover:-translate-y-0.5 hover:bg-marca-50">
                         Abrir el editor <x-icono nombre="flecha-derecha" clase="size-4" />
                     </a>

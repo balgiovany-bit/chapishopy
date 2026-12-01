@@ -126,7 +126,14 @@ final class EsquemaBloques
                     'categoria' => ['tipo' => 'categoria', 'etiqueta' => 'Categoría', 'si' => ['origen' => 'categoria']],
                     'productos' => ['tipo' => 'productos', 'etiqueta' => 'Productos', 'max' => 12, 'si' => ['origen' => 'elegidos']],
                     'cantidad' => ['tipo' => 'numero', 'etiqueta' => 'Cuántos mostrar', 'min' => 2, 'max' => 12, 'paso' => 1, 'defecto' => 8],
-                    'columnas' => ['tipo' => 'opcion', 'etiqueta' => 'Productos por fila', 'opciones' => ['4' => 'Cuatro', '3' => 'Tres', '2' => 'Dos', '5' => 'Cinco']],
+                    // La clave sigue siendo «columnas» para no romper lo guardado: el tamaño se elige por cuántas caben en una fila.
+                    'columnas' => ['tipo' => 'opcion', 'etiqueta' => 'Tamaño de las tarjetas', 'defecto' => '4', 'opciones' => [
+                        '6' => 'Muy pequeñas (6 por fila)',
+                        '5' => 'Pequeñas (5 por fila)',
+                        '4' => 'Medianas (4 por fila)',
+                        '3' => 'Grandes (3 por fila)',
+                        '2' => 'Muy grandes (2 por fila)',
+                    ]],
                     'disposicion' => ['tipo' => 'opcion', 'etiqueta' => 'Presentación', 'opciones' => ['rejilla' => 'Cuadrícula', 'carrusel' => 'Carrusel deslizable']],
                     'boton_texto' => ['tipo' => 'texto', 'etiqueta' => 'Texto del enlace «ver todo»', 'max' => 30, 'defecto' => 'Ver todo'],
                     'esquema' => ['tipo' => 'esquema', 'etiqueta' => 'Colores'],
@@ -201,17 +208,18 @@ final class EsquemaBloques
                     'esquema' => ['tipo' => 'esquema', 'etiqueta' => 'Colores'],
                 ],
             ],
+            // La clave interna sigue siendo «testimonios» para no romper las tiendas guardadas; el dueño ve «Reseñas».
             'testimonios' => [
-                'nombre' => 'Testimonios',
+                'nombre' => 'Reseñas',
                 'descripcion' => 'Lo que dicen sus clientes, con estrellas.',
                 'icono' => 'comillas',
                 'avanzado' => true,
                 'campos' => [
                     'titulo' => ['tipo' => 'texto', 'etiqueta' => 'Título', 'max' => 80, 'defecto' => 'Lo que dicen nuestros clientes'],
                     'elementos' => [
-                        'tipo' => 'lista', 'etiqueta' => 'Testimonios', 'elemento' => 'Testimonio', 'min' => 1, 'max' => 6,
+                        'tipo' => 'lista', 'etiqueta' => 'Reseñas', 'elemento' => 'Reseña', 'min' => 1, 'max' => 6,
                         'campos' => [
-                            'texto' => ['tipo' => 'parrafo', 'etiqueta' => 'Testimonio', 'max' => 400, 'defecto' => 'Excelente atención y el producto llegó rapidísimo.'],
+                            'texto' => ['tipo' => 'parrafo', 'etiqueta' => 'Reseña', 'max' => 400, 'defecto' => 'Excelente atención y el producto llegó rapidísimo.'],
                             'nombre' => ['tipo' => 'texto', 'etiqueta' => 'Nombre', 'max' => 60, 'defecto' => 'Cliente feliz'],
                             'detalle' => ['tipo' => 'texto', 'etiqueta' => 'Detalle (ciudad, producto)', 'max' => 60],
                             'estrellas' => ['tipo' => 'numero', 'etiqueta' => 'Estrellas', 'min' => 1, 'max' => 5, 'paso' => 1, 'defecto' => 5],

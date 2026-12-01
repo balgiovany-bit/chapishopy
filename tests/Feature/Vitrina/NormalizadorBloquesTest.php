@@ -64,6 +64,19 @@ class NormalizadorBloquesTest extends TestCase
         $this->assertSame('baja', $bloque['ajustes']['altura']);
     }
 
+    public function test_las_tarjetas_de_productos_cambian_de_tamano_y_nacen_medianas(): void
+    {
+        [$chicas, $sinElegir, $invalidas] = $this->normalizar([
+            ['tipo' => 'productos', 'ajustes' => ['columnas' => '6']],
+            ['tipo' => 'productos', 'ajustes' => []],
+            ['tipo' => 'productos', 'ajustes' => ['columnas' => '9']],
+        ]);
+
+        $this->assertSame('6', $chicas['ajustes']['columnas']);
+        $this->assertSame('4', $sinElegir['ajustes']['columnas']);
+        $this->assertSame('4', $invalidas['ajustes']['columnas']);
+    }
+
     public function test_solo_acepta_imagenes_de_la_misma_tienda(): void
     {
         $bloques = $this->normalizar([

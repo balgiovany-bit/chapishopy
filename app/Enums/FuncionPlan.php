@@ -28,7 +28,7 @@ enum FuncionPlan: string
     {
         return match ($this) {
             self::TipografiasExtra => 'Elegante, amable o ligera, además de la de la plantilla.',
-            self::SeccionesPortada => 'Todas las secciones del editor (carrusel, testimonios, preguntas, galería, promociones, cinta y logos) y sin límite de secciones.',
+            self::SeccionesPortada => 'Todas las secciones del editor (carrusel, reseñas, preguntas, galería, promociones, cinta y logos) y sin límite de secciones.',
             self::RedesYWhatsApp => 'Enlaces a Facebook, Instagram, TikTok y YouTube, y botón flotante «Escríbanos».',
             self::QuitarMarca => 'Ocultar el enlace a la plataforma del pie de la vitrina.',
         };

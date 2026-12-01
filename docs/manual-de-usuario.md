@@ -60,7 +60,7 @@ En **Usuarios**, el dueño invita a su equipo:
   de inicio con secciones, como un constructor de páginas:
   - **Agregar sección** abre la galería: portada con imagen, carrusel, productos (destacados, lo más
     nuevo, ofertas, de una categoría o elegidos uno por uno, en cuadrícula o deslizables), categorías,
-    imagen con texto, texto destacado, íconos con texto, testimonios, preguntas frecuentes, galería,
+    imagen con texto, texto destacado, íconos con texto, reseñas, preguntas frecuentes, galería,
     promoción con cuenta regresiva, cinta en movimiento, logos, llamado a WhatsApp y separador.
   - Las secciones se **arrastran** para ordenarlas (o con las flechas), se **ocultan** con el ojo, se
     **duplican** y se eliminan. Cada una tiene sus textos, imágenes, botones con su destino (todos los

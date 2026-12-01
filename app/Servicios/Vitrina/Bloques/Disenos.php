@@ -15,7 +15,7 @@ final class Disenos
         return [
             'impacto' => [
                 'nombre' => 'Impacto',
-                'descripcion' => 'Portada a pantalla completa, cinta en movimiento y testimonios. Para marcas con buenas fotos.',
+                'descripcion' => 'Portada alta, cinta en movimiento y reseñas. Para marcas con buenas fotos.',
                 'bloques' => [
                     ['tipo' => 'portada', 'ajustes' => ['altura' => 'alta', 'alineacion' => 'centro', 'antetitulo' => 'Colección nueva', 'titulo' => 'Diseñado para destacar', 'boton2_texto' => 'Conocer la marca', 'boton2_enlace' => 'inicio']],
                     ['tipo' => 'cinta'],
