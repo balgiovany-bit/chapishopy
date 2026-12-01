@@ -397,6 +397,10 @@ diseño):
 | Fotos | 32 MB por envío en Docker, editor a 1600 px, página 413 que explica qué hacer |
 | Categoría primero | Sin categoría no se crean productos |
 | Páginas con secciones | Columna `paginas.secciones`; el mismo editor visual para páginas secundarias |
+| Recuperar contraseña | Prueba de punta a punta del flujo del panel, que ya existía |
+| Portada centrada | El texto quedaba pegado abajo (clases en conflicto). Ajuste «Altura del texto» y tope de 40rem a «pantalla completa» |
+| Memoria al volver | Menú lateral y listas recuerdan dónde estaba la persona (sesión del navegador) |
+| Editor de texto visual | Las páginas de texto se editan seleccionando y pulsando formato, con vista previa al lado; se sigue guardando Markdown. El traductor se probó en Edge con 12 casos; la edición en vivo no se ha recorrido con sesión iniciada |
 
 - **Fotos en local.** La causa de que no se vieran: en la base local nunca se guardó una foto real
   (las de ejemplo no tienen archivo) y el PHP del equipo acepta 2 MB por archivo y 8 MB por envío.

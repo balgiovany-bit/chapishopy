@@ -110,8 +110,8 @@ En **Usuarios**, el dueño invita a su equipo:
   **secundarias** («Quiénes somos», «Galería», «Envíos», «Devoluciones»…) se crean en **Páginas**:
   - **Con secciones** (recomendado): se arman en el mismo editor visual que la de inicio, con
     galerías, imagen con texto, preguntas, reseñas y demás, sin escribir código.
-  - **Texto simple**: se escriben como un correo, con la barra de formato, y se pueden ver antes de
-    publicarlas.
+  - **Texto simple**: se escribe como en un procesador de texto: seleccione y pulse Título,
+    Negrita, Lista, Enlace… La vista previa de la derecha se actualiza sola.
   - Aparecen al pie y se pueden agregar al menú.
 
 ### Envíos y cupones
