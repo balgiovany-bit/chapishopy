@@ -51,10 +51,17 @@ class NormalizadorBloquesTest extends TestCase
             'altura' => 'gigante', 'oscurecer' => 999, 'segundos' => '4.4', 'automatico' => 'si',
         ]]]);
 
-        $this->assertSame('alta', $bloque['ajustes']['altura']);
+        $this->assertSame('media', $bloque['ajustes']['altura'], 'La portada nace mediana: una alta tapa los productos en el teléfono');
         $this->assertSame(80, $bloque['ajustes']['oscurecer']);
         $this->assertSame(4, $bloque['ajustes']['segundos']);
         $this->assertTrue($bloque['ajustes']['automatico'], 'Una bandera que no es booleana toma su valor por defecto');
+    }
+
+    public function test_la_portada_acepta_la_altura_baja(): void
+    {
+        [$bloque] = $this->normalizar([['tipo' => 'portada', 'ajustes' => ['altura' => 'baja']]]);
+
+        $this->assertSame('baja', $bloque['ajustes']['altura']);
     }
 
     public function test_solo_acepta_imagenes_de_la_misma_tienda(): void

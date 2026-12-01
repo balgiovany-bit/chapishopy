@@ -4,9 +4,10 @@
     $centro = $b->a('alineacion') === 'centro';
     // Clases completas escritas aquí para que Tailwind las genere; la elección sale de listas blancas.
     $altura = match ($b->a('altura')) {
-        'media' => 'min-h-[26rem]',
+        'baja' => 'min-h-[14rem] sm:min-h-[17rem]',
+        'alta' => 'min-h-[24rem] sm:min-h-[30rem]',
         'completa' => 'min-h-[calc(100svh-4rem)]',
-        default => 'min-h-[32rem] sm:min-h-[40rem]',
+        default => 'min-h-[18rem] sm:min-h-[23rem]',
     };
     $velo = [0 => 'bg-black/0', 10 => 'bg-black/10', 20 => 'bg-black/20', 30 => 'bg-black/30', 40 => 'bg-black/40', 50 => 'bg-black/50', 60 => 'bg-black/60', 70 => 'bg-black/70', 80 => 'bg-black/80'][$b->a('oscurecer')] ?? 'bg-black/40';
     $esquema = $imagen ? 'oscuro' : $b->a('esquema');
@@ -32,22 +33,22 @@
                 <div class="destello absolute -bottom-40 -left-24 -z-10 size-[24rem] rounded-full bg-white/20 blur-3xl" aria-hidden="true"></div>
             @endif
 
-            <div @class(['mx-auto flex w-full max-w-7xl items-end px-6 py-16 sm:px-12 sm:py-24', 'justify-center text-center' => $centro, 'items-center' => $centro])>
+            <div @class(['mx-auto flex w-full max-w-7xl items-end px-6 py-10 sm:px-12 sm:py-14', 'justify-center text-center' => $centro, 'items-center' => $centro])>
                 <div @class(['revelar max-w-2xl', 'mx-auto' => $centro])>
                     @if ($b->texto('antetitulo') !== '')
                         <p class="inline-flex items-center rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.2em] uppercase ring-1 ring-current/20 backdrop-blur">{{ $b->texto('antetitulo') }}</p>
                     @endif
                     @if ($primero)
-                        <h1 class="font-titulos mt-5 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl">{{ $b->texto('titulo') ?: $tiendaPublica->nombre }}</h1>
+                        <h1 class="font-titulos mt-5 text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">{{ $b->texto('titulo') ?: $tiendaPublica->nombre }}</h1>
                     @else
-                        <h2 class="font-titulos mt-5 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">{{ $b->texto('titulo') ?: $tiendaPublica->nombre }}</h2>
+                        <h2 class="font-titulos mt-5 text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">{{ $b->texto('titulo') ?: $tiendaPublica->nombre }}</h2>
                     @endif
                     @if ($b->texto('subtitulo') !== '')
-                        <p @class(['mt-5 max-w-xl text-base leading-relaxed text-pretty whitespace-pre-line opacity-85 sm:text-xl', 'mx-auto' => $centro])>{{ $b->texto('subtitulo') }}</p>
+                        <p @class(['mt-4 max-w-xl text-base leading-relaxed text-pretty whitespace-pre-line opacity-85 sm:text-lg', 'mx-auto' => $centro])>{{ $b->texto('subtitulo') }}</p>
                     @endif
-                    <div @class(['mt-8 flex flex-wrap gap-3', 'justify-center' => $centro])>
-                        <x-vitrina.boton-seccion :enlace="$b->texto('boton_enlace')" :texto="$b->texto('boton_texto')" :enlaces="$enlaces" class="px-7 py-3.5 text-base" />
-                        <x-vitrina.boton-seccion :enlace="$b->texto('boton2_enlace')" :texto="$b->texto('boton2_texto')" :enlaces="$enlaces" variante="contorno" class="px-7 py-3.5 text-base" />
+                    <div @class(['mt-6 flex flex-wrap gap-3', 'justify-center' => $centro])>
+                        <x-vitrina.boton-seccion :enlace="$b->texto('boton_enlace')" :texto="$b->texto('boton_texto')" :enlaces="$enlaces" class="px-6 py-3 text-base" />
+                        <x-vitrina.boton-seccion :enlace="$b->texto('boton2_enlace')" :texto="$b->texto('boton2_texto')" :enlaces="$enlaces" variante="contorno" class="px-6 py-3 text-base" />
                     </div>
                 </div>
             </div>

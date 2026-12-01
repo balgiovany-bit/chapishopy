@@ -52,7 +52,8 @@ final class EsquemaBloques
 
     private const ALINEACION = ['izquierda' => 'Izquierda', 'centro' => 'Centro'];
 
-    private const ALTURA = ['media' => 'Mediana', 'alta' => 'Alta', 'completa' => 'Pantalla completa'];
+    // La portada nace mediana: una alta empuja los productos fuera de la pantalla del teléfono.
+    private const ALTURA = ['baja' => 'Baja', 'media' => 'Mediana', 'alta' => 'Alta', 'completa' => 'Pantalla completa'];
 
     /** @return array<string, array<string, mixed>> */
     public static function tipos(): array
@@ -73,7 +74,7 @@ final class EsquemaBloques
                     'boton2_texto' => ['tipo' => 'texto', 'etiqueta' => 'Segundo botón (opcional)', 'max' => 30],
                     'boton2_enlace' => ['tipo' => 'enlace', 'etiqueta' => 'El segundo botón lleva a'],
                     'alineacion' => ['tipo' => 'opcion', 'etiqueta' => 'Posición del texto', 'opciones' => self::ALINEACION],
-                    'altura' => ['tipo' => 'opcion', 'etiqueta' => 'Altura', 'opciones' => self::ALTURA, 'defecto' => 'alta'],
+                    'altura' => ['tipo' => 'opcion', 'etiqueta' => 'Altura', 'opciones' => self::ALTURA, 'defecto' => 'media'],
                     'ancho' => ['tipo' => 'opcion', 'etiqueta' => 'Ancho', 'opciones' => ['completo' => 'De borde a borde', 'caja' => 'En recuadro']],
                     'oscurecer' => ['tipo' => 'numero', 'etiqueta' => 'Oscurecer la imagen', 'min' => 0, 'max' => 80, 'paso' => 10, 'defecto' => 40, 'unidad' => '%'],
                     'esquema' => ['tipo' => 'esquema', 'etiqueta' => 'Colores sin imagen', 'defecto' => 'color'],
@@ -101,7 +102,7 @@ final class EsquemaBloques
                         ],
                     ],
                     'alineacion' => ['tipo' => 'opcion', 'etiqueta' => 'Posición del texto', 'opciones' => self::ALINEACION],
-                    'altura' => ['tipo' => 'opcion', 'etiqueta' => 'Altura', 'opciones' => self::ALTURA, 'defecto' => 'alta'],
+                    'altura' => ['tipo' => 'opcion', 'etiqueta' => 'Altura', 'opciones' => self::ALTURA, 'defecto' => 'media'],
                     'oscurecer' => ['tipo' => 'numero', 'etiqueta' => 'Oscurecer las imágenes', 'min' => 0, 'max' => 80, 'paso' => 10, 'defecto' => 40, 'unidad' => '%'],
                     'automatico' => ['tipo' => 'bandera', 'etiqueta' => 'Pasar solas', 'defecto' => true],
                     'segundos' => ['tipo' => 'numero', 'etiqueta' => 'Segundos por diapositiva', 'min' => 3, 'max' => 10, 'paso' => 1, 'defecto' => 5, 'unidad' => ' s'],

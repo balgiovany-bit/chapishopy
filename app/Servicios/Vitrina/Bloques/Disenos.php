@@ -17,7 +17,7 @@ final class Disenos
                 'nombre' => 'Impacto',
                 'descripcion' => 'Portada a pantalla completa, cinta en movimiento y testimonios. Para marcas con buenas fotos.',
                 'bloques' => [
-                    ['tipo' => 'portada', 'ajustes' => ['altura' => 'completa', 'alineacion' => 'centro', 'antetitulo' => 'Colección nueva', 'titulo' => 'Diseñado para destacar', 'boton2_texto' => 'Conocer la marca', 'boton2_enlace' => 'inicio']],
+                    ['tipo' => 'portada', 'ajustes' => ['altura' => 'alta', 'alineacion' => 'centro', 'antetitulo' => 'Colección nueva', 'titulo' => 'Diseñado para destacar', 'boton2_texto' => 'Conocer la marca', 'boton2_enlace' => 'inicio']],
                     ['tipo' => 'cinta'],
                     ['tipo' => 'productos', 'ajustes' => ['titulo' => 'Lo más vendido', 'origen' => 'destacados', 'disposicion' => 'carrusel']],
                     ['tipo' => 'imagen_texto', 'ajustes' => ['posicion' => 'izquierda']],

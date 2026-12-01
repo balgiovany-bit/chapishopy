@@ -3,9 +3,10 @@
     $total = count($diapositivas);
     $centro = $b->a('alineacion') === 'centro';
     $altura = match ($b->a('altura')) {
-        'media' => 'min-h-[26rem]',
+        'baja' => 'min-h-[14rem] sm:min-h-[17rem]',
+        'alta' => 'min-h-[24rem] sm:min-h-[30rem]',
         'completa' => 'min-h-[calc(100svh-4rem)]',
-        default => 'min-h-[32rem] sm:min-h-[40rem]',
+        default => 'min-h-[18rem] sm:min-h-[23rem]',
     };
     $velo = [0 => 'bg-black/0', 10 => 'bg-black/10', 20 => 'bg-black/20', 30 => 'bg-black/30', 40 => 'bg-black/40', 50 => 'bg-black/50', 60 => 'bg-black/60', 70 => 'bg-black/70', 80 => 'bg-black/80'][$b->a('oscurecer')] ?? 'bg-black/40';
 @endphp
@@ -34,13 +35,13 @@
                             @endif
                             @if ($d['titulo'] !== '')
                                 @if ($primero && $indice === 0)
-                                    <h1 class="font-titulos mt-5 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">{{ $d['titulo'] }}</h1>
+                                    <h1 class="font-titulos mt-5 text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">{{ $d['titulo'] }}</h1>
                                 @else
-                                    <h2 class="font-titulos mt-5 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">{{ $d['titulo'] }}</h2>
+                                    <h2 class="font-titulos mt-5 text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">{{ $d['titulo'] }}</h2>
                                 @endif
                             @endif
                             @if ($d['subtitulo'] !== '')
-                                <p class="mt-4 text-base leading-relaxed text-pretty opacity-85 sm:text-xl">{{ $d['subtitulo'] }}</p>
+                                <p class="mt-4 text-base leading-relaxed text-pretty opacity-85 sm:text-lg">{{ $d['subtitulo'] }}</p>
                             @endif
                             <div @class(['mt-8 flex', 'justify-center' => $centro])>
                                 <x-vitrina.boton-seccion :enlace="$d['boton_enlace']" :texto="$d['boton_texto']" :enlaces="$enlaces" class="px-7 py-3.5 text-base" />
