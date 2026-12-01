@@ -290,6 +290,15 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::delete('{pagina}', 'destroy')->middleware('can:delete,pagina')->name('destroy');
             });
 
+            // Páginas armadas con secciones: el mismo editor visual de la página de inicio.
+            Route::prefix('paginas/{pagina}/secciones')->name('paginas.secciones.')->controller(Panel\PaginaSeccionesController::class)
+                ->middleware('can:update,pagina')->group(function () {
+                    Route::get('/', 'edit')->name('edit');
+                    Route::put('/', 'update')->name('update');
+                    Route::post('vista-previa', 'vistaPrevia')->middleware('throttle:editor-vista-previa')->name('vista-previa');
+                    Route::post('imagenes', 'subirImagen')->middleware('throttle:imagenes')->name('imagenes');
+                });
+
             // Catálogo. Las rutas anidadas usan scopeBindings: /productos/A/variantes/{de B} no existe.
             Route::prefix('marcas')->name('marcas.')->controller(Catalogo\MarcaController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Marca::class)->name('index');

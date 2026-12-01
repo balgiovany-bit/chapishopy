@@ -16,6 +16,12 @@ class Pagina extends Model
 {
     use PerteneceATienda, SoftDeletes;
 
+    /** Con secciones (editor visual) en lugar de texto. Las secciones son JSON normalizado; se leen con PaginaInicio::desdeJson. */
+    public function conSecciones(): bool
+    {
+        return $this->secciones !== null;
+    }
+
     /** Tope por tienda: acota el abuso de una cuenta gratuita. */
     public const MAXIMO_POR_TIENDA = 20;
 

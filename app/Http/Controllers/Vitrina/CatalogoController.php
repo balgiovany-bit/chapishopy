@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Vitrina\ConsultaVitrinaRequest;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Contenido\ServicioEditorTienda;
+use App\Servicios\ServicioLimitesPlan;
+use App\Servicios\Vitrina\Bloques\PaginaInicio;
 use App\Servicios\Vitrina\Bloques\PreparadorPagina;
 use App\Servicios\Vitrina\CatalogoVitrina;
 use App\Servicios\Vitrina\EnlaceWhatsApp;
@@ -91,10 +93,19 @@ class CatalogoController extends Controller
         ]);
     }
 
-    public function pagina(string $pagina): View
+    public function pagina(string $pagina, PreparadorPagina $preparador, ServicioLimitesPlan $limites): View
     {
         $encontrada = $this->catalogo->pagina($pagina);
         abort_if($encontrada === null, 404);
+
+        // Página armada con secciones: se pinta como la portada, con lo que incluye el plan vigente.
+        if ($encontrada['pagina']->conSecciones()) {
+            $tienda = $this->contexto->tienda();
+            $secciones = PaginaInicio::desdeJson($encontrada['pagina']->secciones, $tienda->id)
+                ?->limitadaA($limites->funcionesDe($tienda)) ?? PaginaInicio::desdeArreglo([], $tienda->id);
+
+            return view('vitrina.pagina', $preparador->preparar($secciones, $tienda) + $encontrada);
+        }
 
         return view('vitrina.pagina', $encontrada);
     }

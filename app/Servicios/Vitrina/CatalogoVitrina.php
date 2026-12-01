@@ -190,14 +190,19 @@ class CatalogoVitrina
      * mostrar (y se guarda en caché), no al guardar: un ajuste del
      * renderizador alcanza a todas las páginas existentes.
      *
-     * @return array{pagina: Pagina, html: string}|null
+     * @return array{pagina: Pagina, html: ?string}|null
      */
     public function pagina(string $slug): ?array
     {
         return $this->recordar('pagina:'.$slug, function () use ($slug) {
             $pagina = Pagina::where('publicada', true)->where('slug', $slug)->first();
 
-            return $pagina === null ? null : ['pagina' => $pagina, 'html' => $this->markdown->html($pagina->contenido)];
+            if ($pagina === null) {
+                return null;
+            }
+
+            // Las de secciones no tienen Markdown: las pinta PreparadorPagina en el controlador.
+            return ['pagina' => $pagina, 'html' => $pagina->conSecciones() ? null : $this->markdown->html($pagina->contenido)];
         });
     }
 

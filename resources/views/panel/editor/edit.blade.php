@@ -15,13 +15,13 @@
 
         {{-- Barra superior --}}
         <header class="flex h-14 shrink-0 items-center gap-3 border-b border-stone-200 bg-white px-3 sm:px-4">
-            <a href="{{ route('panel.inicio') }}" class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">
+            <a href="{{ $volver ?? route('panel.inicio') }}" class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">
                 <x-icono nombre="chevron-izquierda" clase="size-4" />
-                <span class="hidden sm:inline">Panel</span>
+                <span class="hidden sm:inline">{{ isset($volver) ? 'Páginas' : 'Panel' }}</span>
             </a>
             <div class="min-w-0 border-l border-stone-200 pl-3">
                 <p class="truncate text-sm font-semibold">{{ $tienda->nombre }}</p>
-                <p class="text-xs text-stone-500">Página de inicio</p>
+                <p class="truncate text-xs text-stone-500">{{ $subtitulo }}</p>
             </div>
 
             <div class="mx-auto hidden items-center gap-1 rounded-lg bg-stone-100 p-1 md:flex" role="group" aria-label="Tamaño de la vista previa">
@@ -78,7 +78,7 @@
             {{-- Vista previa: la vitrina real con el borrador, sin guardar --}}
             <main class="relative hidden min-w-0 flex-1 items-start justify-center overflow-hidden p-4 md:flex lg:p-6" data-area-vista-previa>
                 <div data-marco class="relative h-full w-full overflow-hidden rounded-xl bg-white shadow-elevada ring-1 ring-stone-900/10 transition-all duration-300">
-                    <iframe name="vista-previa-editor" title="Vista previa de la página de inicio" class="size-full" data-vista-previa></iframe>
+                    <iframe name="vista-previa-editor" title="Vista previa: {{ $subtitulo }}" class="size-full" data-vista-previa></iframe>
                     <div data-cargando class="pointer-events-none absolute top-3 right-3 hidden items-center gap-2 rounded-full bg-stone-900/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
                         <span class="size-2 animate-pulse rounded-full bg-marca-400"></span> Actualizando
                     </div>
@@ -88,7 +88,7 @@
     </div>
 
     {{-- Formulario de la vista previa: se envía al iframe con el borrador --}}
-    <form method="POST" action="{{ route('panel.editor.vista-previa') }}" target="vista-previa-editor" data-formulario-vista-previa hidden>
+    <form method="POST" action="{{ $datosEditor['urls']['vistaPrevia'] }}" target="vista-previa-editor" data-formulario-vista-previa hidden>
         @csrf
         <input type="hidden" name="bloques" value="">
     </form>

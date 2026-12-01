@@ -15,7 +15,7 @@ use Illuminate\View\View;
 /** Páginas de contenido de la vitrina: Quiénes somos, Envíos, Cambios y devoluciones... */
 class PaginaController extends Controller
 {
-    private const CAMPOS = ['titulo', 'slug', 'contenido', 'publicada', 'orden', 'meta_titulo', 'meta_descripcion'];
+    private const CAMPOS = ['titulo', 'slug', 'modo', 'contenido', 'publicada', 'orden', 'meta_titulo', 'meta_descripcion'];
 
     public function __construct(private readonly ServicioPaginas $paginas) {}
 
@@ -23,7 +23,7 @@ class PaginaController extends Controller
     {
         return view('panel.paginas.index', [
             'paginas' => Pagina::orderBy('orden')->orderBy('titulo')
-                ->get(['id', 'tienda_id', 'titulo', 'slug', 'publicada', 'orden', 'updated_at']),
+                ->get(['id', 'tienda_id', 'titulo', 'slug', 'secciones', 'publicada', 'orden', 'updated_at']),
             'maximo' => Pagina::MAXIMO_POR_TIENDA,
         ]);
     }
@@ -41,7 +41,10 @@ class PaginaController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('panel.paginas.edit', $pagina)->with('exito', "Página «{$pagina->titulo}» creada.");
+        // Con secciones se va directo al editor visual a armarla.
+        return $pagina->conSecciones()
+            ? redirect()->route('panel.paginas.secciones.edit', $pagina)->with('exito', "Página «{$pagina->titulo}» creada. Agregue sus secciones.")
+            : redirect()->route('panel.paginas.edit', $pagina)->with('exito', "Página «{$pagina->titulo}» creada.");
     }
 
     public function edit(Pagina $pagina): View

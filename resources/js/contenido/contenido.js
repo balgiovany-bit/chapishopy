@@ -390,7 +390,30 @@ function iniciarMenuVitrina() {
     aplicarModo();
 }
 
+/**
+ * Nueva página: con «Con secciones» se ocultan el texto y la guía de formato
+ * (se arma después en el editor visual). Lo oculto se deshabilita para que
+ * no viaje en el formulario.
+ */
+function iniciarModoPagina() {
+    const radios = document.querySelectorAll('[data-modo-pagina]');
+    if (radios.length === 0) {
+        return;
+    }
+    const aplicar = () => {
+        const modo = document.querySelector('[data-modo-pagina]:checked')?.value ?? 'texto';
+        document.querySelectorAll('[data-solo-modo]').forEach((bloque) => {
+            const visible = bloque.dataset.soloModo === modo;
+            bloque.hidden = !visible;
+            bloque.querySelectorAll('textarea, input, select').forEach((campo) => (campo.disabled = !visible));
+        });
+    };
+    radios.forEach((radio) => radio.addEventListener('change', aplicar));
+    aplicar();
+}
+
 iniciarBarraFormato();
 iniciarApariencia();
 iniciarOrdenSecciones();
 iniciarMenuVitrina();
+iniciarModoPagina();
