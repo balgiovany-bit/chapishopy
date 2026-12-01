@@ -6,9 +6,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
 /**
- * Para desarrollo y pruebas sin credenciales de Cloudinary. No guarda el
- * archivo en ninguna parte (la regla prohíbe el disco de la aplicación): genera
- * un public_id y muestra una imagen de relleno. En producción se usa Cloudinary.
+ * Para las pruebas (IMAGENES_ALMACEN=simulado): no guarda el archivo en ninguna
+ * parte, genera un public_id y muestra una imagen de relleno. AlmacenLocal
+ * también usa ese relleno para las fotos sin archivo de los datos de ejemplo.
  */
 class AlmacenSimulado implements AlmacenImagenes
 {

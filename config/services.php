@@ -36,6 +36,12 @@ return [
     ],
 
     // Imágenes de producto. El secreto firma las subidas; nunca se registra ni se envía.
+    // Dónde se guardan las fotos: vacío elige Cloudinary si tiene credenciales y,
+    // si no, el volumen compartido ("local"). "simulado" no guarda nada (pruebas).
+    'imagenes' => [
+        'almacen' => env('IMAGENES_ALMACEN'),
+    ],
+
     'cloudinary' => [
         'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
         'api_key' => env('CLOUDINARY_API_KEY'),

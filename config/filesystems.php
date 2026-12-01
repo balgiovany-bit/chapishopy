@@ -47,6 +47,17 @@ return [
             'report' => false,
         ],
 
+        // Fotos de tiendas y productos (AlmacenLocal). En Docker, volumen compartido
+        // servido por Nginx; en desarrollo, por el enlace public/storage.
+        'imagenes' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/imagenes'),
+            'visibility' => 'public',
+            'directory_visibility' => 'public',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

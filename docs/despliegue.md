@@ -211,7 +211,7 @@ Edite `.env.docker`. **Nunca copie las llaves de desarrollo: genere todas nuevas
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | Dos contraseñas largas y distintas (`openssl rand -hex 24`) |
 | `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | La cuenta de Gmail |
 | `MAIL_PASSWORD` | Una **contraseña de aplicación** de esa cuenta (Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicaciones), nunca la contraseña de la cuenta. Google Cloud bloquea la salida por el puerto 25, pero Gmail usa el 587 (`MAIL_PORT`), que sí sale |
-| `CLOUDINARY_*` | Opcional. Vacío usa el almacén simulado |
+| `CLOUDINARY_*` | Opcional. Vacío guarda las fotos en el volumen `imagenes` de Docker, que Nginx sirve en `/storage/imagenes` y que `respaldar.sh` respalda |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opcional: botón «Continuar con Google» del comprador. Vacío lo oculta. En Google Cloud se registra como URI de retorno `https://DOMINIO/cuenta/google/retorno` |
 | `DEPENDENCIAS_DESARROLLO` | `true` solo si va a sembrar los datos de demostración (paso 6) |
 | `DEMO_CONTRASENA` | Solo con datos de demostración: contraseña propia de las cuentas de ejemplo, de 12 caracteres o más (paso 6) |
@@ -318,7 +318,9 @@ Lo que **no** se respalda, porque se pierde sin daño:
 
 - **Redis.** Tiene sesiones, caché y colas. En una mudanza la cola se vacía antes (sección 8.2).
 - **Los certificados de Caddy.** Caddy pide uno nuevo solo.
-- **Las imágenes de los productos.** Están en Cloudinary, o son de relleno con el almacén simulado.
+
+**Las fotos sí se respaldan** (desde el 30/11/2026). Sin Cloudinary viven en el volumen `imagenes` de
+Docker: perder el volumen deja los productos con el dibujo de relleno.
 
 **`scripts/respaldar.sh`:**
 
@@ -326,7 +328,9 @@ Lo que **no** se respalda, porque se pierde sin daño:
 - Comprueba que el volcado terminó completo, y si no, no lo guarda.
 - Deja `respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz` (hora UTC) con su `.sha256` y permisos `600`, porque
   lleva datos personales de los compradores.
-- Conserva los últimos 14. Se cambia con `RESPALDOS_CONSERVAR`.
+- Con la misma marca de tiempo deja `respaldos/chapishopy-imagenes-AAAAMMDD-HHMMSS.tar.gz` y su `.sha256`:
+  las fotos del volumen `imagenes`. Lleva comprobantes de pago, así que también va con permisos `600`.
+- Conserva los últimos 14 de cada uno. Se cambia con `RESPALDOS_CONSERVAR`.
 
 Respaldo diario a las 03:30 de Guatemala (09:30 UTC). En la VM, `crontab -e`:
 
@@ -356,6 +360,17 @@ Guárdela en un lugar privado: no en Git ni en una carpeta compartida.
 
 Si la restauración es en el mismo servidor, la cola de Redis puede tener trabajos que apunten a pedidos
 posteriores al respaldo. Esos trabajos fallan y quedan registrados; no tocan otros datos.
+
+**Restaurar las fotos.** `restaurar.sh` solo carga la base. Las fotos se devuelven al volumen con la
+aplicación encendida; el `tar` agrega y reemplaza, no borra lo que ya haya:
+
+```bash
+sha256sum -c respaldos/chapishopy-imagenes-AAAAMMDD-HHMMSS.tar.gz.sha256
+$C exec -T app1 sh -c 'cd /var/www/html/storage/app/public && tar -xzf -' < respaldos/chapishopy-imagenes-AAAAMMDD-HHMMSS.tar.gz
+```
+
+Use el de **la misma marca** que el `.sql.gz` restaurado: una foto que la base no conoce no se muestra, y
+una que la base conoce pero falta se ve como el dibujo de relleno.
 
 **Probado el 29/11/2026**, en local, en un proyecto de Docker aparte y con 1 104 pedidos de la prueba
 de carga:
@@ -396,9 +411,9 @@ el mismo subdominio de DuckDNS.
 
    Si el servidor viejo ya no responde, use la última copia que tenga fuera de la VM. Se pierde lo que
    pasó después de esa copia.
-3. **Copiar el respaldo** (el `.sql.gz` y su `.sha256`) del servidor viejo a su laptop, y de ahí a
-   `chapishopy/respaldos/` en el nuevo, con `scp`.
-4. **Restaurar en el nuevo:**
+3. **Copiar el respaldo** (el `.sql.gz`, el `chapishopy-imagenes-….tar.gz` de la misma marca y sus
+   `.sha256`) del servidor viejo a su laptop, y de ahí a `chapishopy/respaldos/` en el nuevo, con `scp`.
+4. **Restaurar en el nuevo** la base y después las fotos (sección 8.1, «Restaurar las fotos»):
 
    ```bash
    ./scripts/restaurar.sh respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz

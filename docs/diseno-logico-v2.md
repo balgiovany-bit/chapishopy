@@ -854,3 +854,33 @@ Sin cambios al modelo:
 - **Enlace («slug»).** Ya no se llama «Dirección», queda en opciones avanzadas y se genera del nombre.
 - Botón de guardar desactivado hasta que cambie algo en los formularios PUT o PATCH; «¡Últimas N unidades!» solo con stock bajo; tarjetas aceptadas (`pasarela.marcas_tarjeta`).
 - **Cobro de la suscripción al registrarse.** Pendiente de una pasarela real.
+
+## Anexo: fotos sin Cloudinary y su ajuste antes de subir (30/11/2026)
+
+El usuario pidió que las fotos se guarden de verdad y que cada una se pueda ver y ajustar antes de
+subirla. Sin credenciales de Cloudinary, `AlmacenSimulado` las cambiaba por un dibujo de relleno.
+
+- **`AlmacenLocal`.** Es el almacén cuando no hay credenciales de Cloudinary. Guarda en el disco
+  `imagenes` (`storage/app/public/imagenes`), que en Docker es un volumen compartido por `app1`,
+  `app2`, el worker y el scheduler, y que Nginx sirve en solo lectura en `/storage/imagenes`. Con
+  credenciales sigue mandando Cloudinary. `IMAGENES_ALMACEN` fuerza `local`, `cloudinary` o
+  `simulado`; las pruebas usan `simulado`.
+- **Cada foto se vuelve a codificar** con GD en WebP, en tres anchos (400, 800 y 1600) que reemplazan
+  las transformaciones de Cloudinary. No se agranda una foto pequeña, se conserva la transparencia
+  de un PNG y se aplica la orientación EXIF. El WebP no lleva metadatos: se pierden el GPS y el
+  modelo de cámara, y nunca se sirve el archivo tal como lo subió el usuario.
+- **Fotos sin archivo.** Los datos de ejemplo y lo subido con el almacén simulado no tienen archivo.
+  `url()` devuelve para ellas el mismo relleno de antes.
+- **`public_id`** sigue siendo `tiendas/{id}/{carpeta}/{ulid}`; borrar o leer otra forma se ignora,
+  así que un `public_id` alterado no sale de la carpeta de imágenes.
+- **Respaldo.** `scripts/respaldar.sh` guarda también `chapishopy-imagenes-*.tar.gz` (guía de
+  despliegue, 8.1).
+- **Imagen de Docker.** Se agregan las extensiones `gd` (JPEG y WebP) y `exif`. No es una dependencia
+  de Composer ni de npm.
+- **Editor en el navegador** (`resources/js/catalogo/ajuste-fotos.js`). Encuadra cada foto de
+  producto antes de subirla: forma (por defecto la de la vitrina), acercamiento, arrastre, giro y
+  centrado. Sube un JPEG nuevo de hasta 2000 px. Todo se dibuja en `<canvas>`, sin URL `blob:` ni
+  estilos en línea, así que la CSP no cambia. El servidor valida el archivo igual que antes.
+- **Regla de `CLAUDE.md`.** Dice «Van a Cloudinary, nunca al disco de la aplicación». El volumen
+  compartido respeta el motivo de esa regla (las dos réplicas ven lo mismo), pero el texto tiene que
+  actualizarlo el responsable.

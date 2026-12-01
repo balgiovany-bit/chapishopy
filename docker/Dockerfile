@@ -27,9 +27,12 @@ COPY app ./app
 RUN npm run build
 
 FROM php:8.4-fpm-alpine AS app
-# bcmath (dinero e IVA), pdo_mysql, opcache, pcntl (señales del worker de colas) y redis (sesión, caché y colas).
-RUN apk add --no-cache --virtual .compilar $PHPIZE_DEPS linux-headers \
-    && docker-php-ext-install pdo_mysql bcmath opcache pcntl \
+# bcmath (dinero e IVA), pdo_mysql, opcache, pcntl (señales del worker de colas), redis (sesión, caché y colas),
+# gd con JPEG y WebP (fotos en el volumen compartido, AlmacenLocal) y exif (orientación de las fotos de teléfono).
+RUN apk add --no-cache libjpeg-turbo libpng libwebp \
+    && apk add --no-cache --virtual .compilar $PHPIZE_DEPS linux-headers libjpeg-turbo-dev libpng-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install pdo_mysql bcmath opcache pcntl gd exif \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && apk del .compilar \
@@ -50,3 +53,6 @@ CMD ["sh", "-c", "php artisan optimize --no-interaction && exec php-fpm"]
 FROM nginx:1.27-alpine AS web
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=app /var/www/html/public /var/www/html/public
+# Punto de montaje del volumen de fotos, de www-data (82) como en "app": si este
+# contenedor crea el volumen, PHP igual puede escribir en él.
+RUN mkdir -p /var/www/html/public/storage && chown 82:82 /var/www/html/public/storage

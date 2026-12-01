@@ -24,6 +24,7 @@ use App\Multitienda\Resolucion\PorSegmentoRuta;
 use App\Multitienda\Resolucion\PorSubdominio;
 use App\Servicios\Catalogo\Imagenes\AlmacenCloudinary;
 use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
+use App\Servicios\Catalogo\Imagenes\AlmacenLocal;
 use App\Servicios\Catalogo\Imagenes\AlmacenSimulado;
 use App\Servicios\Fiscal\Certificacion\Certificador;
 use App\Servicios\Fiscal\Certificacion\CertificadorSimulado;
@@ -58,12 +59,16 @@ class AppServiceProvider extends ServiceProvider
             default => new PorSegmentoRuta,
         });
 
-        // Cloudinary si hay credenciales; si no (desarrollo y pruebas), el almacén simulado.
         // Certificación FEL simulada hasta tener contrato con un certificador (config/fel.php).
         $this->app->bind(Certificador::class, CertificadorSimulado::class);
-        $this->app->bind(AlmacenImagenes::class, fn () => filled(config('services.cloudinary.cloud_name'))
-            ? new AlmacenCloudinary
-            : new AlmacenSimulado);
+
+        // Fotos: Cloudinary si hay credenciales; si no, el volumen compartido. Las pruebas usan el simulado.
+        $this->app->bind(AlmacenImagenes::class, fn () => match (config('services.imagenes.almacen')) {
+            'simulado' => new AlmacenSimulado,
+            'local' => new AlmacenLocal,
+            'cloudinary' => new AlmacenCloudinary,
+            default => filled(config('services.cloudinary.cloud_name')) ? new AlmacenCloudinary : new AlmacenLocal,
+        });
     }
 
     public function boot(): void

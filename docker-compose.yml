@@ -26,6 +26,9 @@ x-app: &app
   image: chapishopy/app:latest
   env_file: .env.docker
   restart: unless-stopped
+  # Fotos (AlmacenLocal): un solo volumen para las dos réplicas, el worker y el scheduler.
+  volumes:
+    - imagenes:/var/www/html/storage/app/public
   depends_on:
     mysql:
       condition: service_healthy
@@ -73,6 +76,9 @@ services:
     image: chapishopy/web:latest
     restart: unless-stopped
     depends_on: [app1, app2]
+    # Nginx sirve las fotos directo del volumen, sin pasar por PHP. Solo lectura.
+    volumes:
+      - imagenes:/var/www/html/public/storage:ro
     ports:
       - "${PUERTO_WEB:-8088}:80"
     networks: [interna]
@@ -134,6 +140,8 @@ services:
 volumes:
   mysql:
   redis:
+  # Fotos de tiendas y productos. scripts/respaldar.sh lo respalda junto con la base.
+  imagenes:
 
 networks:
   interna:

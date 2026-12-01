@@ -5,8 +5,9 @@ namespace App\Servicios\Catalogo\Imagenes;
 use Illuminate\Http\UploadedFile;
 
 /**
- * Dónde viven las imágenes. Nunca en el disco de la aplicación: con dos
- * réplicas, un archivo escrito en una no existe para la otra.
+ * Dónde viven las imágenes: Cloudinary o el volumen compartido (AlmacenLocal).
+ * Nunca en el disco propio de un contenedor: con dos réplicas, un archivo
+ * escrito en una no existe para la otra.
  */
 interface AlmacenImagenes
 {

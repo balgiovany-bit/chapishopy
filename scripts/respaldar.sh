@@ -4,8 +4,10 @@
 #
 #   ./scripts/respaldar.sh
 #
-# Deja respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz (hora UTC) con su .sha256, comprueba que el volcado
-# terminó completo y conserva los últimos RESPALDOS_CONSERVAR (14 si no se indica).
+# Deja respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz (hora UTC) y, con la misma marca,
+# chapishopy-imagenes-AAAAMMDD-HHMMSS.tar.gz con las fotos del volumen "imagenes", cada uno con su
+# .sha256. Comprueba que el volcado terminó completo y conserva los últimos RESPALDOS_CONSERVAR de cada
+# tipo (14 si no se indica).
 #
 # Lo que NO hace, a propósito:
 # - Copiar los archivos fuera de la VM. Es aparte (sección 8.1): si la VM desaparece, se los lleva.
@@ -31,9 +33,12 @@ umask 077
 mkdir -p "$DESTINO"
 chmod 700 "$DESTINO"
 
-nombre="chapishopy-$(date -u +%Y%m%d-%H%M%S).sql.gz"
+marca="$(date -u +%Y%m%d-%H%M%S)"
+nombre="chapishopy-$marca.sql.gz"
 parcial="$DESTINO/.$nombre.parcial"
-trap 'rm -f "$parcial"' EXIT
+fotos="chapishopy-imagenes-$marca.tar.gz"
+parcial_fotos="$DESTINO/.$fotos.parcial"
+trap 'rm -f "$parcial" "$parcial_fotos"' EXIT
 
 echo "→ Volcando la base"
 # --single-transaction: una foto coherente sin bloquear la aplicación (todas las tablas son InnoDB).
@@ -53,12 +58,22 @@ fi
 mv "$parcial" "$DESTINO/$nombre"
 (cd "$DESTINO" && sha256sum "$nombre" > "$nombre.sha256")
 
+echo "→ Copiando las fotos"
+# Desde app1, que monta el volumen "imagenes" en storage/app/public. Sin fotos todavía, sale un tar vacío.
+$C exec -T app1 sh -c 'cd /var/www/html/storage/app/public && mkdir -p imagenes && tar -czf - imagenes' > "$parcial_fotos"
+gzip -t "$parcial_fotos"
+mv "$parcial_fotos" "$DESTINO/$fotos"
+(cd "$DESTINO" && sha256sum "$fotos" > "$fotos.sha256")
+
 echo "→ Conservando los últimos $CONSERVAR"
 shopt -s nullglob
-respaldos=("$DESTINO"/chapishopy-*.sql.gz)   # el nombre lleva la fecha, así que el orden es cronológico
-sobran=$(( ${#respaldos[@]} - CONSERVAR ))
-for (( i = 0; i < sobran; i++ )); do
-    rm -f "${respaldos[$i]}" "${respaldos[$i]}.sha256"
+# El nombre lleva la fecha, así que el orden es cronológico. Cada tipo se recorta por separado.
+for patron in "chapishopy-[0-9]*.sql.gz" "chapishopy-imagenes-*.tar.gz"; do
+    respaldos=("$DESTINO"/$patron)
+    sobran=$(( ${#respaldos[@]} - CONSERVAR ))
+    for (( i = 0; i < sobran; i++ )); do
+        rm -f "${respaldos[$i]}" "${respaldos[$i]}.sha256"
+    done
 done
 
-echo "Listo: $DESTINO/$nombre ($(du -h "$DESTINO/$nombre" | cut -f1))"
+echo "Listo: $DESTINO/$nombre ($(du -h "$DESTINO/$nombre" | cut -f1)) y $DESTINO/$fotos ($(du -h "$DESTINO/$fotos" | cut -f1))"
