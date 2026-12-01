@@ -317,6 +317,80 @@ function iniciarOrdenSecciones() {
     renumerar();
 }
 
+/**
+ * Menú de la tienda. El enlace de «Otro sitio» se muestra solo al elegirlo;
+ * los renglones se suben, bajan o vacían. Al mover se intercambian los
+ * valores (no los nodos) para que los nombres elementos[0..7] sigan en orden.
+ * Con «Sus categorías» se atenúa la lista de enlaces propios.
+ */
+function iniciarMenuVitrina() {
+    const formulario = document.querySelector('form[data-menu-vitrina]');
+    if (!formulario) {
+        return;
+    }
+
+    const mostrarUrl = (selector) => {
+        const url = selector.parentElement.querySelector('[data-url-otro]');
+        if (url) {
+            url.hidden = selector.value !== 'otro';
+        }
+    };
+    formulario.querySelectorAll('[data-destino]').forEach((selector) => {
+        selector.addEventListener('change', () => mostrarUrl(selector));
+        mostrarUrl(selector);
+    });
+
+    const filas = () => [...formulario.querySelectorAll('[data-fila-menu]')];
+    const valores = (fila) => Object.fromEntries([...fila.querySelectorAll('[data-campo-fila]')].map((c) => [c.dataset.campoFila, c.value]));
+    const poner = (fila, datos) => {
+        fila.querySelectorAll('[data-campo-fila]').forEach((campo) => {
+            campo.value = datos[campo.dataset.campoFila] ?? '';
+        });
+        mostrarUrl(fila.querySelector('[data-destino]'));
+    };
+    const actualizarFlechas = () => {
+        const todas = filas();
+        todas.forEach((fila, i) => {
+            fila.querySelector('[data-subir]').disabled = i === 0;
+            fila.querySelector('[data-bajar]').disabled = i === todas.length - 1;
+        });
+    };
+
+    formulario.querySelector('[data-filas-menu]')?.addEventListener('click', (evento) => {
+        const boton = evento.target.closest('[data-subir], [data-bajar], [data-vaciar]');
+        if (!boton) {
+            return;
+        }
+        const todas = filas();
+        const fila = boton.closest('[data-fila-menu]');
+        const i = todas.indexOf(fila);
+
+        if ('vaciar' in boton.dataset) {
+            poner(fila, { texto: '', destino: '', url: '' });
+        } else {
+            const otra = todas[i + ('subir' in boton.dataset ? -1 : 1)];
+            if (!otra) {
+                return;
+            }
+            const datos = valores(fila);
+            poner(fila, valores(otra));
+            poner(otra, datos);
+            otra.querySelector('[data-campo-fila="texto"]').focus();
+        }
+    });
+
+    const propio = formulario.querySelector('[data-menu-propio]');
+    const aplicarModo = () => {
+        const elegido = formulario.querySelector('[data-modo-menu]:checked')?.value;
+        propio?.classList.toggle('opacity-50', elegido !== 'propio');
+    };
+    formulario.querySelectorAll('[data-modo-menu]').forEach((radio) => radio.addEventListener('change', aplicarModo));
+
+    actualizarFlechas();
+    aplicarModo();
+}
+
 iniciarBarraFormato();
 iniciarApariencia();
 iniciarOrdenSecciones();
+iniciarMenuVitrina();

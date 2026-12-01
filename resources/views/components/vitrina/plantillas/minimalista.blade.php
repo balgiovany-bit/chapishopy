@@ -1,4 +1,4 @@
-@props(['tienda', 'tema', 'categorias', 'paginas', 'unidades'])
+@props(['tienda', 'tema', 'categorias', 'paginas', 'unidades', 'menu'])
 {{-- Plantilla minimalista: logo centrado, menú en versalitas y mucho espacio en blanco. --}}
 <div class="flex min-h-screen flex-col">
     <header class="border-b border-stone-200/80">
@@ -14,19 +14,24 @@
                 </div>
             </div>
             <x-vitrina.logo :tienda="$tienda" :tema="$tema" grande class="justify-center font-titulos" />
-            <div class="flex justify-end">
+            <div class="flex items-center justify-end gap-2">
+                <x-vitrina.boton-menu :menu="$menu" class="hidden sm:inline-flex" />
                 <x-vitrina.boton-carrito :unidades="$unidades" />
             </div>
         </div>
-        @if ($categorias->isNotEmpty())
-            <nav aria-label="Categorías">
-                <ul class="mx-auto flex max-w-7xl justify-start gap-6 overflow-x-auto px-5 pb-4 text-[11px] font-semibold tracking-[0.2em] text-stone-500 uppercase sm:justify-center sm:px-8">
-                    @foreach ($categorias as $categoria)
-                        <li><a href="{{ route('vitrina.categoria', ['categoria' => $categoria->slug]) }}"
-                            class="whitespace-nowrap pb-1 transition hover:text-stone-900 {{ request()->route('categoria') === $categoria->slug ? 'border-b border-tienda text-stone-900' : '' }}">{{ $categoria->nombre }}</a></li>
-                    @endforeach
+        @if ($menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty())
+            <nav aria-label="Menú" data-menu-estilo="{{ $menu['estilo'] }}">
+                <ul @class([
+                    'mx-auto flex max-w-7xl items-center justify-start overflow-x-auto px-5 pb-4 sm:justify-center sm:px-8',
+                    'gap-6 text-[11px] font-semibold tracking-[0.2em] text-stone-500 uppercase' => $menu['estilo'] === 'simple',
+                    'gap-2 text-sm font-medium text-stone-600' => $menu['estilo'] !== 'simple',
+                ])>
+                    <x-vitrina.menu :menu="$menu" :categorias="$categorias" variante="minimalista" en-lista />
                 </ul>
             </nav>
+        @endif
+        @if ($menu['boton'])
+            <div class="flex justify-center px-5 pb-4 sm:hidden"><x-vitrina.boton-menu :menu="$menu" /></div>
         @endif
     </header>
 

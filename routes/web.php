@@ -269,6 +269,8 @@ Route::prefix('panel')->name('panel.')->group(function () {
             // Vitrina: apariencia (solo el dueño, lo decide la policy) y páginas de contenido.
             Route::get('apariencia', [Panel\AparienciaController::class, 'edit'])->name('apariencia.edit');
             Route::put('apariencia', [Panel\AparienciaController::class, 'update'])->middleware('throttle:imagenes')->name('apariencia.update');
+            Route::get('menu', [Panel\MenuVitrinaController::class, 'edit'])->name('menu.edit');
+            Route::put('menu', [Panel\MenuVitrinaController::class, 'update'])->name('menu.update');
 
             // Editor de la página de inicio (solo el dueño, lo decide la policy en el controlador).
             Route::prefix('editor')->name('editor.')->controller(Panel\EditorTiendaController::class)->group(function () {

@@ -72,6 +72,7 @@
                             @can('update', $tienda)
                                 <x-enlace-nav :href="route('panel.editor.edit')" icono="capas" :activo="request()->routeIs('panel.editor.*')">Editor de la tienda</x-enlace-nav>
                                 <x-enlace-nav :href="route('panel.apariencia.edit')" icono="pincel" :activo="request()->routeIs('panel.apariencia.*')">Apariencia</x-enlace-nav>
+                                <x-enlace-nav :href="route('panel.menu.edit')" icono="menu" :activo="request()->routeIs('panel.menu.*')">Menú de la tienda</x-enlace-nav>
                             @endcan
                         @endif
                         <x-enlace-nav :href="route('panel.resenas.index')" icono="destellos" :activo="request()->routeIs('panel.resenas.*')">Reseñas</x-enlace-nav>

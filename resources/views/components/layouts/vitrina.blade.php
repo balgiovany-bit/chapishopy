@@ -5,7 +5,7 @@
     atributos data-* con valores de listas blancas (TemaVitrina::atributos) y
     una plantilla elegida por un enum. Los textos del comercio se imprimen
     escapados. Nada que escriba el comercio se ejecuta.
-    Las variables $categoriasNav, $paginasNav y $unidadesCarrito las agrega
+    Las variables $categoriasNav, $paginasNav, $menuNav y $unidadesCarrito las agrega
     CompositorVitrina.
 --}}
 @php
@@ -41,7 +41,7 @@
     @endif
 
     <x-dynamic-component :component="$tema->plantilla->componente()"
-        :tienda="$tiendaPublica" :tema="$tema" :categorias="$categoriasNav" :paginas="$paginasNav" :unidades="$unidadesCarrito">
+        :tienda="$tiendaPublica" :tema="$tema" :categorias="$categoriasNav" :paginas="$paginasNav" :unidades="$unidadesCarrito" :menu="$menuNav">
         <x-alertas-sesion class="mx-auto mb-6 max-w-7xl px-5 sm:px-8" />
         {{ $slot }}
     </x-dynamic-component>

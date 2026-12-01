@@ -1,0 +1,111 @@
+<?php
+
+namespace Tests\Feature\Vitrina;
+
+use App\Models\TiendaConfiguracion;
+use App\Servicios\Vitrina\MenuVitrina;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreaCatalogo;
+use Tests\Concerns\CreaEscenarios;
+use Tests\TestCase;
+
+/**
+ * Menú de la vitrina. Por defecto muestra las categorías; el dueño puede
+ * armar el suyo (hasta 8 enlaces), elegir su estilo y poner un botón
+ * destacado en el encabezado. Solo se guardan destinos de la lista o enlaces
+ * https; un destino de otra tienda no se muestra.
+ */
+class MenuVitrinaTest extends TestCase
+{
+    use CreaCatalogo, CreaEscenarios, RefreshDatabase;
+
+    public function test_sin_menu_propio_se_ven_las_categorias(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+        $this->crearCategoria($tienda, 'Cafés especiales');
+
+        $this->get(route('vitrina.portada', ['tienda' => 'cafe-antigua']))->assertOk()->assertSee('Cafés especiales');
+    }
+
+    public function test_el_dueno_arma_su_menu_con_boton_y_estilo(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $otra = $this->crearTiendaPublica(['slug' => 'otra']);
+        $categoria = $this->crearCategoria($tienda, 'Cafés especiales');
+        $ajena = $this->crearCategoria($otra, 'Categoría ajena');
+
+        $this->actingAs($this->duenoDe($tienda))->get(route('panel.menu.edit'))->assertOk()->assertSee('Cafés especiales');
+
+        $this->put(route('panel.menu.update'), [
+            'modo' => 'propio',
+            'estilo' => 'pildora',
+            'elementos' => [
+                ['texto' => 'Nuestro café', 'destino' => 'categoria:'.$categoria->id],
+                ['texto' => 'Promociones', 'destino' => 'ofertas'],
+                ['texto' => 'Blog', 'destino' => 'otro', 'url' => 'https://blog.cafe-antigua.gt'],
+                ['texto' => 'Robado', 'destino' => 'categoria:'.$ajena->id],
+                ['texto' => '', 'destino' => 'catalogo'],
+            ],
+            'boton_texto' => 'Compre aquí',
+            'boton_destino' => 'catalogo',
+        ])->assertSessionHasNoErrors()->assertRedirect(route('panel.menu.edit'));
+
+        $this->get(route('vitrina.portada', ['tienda' => 'cafe-antigua']))->assertOk()
+            ->assertSeeInOrder(['Nuestro café', 'Promociones', 'Blog'])
+            ->assertSee(route('vitrina.categoria', ['tienda' => 'cafe-antigua', 'categoria' => $categoria->slug]), false)
+            ->assertSee('https://blog.cafe-antigua.gt', false)
+            ->assertSee('Compre aquí')
+            ->assertSee('data-menu-estilo="pildora"', false)
+            ->assertDontSee('Robado');
+
+        // La otra tienda conserva su menú automático.
+        $this->get(route('vitrina.portada', ['tienda' => 'otra']))->assertOk()
+            ->assertSee('Categoría ajena')
+            ->assertDontSee('Nuestro café');
+    }
+
+    public function test_se_descartan_enlaces_inseguros(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+
+        $this->actingAs($this->duenoDe($tienda))->put(route('panel.menu.update'), [
+            'modo' => 'propio',
+            'estilo' => 'simple',
+            'elementos' => [['texto' => 'Truco', 'destino' => 'otro', 'url' => 'javascript:alert(1)']],
+        ])->assertSessionHasErrors('elementos.0.url');
+
+        $this->put(route('panel.menu.update'), [
+            'modo' => 'propio',
+            'estilo' => 'inventado',
+            'elementos' => [['texto' => 'Inicio', 'destino' => 'inicio']],
+        ])->assertSessionHasErrors('estilo');
+
+        $this->assertNull($this->enTienda($tienda, fn () => TiendaConfiguracion::where('clave', MenuVitrina::CLAVE)->value('valor')));
+    }
+
+    public function test_un_menu_guardado_a_mano_con_basura_se_normaliza_al_leerlo(): void
+    {
+        $menu = MenuVitrina::desdeJson(json_encode([
+            'modo' => 'propio',
+            'estilo' => '<script>',
+            'elementos' => array_fill(0, 20, ['texto' => str_repeat('x', 80), 'enlace' => 'http://inseguro.gt']),
+            'boton' => ['texto' => 'Ok', 'enlace' => 'catalogo'],
+        ]));
+
+        $this->assertSame('simple', $menu->estilo);
+        $this->assertSame([], $menu->elementos, 'Un enlace http (sin s) no se acepta');
+        $this->assertSame(['texto' => 'Ok', 'enlace' => 'catalogo'], $menu->boton);
+    }
+
+    public function test_solo_el_dueno_cambia_el_menu(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+        $empleado = $this->crearEmpleado($tienda);
+
+        $this->actingAs($empleado)->get(route('panel.menu.edit'))->assertForbidden();
+        $this->put(route('panel.menu.update'), ['modo' => 'automatico', 'estilo' => 'simple'])->assertForbidden();
+    }
+}
