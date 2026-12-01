@@ -184,6 +184,7 @@ function iniciarAgregarAlCarrito() {
 
     // El envío único lo maneja este módulo: reactiva el botón al terminar.
     formulario.removeAttribute('data-envio-unico');
+    formulario.dataset.envioLibre = '';
 
     const mostrarAviso = (mensaje, esError) => {
         textoAviso.textContent = mensaje;

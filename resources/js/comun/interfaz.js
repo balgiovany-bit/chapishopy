@@ -120,20 +120,74 @@ function iniciarGuardarSiCambia(formulario) {
     revisar();
 }
 
+/**
+ * Evita el doble envío en TODO formulario POST: al enviarlo se bloquean sus
+ * botones hasta que llega la página siguiente. Así un doble clic al cobrar,
+ * validar un comprobante o reembolsar no manda dos solicitudes. (El servidor
+ * se protege aparte con llaves de idempotencia; esto es para la persona.)
+ *
+ * Se escucha en el documento: corre después de los manejadores del propio
+ * formulario, así que respeta una confirmación cancelada o un envío por fetch.
+ * Se excluyen los formularios con data-envio-libre o con target (vista previa).
+ */
+let envioUnicoIniciado = false;
+
+function bloquearBotones(formulario, pulsado) {
+    // Un botón deshabilitado ya no envía su name/value: se copia a un campo oculto.
+    if (pulsado?.name && !formulario.querySelector(`input[type="hidden"][data-valor-pulsado]`)) {
+        const copia = document.createElement('input');
+        copia.type = 'hidden';
+        copia.name = pulsado.name;
+        copia.value = pulsado.value;
+        copia.dataset.valorPulsado = '';
+        formulario.append(copia);
+    }
+
+    formulario.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach((boton) => {
+        boton.disabled = true;
+        boton.dataset.bloqueadoPorEnvio = '';
+        boton.setAttribute('aria-busy', 'true');
+        if (boton.dataset.textoEnviando && boton === pulsado) {
+            boton.dataset.textoOriginal = boton.textContent;
+            boton.textContent = boton.dataset.textoEnviando;
+        }
+    });
+}
+
 export function iniciarEnvioUnico() {
-    document.querySelectorAll('form[data-envio-unico]').forEach((formulario) => {
-        iniciarGuardarSiCambia(formulario);
-        formulario.addEventListener('submit', (evento) => {
-            if (evento.defaultPrevented) {
-                return;
+    document.querySelectorAll('form[data-envio-unico]').forEach(iniciarGuardarSiCambia);
+
+    if (envioUnicoIniciado) {
+        return;
+    }
+    envioUnicoIniciado = true;
+
+    document.addEventListener('submit', (evento) => {
+        const formulario = evento.target;
+        if (evento.defaultPrevented
+            || !(formulario instanceof HTMLFormElement)
+            || formulario.method.toLowerCase() !== 'post'
+            || 'envioLibre' in formulario.dataset
+            || formulario.hasAttribute('target')) {
+            return;
+        }
+        bloquearBotones(formulario, evento.submitter);
+    });
+
+    // Al volver con el botón «Atrás», el navegador restaura la página tal cual: se reactivan los botones.
+    window.addEventListener('pageshow', (evento) => {
+        if (!evento.persisted) {
+            return;
+        }
+        document.querySelectorAll('[data-bloqueado-por-envio]').forEach((boton) => {
+            boton.disabled = false;
+            boton.removeAttribute('aria-busy');
+            delete boton.dataset.bloqueadoPorEnvio;
+            if (boton.dataset.textoOriginal) {
+                boton.textContent = boton.dataset.textoOriginal;
             }
-            formulario.querySelectorAll('button[type="submit"]').forEach((boton) => {
-                boton.disabled = true;
-                if (boton.dataset.textoEnviando) {
-                    boton.textContent = boton.dataset.textoEnviando;
-                }
-            });
         });
+        document.querySelectorAll('input[data-valor-pulsado]').forEach((campo) => campo.remove());
     });
 }
 
