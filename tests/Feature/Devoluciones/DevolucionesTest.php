@@ -305,12 +305,13 @@ class DevolucionesTest extends TestCase
         $pedido = $this->pedidoEntregado($tienda, '85.00', 3);
 
         // Se mueve la fecha de la factura y no el reloj: adelantar meses vencería la suscripción de la tienda.
+        // En hora de Guatemala, como la regla: en UTC, el último día del mes después de las 18:00 ya es el mes siguiente.
         $factura = $this->documentoDe($pedido);
-        $this->enTienda($tienda, fn () => $factura->forceFill(['created_at' => now()->subMonthsNoOverflow(2)->setDay(15)])->save());
+        $this->enTienda($tienda, fn () => $factura->forceFill(['created_at' => now('America/Guatemala')->subMonthsNoOverflow(2)->setDay(15)])->save());
         $this->registrar($pedido, 1)->assertSessionHasNoErrors();
         $this->aprobar($this->ultimaDevolucion($pedido))->assertSessionHasNoErrors();
 
-        $this->enTienda($tienda, fn () => $factura->forceFill(['created_at' => now()->subMonthsNoOverflow(3)->setDay(15)])->save());
+        $this->enTienda($tienda, fn () => $factura->forceFill(['created_at' => now('America/Guatemala')->subMonthsNoOverflow(3)->setDay(15)])->save());
         $this->registrar($pedido, 1)->assertSessionHasNoErrors();
         $this->aprobar($this->ultimaDevolucion($pedido))->assertSessionHasNoErrors();
 
