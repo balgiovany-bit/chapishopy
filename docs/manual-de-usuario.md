@@ -17,14 +17,19 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
 
 ### Abrir la tienda
 
-1. **Registro** en `/registro`: nombre de la tienda, la dirección pública (`/tienda/mi-comercio`) y
-   los datos del dueño. La tienda nace en *borrador*, invisible al público.
+1. **Registro** en `/registro`: nombre de la tienda, la dirección pública (`/tienda/mi-comercio`),
+   **qué vende** (el tipo de tienda) y los datos del dueño. La tienda nace en *borrador*, invisible al
+   público.
 2. **Doble factor.** Es obligatorio para el dueño. Escanee el código QR con Google Authenticator,
    Microsoft Authenticator o similar, y guarde los códigos de recuperación.
 3. **Mi tienda.** Complete el NIT, el régimen fiscal (general o pequeño contribuyente), la dirección,
    el código de establecimiento de su RTU y su régimen de ISR. Sin NIT y dirección no se pueden
    emitir facturas.
-4. **Publicar.** Con al menos un producto visible, use **Abrir mi tienda** en el inicio del panel.
+4. **Ponga su tienda en marcha.** El inicio del panel muestra los pasos en orden, con su avance. Cada
+   uno se habilita al terminar los anteriores: tipo de tienda, datos fiscales y de contacto,
+   categorías, productos, envíos y cobros. Colores, logo y páginas son recomendados.
+5. **Abrir.** El botón **Abrir mi tienda al público** aparece cuando lo esencial está listo; si algo
+   falta, el panel dice qué.
 
 ### Equipo
 
@@ -40,16 +45,24 @@ En **Usuarios**, el dueño invita a su equipo:
 
 - **Categorías y subcategorías**, con imagen opcional. Cree primero las principales («Ropa») y dentro
   de cada una sus subcategorías con **+ Subcategoría** («Camisas»). En el producto elija la más
-  específica.
+  específica. **Sin al menos una categoría no se pueden crear productos**: «Nuevo producto» lleva a
+  crearla.
 - **Marcas** (opcional): créelas en **Marcas** y elíjalas en cada producto. En la vitrina cada marca
   tiene su página.
 - El **enlace** de productos, categorías y páginas se crea solo con el nombre; solo se cambia en
   «Opciones avanzadas».
+- **Datos de productos** (menú **Datos de productos**). Según el tipo de tienda, cada producto pide
+  sus datos: un repuesto, la marca, el modelo y los años del vehículo; la ropa, el material, el
+  género y el corte. Se llenan en el mismo formulario del producto y la vitrina los muestra en
+  «Especificaciones». Se pueden quitar los que no use y volverlos obligatorios. Con un plan de pago
+  se agregan datos propios (texto, número, lista de opciones o sí/no): Emprendedor hasta 10, Comercio
+  sin límite. La talla y el color no van aquí: son opciones del producto, porque llevan existencias.
 - **Productos.** Un producto sin opciones tiene un solo precio y stock. Con opciones (por ejemplo
   Talla y Color), **Crear variantes** crea todas las combinaciones; cada una tiene su precio, SKU y
   stock.
-- **Fotos.** JPG, PNG o WebP. Antes de subir cada una se puede recortar, acercar, mover y girar; la
-  forma que se propone es la que usa su vitrina. Se valida el contenido real del archivo.
+- **Fotos.** JPG, PNG o WebP, de hasta 5 MB y hasta seis por envío. Antes de subir cada una se puede
+  recortar, acercar, mover y girar; la forma que se propone es la que usa su vitrina. Se valida el
+  contenido real del archivo. Si un envío pesa demasiado, el panel pide subirlas de una en una.
 - **Publicar** o **Despublicar** controla si el producto aparece en la vitrina.
 - **Límites del plan.** Su plan limita cuántos productos, variantes e imágenes puede tener. El panel
   avisa al llegar al límite.
@@ -68,6 +81,9 @@ En **Usuarios**, el dueño invita a su equipo:
     y sus colores.
   - La **vista previa** de la derecha es la vitrina real con el borrador, en computadora o teléfono.
     Un clic en una sección de la vista previa abre sus ajustes.
+  - La **portada** tiene cuatro alturas (baja, mediana, alta o pantalla completa) y nace mediana.
+    En **Productos**, el **tamaño de las tarjetas** va de muy pequeñas (6 por fila) a muy grandes
+    (2 por fila) y también se nota en el teléfono.
   - **Diseños listos** (Impacto, Catálogo, Artesanal) reemplazan el borrador con un clic.
   - **Deshacer** (Ctrl+Z) y **Publicar** (Ctrl+S). Nada cambia para los compradores hasta publicar.
   - **Planes**: el plan Gratis incluye las secciones básicas y muestra hasta seis. Emprendedor y
@@ -85,8 +101,18 @@ En **Usuarios**, el dueño invita a su equipo:
 - **Todos los productos**: la vitrina tiene la página `/productos`, con orden por novedad, precio o
   nombre y un filtro de ofertas. Las tarjetas muestran el porcentaje de descuento, «Nuevo» en los
   productos de las últimas tres semanas y la segunda foto al pasar el puntero.
-- **Páginas**: "Quiénes somos", "Envíos", "Devoluciones"… Se escriben en Markdown y se pueden ver
-  antes de publicarlas.
+- **Menú de la tienda** (solo el dueño; **Vitrina → Menú de la tienda**). El menú de arriba muestra
+  sus categorías, o los enlaces que usted elija (hasta 8: inicio, todos los productos, ofertas,
+  WhatsApp, una categoría, una página u otro sitio `https://`), en el orden que quiera. Puede poner
+  un **botón destacado** junto al carrito y elegir el **estilo**: el de su plantilla, botones
+  redondeados, subrayado o mayúsculas.
+- **Páginas.** La **principal** es la de inicio (se arma en el editor de la tienda). Las
+  **secundarias** («Quiénes somos», «Galería», «Envíos», «Devoluciones»…) se crean en **Páginas**:
+  - **Con secciones** (recomendado): se arman en el mismo editor visual que la de inicio, con
+    galerías, imagen con texto, preguntas, reseñas y demás, sin escribir código.
+  - **Texto simple**: se escriben como un correo, con la barra de formato, y se pueden ver antes de
+    publicarlas.
+  - Aparecen al pie y se pueden agregar al menú.
 
 ### Envíos y cupones
 

@@ -879,7 +879,7 @@ subirla. Sin credenciales de Cloudinary, `AlmacenSimulado` las cambiaba por un d
   de Composer ni de npm.
 - **Editor en el navegador** (`resources/js/catalogo/ajuste-fotos.js`). Encuadra cada foto de
   producto antes de subirla: forma (por defecto la de la vitrina), acercamiento, arrastre, giro y
-  centrado. Sube un JPEG nuevo de hasta 2000 px. Todo se dibuja en `<canvas>`, sin URL `blob:` ni
+  centrado. Sube un JPEG nuevo de hasta 1600 px (antes 2000; ver el anexo del 01/12/2026). Todo se dibuja en `<canvas>`, sin URL `blob:` ni
   estilos en línea, así que la CSP no cambia. El servidor valida el archivo igual que antes.
 - **Regla de `CLAUDE.md`.** Dice «Van a Cloudinary, nunca al disco de la aplicación». El volumen
   compartido respeta el motivo de esa regla (las dos réplicas ven lo mismo), pero el texto tiene que
@@ -938,3 +938,50 @@ comercio pueda editar su página como quiera. Se hizo sin tablas nuevas ni depen
   - los planes;
   - los productos elegidos y las ofertas;
   - la página de todos los productos.
+
+## Anexo: tienda guiada, datos por tipo de tienda, menú y páginas con secciones (01/12/2026)
+
+Pedido del usuario: que quien abre su tienda sin saber mucho avance en orden y sin errores, que cada
+tipo de tienda pida los datos que le corresponden, y que la vitrina se personalice más sin HTML.
+
+**Cambios al modelo, autorizados por el usuario el 01/12/2026:**
+
+| Tabla o columna | Para qué |
+| --- | --- |
+| `campos_producto` | Datos que la tienda pide a sus productos. `tipo` (texto, número, lista, sí/no), `opciones` (JSON), `unidad`, `ayuda`, `origen` (`rubro` o `propio`), `obligatorio`, `orden`. Borrado lógico y `vigente` en la llave única `(tienda_id, nombre, vigente)` |
+| `producto_especificaciones` | Valor de cada campo en cada producto. Única `(producto_id, campo_producto_id)` e índice `(tienda_id, campo_producto_id, valor)` para filtrar en la vitrina más adelante. Vaciar un valor borra la fila: es un atributo del producto, como su descripción |
+| `planes.limite_campos_propios` | Nulo es sin límite. Gratis 0, Emprendedor 10, Comercio sin límite. Editable en Plataforma → Planes |
+| `paginas.secciones` | JSON con las secciones de una página armada con el editor visual. Nulo: página de texto simple (Markdown), como antes |
+
+**Lo demás, sin tocar el modelo:**
+
+- **Rubro.** `RubroTienda` suma «Repuestos para vehículos» y define `camposBasicos()` por rubro. El
+  registro pide el rubro. `ServicioCamposProducto::asegurarBasicos` crea los básicos al registrarse
+  o la primera vez que se necesitan, y anota en `tienda_configuraciones` (`campos_rubro_sembrados`)
+  qué rubros ya sembró: un campo que el dueño borró no vuelve, y cambiar de rubro agrega los nuevos
+  sin tocar los existentes. La talla y el color siguen siendo opciones con variantes.
+- **Puesta en marcha** (`ServicioPuestaEnMarcha`). Pasos en orden: doble factor, rubro, datos
+  fiscales y de contacto, categorías, productos, envíos y cobros (esenciales) y apariencia y páginas
+  (recomendados). Un paso se habilita cuando están hechos los esenciales anteriores.
+  `ServicioTiendas::publicarDesdePanel` exige lo esencial y dice qué falta.
+- **Categoría obligatoria** al crear un producto (`CrearProductoRequest`); sin categorías,
+  «Nuevo producto» lleva a crearlas.
+- **Menú de la vitrina** (`MenuVitrina`, `ServicioMenuVitrina`): JSON en `tienda_configuraciones`
+  (`vitrina_menu`), normalizado al guardar y al leer. Modo automático (categorías) o propio, hasta
+  8 enlaces con los mismos destinos que las secciones, botón destacado y estilo de una lista blanca.
+  Los destinos se resuelven con `ResolutorEnlaces` dentro del ámbito: uno de otra tienda no aparece.
+- **Páginas con secciones.** `PaginaSeccionesController` usa el mismo editor (`panel.editor.edit`)
+  con otras direcciones; `DatosEditorSecciones` arma sus datos para la portada y para las páginas.
+  Las secciones se guardan con `PaginaInicio` (mismo normalizador) y se pintan con
+  `PreparadorPagina`, limitadas al plan. La vista previa es la única respuesta enmarcable, como en
+  el editor de inicio.
+- **Doble envío.** Todo formulario POST bloquea sus botones al enviarse (`interfaz.js`), salvo
+  `data-envio-libre` o con `target`. Copia el `name`/`value` del botón pulsado a un campo oculto.
+- **Portada** con altura «Baja» y nace mediana; **tarjetas de productos** de 2 a 6 por fila, también
+  en el teléfono; «Testimonios» se muestra como «Reseñas» (la clave interna no cambió).
+- **Fotos.** PHP y Nginx en Docker suben a 32 MB por envío (antes 12, menos que las 6 fotos de 5 MB
+  que acepta la aplicación). El editor de fotos entrega 1600 px con calidad 0.85. Un envío demasiado
+  grande muestra `errors/413` en lugar de un error genérico.
+- **Pruebas:** `CamposProductoTest`, `CategoriaAntesDeProductoTest`, `MenuVitrinaTest`,
+  `PaginasConSeccionesTest`, y las ampliadas de `PublicarTiendaTest`, `TablerosTest`,
+  `TiendasPlataformaTest`, `NormalizadorBloquesTest` e `ImagenesProductoTest`.

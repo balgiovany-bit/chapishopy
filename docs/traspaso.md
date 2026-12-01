@@ -1,6 +1,6 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado el **30/11/2026**.
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado el **01/12/2026**.
 
 **Dónde estamos:**
 
@@ -20,6 +20,11 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
   una tienda llamativa y un editor de páginas a fondo. Se hizo el **editor de la tienda** y la
   **vitrina por secciones** (sección 7.1, «Hecho en el pulido»). Hay **10 commits locales sin push**
   desde `50a84bf`; nada está desplegado.
+- **Pulido del 01/12/2026 (en local, sin subir).** Tienda guiada paso a paso, datos de producto por
+  tipo de tienda, categoría antes que producto, menú editable, páginas secundarias con secciones,
+  bloqueo de doble envío en todo formulario, portada más baja, tamaño de tarjetas y fotos que ya
+  llegan. Detalle en 7.1, «Hecho el 01/12/2026». Dos migraciones nuevas, ya aplicadas en la base
+  de desarrollo.
 - **Decisión pendiente del usuario:** actualizar en `CLAUDE.md` la regla «Van a Cloudinary, nunca al
   disco de la aplicación». Las fotos ya van al volumen compartido `imagenes`, y el asistente no
   tiene permiso para editar esa regla.
@@ -378,20 +383,43 @@ demostración se ve vacía y falsa**. Las causas son los puntos 1 y 1b de la tab
 - **El editor en el teléfono** funciona, pero sin vista previa en vivo (no hay espacio). Se publica y
   se mira la tienda.
 
-**Ideas para seguir con el editor**, de más a menos valor. Ninguna está empezada.
+**Hecho el 01/12/2026**, en local y sin subir, un commit por cambio (detalle en el último anexo del
+diseño):
 
-1. **Páginas con secciones.** Hoy las `paginas` son Markdown. Darles secciones necesita una columna
-   o una clave por página, así que es un cambio de modelo y se pregunta antes.
-2. **Editor del encabezado y del pie**: menú propio, logo centrado, encabezado transparente sobre la
-   portada.
-3. **Ficha de producto editable**: insignias de confianza, pestañas de descripción, productos
+| Commit | Qué |
+| --- | --- |
+| Bloquear botones | Todo formulario POST bloquea sus botones al enviarse; arregla también «Aprobar pago» del simulador, que perdía su valor |
+| Portada más baja | Altura «Baja», nace mediana, títulos menores |
+| Datos por tipo de tienda | Tablas `campos_producto` y `producto_especificaciones`, `planes.limite_campos_propios` (Gratis 0, Emprendedor 10, Comercio sin límite). Rubro «Repuestos para vehículos» |
+| Puesta en marcha | El registro pide el rubro; el tablero habilita los pasos en orden; no se abre sin lo esencial |
+| Tarjetas y reseñas | Tamaño de tarjetas de 2 a 6 por fila; «Testimonios» pasa a «Reseñas» |
+| Menú de la tienda | Menú propio de hasta 8 enlaces, botón destacado y estilo (JSON en `tienda_configuraciones`) |
+| Fotos | 32 MB por envío en Docker, editor a 1600 px, página 413 que explica qué hacer |
+| Categoría primero | Sin categoría no se crean productos |
+| Páginas con secciones | Columna `paginas.secciones`; el mismo editor visual para páginas secundarias |
+
+- **Fotos en local.** La causa de que no se vieran: en la base local nunca se guardó una foto real
+  (las de ejemplo no tienen archivo) y el PHP del equipo acepta 2 MB por archivo y 8 MB por envío.
+  El usuario debe subir esos límites en su `php.ini` (`upload_max_filesize = 8M`,
+  `post_max_size = 32M`) y reiniciar `php artisan serve`. En la VM ya quedan en 32 MB al desplegar.
+- **Pruebas:** 530 en verde antes de las páginas con secciones; ver el reporte del 01/12 para el
+  total final.
+
+**Ideas para seguir con el editor**, de más a menos valor.
+
+1. ~~Páginas con secciones~~ **Hecho el 01/12/2026.**
+2. **Editor del encabezado y del pie**: el menú propio ya está (01/12/2026). Faltan logo centrado y
+   encabezado transparente sobre la portada.
+3. **Filtros por especificación en la vitrina** («Toyota 2015»): el índice ya existe en
+   `producto_especificaciones`.
+4. **Ficha de producto editable**: insignias de confianza, pestañas de descripción, productos
    relacionados.
-4. **Recortar en el editor** las imágenes de las secciones, reutilizando `ajuste-fotos.js`.
-5. **Imágenes que se suben al editor y nunca se publican** quedan huérfanas en el almacén: hace falta
+5. **Recortar en el editor** las imágenes de las secciones, reutilizando `ajuste-fotos.js`.
+6. **Imágenes que se suben al editor y nunca se publican** quedan huérfanas en el almacén: hace falta
    una limpieza programada.
-6. **IA** para la descripción del producto desde su foto, con la API de Gemini y una llave que crea el
+7. **IA** para la descripción del producto desde su foto, con la API de Gemini y una llave que crea el
    usuario. Antes se pregunta: es un servicio externo y en el plan gratis Google usa los datos.
-7. **Demostración con fotos reales.** Los datos de ejemplo usan el relleno neutro de
+8. **Demostración con fotos reales.** Los datos de ejemplo usan el relleno neutro de
    `AlmacenSimulado`. Las fotos las sube el usuario, o se acuerda una fuente con licencia.
 
 **Pendientes ya comprobados, de más a menos visibles:**
