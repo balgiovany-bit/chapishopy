@@ -16,15 +16,20 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso (30/11/2026, en local, sin subir).** El usuario pidió acercarse a Shopify, con
-  una tienda llamativa y un editor de páginas a fondo. Se hizo el **editor de la tienda** y la
-  **vitrina por secciones** (sección 7.1, «Hecho en el pulido»). Hay **10 commits locales sin push**
-  desde `50a84bf`; nada está desplegado.
-- **Pulido del 01/12/2026 (en local, sin subir).** Tienda guiada paso a paso, datos de producto por
-  tipo de tienda, categoría antes que producto, menú editable, páginas secundarias con secciones,
-  bloqueo de doble envío en todo formulario, portada más baja, tamaño de tarjetas y fotos que ya
-  llegan. Detalle en 7.1, «Hecho el 01/12/2026». Dos migraciones nuevas, ya aplicadas en la base
-  de desarrollo.
+- **Pulido en curso, todo en local y sin subir.** Hay **26 commits locales sin push** desde `50a84bf`
+  (10 del 30/11 y 16 del 01/12); nada está desplegado.
+  - 30/11: **editor de la tienda** y **vitrina por secciones** (7.1, «Hecho en el pulido»).
+  - 01/12: tienda guiada paso a paso, datos de producto por tipo de tienda, categoría antes que
+    producto, menú editable, páginas secundarias con secciones, editor de texto visual con vista
+    previa, memoria al volver, bloqueo de doble envío, portada centrada y más baja, tamaño de
+    tarjetas y fotos que ya llegan (7.1, «Hecho el 01/12/2026»). Dos migraciones nuevas, ya
+    aplicadas en la base de desarrollo.
+- **Lo que dijo el usuario al cerrar el 01/12/2026:** «aún no he revisado todo, por ahora forma
+  local». Es decir: **no** se sube ni se despliega nada. Lo siguiente es que él revise en local con
+  la lista de 7.1, «Qué revisar en local», y diga qué falla.
+- **Pendiente del usuario en su equipo:** subir en su `php.ini` los límites de fotos
+  (`upload_max_filesize = 8M`, `post_max_size = 32M`) y reiniciar `php artisan serve`. Sin eso,
+  las fotos de más de 2 MB no llegan en local (sección 3).
 - **Decisión pendiente del usuario:** actualizar en `CLAUDE.md` la regla «Van a Cloudinary, nunca al
   disco de la aplicación». Las fotos ya van al volumen compartido `imagenes`, y el asistente no
   tiene permiso para editar esa regla.
@@ -38,7 +43,7 @@ Copie y pegue esto como primer mensaje:
 > final de `docs/diseno-logico-v2.md`. La aplicación ya está publicada en
 > https://chapishopy.duckdns.org, pero no la doy por terminada: quiero pulirla. Trabajamos **primero
 > en local** (http://localhost:8000) y después actualizamos internet. Encienda lo local (sección 3)
-> y siga la sección 7.1: le voy a pasar lo que encuentre al probar. Pruebas primero, un commit por
+> y siga la sección 7.1, empezando por «Qué revisar en local»: le voy a pasar lo que encuentre al probar. Pruebas primero, un commit por
 > cambio, nada de push ni de cambios en el servidor sin mi autorización, y al final deme el reporte.
 
 ---
@@ -47,7 +52,8 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
-- **Pruebas.** **505 en verde** (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` pasaron por última vez el 28/11: repítalos antes de la próxima entrega.
+- **Pruebas.** **543 en verde** (01/12/2026). Antes, 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
+  `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido` puede fallar si el segundo cambia entre dos peticiones (compara dos enlaces firmados): corre bien sola.
 - **Lo hecho el 30/11/2026**, en orden:
   1. Cambio de marca a Chapishopy.
   2. La VM preparada: firewall revisado sin cambios, swap y Docker.
@@ -55,8 +61,8 @@ Copie y pegue esto como primer mensaje:
   4. El push al espejo público de GitHub.
   5. El despliegue, la demostración, el respaldo diario y la cuenta de plataforma del usuario.
 - **Lo que sigue.**
-  - Que el usuario **pruebe en local** el editor y la vitrina nueva, y autorice el push y el
-    despliegue. Es **urgente antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción
+  - Que el usuario **revise en local** lo del 30/11 y el 01/12 (7.1, «Qué revisar en local») y
+    autorice el push y el despliegue. Es **urgente antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción
     a direcciones `.test`, y el arreglo ya está hecho en local (7.1, punto 5).
   - La prueba del evaluador, que hace el usuario (7.0).
   - El **pulido** (7.1), con las ideas para seguir del editor.
@@ -98,7 +104,9 @@ Son instrucciones textuales del usuario. Aplican en cada sesión:
 | Docker | Si la sesión de Windows se reinicia, Docker Desktop queda apagado: enciéndalo (o `Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"`) y luego `docker start bal_prestamo_mysql tienda_mailpit` |
 | Credenciales de desarrollo | `credenciales-desarrollo.txt` en la raíz (fuera de Git) |
 | Sesión, caché, colas | `database` en desarrollo. Redis se usa en el `docker-compose` |
-| Fotos | Sin credenciales de Cloudinary se usa `AlmacenLocal`: `storage/app/public/imagenes`, servido por el enlace `public/storage` (`php artisan storage:link`, ya creado). Las fotos de los datos de ejemplo no tienen archivo y muestran el dibujo de relleno |
+| Fotos | Sin credenciales de Cloudinary se usa `AlmacenLocal`: `storage/app/public/imagenes`, servido por el enlace `public/storage` (`php artisan storage:link`, ya creado). Las fotos de los datos de ejemplo no tienen archivo y muestran el dibujo de relleno. Al 01/12 **nunca se había guardado una foto real en local** |
+| PHP del host | `C:\Users\<usuario>\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe\php.ini`. Trae `upload_max_filesize = 2M` y `post_max_size = 8M`: el usuario debe subirlos a `8M` y `32M` (la aplicación acepta 6 fotos de 5 MB). En Docker ya están en 6M y 32M |
+| Vite | Si `npm run dev` corre, `public/hot` apunta a él. Si se apaga, borre `public/hot`; `npm run build` se corrió el 01/12 |
 | Remoto | `https://gitlab.mindef.mil.gt/alumnos26/tienda-universal-bal.git` |
 
 **Si las pruebas fallan con "conexión rechazada"**, Docker Desktop está apagado. Enciéndalo y luego:
@@ -383,6 +391,27 @@ demostración se ve vacía y falsa**. Las causas son los puntos 1 y 1b de la tab
 - **El editor en el teléfono** funciona, pero sin vista previa en vivo (no hay espacio). Se publica y
   se mira la tienda.
 
+**Qué revisar en local** (pendiente del usuario al 01/12/2026). Recorrer en escritorio y en el
+teléfono (375 px), con las cuentas de la sección 3:
+
+1. **Registro** (`/registro`): pide el tipo de tienda. Crear una tienda de «Repuestos para vehículos».
+2. **Tablero** de esa tienda: los pasos se habilitan en orden; «Abrir mi tienda» no aparece hasta
+   tener lo esencial.
+3. **Categorías → Productos**: sin categoría, «Nuevo producto» lleva a crearla. El producto pide
+   marca, modelo y años del vehículo; la vitrina los muestra en «Especificaciones».
+4. **Datos de productos**: quitar uno, volver otro obligatorio; con plan Gratis no deja agregar
+   propios, con Emprendedor sí.
+5. **Editor de la tienda**: portada con «Altura del texto» y cuatro alturas; productos con
+   «Tamaño de las tarjetas»; la sección «Reseñas». Revisar Textiles de Xela: el texto debe estar en
+   medio.
+6. **Menú de la tienda**: menú propio, botón destacado y estilo.
+7. **Páginas**: la principal y las secundarias. Una «Con secciones» (editor visual) y una «Texto
+   simple» (seleccionar y dar formato, vista previa al lado). **La edición en vivo del texto no se
+   probó con sesión iniciada**: solo el traductor a Markdown, en Edge con 12 casos.
+8. **Fotos**, después de subir los límites del `php.ini`: subir varias a un producto.
+9. **Volver**: entrar a un producto desde la página 2 de la lista y regresar con «← Productos».
+10. **Doble clic** al pagar en el simulador, validar un comprobante o reembolsar: un solo envío.
+
 **Hecho el 01/12/2026**, en local y sin subir, un commit por cambio (detalle en el último anexo del
 diseño):
 
@@ -528,6 +557,12 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
     - **El firewall interno** de la VM no se toca sin inspeccionarlo antes. Se inspeccionó el 30/11 y no hubo que cambiar nada.
 21. **Datos de demostración fuera de desarrollo** (30/11/2026): exigen `DEMO_CONTRASENA` (12 caracteres o más, distinta de la de prueba) y no crean la cuenta de plataforma. La única cuenta de plataforma en la VM es la que se crea con `plataforma:crear-administrador`.
 22. **Espejo público en GitHub** (30/11/2026, decisión del usuario). Por eso las revisiones de secretos cubren todo el historial.
+23. **Datos de producto por tipo de tienda** (01/12/2026): dos tablas (`campos_producto`, `producto_especificaciones`), no JSON, para poder filtrar después. Campos propios solo en planes de pago: Gratis 0, Emprendedor 10, Comercio sin límite.
+24. **Para abrir la tienda se exige lo esencial** (01/12/2026): tipo de tienda, datos fiscales y de contacto, una categoría, un producto, envíos y cobros. Colores, logo y páginas son recomendados, no bloquean.
+25. **Categoría obligatoria al crear un producto** (01/12/2026). Las subcategorías siguen siendo opcionales.
+26. **Páginas: principal y secundarias** (01/12/2026). La principal es la de inicio. Las secundarias pueden ir con secciones (columna `paginas.secciones`) o en texto. No hay páginas dentro de páginas.
+27. **Recuperar credenciales por correo** (01/12/2026, recomendación aceptada): ya existía para el panel y el comprador. Sin SMS. El doble factor perdido se recupera con los códigos o con soporte de la plataforma.
+28. **Por ahora solo en local** (01/12/2026): nada se sube ni se despliega hasta que el usuario termine de revisar.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
@@ -584,6 +619,11 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 - **Capturas.** Edge headless (`msedge --headless=new --screenshot`) tiene un viewport mínimo de 496 px.
   - Para capturar el panel sin tocar la base de desarrollo, una prueba desechable en el scratchpad guarda el HTML. Como `TestCase` usa `withoutVite()`, hay que insertar a mano el `<link>` del CSS compilado (`public/build/manifest.json`).
 - **Fuentes de Vite.** `@fonts([...])` recibe los alias (`instrument-sans`), no el nombre de la familia; con el nombre lanza `ViteException` y la página da 500.
+- **Barras invertidas en la terminal del asistente** (01/12/2026). En un heredoc de Bash, `\\` llega como `\`, así que un script de Python con `App\\Models` falla o escribe mal. Para reemplazos en PHP, escriba un JSON con la herramienta de archivos y aplíquelo con un script pequeño (`rep.py` en el scratchpad de esa sesión: `[[archivo, [[viejo, nuevo]]]]`, exige una sola coincidencia).
+- **`php artisan tinker archivo.php`** se queda esperando la entrada. Use `tinker --execute="require base_path('storage/app/probe_x.php');"` y borre el archivo.
+- **Probar JavaScript sin dependencias.** Edge headless con `--dump-dom` corre scripts en `file://`, pero **no** importa módulos desde `file://`: incruste el código en un `<script>` clásico. Dentro de un `<script>`, una cadena con `</script>` cierra la etiqueta: pártala (`'<' + '/script>'`).
+- **Bloqueo global de doble envío** (`interfaz.js`). Escucha en el documento y bloquea los botones de todo POST. Un formulario que no debe bloquearse lleva `data-envio-libre` o `target`, y un botón con `formtarget` tampoco bloquea. Una prueba que espera un botón activo tras enviar debe tenerlo en cuenta.
+- **Prueba de página de error.** Con `APP_DEBUG=true`, la página de depuración muestra el código de la prueba, y un `assertSee` puede pasar por eso. Ponga `config(['app.debug' => false])`.
 
 ## 10. Mapa de documentos
 
