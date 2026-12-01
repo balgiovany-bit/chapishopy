@@ -214,8 +214,11 @@
     }
 
     /* Tablas */
+    /* relative: las etiquetas sr-only de las celdas son absolutas; sin un bloque
+       contenedor dentro del desplazamiento escapan de overflow-x-auto y
+       ensanchan toda la página en el teléfono. */
     .tabla {
-        @apply min-w-full divide-y divide-stone-200 text-sm;
+        @apply relative min-w-full divide-y divide-stone-200 text-sm;
     }
     .tabla th {
         @apply px-4 py-3 text-left text-xs font-semibold tracking-wide text-stone-500 uppercase;
