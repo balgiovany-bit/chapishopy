@@ -21,12 +21,16 @@ class AlmacenSimulado implements AlmacenImagenes
 
     public function url(string $publicId, int $ancho = 800): string
     {
-        // Un tono distinto por imagen para que se distingan entre sí.
-        $tono = hexdec(substr(md5($publicId), 0, 2)) * 360 / 255;
+        // Neutro y sobrio, con un leve cambio de tono por imagen para que se distingan entre sí.
+        $tono = 25 + hexdec(substr(md5($publicId), 0, 2)) % 20;
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">'
-            .'<rect width="400" height="400" fill="hsl('.(int) $tono.',35%,88%)"/>'
-            .'<path d="M120 270l60-80 45 55 30-35 65 60z" fill="hsl('.(int) $tono.',30%,62%)"/>'
-            .'<circle cx="255" cy="150" r="24" fill="hsl('.(int) $tono.',30%,72%)"/></svg>';
+            .'<defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1">'
+            .'<stop offset="0" stop-color="hsl('.$tono.',24%,96%)"/><stop offset="1" stop-color="hsl('.$tono.',18%,89%)"/>'
+            .'</linearGradient></defs>'
+            .'<rect width="400" height="400" fill="url(#f)"/>'
+            .'<g fill="none" stroke="hsl('.$tono.',12%,74%)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" transform="translate(152 148) scale(4)">'
+            .'<path d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/>'
+            .'</g></svg>';
 
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
