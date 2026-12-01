@@ -49,8 +49,19 @@
                 @else
                     <div data-solo-modo="texto">
                     <div>
-                        <label for="campo-contenido" class="etiqueta">Contenido <span class="font-normal text-stone-400">(Markdown)</span></label>
+                        <label for="campo-contenido" class="etiqueta">Contenido</label>
                         <div class="mt-1.5 overflow-hidden rounded-lg ring-1 ring-stone-300 focus-within:ring-2 focus-within:ring-marca-600 {{ $errors->has('contenido') ? 'ring-red-400' : '' }}">
+                            <div class="sticky top-0 z-10 flex flex-wrap gap-1 border-b border-stone-200 bg-stone-50 px-2 py-1.5" role="toolbar" aria-label="Formato del texto" data-barra-visual="campo-contenido" hidden>
+                                <button type="button" data-comando="formatBlock" data-valor="h2" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave aria-pressed:bg-white aria-pressed:text-marca-800 aria-pressed:shadow-suave aria-pressed:ring-1 aria-pressed:ring-marca-300 font-bold">Título</button>
+                                <button type="button" data-comando="formatBlock" data-valor="h3" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave aria-pressed:bg-white aria-pressed:text-marca-800 aria-pressed:shadow-suave aria-pressed:ring-1 aria-pressed:ring-marca-300 font-semibold">Subtítulo</button>
+                                <button type="button" data-comando="bold" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave aria-pressed:bg-white aria-pressed:text-marca-800 aria-pressed:shadow-suave aria-pressed:ring-1 aria-pressed:ring-marca-300 font-bold">Negrita</button>
+                                <button type="button" data-comando="italic" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave aria-pressed:bg-white aria-pressed:text-marca-800 aria-pressed:shadow-suave aria-pressed:ring-1 aria-pressed:ring-marca-300 italic">Cursiva</button>
+                                <button type="button" data-comando="insertUnorderedList" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave aria-pressed:bg-white aria-pressed:text-marca-800 aria-pressed:shadow-suave aria-pressed:ring-1 aria-pressed:ring-marca-300 ">• Lista</button>
+                                <button type="button" data-comando="insertOrderedList" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave aria-pressed:bg-white aria-pressed:text-marca-800 aria-pressed:shadow-suave aria-pressed:ring-1 aria-pressed:ring-marca-300 ">1. Lista</button>
+                                <button type="button" data-comando="formatBlock" data-valor="blockquote" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave aria-pressed:bg-white aria-pressed:text-marca-800 aria-pressed:shadow-suave aria-pressed:ring-1 aria-pressed:ring-marca-300 ">“ Cita</button>
+                                <button type="button" data-comando="createLink" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave aria-pressed:bg-white aria-pressed:text-marca-800 aria-pressed:shadow-suave aria-pressed:ring-1 aria-pressed:ring-marca-300 underline">Enlace</button>
+                                <button type="button" data-comando="removeFormat" aria-pressed="false" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave aria-pressed:bg-white aria-pressed:text-marca-800 aria-pressed:shadow-suave aria-pressed:ring-1 aria-pressed:ring-marca-300 text-stone-500">Quitar formato</button>
+                            </div>
                             <div class="flex flex-wrap gap-1 border-b border-stone-200 bg-stone-50 px-2 py-1.5" role="toolbar" aria-label="Formato" data-barra-formato="campo-contenido" hidden>
                                 <button type="button" data-formato="h2" class="rounded-md px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-white hover:shadow-suave">Título</button>
                                 <button type="button" data-formato="strong" class="rounded-md px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-white hover:shadow-suave">Negrita</button>
@@ -58,6 +69,10 @@
                                 <button type="button" data-formato="ul" class="rounded-md px-2.5 py-1 text-xs text-stone-700 hover:bg-white hover:shadow-suave">• Lista</button>
                                 <button type="button" data-formato="a" class="rounded-md px-2.5 py-1 text-xs text-stone-700 underline hover:bg-white hover:shadow-suave">Enlace</button>
                             </div>
+                            {{-- Editor visual: parte del HTML de RenderizadorMarkdown (todo lo que escribió el comercio llega escapado; única
+                                 salida sin escapar permitida por CLAUDE.md §6). Lo que se guarda es el Markdown del textarea. --}}
+                            <div data-editor-visual="campo-contenido" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Contenido de la página" hidden
+                                class="contenido-pagina min-h-80 max-h-[70vh] overflow-y-auto bg-white px-4 py-3 text-stone-800 focus:outline-none">{!! $htmlInicial !!}</div>
                             <textarea id="campo-contenido" name="contenido" rows="16" maxlength="{{ App\Http\Requests\Panel\GuardarPaginaRequest::LARGO_MAXIMO_CONTENIDO }}"
                                 class="block w-full resize-y border-0 bg-white px-3.5 py-3 font-mono text-sm leading-relaxed text-stone-900 focus:ring-0 focus:outline-none"
                                 @error('contenido') aria-invalid="true" aria-describedby="contenido-error" @else aria-describedby="contenido-ayuda" @enderror>{{ old('contenido', $pagina->contenido) }}</textarea>
@@ -65,11 +80,11 @@
                         @error('contenido')
                             <p id="contenido-error" class="error-campo">{{ $message }}</p>
                         @else
-                            <p id="contenido-ayuda" class="ayuda">Deje una línea en blanco entre párrafos. Use la barra o la guía de la derecha para dar formato. Si escribe etiquetas HTML, se mostrarán como texto.</p>
+                            <p id="contenido-ayuda" class="ayuda">Escriba como en un correo. Para dar formato, seleccione el texto y pulse un botón de la barra. Al pegar texto de otro lado, se pega sin estilos.</p>
                         @enderror
                         <button type="submit" formaction="{{ route('panel.paginas.vista-previa') }}" formtarget="_blank" formnovalidate
                             class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-marca-700 hover:text-marca-800">
-                            <x-icono nombre="ojo" clase="size-4" /> Vista previa en otra pestaña
+                            <x-icono nombre="ojo" clase="size-4" /> Abrir la vista previa en otra pestaña
                         </button>
                     </div>
                     </div>
@@ -107,25 +122,13 @@
 
         <div class="space-y-6">
             @unless (! $nueva && $pagina->conSecciones())
-            <aside class="tarjeta p-5 text-sm text-stone-600" data-solo-modo="texto">
-                <h2 class="font-semibold text-stone-900">Guía rápida de formato</h2>
-                <dl class="mt-3 space-y-2.5">
-                    @foreach ([
-                        ['## Envíos', 'Un título'],
-                        ['**importante**', 'Negrita'],
-                        ['*nota*', 'Cursiva'],
-                        ['- Capital', 'Un punto de una lista'],
-                        ['1. Primer paso', 'Lista numerada'],
-                        ['[nuestro sitio](https://…)', 'Un enlace'],
-                        ['> Calidad garantizada', 'Una cita'],
-                    ] as [$sintaxis, $resultado])
-                        <div class="flex items-baseline justify-between gap-3">
-                            <dt><code class="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-xs text-stone-800">{{ $sintaxis }}</code></dt>
-                            <dd class="text-right text-xs text-stone-500">{{ $resultado }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
-            </aside>
+                <aside class="tarjeta overflow-hidden lg:sticky lg:top-6" data-solo-modo="texto">
+                    <div class="flex items-center justify-between border-b border-stone-100 px-4 py-3">
+                        <h2 class="text-sm font-semibold text-stone-900">Vista previa</h2>
+                        <span class="text-xs text-stone-500">Se actualiza sola</span>
+                    </div>
+                    <iframe name="vista-previa-pagina" title="Vista previa de la página" class="h-[28rem] w-full bg-white" data-vista-previa-pagina></iframe>
+                </aside>
             @endunless
 
             <aside class="tarjeta p-5 text-sm text-stone-600">
@@ -152,4 +155,9 @@
             @endif
         </div>
     </div>
+    <form method="POST" action="{{ route('panel.paginas.vista-previa', ['marco' => 1]) }}" target="vista-previa-pagina" data-form-vista-previa hidden>
+        @csrf
+        <input type="hidden" name="titulo" value="">
+        <input type="hidden" name="contenido" value="">
+    </form>
 </x-layouts.panel>

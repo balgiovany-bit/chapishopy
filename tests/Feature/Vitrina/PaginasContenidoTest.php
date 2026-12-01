@@ -61,6 +61,28 @@ class PaginasContenidoTest extends TestCase
             ->assertDontSee('href="javascript:', false);
     }
 
+    public function test_el_editor_visual_muestra_el_texto_con_formato_y_sin_html_ejecutable(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+        $pagina = $this->crearPagina($tienda, ['contenido' => "## Historia\n\nDesde **1950**. <script>alert(1)</script> [truco](javascript:alert(1))"]);
+
+        // El editor parte del mismo HTML que ve el comprador: el de RenderizadorMarkdown.
+        $this->get(route('panel.paginas.edit', $pagina))->assertOk()
+            ->assertSee('data-editor-visual="campo-contenido"', false)
+            ->assertSee('contenteditable', false)
+            ->assertSee('<h2>Historia</h2>', false)
+            ->assertSee('<strong>1950</strong>', false)
+            ->assertSee('&lt;script&gt;', false)
+            ->assertDontSee('<script>alert(1)', false)
+            ->assertDontSee('href="javascript:', false);
+
+        // Una página nueva abre el editor vacío y la vista previa a un lado.
+        $this->get(route('panel.paginas.create'))->assertOk()
+            ->assertSee('data-editor-visual="campo-contenido"', false)
+            ->assertSee('data-vista-previa-pagina', false);
+    }
+
     public function test_los_parrafos_y_saltos_de_linea_se_respetan(): void
     {
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
@@ -90,6 +112,22 @@ class PaginasContenidoTest extends TestCase
         $this->actingAs($this->crearEmpleado($tienda))
             ->post(route('panel.paginas.vista-previa'), ['titulo' => 'x', 'contenido' => 'x'])
             ->assertForbidden();
+    }
+
+    public function test_solo_la_vista_previa_del_recuadro_se_deja_enmarcar_y_acepta_texto_vacio(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+        $this->actingAs($this->duenoDe($tienda));
+
+        $this->post(route('panel.paginas.vista-previa', ['marco' => 1]), ['titulo' => 'Envíos', 'contenido' => ''])
+            ->assertOk()
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertSee('aquí verá cómo queda');
+
+        $this->post(route('panel.paginas.vista-previa'), ['titulo' => 'Envíos', 'contenido' => 'Hola'])
+            ->assertOk()
+            ->assertHeader('X-Frame-Options', 'DENY');
     }
 
     public function test_la_migracion_convierte_a_markdown_las_paginas_guardadas_en_html(): void

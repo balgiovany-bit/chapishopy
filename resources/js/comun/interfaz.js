@@ -168,7 +168,9 @@ export function iniciarEnvioUnico() {
             || !(formulario instanceof HTMLFormElement)
             || formulario.method.toLowerCase() !== 'post'
             || 'envioLibre' in formulario.dataset
-            || formulario.hasAttribute('target')) {
+            || formulario.hasAttribute('target')
+            // Una vista previa en otra pestaña (formtarget) deja esta página donde estaba.
+            || evento.submitter?.hasAttribute('formtarget')) {
             return;
         }
         bloquearBotones(formulario, evento.submitter);

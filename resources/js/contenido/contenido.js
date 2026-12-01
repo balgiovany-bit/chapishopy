@@ -1,5 +1,6 @@
 // Páginas y apariencia viven dentro del panel: heredan sus comportamientos y agregan los suyos.
 import '../panel/panel.js';
+import { iniciarEditorTexto } from './editor-texto.js';
 
 /**
  * Barra de formato del contenido de una página: inserta sintaxis Markdown
@@ -417,3 +418,4 @@ iniciarApariencia();
 iniciarOrdenSecciones();
 iniciarMenuVitrina();
 iniciarModoPagina();
+iniciarEditorTexto();

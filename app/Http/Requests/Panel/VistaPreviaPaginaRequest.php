@@ -11,7 +11,8 @@ class VistaPreviaPaginaRequest extends Solicitud
     {
         return [
             'titulo' => ['nullable', 'string', 'max:120'],
-            'contenido' => ['required', 'string', 'max:'.GuardarPaginaRequest::LARGO_MAXIMO_CONTENIDO],
+            // Vacío vale: la vista previa al lado del editor se pinta desde la primera letra.
+            'contenido' => ['nullable', 'string', 'max:'.GuardarPaginaRequest::LARGO_MAXIMO_CONTENIDO],
         ];
     }
 

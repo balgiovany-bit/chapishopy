@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Requests\Panel\GuardarPaginaRequest;
 use App\Http\Requests\Panel\VistaPreviaPaginaRequest;
 use App\Models\Pagina;
@@ -28,9 +29,12 @@ class PaginaController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(RenderizadorMarkdown $markdown): View
     {
-        return view('panel.paginas.form', ['pagina' => new Pagina(['publicada' => true, 'orden' => 0])]);
+        return view('panel.paginas.form', [
+            'pagina' => new Pagina(['publicada' => true, 'orden' => 0]),
+            'htmlInicial' => $markdown->html((string) old('contenido', '')),
+        ]);
     }
 
     public function store(GuardarPaginaRequest $request): RedirectResponse
@@ -47,9 +51,13 @@ class PaginaController extends Controller
             : redirect()->route('panel.paginas.edit', $pagina)->with('exito', "Página «{$pagina->titulo}» creada.");
     }
 
-    public function edit(Pagina $pagina): View
+    public function edit(Pagina $pagina, RenderizadorMarkdown $markdown): View
     {
-        return view('panel.paginas.form', ['pagina' => $pagina]);
+        return view('panel.paginas.form', [
+            'pagina' => $pagina,
+            // El editor visual parte del mismo HTML que ve el comprador.
+            'htmlInicial' => $pagina->conSecciones() ? '' : $markdown->html((string) old('contenido', $pagina->contenido)),
+        ]);
     }
 
     public function update(GuardarPaginaRequest $request, Pagina $pagina): RedirectResponse
@@ -63,13 +71,24 @@ class PaginaController extends Controller
         return redirect()->route('panel.paginas.edit', $pagina)->with('exito', 'Página guardada.');
     }
 
-    /** Se abre en otra pestaña con el mismo renderizador de la vitrina. */
+    /**
+     * Con el mismo renderizador de la vitrina: en otra pestaña o, con ?marco=1,
+     * en el recuadro al lado del editor (la única forma en que se deja enmarcar).
+     */
     public function vistaPrevia(VistaPreviaPaginaRequest $request, RenderizadorMarkdown $markdown): View
     {
-        return view('panel.paginas.vista-previa', [
+        $datos = [
             'titulo' => $request->validated('titulo') ?: 'Sin título',
-            'html' => $markdown->html($request->validated('contenido')),
-        ]);
+            'html' => $markdown->html((string) $request->validated('contenido')),
+        ];
+
+        if ($request->boolean('marco')) {
+            app('request')->attributes->set(CabecerasSeguridad::PERMITIR_MARCO_PROPIO, true);
+
+            return view('panel.paginas.vista-previa-marco', $datos);
+        }
+
+        return view('panel.paginas.vista-previa', $datos);
     }
 
     public function destroy(Pagina $pagina): RedirectResponse
