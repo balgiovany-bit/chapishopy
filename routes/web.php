@@ -194,8 +194,11 @@ Route::prefix('panel')->name('panel.')->group(function () {
             // Ventas: pedidos, envíos y cupones.
             Route::prefix('pedidos')->name('pedidos.')->controller(Panel\PedidoController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Pedido::class)->name('index');
+                // Antes de {pedido}: «hojas» no es un número de pedido.
+                Route::get('hojas', 'hojas')->middleware('can:viewAny,'.Pedido::class)->name('hojas');
                 Route::get('{pedido}', 'show')->middleware('can:view,pedido')->name('show');
                 Route::patch('{pedido}/estado', 'cambiarEstado')->middleware('can:update,pedido')->name('estado');
+                Route::get('{pedido}/hoja', 'hoja')->middleware('can:view,pedido')->name('hoja');
             });
             Route::prefix('pedidos/{pedido}/comprobantes/{comprobante}')->name('comprobantes.')->middleware('can:update,pedido')
                 ->controller(Panel\ComprobanteController::class)->group(function () {

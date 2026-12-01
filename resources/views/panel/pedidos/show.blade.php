@@ -1,12 +1,10 @@
-@php
-    $siguientes = $pedido->estado->siguientes();
-@endphp
 <x-layouts.panel :titulo="'Pedido #'.$pedido->numero">
     <a href="{{ route('panel.pedidos.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Pedidos
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="'Pedido #'.$pedido->numero">
         <x-slot:acciones>
+            <x-boton variante="secundario" chico :href="route('panel.pedidos.hoja', $pedido)" target="_blank" rel="noopener">Imprimir hoja</x-boton>
             <x-insignia :tono="$pedido->estado->tono()" class="text-sm">{{ $pedido->estado->etiqueta() }}</x-insignia>
         </x-slot:acciones>
     </x-encabezado-pagina>
@@ -198,7 +196,17 @@
                             @foreach ($siguientes as $estado)
                                 <label class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm ring-1 ring-stone-200 has-checked:bg-marca-50 has-checked:ring-marca-600">
                                     <input type="radio" name="estado" value="{{ $estado->value }}" class="accent-marca-700" required @checked($loop->first)>
-                                    <span class="{{ $estado === App\Enums\EstadoPedido::Cancelado ? 'text-red-700' : 'text-stone-800' }} font-medium">{{ $estado->accion() }}</span>
+                                    <span class="{{ $estado === App\Enums\EstadoPedido::Cancelado ? 'text-red-700' : 'text-stone-800' }} font-medium">
+                                        @if ($estado === App\Enums\EstadoPedido::Entregado && $cobraAlEntregar)
+                                            Marcar entregado y cobrado (<x-dinero :monto="$pedido->total" />)
+                                        @elseif ($estado === App\Enums\EstadoPedido::EnRuta && $pedido->estado === App\Enums\EstadoPedido::NoEntregado)
+                                            Volver a enviar
+                                        @elseif ($estado === App\Enums\EstadoPedido::EnPreparacion && $cobraAlEntregar)
+                                            Pasar a preparación (se cobra al entregar)
+                                        @else
+                                            {{ $estado->accion() }}
+                                        @endif
+                                    </span>
                                 </label>
                             @endforeach
                         </fieldset>
@@ -227,7 +235,12 @@
                             <textarea id="campo-nota" name="nota" rows="2" maxlength="500" class="entrada">{{ old('nota') }}</textarea>
                         </div>
                         <x-boton class="mt-4 w-full" data-texto-enviando="Guardando…">Guardar</x-boton>
-                        <p class="mt-2 text-xs text-stone-500">Cancelar devuelve las existencias al inventario.</p>
+                        <p class="mt-2 text-xs text-stone-500">
+                            Cancelar devuelve las existencias al inventario.
+                            @if ($pedido->estado->fuePagado() && ! $cobraAlEntregar)
+                                Si el comprador ya pagó, devuélvale el dinero.
+                            @endif
+                        </p>
                     </form>
                 @endif
             @endcan
@@ -300,6 +313,11 @@
                         <p class="mt-2 text-xs text-stone-500">La emisión está en proceso.</p>
                     @endif
                 </section>
+            @elseif ($cobraAlEntregar && $pedido->estado !== App\Enums\EstadoPedido::Cancelado)
+                <section class="tarjeta p-6 text-sm">
+                    <h2 class="text-base font-semibold text-stone-900">Factura</h2>
+                    <p class="mt-2 text-xs text-stone-500">Contra entrega: se emite al marcar el pedido entregado y cobrado.</p>
+                </section>
             @elseif ($pedido->estado->fuePagado())
                 <section class="tarjeta p-6 text-sm">
                     <h2 class="text-base font-semibold text-stone-900">Factura</h2>
@@ -319,6 +337,7 @@
                 <p class="mt-3 text-stone-600">
                     @if ($pedido->puntoRetiro)
                         <strong class="text-stone-900">{{ $pedido->puntoRetiro->nombre }}</strong><br>{{ $pedido->puntoRetiro->direccion }}
+                        <span class="mt-3 block rounded-lg bg-stone-50 px-3 py-2 ring-1 ring-stone-200">Código de retiro: <strong class="tracking-widest text-stone-900">{{ $pedido->codigoRetiro() }}</strong><br><span class="text-xs">Entréguelo solo a quien muestre este código.</span></span>
                     @else
                         {{ $pedido->direccion_entrega }}<br>{{ $pedido->municipio?->nombre }}, {{ $pedido->departamento?->nombre }}
                         @if ($pedido->referencia_entrega)<br><span class="text-xs">Referencia: {{ $pedido->referencia_entrega }}</span>@endif

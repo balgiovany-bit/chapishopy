@@ -1,6 +1,10 @@
 <x-layouts.panel titulo="Pedidos">
     <x-encabezado-pagina antetitulo="Ventas" titulo="Pedidos"
-        :descripcion="$pendientes > 0 ? $pendientes.' '.($pendientes === 1 ? 'pedido espera' : 'pedidos esperan').' confirmación de pago.' : 'Los pedidos de su tienda, del más reciente al más antiguo.'" />
+        :descripcion="$pendientes > 0 ? $pendientes.' '.($pendientes === 1 ? 'pedido espera' : 'pedidos esperan').' confirmación de pago.' : 'Los pedidos de su tienda, del más reciente al más antiguo.'">
+        <x-slot:acciones>
+            <x-boton variante="secundario" :href="route('panel.pedidos.hojas')" target="_blank" rel="noopener">Imprimir hojas por despachar</x-boton>
+        </x-slot:acciones>
+    </x-encabezado-pagina>
 
     <form method="GET" class="mt-8 flex flex-col gap-3 sm:flex-row" role="search">
         <label for="buscar" class="sr-only">Buscar</label>

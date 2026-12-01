@@ -369,8 +369,16 @@ export function iniciarMemoriaNavegacion() {
     });
 }
 
+/** Imprimir la página: <button data-imprimir>. Sin onclick en línea por la CSP. */
+export function iniciarImprimir() {
+    document.querySelectorAll('[data-imprimir]').forEach((boton) => {
+        boton.addEventListener('click', () => window.print());
+    });
+}
+
 export function iniciarInterfazComun() {
     iniciarMemoriaNavegacion();
+    iniciarImprimir();
     iniciarMenuMovil();
     iniciarDesplegables();
     iniciarAlertas();

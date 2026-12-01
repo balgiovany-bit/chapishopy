@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Panel;
 
+use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
+use App\Enums\MetodoPago;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\CambiarEstadoPedidoRequest;
 use App\Http\Requests\Panel\FiltrarPedidosRequest;
@@ -11,12 +13,17 @@ use App\Servicios\Devoluciones\ServicioDevoluciones;
 use App\Servicios\Excepciones\ReglaCheckout;
 use App\Servicios\Pagos\ServicioPagos;
 use App\Servicios\Pedidos\ServicioEstadosPedido;
+use App\Servicios\Pedidos\TransicionesPedido;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /** Pedidos de la tienda activa: listado, detalle y cambio de estado validado. */
 class PedidoController extends Controller
 {
+    /** Hojas que se imprimen juntas como máximo: un día de despacho de sobra. */
+    private const HOJAS_MAXIMO = 50;
+
     public function __construct(
         private readonly ServicioEstadosPedido $estados,
         private readonly ServicioPagos $pagos,
@@ -46,7 +53,7 @@ class PedidoController extends Controller
         ]);
     }
 
-    public function show(Pedido $pedido): View
+    public function show(Pedido $pedido, TransicionesPedido $transiciones): View
     {
         $pedido->load([
             'cliente:id,tienda_id,nombre,email,telefono',
@@ -65,6 +72,52 @@ class PedidoController extends Controller
         return view('panel.pedidos.show', [
             'pedido' => $pedido,
             'envioDevolvible' => $this->devoluciones->envioDevolvible($pedido),
+            'siguientes' => $transiciones->siguientes($pedido),
+            'cobraAlEntregar' => $transiciones->cobraAlEntregar($pedido),
+        ]);
+    }
+
+    /** Hoja para empacar y para la empresa de envío, lista para imprimir. */
+    public function hoja(Pedido $pedido, TransicionesPedido $transiciones): View
+    {
+        return view('panel.pedidos.hojas', [
+            'pedidos' => $this->cargarParaHoja(Pedido::whereKey($pedido->id))->get(),
+            'cobrar' => [$pedido->id => $transiciones->cobraAlEntregar($pedido)],
+            'titulo' => 'Pedido #'.$pedido->numero,
+        ]);
+    }
+
+    /** Las hojas de todos los pedidos por preparar o en preparación, para imprimirlas juntas. */
+    public function hojas(TransicionesPedido $transiciones): View
+    {
+        $pedidos = $this->cargarParaHoja(Pedido::query()
+            ->where(fn ($q) => $q->whereIn('estado', [EstadoPedido::Pagado, EstadoPedido::EnPreparacion])
+                ->orWhere(fn ($contraEntrega) => $contraEntrega->where('estado', EstadoPedido::Pendiente)
+                    ->whereHas('pagos', fn ($pagos) => $pagos->where('metodo', MetodoPago::ContraEntrega)->where('estado', EstadoPago::Pendiente)))))
+            ->orderBy('numero')
+            ->limit(self::HOJAS_MAXIMO)
+            ->get();
+
+        return view('panel.pedidos.hojas', [
+            'pedidos' => $pedidos,
+            'cobrar' => $pedidos->mapWithKeys(fn (Pedido $p) => [$p->id => $transiciones->cobraAlEntregar($p)])->all(),
+            'titulo' => 'Pedidos por despachar',
+        ]);
+    }
+
+    /**
+     * @param  Builder<Pedido>  $consulta
+     * @return Builder<Pedido>
+     */
+    private function cargarParaHoja(Builder $consulta): Builder
+    {
+        return $consulta->with([
+            'cliente:id,tienda_id,nombre,email,telefono',
+            'items',
+            'puntoRetiro',
+            'departamento:id,nombre',
+            'municipio:id,nombre',
+            'pagos',
         ]);
     }
 

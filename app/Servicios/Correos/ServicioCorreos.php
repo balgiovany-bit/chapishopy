@@ -11,6 +11,9 @@ use App\Mail\AvisoSuscripcion;
 use App\Mail\DocumentoFiscalEmitido;
 use App\Mail\EnlaceCuentaCliente;
 use App\Mail\PedidoEnRuta;
+use App\Mail\PedidoEntregado;
+use App\Mail\PedidoListoRetiro;
+use App\Mail\PedidoNoEntregado;
 use App\Mail\PedidoRecibido;
 use App\Mail\RecordatorioCarrito;
 use App\Models\Carrito;
@@ -50,6 +53,9 @@ class ServicioCorreos
         [$destinatario, $correo] = match ($tipo) {
             TipoCorreo::PedidoRecibido => $this->paraComprador($id, fn (Pedido $pedido) => new PedidoRecibido($tienda, $pedido, $this->enlacePedido($tienda, $pedido))),
             TipoCorreo::PedidoEnRuta => $this->paraComprador($id, fn (Pedido $pedido) => new PedidoEnRuta($tienda, $pedido, $this->enlacePedido($tienda, $pedido))),
+            TipoCorreo::PedidoListoRetiro => $this->paraComprador($id, fn (Pedido $pedido) => new PedidoListoRetiro($tienda, $pedido, $this->enlacePedido($tienda, $pedido))),
+            TipoCorreo::PedidoNoEntregado => $this->paraComprador($id, fn (Pedido $pedido) => new PedidoNoEntregado($tienda, $pedido, $this->enlacePedido($tienda, $pedido))),
+            TipoCorreo::PedidoEntregado => $this->paraComprador($id, fn (Pedido $pedido) => new PedidoEntregado($tienda, $pedido, $this->enlacePedido($tienda, $pedido))),
             TipoCorreo::DocumentoFiscal => $this->documento($tienda, $id),
             TipoCorreo::AvisoNuevoPedido => $this->paraTienda($tienda, $id, fn (Pedido $pedido) => new AvisoNuevoPedido($tienda, $pedido, route('panel.pedidos.show', $pedido))),
             TipoCorreo::AvisoPagoTardio => $this->paraTienda($tienda, $id, fn (Pedido $pedido) => new AvisoPagoTardio($tienda, $pedido, route('panel.pedidos.show', $pedido))),
@@ -84,7 +90,7 @@ class ServicioCorreos
     /** @return array{0: ?string, 1: ?Mailable} */
     private function paraComprador(int $pedidoId, \Closure $crear): array
     {
-        $pedido = Pedido::with(['items', 'cliente'])->find($pedidoId);
+        $pedido = Pedido::with(['items', 'cliente', 'puntoRetiro'])->find($pedidoId);
 
         return $pedido === null ? [null, null] : [$pedido->cliente?->email, $crear($pedido)];
     }

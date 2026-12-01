@@ -3,7 +3,6 @@
 namespace App\Servicios\Plataforma;
 
 use App\Enums\EstadoDocumentoFiscal;
-use App\Enums\EstadoPedido;
 use App\Models\DocumentoFiscal;
 use App\Models\Pedido;
 use App\Models\Tienda;
@@ -27,12 +26,11 @@ class ServicioMetricasPlataforma
     {
         return Cache::remember('plataforma:metricas:30-dias', now()->addMinutes(10), function () {
             $desde = now()->subDays(30);
-            $pagados = array_values(array_filter(EstadoPedido::cases(), fn (EstadoPedido $estado) => $estado->fuePagado()));
             $totales = ['pedidos' => 0, 'vendido' => '0.00', 'facturas' => 0];
 
-            Tienda::orderBy('id')->each(function (Tienda $tienda) use ($desde, $pagados, &$totales) {
-                $this->contexto->ejecutarEn($tienda, function () use ($desde, $pagados, &$totales) {
-                    $pedidos = Pedido::whereIn('estado', $pagados)->where('created_at', '>=', $desde);
+            Tienda::orderBy('id')->each(function (Tienda $tienda) use ($desde, &$totales) {
+                $this->contexto->ejecutarEn($tienda, function () use ($desde, &$totales) {
+                    $pedidos = Pedido::cobrados()->where('created_at', '>=', $desde);
                     $totales['pedidos'] += (clone $pedidos)->count();
                     $totales['vendido'] = bcadd($totales['vendido'], (string) ((clone $pedidos)->sum('total') ?: '0'), 2);
                     $totales['facturas'] += DocumentoFiscal::where('estado', EstadoDocumentoFiscal::Certificado)

@@ -2,12 +2,15 @@
 
 namespace App\Servicios\Pedidos;
 
+use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
 use App\Enums\EventoAuditoria;
+use App\Enums\MetodoPago;
 use App\Enums\TipoCorreo;
 use App\Enums\TipoMovimientoInventario;
 use App\Jobs\AnularFacturaDePedido;
 use App\Jobs\EmitirDocumentoFiscal;
+use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\PedidoEstado;
 use App\Models\User;
@@ -28,6 +31,7 @@ class ServicioEstadosPedido
     public function __construct(
         private readonly ServicioInventario $inventario,
         private readonly ServicioAuditoria $auditoria,
+        private readonly TransicionesPedido $transiciones,
     ) {}
 
     /** @throws ReglaCheckout */
@@ -43,7 +47,7 @@ class ServicioEstadosPedido
             $bloqueado = Pedido::whereKey($pedido->id)->lockForUpdate()->firstOrFail();
             $anterior = $bloqueado->estado;
 
-            if (! $anterior->puedePasarA($nuevo)) {
+            if (! $this->transiciones->permite($bloqueado, $nuevo)) {
                 throw new ReglaCheckout("Un pedido {$this->minusculas($anterior)} no puede pasar a {$this->minusculas($nuevo)}.", 'estado');
             }
 
@@ -118,8 +122,20 @@ class ServicioEstadosPedido
             EmitirDocumentoFiscal::dispatch($bloqueado->tienda_id, $bloqueado->id)->afterCommit();
         }
 
-        if ($nuevo === EstadoPedido::EnRuta) {
-            ServicioCorreos::encolar(TipoCorreo::PedidoEnRuta, $bloqueado->tienda_id, $bloqueado->id);
+        // Contra entrega: entregar es cobrar. El pago se aprueba y la factura se emite ahora.
+        if ($nuevo === EstadoPedido::Entregado) {
+            $this->cobrarContraEntrega($bloqueado);
+        }
+
+        $correo = match ($nuevo) {
+            EstadoPedido::EnRuta => TipoCorreo::PedidoEnRuta,
+            EstadoPedido::ListoRetiro => TipoCorreo::PedidoListoRetiro,
+            EstadoPedido::NoEntregado => TipoCorreo::PedidoNoEntregado,
+            EstadoPedido::Entregado => TipoCorreo::PedidoEntregado,
+            default => null,
+        };
+        if ($correo !== null) {
+            ServicioCorreos::encolar($correo, $bloqueado->tienda_id, $bloqueado->id);
         }
 
         // Cancelado: una factura ya certificada se corrige con una NCRE; una aún sin certificar se anula.
@@ -135,6 +151,24 @@ class ServicioEstadosPedido
         ]);
 
         return $bloqueado;
+    }
+
+    /** Aprueba el pago contra entrega pendiente del pedido, si lo hay, y emite su factura. */
+    private function cobrarContraEntrega(Pedido $pedido): void
+    {
+        $pago = Pago::where('pedido_id', $pedido->id)
+            ->where('metodo', MetodoPago::ContraEntrega)
+            ->where('estado', EstadoPago::Pendiente)
+            ->lockForUpdate()
+            ->first();
+
+        if ($pago === null) {
+            return;
+        }
+
+        $pago->forceFill(['estado' => EstadoPago::Aprobado, 'confirmado_at' => now()])->save();
+        $this->auditoria->registrar(EventoAuditoria::PagoConfirmado, $pago, ['pedido' => $pedido->numero, 'monto' => $pago->monto, 'origen' => 'contra_entrega']);
+        EmitirDocumentoFiscal::dispatch($pedido->tienda_id, $pedido->id)->afterCommit();
     }
 
     /**

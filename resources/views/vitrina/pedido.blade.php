@@ -73,6 +73,12 @@
         <section class="mt-8 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-seguimiento">
             <h2 id="titulo-seguimiento" class="text-base font-semibold text-stone-900">Seguimiento</h2>
             <x-vitrina.etapas-pedido :pedido="$pedido" class="mt-5" />
+            @if ($pedido->metodo_entrega === App\Enums\MetodoEntrega::Retiro && ! in_array($pedido->estado, [App\Enums\EstadoPedido::Entregado, App\Enums\EstadoPedido::Cancelado, App\Enums\EstadoPedido::Devuelto], true))
+                <div class="mt-4 rounded-lg bg-stone-50 px-4 py-3 text-sm text-stone-700 ring-1 ring-stone-200">
+                    Código para recoger: <strong class="text-lg tracking-widest text-stone-900">{{ $pedido->codigoRetiro() }}</strong>
+                    <span class="block text-xs text-stone-500">Muéstrelo en la tienda. Le avisaremos por correo cuando esté listo.</span>
+                </div>
+            @endif
             <h3 class="mt-6 text-xs font-semibold tracking-wide text-stone-500 uppercase">Historial</h3>
             <ol class="mt-3 space-y-4">
                 @foreach ($pedido->estados->sortByDesc('id') as $estado)

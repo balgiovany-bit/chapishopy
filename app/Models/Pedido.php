@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
 use App\Enums\MetodoEntrega;
+use App\Enums\MetodoPago;
 use App\Multitienda\PerteneceATienda;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -97,5 +100,29 @@ class Pedido extends Model
     public function municipio(): BelongsTo
     {
         return $this->belongsTo(Municipio::class);
+    }
+
+    /**
+     * Pedidos que la tienda ya cobró: los de un estado pagado, menos los de
+     * contra entrega que todavía no se entregan (su pago sigue pendiente).
+     *
+     * @param  Builder<Pedido>  $consulta
+     */
+    public function scopeCobrados(Builder $consulta): void
+    {
+        $consulta->whereIn('estado', array_values(array_filter(EstadoPedido::cases(), fn (EstadoPedido $estado) => $estado->fuePagado())))
+            ->whereDoesntHave('pagos', fn (Builder $pagos) => $pagos->where('metodo', MetodoPago::ContraEntrega)->where('estado', EstadoPago::Pendiente));
+    }
+
+    /**
+     * Código de seis cifras que el comprador muestra al recoger en tienda.
+     * Se deriva del pedido con la llave de la aplicación: no se guarda, no se
+     * adivina con el número de pedido y es siempre el mismo para ese pedido.
+     */
+    public function codigoRetiro(): string
+    {
+        $huella = hash_hmac('sha256', 'retiro|'.$this->tienda_id.'|'.$this->id.'|'.$this->numero, (string) config('app.key'));
+
+        return str_pad((string) (hexdec(substr($huella, 0, 12)) % 1000000), 6, '0', STR_PAD_LEFT);
     }
 }

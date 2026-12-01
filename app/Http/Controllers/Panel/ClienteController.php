@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Panel;
 
-use App\Enums\EstadoPedido;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\FiltrarClientesRequest;
 use App\Models\Cliente;
@@ -44,7 +43,7 @@ class ClienteController extends Controller
     /** Pedidos y monto comprado, contando solo los pedidos que se pagaron. */
     private function conTotales(Builder $consulta): Builder
     {
-        $pagados = fn ($pedidos) => $pedidos->whereIn('estado', array_filter(EstadoPedido::cases(), fn (EstadoPedido $estado) => $estado->fuePagado()));
+        $pagados = fn ($pedidos) => $pedidos->cobrados();
 
         return $consulta
             ->withCount(['pedidos', 'pedidos as pedidos_pagados' => $pagados])
