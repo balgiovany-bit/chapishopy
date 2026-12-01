@@ -21,9 +21,12 @@
                     </div>
                 </details>
                 <div>
-                    <label for="campo-categoria" class="etiqueta">Categoría <span class="font-normal text-stone-400">(opcional)</span></label>
-                    <select id="campo-categoria" name="categoria_id" class="entrada">
-                        <option value="">Sin categoría</option>
+                    <div class="flex items-baseline justify-between gap-3">
+                        <label for="campo-categoria" class="etiqueta">Categoría <span class="text-red-600">*</span></label>
+                        <a href="{{ route('panel.categorias.index') }}" class="text-xs font-semibold text-marca-700 hover:underline">Crear otra categoría</a>
+                    </div>
+                    <select id="campo-categoria" name="categoria_id" class="entrada" required>
+                        <option value="">— Elija una categoría —</option>
                         @foreach ($categorias as $categoria)
                             <option value="{{ $categoria->id }}" @selected((string) old('categoria_id') === (string) $categoria->id)>{{ $categoria->parent_id ? '— ' : '' }}{{ $categoria->nombre }}</option>
                         @endforeach

@@ -57,8 +57,13 @@ class ProductoController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if (! Categoria::exists()) {
+            return redirect()->route('panel.categorias.index')
+                ->with('aviso', 'Antes de crear productos, cree al menos una categoría (por ejemplo «Bebidas» o «Blusas»). Cada producto va dentro de una.');
+        }
+
         $this->campos->asegurarBasicos($this->contexto->tienda());
 
         return view('panel.catalogo.productos.create', [

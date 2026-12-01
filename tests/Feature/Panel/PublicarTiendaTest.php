@@ -38,6 +38,7 @@ class PublicarTiendaTest extends TestCase
         ])->save();
         $this->crearTarifa($tienda, $this->guatemala, null, '25.00');
         $this->habilitarTransferencia($tienda);
+        $this->crearCategoria($tienda, 'General');
 
         return $tienda->refresh();
     }

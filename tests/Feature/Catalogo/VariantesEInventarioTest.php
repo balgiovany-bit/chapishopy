@@ -7,6 +7,7 @@ use App\Models\MovimientoInventario;
 use App\Models\Producto;
 use App\Models\User;
 use App\Models\Variante;
+use App\Servicios\Catalogo\ServicioCategorias;
 use App\Servicios\Catalogo\ServicioInventario;
 use App\Servicios\Catalogo\ServicioOpciones;
 use App\Servicios\Catalogo\ServicioProductos;
@@ -186,12 +187,13 @@ class VariantesEInventarioTest extends TestCase
         $tienda = $this->crearTienda();
         $tienda->suscripcionVigente->plan->forceFill(['limite_productos' => 1])->save();
         $dueno = User::factory()->for($tienda)->dueno()->conDosFactores()->create();
+        $categoria = $this->enTienda($tienda, fn () => app(ServicioCategorias::class)->crear(['nombre' => 'General']));
 
         $this->actingAs($dueno)->post(route('panel.productos.store'), [
-            'nombre' => 'Primero', 'tiene_opciones' => '0', 'precio' => '10.00', 'stock' => 1,
+            'nombre' => 'Primero', 'categoria_id' => $categoria->id, 'tiene_opciones' => '0', 'precio' => '10.00', 'stock' => 1,
         ])->assertSessionHasNoErrors();
         $this->actingAs($dueno)->post(route('panel.productos.store'), [
-            'nombre' => 'Segundo', 'tiene_opciones' => '0', 'precio' => '10.00', 'stock' => 1,
+            'nombre' => 'Segundo', 'categoria_id' => $categoria->id, 'tiene_opciones' => '0', 'precio' => '10.00', 'stock' => 1,
         ])->assertSessionHas('error');
 
         $this->assertSame(1, $this->enTienda($tienda, fn () => Producto::count()));

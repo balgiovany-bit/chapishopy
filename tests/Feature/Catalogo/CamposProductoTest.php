@@ -52,6 +52,7 @@ class CamposProductoTest extends TestCase
             ->assertSee('Año desde')
             ->assertDontSee('Corte');
 
+        $this->crearCategoria($ropa, 'Blusas');
         $this->actingAs($this->duenoDe($ropa), 'web')->get(route('panel.productos.create'))->assertOk()
             ->assertSee('Género')
             ->assertDontSee('Marca del vehículo');

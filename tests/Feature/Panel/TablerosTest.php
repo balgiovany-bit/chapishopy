@@ -67,7 +67,7 @@ class TablerosTest extends TestCase
     {
         $nueva = $this->crearTiendaPublica(['slug' => 'nueva', 'estado' => EstadoTienda::Borrador]);
         $lista = $this->crearTiendaFacturable('lista', atributos: ['rubro' => RubroTienda::Alimentos, 'telefono' => '55551234']);
-        $this->crearProductoSimple($lista, 'Café de altura');
+        $this->crearProductoSimple($lista, 'Café de altura', categoria: $this->crearCategoria($lista, 'Cafés'));
 
         // Tienda recién creada: el primer paso pendiente es el tipo de tienda; lo que sigue espera.
         $this->actingAs($this->duenoDe($nueva))->get(route('panel.inicio'))->assertOk()

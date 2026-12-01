@@ -7,6 +7,7 @@ use App\Models\Producto;
 use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Models\User;
+use App\Servicios\Catalogo\ServicioCategorias;
 use App\Servicios\Catalogo\ServicioVariantes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -30,9 +31,11 @@ class CierreFaseDosTest extends TestCase
         ]))->create();
         $dueno = User::factory()->for($tienda)->dueno()->conDosFactores()->create();
 
-        // 1. El producto se crea con dos opciones: Talla (3 valores) × Color (2 valores).
+        // 1. El producto se crea con dos opciones: Talla (3 valores) × Color (2 valores), dentro de su categoría.
+        $categoria = $this->enTienda($tienda, fn () => app(ServicioCategorias::class)->crear(['nombre' => 'Camisas']));
         $this->actingAs($dueno)->post(route('panel.productos.store'), [
             'nombre' => 'Camisa típica bordada',
+            'categoria_id' => $categoria->id,
             'tiene_opciones' => '1',
             'opciones' => [
                 ['nombre' => 'Talla', 'valores' => 'S, M, G'],

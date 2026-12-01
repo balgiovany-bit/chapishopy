@@ -37,7 +37,8 @@ class CrearProductoRequest extends Solicitud
         return [
             'nombre' => ['required', 'string', 'min:2', 'max:150'],
             'slug' => $this->reglasSlug(),
-            'categoria_id' => ['nullable', 'integer', $this->categoriaDeLaTienda()],
+            // Primero la categoría, después el producto: así el catálogo nace ordenado.
+            'categoria_id' => ['required', 'integer', $this->categoriaDeLaTienda()],
             'marca_id' => ['nullable', 'integer', $this->marcaDeLaTienda()],
             'descripcion_corta' => ['nullable', 'string', 'max:300'],
             'descripcion' => ['nullable', 'string', 'max:5000'],
@@ -59,6 +60,7 @@ class CrearProductoRequest extends Solicitud
     public function messages(): array
     {
         return [
+            'categoria_id.required' => 'Elija la categoría del producto. Si no tiene, créela primero en Categorías.',
             'slug.regex' => 'La dirección solo admite minúsculas, números y guiones.',
             'sku.regex' => 'El SKU solo admite letras, números y guiones.',
             'opciones.required' => 'Agregue al menos una opción, por ejemplo Talla con los valores S, M, G.',

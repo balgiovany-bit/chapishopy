@@ -2,6 +2,7 @@
 
 namespace App\Servicios\Panel;
 
+use App\Models\Categoria;
 use App\Models\Pagina;
 use App\Models\Producto;
 use App\Models\PuntoRetiro;
@@ -36,6 +37,8 @@ class ServicioPuestaEnMarcha
                 fn () => $tienda->rubro !== null, 'panel.tienda.edit', 'dueno'],
             ['datos', 'Complete los datos fiscales y de contacto', 'NIT, teléfono y municipio, para facturar y para que le escriban.', true,
                 fn () => filled($tienda->nit) && filled($tienda->telefono) && filled($tienda->municipio_id), 'panel.tienda.edit', 'dueno'],
+            ['categorias', 'Cree sus categorías', 'Los grupos de su catálogo: cada producto va en una. Las subcategorías son opcionales.', true,
+                fn () => Categoria::exists(), 'panel.categorias.index', 'catalogo'],
             ['productos', 'Publique sus productos', 'Al menos uno, con foto, precio y existencias.', true,
                 fn () => Producto::visiblesEnVitrina()->exists(), 'panel.productos.index', 'catalogo'],
             ['envios', 'Configure envíos y cobros', 'A dónde entrega y cómo le pagan.', true,
@@ -80,6 +83,7 @@ class ServicioPuestaEnMarcha
         $nombres = [
             'rubro' => 'elegir el tipo de tienda',
             'datos' => 'completar los datos fiscales y de contacto',
+            'categorias' => 'crear al menos una categoría',
             'productos' => 'publicar al menos un producto',
             'envios' => 'configurar envíos y cobros',
         ];
