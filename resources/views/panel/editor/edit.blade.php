@@ -1,0 +1,126 @@
+@php
+    $soporte = $impersonacion ?? null;
+    // Íconos que el editor clona desde aquí: el JavaScript no arma SVG a mano.
+    $iconos = array_unique(array_merge(
+        array_column(App\Servicios\Vitrina\Bloques\EsquemaBloques::tipos(), 'icono'),
+        array_keys(App\Servicios\Vitrina\Bloques\EsquemaBloques::ICONOS),
+        ['ojo', 'ojo-tachado', 'copiar', 'basura', 'arriba', 'abajo', 'mas', 'chevron-izquierda', 'chevron-derecha', 'arrastrar', 'candado', 'foto', 'cerrar', 'check', 'alerta'],
+    ));
+@endphp
+<x-layouts.base titulo="Editor de la tienda" modulo="editor" class="h-full overflow-hidden bg-stone-100 text-stone-900">
+    <div class="flex h-full flex-col">
+        @if ($soporte)
+            <x-barra-impersonacion :soporte="$soporte" />
+        @endif
+
+        {{-- Barra superior --}}
+        <header class="flex h-14 shrink-0 items-center gap-3 border-b border-stone-200 bg-white px-3 sm:px-4">
+            <a href="{{ route('panel.inicio') }}" class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">
+                <x-icono nombre="chevron-izquierda" clase="size-4" />
+                <span class="hidden sm:inline">Panel</span>
+            </a>
+            <div class="min-w-0 border-l border-stone-200 pl-3">
+                <p class="truncate text-sm font-semibold">{{ $tienda->nombre }}</p>
+                <p class="text-xs text-stone-500">Página de inicio</p>
+            </div>
+
+            <div class="mx-auto hidden items-center gap-1 rounded-lg bg-stone-100 p-1 md:flex" role="group" aria-label="Tamaño de la vista previa">
+                <button type="button" data-dispositivo="escritorio" aria-pressed="true" class="grid size-8 place-items-center rounded-md text-stone-500 aria-pressed:bg-white aria-pressed:text-stone-900 aria-pressed:shadow-suave" title="Computadora">
+                    <x-icono nombre="escritorio" clase="size-4.5" /><span class="sr-only">Computadora</span>
+                </button>
+                <button type="button" data-dispositivo="movil" aria-pressed="false" class="grid size-8 place-items-center rounded-md text-stone-500 aria-pressed:bg-white aria-pressed:text-stone-900 aria-pressed:shadow-suave" title="Teléfono">
+                    <x-icono nombre="movil" clase="size-4.5" /><span class="sr-only">Teléfono</span>
+                </button>
+            </div>
+
+            <div class="ml-auto flex items-center gap-2 md:ml-0">
+                <span data-estado class="hidden text-xs font-medium text-stone-500 lg:inline" role="status" aria-live="polite">Sin cambios</span>
+                <button type="button" data-deshacer disabled class="boton boton-secundario boton-chico hidden disabled:opacity-40 sm:inline-flex" title="Deshacer (Ctrl+Z)">Deshacer</button>
+                <a href="{{ $urlVitrina }}" target="_blank" rel="noopener" class="boton boton-secundario boton-chico hidden sm:inline-flex">
+                    Ver tienda <x-icono nombre="flecha-externa" clase="size-3.5" />
+                </a>
+                <button type="button" data-publicar disabled class="boton boton-primario boton-chico disabled:opacity-50">Publicar</button>
+            </div>
+        </header>
+
+        <div class="flex min-h-0 flex-1">
+            {{-- Panel lateral: lista de secciones o ajustes de la elegida --}}
+            <aside class="flex w-full shrink-0 flex-col border-r border-stone-200 bg-white md:w-[360px]" data-panel-lateral>
+                <div data-vista-lista class="flex min-h-0 flex-1 flex-col">
+                    <div class="flex items-center justify-between gap-2 border-b border-stone-100 px-4 py-3">
+                        <h1 class="text-sm font-semibold">Secciones</h1>
+                        <button type="button" data-abrir-disenos class="text-xs font-semibold text-marca-700 hover:underline">Diseños listos</button>
+                    </div>
+                    <div data-aviso-plan class="mx-4 mt-3 hidden rounded-lg bg-acento-50 px-3 py-2 text-xs text-stone-700 ring-1 ring-acento-200"></div>
+                    <ol data-lista-secciones class="min-h-0 flex-1 space-y-1 overflow-y-auto p-3" aria-label="Secciones de la página"></ol>
+                    <div class="border-t border-stone-100 p-3">
+                        <button type="button" data-abrir-agregar class="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 px-4 py-3 text-sm font-semibold text-stone-700 transition hover:border-marca-400 hover:bg-marca-50/50 hover:text-marca-800">
+                            <x-icono nombre="mas" clase="size-5" /> Agregar sección
+                        </button>
+                    </div>
+                </div>
+
+                <div data-vista-ajustes hidden class="flex min-h-0 flex-1 flex-col">
+                    <div class="flex items-center gap-2 border-b border-stone-100 px-2 py-2.5">
+                        <button type="button" data-volver-lista class="grid size-8 place-items-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900" aria-label="Volver a las secciones">
+                            <x-icono nombre="chevron-izquierda" clase="size-5" />
+                        </button>
+                        <h2 data-titulo-ajustes class="min-w-0 flex-1 truncate text-sm font-semibold"></h2>
+                    </div>
+                    <div data-campos class="min-h-0 flex-1 space-y-5 overflow-y-auto p-4"></div>
+                    <div class="flex items-center justify-between gap-2 border-t border-stone-100 px-4 py-3">
+                        <button type="button" data-duplicar-actual class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900"><x-icono nombre="copiar" clase="size-4" /> Duplicar</button>
+                        <button type="button" data-eliminar-actual class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700"><x-icono nombre="basura" clase="size-4" /> Eliminar sección</button>
+                    </div>
+                </div>
+            </aside>
+
+            {{-- Vista previa: la vitrina real con el borrador, sin guardar --}}
+            <main class="relative hidden min-w-0 flex-1 items-start justify-center overflow-hidden p-4 md:flex lg:p-6" data-area-vista-previa>
+                <div data-marco class="relative h-full w-full overflow-hidden rounded-xl bg-white shadow-elevada ring-1 ring-stone-900/10 transition-all duration-300">
+                    <iframe name="vista-previa-editor" title="Vista previa de la página de inicio" class="size-full" data-vista-previa></iframe>
+                    <div data-cargando class="pointer-events-none absolute top-3 right-3 hidden items-center gap-2 rounded-full bg-stone-900/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
+                        <span class="size-2 animate-pulse rounded-full bg-marca-400"></span> Actualizando
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    {{-- Formulario de la vista previa: se envía al iframe con el borrador --}}
+    <form method="POST" action="{{ route('panel.editor.vista-previa') }}" target="vista-previa-editor" data-formulario-vista-previa hidden>
+        @csrf
+        <input type="hidden" name="bloques" value="">
+    </form>
+
+    {{-- Agregar sección --}}
+    <dialog data-dialogo-agregar aria-labelledby="titulo-agregar" class="m-auto w-[min(56rem,calc(100%-1.5rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-white p-0 shadow-xl backdrop:bg-stone-900/60">
+        <div class="sticky top-0 z-10 flex items-center justify-between border-b border-stone-100 bg-white px-5 py-4">
+            <h2 id="titulo-agregar" class="text-base font-semibold">Agregar sección</h2>
+            <button type="button" data-cerrar-dialogo class="grid size-8 place-items-center rounded-lg text-stone-500 hover:bg-stone-100" aria-label="Cerrar"><x-icono nombre="cerrar" clase="size-5" /></button>
+        </div>
+        <ul data-tipos class="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3"></ul>
+    </dialog>
+
+    {{-- Diseños listos --}}
+    <dialog data-dialogo-disenos aria-labelledby="titulo-disenos" class="m-auto w-[min(48rem,calc(100%-1.5rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-white p-0 shadow-xl backdrop:bg-stone-900/60">
+        <div class="flex items-center justify-between border-b border-stone-100 px-5 py-4">
+            <div>
+                <h2 id="titulo-disenos" class="text-base font-semibold">Diseños listos</h2>
+                <p class="mt-0.5 text-xs text-stone-500">Reemplaza las secciones del borrador. Nada cambia en su tienda hasta que publique.</p>
+            </div>
+            <button type="button" data-cerrar-dialogo class="grid size-8 place-items-center rounded-lg text-stone-500 hover:bg-stone-100" aria-label="Cerrar"><x-icono nombre="cerrar" clase="size-5" /></button>
+        </div>
+        <ul data-disenos class="grid gap-3 p-5 sm:grid-cols-3"></ul>
+    </dialog>
+
+    {{-- Aviso flotante --}}
+    <div data-aviso hidden role="status" aria-live="polite" class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white shadow-elevada"></div>
+
+    <template data-iconos>
+        @foreach ($iconos as $icono)
+            <x-icono :nombre="$icono" data-icono="{{ $icono }}" clase="size-5" />
+        @endforeach
+    </template>
+    <script type="application/json" data-datos-editor>@json($datosEditor)</script>
+</x-layouts.base>

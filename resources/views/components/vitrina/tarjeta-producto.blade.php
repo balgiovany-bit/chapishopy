@@ -2,8 +2,13 @@
 @php
     // Solo transforma lo ya cargado por CatalogoVitrina (variantesActivas e imagenes): no consulta.
     $imagen = $producto->imagenes->first();
+    $segunda = $producto->imagenes->get(1);
     $agotado = $producto->agotado();
     $comparacion = $producto->precioComparacionDesde();
+    // Porcentaje solo para mostrar, con bcmath: el cobro lo recalcula el servidor.
+    $precio = $producto->precioDesde();
+    $descuento = $comparacion !== null && $precio !== null ? (int) bcdiv(bcmul(bcsub($comparacion, $precio, 2), '100', 2), $comparacion, 0) : 0;
+    $nuevo = $producto->created_at !== null && $producto->created_at->gt(now()->subDays(21));
     $url = route('vitrina.producto', ['producto' => $producto->slug]);
     $personalizacion = $tema->personalizacion;
 
@@ -29,12 +34,21 @@
     <a href="{{ $url }}" class="flex flex-1 flex-col focus-visible:outline-offset-4">
         <div class="relative overflow-hidden bg-stone-100 {{ $marco }}">
             <x-imagen :public-id="$imagen?->public_id" :ancho="600" :alt="$imagen?->texto_alternativo ?? $producto->nombre"
-                class="size-full transition duration-500 group-hover:scale-[1.04] {{ $agotado ? 'opacity-60 grayscale' : '' }}" />
-            @if ($agotado)
-                <span class="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-stone-700 shadow-suave">Agotado</span>
-            @elseif ($comparacion)
-                <span class="absolute top-3 left-3 rounded-full bg-tienda-secundario px-2.5 py-1 text-xs font-semibold text-tienda-secundario-texto shadow-suave">Oferta</span>
+                class="size-full transition duration-700 ease-out group-hover:scale-[1.04] {{ $agotado ? 'opacity-60 grayscale' : '' }} {{ $segunda && ! $agotado ? 'group-hover:opacity-0' : '' }}" />
+            @if ($segunda && ! $agotado)
+                {{-- Segunda foto: aparece al pasar el puntero. --}}
+                <x-imagen :public-id="$segunda->public_id" :ancho="600" alt="" class="absolute inset-0 size-full opacity-0 transition duration-700 ease-out group-hover:scale-[1.04] group-hover:opacity-100" />
             @endif
+            <div class="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+                @if ($agotado)
+                    <span class="rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-stone-700 shadow-suave">Agotado</span>
+                @elseif ($comparacion)
+                    <span class="rounded-full bg-tienda-secundario px-2.5 py-1 text-xs font-bold text-tienda-secundario-texto shadow-suave">{{ $descuento > 0 ? '−'.$descuento.' %' : 'Oferta' }}</span>
+                @endif
+                @if ($nuevo && ! $agotado)
+                    <span class="rounded-full bg-stone-900/85 px-2.5 py-1 text-xs font-semibold text-white shadow-suave backdrop-blur">Nuevo</span>
+                @endif
+            </div>
         </div>
         <div class="flex flex-1 flex-col gap-1.5 {{ $cuerpo }}">
             <h3 class="line-clamp-2 {{ $nombre }}">{{ $producto->nombre }}</h3>

@@ -329,3 +329,146 @@
         );
     }
 }
+
+/*
+ * Secciones del editor de la tienda. Cada sección declara su esquema de
+ * colores en data-esquema; los botones toman de ahí un fondo legible.
+ */
+@layer components {
+    [data-esquema] {
+        --s-boton-fondo: var(--color-tienda);
+        --s-boton-texto: var(--color-tienda-texto);
+        --s-antetitulo: var(--color-tienda-tinta);
+    }
+    [data-esquema='color'] {
+        --s-boton-fondo: var(--color-tienda-secundario);
+        --s-boton-texto: var(--color-tienda-secundario-texto);
+        --s-antetitulo: currentColor;
+    }
+    [data-esquema='acento'] {
+        --s-boton-fondo: #1c1917;
+        --s-boton-texto: #ffffff;
+        --s-antetitulo: currentColor;
+    }
+    [data-esquema='oscuro'] {
+        --s-boton-fondo: #ffffff;
+        --s-boton-texto: #1c1917;
+        --s-antetitulo: currentColor;
+    }
+    .boton-seccion {
+        @apply inline-flex items-center justify-center gap-2 rounded-control px-6 py-3 text-sm font-semibold shadow-suave transition duration-200 hover:-translate-y-0.5 hover:shadow-elevada active:translate-y-0;
+        background-color: var(--s-boton-fondo);
+        color: var(--s-boton-texto);
+    }
+    .boton-seccion-contorno {
+        @apply inline-flex items-center justify-center gap-2 rounded-control px-6 py-3 text-sm font-semibold ring-1 ring-current/40 backdrop-blur-sm transition duration-200 ring-inset hover:bg-current/10 hover:ring-current;
+    }
+    .antetitulo-seccion {
+        color: var(--s-antetitulo);
+    }
+
+    /* Carrusel de portadas y filas deslizables: desplazamiento nativo con imán, sin barra. */
+    .carrusel-pista,
+    .deslizable {
+        scrollbar-width: none;
+    }
+    .carrusel-pista::-webkit-scrollbar,
+    .deslizable::-webkit-scrollbar {
+        display: none;
+    }
+    .carrusel-pista {
+        @apply flex snap-x snap-mandatory overflow-x-auto outline-none;
+        scroll-behavior: smooth;
+    }
+
+    /* Cinta en movimiento: el contenido va dos veces y se desplaza la mitad. */
+    .cinta-pista {
+        display: flex;
+        width: max-content;
+        animation: cinta var(--cinta-duracion, 40s) linear infinite;
+    }
+    [data-velocidad='lenta'] .cinta-pista {
+        --cinta-duracion: 70s;
+    }
+    [data-velocidad='rapida'] .cinta-pista {
+        --cinta-duracion: 22s;
+    }
+    .cinta:hover .cinta-pista {
+        animation-play-state: paused;
+    }
+
+    /* La imagen de portada entra con un acercamiento lento. */
+    .portada-imagen {
+        animation: acercar 14s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .destello {
+        animation: flotar 12s ease-in-out infinite alternate;
+    }
+
+    /* Aparecer al desplazarse. Sin JavaScript (sin .con-js) todo se ve desde el inicio. */
+    .con-js .revelar {
+        opacity: 0;
+        transform: translateY(28px);
+        transition:
+            opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .con-js .revelar.revelado {
+        opacity: 1;
+        transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cinta-pista,
+        .portada-imagen,
+        .destello {
+            animation: none;
+        }
+        .con-js .revelar {
+            opacity: 1;
+            transform: none;
+            transition: none;
+        }
+        .carrusel-pista {
+            scroll-behavior: auto;
+        }
+    }
+
+    /* Vista previa del editor: la sección elegida se marca. */
+    [data-vista-previa] [data-bloque] {
+        cursor: pointer;
+    }
+    [data-vista-previa] [data-bloque]:hover,
+    [data-vista-previa] [data-bloque].seccion-elegida {
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+    }
+}
+
+/* Una portada de borde a borde arriba de todo va pegada al encabezado. Fuera de las
+   capas a propósito: dentro de components, la utilidad py-* del <main> le ganaría. */
+#contenido:has(> [data-pegada]) {
+    padding-top: 0;
+}
+
+@keyframes cinta {
+    to {
+        transform: translateX(-50%);
+    }
+}
+@keyframes acercar {
+    from {
+        transform: scale(1.08);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+@keyframes flotar {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        transform: translate3d(-30px, 20px, 0) scale(1.1);
+    }
+}

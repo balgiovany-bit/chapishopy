@@ -23,8 +23,6 @@ class CatalogoVitrina
 {
     public const POR_PAGINA = 12;
 
-    private const EN_PORTADA = 8;
-
     private const RELACIONADOS = 4;
 
     /** Términos más cortos no entran al índice de InnoDB (innodb_ft_min_token_size = 3). */
@@ -37,16 +35,10 @@ class CatalogoVitrina
         private readonly RenderizadorMarkdown $markdown,
     ) {}
 
-    /**
-     * @return array{destacados: Collection<int, Producto>, novedades: Collection<int, Producto>, categorias: Collection<int, Categoria>}
-     */
-    public function portada(): array
+    /** Si la tienda tiene al menos un producto visible. */
+    public function hayProductos(): bool
     {
-        return $this->recordar('portada', fn () => [
-            'destacados' => $this->tarjetas()->where('destacado', true)->latest('id')->limit(self::EN_PORTADA)->get(),
-            'novedades' => $this->tarjetas()->latest('id')->limit(self::EN_PORTADA)->get(),
-            'categorias' => $this->categorias(),
-        ]);
+        return $this->recordar('hay-productos', fn () => Producto::visiblesEnVitrina()->exists());
     }
 
     /** Categorías principales visibles con sus subcategorías visibles. */
@@ -221,14 +213,97 @@ class CatalogoVitrina
         )), 0, self::TERMINOS_MAXIMOS));
     }
 
+    /** Órdenes de la página «todos los productos»: valor => etiqueta. El primero es el de por defecto. */
+    public const ORDENES = [
+        'recientes' => 'Lo más nuevo',
+        'precio_menor' => 'Precio: de menor a mayor',
+        'precio_mayor' => 'Precio: de mayor a menor',
+        'nombre' => 'Nombre: de la A a la Z',
+    ];
+
+    /** Todos los productos visibles, paginados, en el orden pedido y opcionalmente solo ofertas. */
+    public function todos(int $pagina, string $orden, bool $soloOfertas): LengthAwarePaginator
+    {
+        $orden = array_key_exists($orden, self::ORDENES) ? $orden : 'recientes';
+        $consulta = $this->tarjetas();
+
+        if ($soloOfertas) {
+            $this->soloOfertas($consulta);
+        }
+
+        match ($orden) {
+            'precio_menor' => $consulta->withMin('variantesActivas as precio_minimo', 'precio')->orderBy('precio_minimo')->orderBy('id'),
+            'precio_mayor' => $consulta->withMin('variantesActivas as precio_minimo', 'precio')->orderByDesc('precio_minimo')->orderBy('id'),
+            'nombre' => $consulta->orderBy('nombre')->orderBy('id'),
+            default => $consulta->latest('id'),
+        };
+
+        return $this->paginar('todos:'.$orden.':'.($soloOfertas ? 'ofertas' : 'todo').':pagina:'.$pagina, $consulta, $pagina);
+    }
+
+    /**
+     * Productos de una sección del editor de la tienda. Los elegidos a mano
+     * conservan el orden en que el comercio los puso.
+     *
+     * @param  list<int>  $elegidos
+     * @return Collection<int, Producto>
+     */
+    public function paraSeccion(string $origen, ?int $categoriaId, array $elegidos, int $limite): Collection
+    {
+        $limite = max(1, min(12, $limite));
+        $clave = 'seccion:'.$origen.':'.($categoriaId ?? 0).':'.implode(',', $elegidos).':'.$limite;
+
+        return $this->recordar($clave, function () use ($origen, $categoriaId, $elegidos, $limite) {
+            $consulta = $this->tarjetas();
+
+            switch ($origen) {
+                case 'destacados':
+                    $consulta->where('destacado', true)->latest('id');
+                    break;
+                case 'ofertas':
+                    $this->soloOfertas($consulta)->latest('id');
+                    break;
+                case 'categoria':
+                    $categoria = $categoriaId === null ? null : $this->categorias()->firstWhere('id', $categoriaId);
+                    if ($categoria === null) {
+                        return new Collection;
+                    }
+                    $consulta->whereIn('categoria_id', $categoria->hijas->pluck('id')->push($categoria->id)->all())->latest('id');
+                    break;
+                case 'elegidos':
+                    if ($elegidos === []) {
+                        return new Collection;
+                    }
+                    $posicion = array_flip($elegidos);
+
+                    return $consulta->whereIn('id', $elegidos)->get()
+                        ->sortBy(fn (Producto $producto) => $posicion[$producto->id] ?? PHP_INT_MAX)
+                        ->values()->take($limite);
+                default:
+                    $consulta->latest('id');
+            }
+
+            return $consulta->limit($limite)->get();
+        });
+    }
+
+    /** Con al menos una variante activa cuyo precio anterior sea mayor que el actual. */
+    private function soloOfertas(Builder $consulta): Builder
+    {
+        return $consulta->whereHas('variantesActivas', fn (Builder $variantes) => $variantes
+            ->whereNotNull('precio_comparacion')
+            ->whereColumn('precio_comparacion', '>', 'precio'));
+    }
+
     /** Consulta base de las tarjetas de producto: solo las columnas que se pintan. */
     private function tarjetas(): Builder
     {
         return Producto::visiblesEnVitrina()
-            ->select(['id', 'tienda_id', 'categoria_id', 'nombre', 'slug', 'descripcion_corta', 'destacado', 'activo'])
+            ->select(['id', 'tienda_id', 'categoria_id', 'nombre', 'slug', 'descripcion_corta', 'destacado', 'activo', 'created_at'])
             ->with([
                 'variantesActivas:id,tienda_id,producto_id,precio,precio_comparacion,stock,activa',
-                'imagenes' => fn ($imagenes) => $imagenes->select(['id', 'tienda_id', 'producto_id', 'public_id', 'orden', 'texto_alternativo'])->limit(1),
+                // Dos fotos: la segunda aparece al pasar el puntero sobre la tarjeta.
+                'imagenes' => fn ($imagenes) => $imagenes->select(['id', 'tienda_id', 'producto_id', 'public_id', 'orden', 'texto_alternativo'])->limit(2),
             ]);
     }
 

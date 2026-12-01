@@ -1,4 +1,5 @@
 import { iniciarAlertas, iniciarDesplegables, iniciarEnvioUnico, iniciarMunicipiosPorDepartamento } from '../comun/interfaz.js';
+import { iniciarSecciones } from './secciones.js';
 
 /**
  * Vitrina pública. Todo funciona sin JavaScript (formularios normales y un
@@ -349,3 +350,4 @@ iniciarEnvioUnico();
 iniciarSelectorVariantes();
 iniciarGaleria();
 iniciarCantidades();
+iniciarSecciones();

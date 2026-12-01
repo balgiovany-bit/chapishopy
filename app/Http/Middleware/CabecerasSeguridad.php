@@ -15,15 +15,21 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class CabecerasSeguridad
 {
+    /** Atributo de la petición que pone el controlador de la vista previa del editor. */
+    public const PERMITIR_MARCO_PROPIO = 'permitir_marco_propio';
+
     public function handle(Request $request, Closure $next): Response
     {
         $nonce = Vite::useCspNonce();
 
         $respuesta = $next($request);
 
-        $respuesta->headers->set('Content-Security-Policy', $this->politica($nonce));
+        // Solo la vista previa del editor de la tienda se deja enmarcar, y solo por el propio sitio.
+        $marcoPropio = $request->attributes->get(self::PERMITIR_MARCO_PROPIO) === true;
+
+        $respuesta->headers->set('Content-Security-Policy', $this->politica($nonce, $marcoPropio));
         $respuesta->headers->set('X-Content-Type-Options', 'nosniff');
-        $respuesta->headers->set('X-Frame-Options', 'DENY');
+        $respuesta->headers->set('X-Frame-Options', $marcoPropio ? 'SAMEORIGIN' : 'DENY');
         $respuesta->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $respuesta->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
         $respuesta->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
@@ -35,7 +41,7 @@ class CabecerasSeguridad
         return $respuesta;
     }
 
-    private function politica(string $nonce): string
+    private function politica(string $nonce, bool $marcoPropio = false): string
     {
         $imagenes = config('plataforma.origen_imagenes');
         $script = ["'self'", "'nonce-{$nonce}'"];
@@ -65,7 +71,7 @@ class CabecerasSeguridad
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
-            "frame-ancestors 'none'",
+            $marcoPropio ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
         ]);
     }
 }

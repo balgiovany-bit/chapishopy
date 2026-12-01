@@ -3,7 +3,6 @@
 @php
     $almacen = app(App\Servicios\Catalogo\Imagenes\AlmacenImagenes::class);
     $p = $personalizacion;
-    $banner = $apariencia->banner_public_id;
     $logo = $apariencia->logo_public_id;
     $plantillaActual = old('plantilla', $apariencia->plantilla->value);
     $v = fn (string $campo, mixed $actual) => old("vitrina.{$campo}", $actual);
@@ -16,11 +15,8 @@
         'columnas' => $p->columnas,
         'pie' => $p->pie,
     });
-    // Cuatro filas de ventajas: las guardadas y el resto vacías.
-    $ventajas = array_pad($p->ventajas, P::MAXIMO_VENTAJAS, ['icono' => 'camion', 'texto' => '']);
-    $secciones = $p->seccionesParaEditar();
     $iconosPrevia = array_keys(P::ICONOS_VENTAJA);
-    $navegacion = ['estilo' => 'Estilo', 'portada' => 'Portada', 'secciones' => 'Secciones', 'productos' => 'Productos', 'contacto' => 'Logo, pie y redes'];
+    $navegacion = ['estilo' => 'Estilo', 'inicio' => 'Página de inicio', 'productos' => 'Productos', 'contacto' => 'Logo, pie y redes'];
 @endphp
 <x-layouts.panel titulo="Apariencia" modulo="contenido" :fuentes="['instrument-sans', 'lora', 'nunito']">
     <x-slot:cabeza>
@@ -201,65 +197,20 @@
                 </div>
             </div>
 
-            {{-- ============ PORTADA ============ --}}
-            <div id="portada" class="scroll-mt-16 space-y-6">
-                <h2 class="text-lg font-semibold text-stone-900">Portada</h2>
+            {{-- ============ PÁGINA DE INICIO ============ --}}
+            <div id="inicio" class="scroll-mt-16 space-y-6">
+                <h2 class="text-lg font-semibold text-stone-900">Página de inicio</h2>
 
-                <section class="tarjeta p-6">
-                    <h3 class="text-base font-semibold text-stone-900">Lo primero que ven sus compradores</h3>
-                    <p class="mt-1 text-sm text-stone-500">Deje en blanco lo que no quiera cambiar: se usará el nombre de su tienda y un texto sencillo.</p>
-
-                    <fieldset class="mt-5">
-                        <legend class="etiqueta">Estilo de la portada</legend>
-                        <div class="mt-2 grid gap-3 sm:grid-cols-2">
-                            @foreach (['suave' => 'Fondo claro con un toque de su color. Descansa la vista.', 'intensa' => 'Bloque de su color principal. Llama más la atención.'] as $valor => $ayuda)
-                                <label class="group cursor-pointer">
-                                    <input type="radio" name="vitrina[portada_estilo]" value="{{ $valor }}" class="peer sr-only" @checked($opcion('portada_estilo') === $valor) data-campo-previa="portada_estilo">
-                                    <span class="flex h-full items-start gap-3 rounded-xl bg-white p-3.5 ring-1 ring-stone-200 transition peer-checked:ring-2 peer-checked:ring-marca-600 peer-focus-visible:outline-2 peer-focus-visible:outline-marca-500 group-hover:ring-stone-300">
-                                        <span class="mt-0.5 h-8 w-12 shrink-0 rounded-md {{ $valor === 'suave' ? 'bg-tienda/10 ring-1 ring-tienda/20' : 'bg-tienda' }}" aria-hidden="true"></span>
-                                        <span><span class="block text-sm font-semibold text-stone-900">{{ P::OPCIONES['portada_estilo'][$valor] }}</span><span class="block text-xs text-stone-500">{{ $ayuda }}</span></span>
-                                    </span>
-                                </label>
-                            @endforeach
-                        </div>
-                        <p class="ayuda">En la plantilla minimalista la portada siempre es sobria.</p>
-                    </fieldset>
-
-                    <div class="mt-6 grid gap-5 sm:grid-cols-2">
-                        <x-campo nombre="vitrina[portada_antetitulo]" etiqueta="Texto pequeño sobre el título" :valor="$v('portada_antetitulo', $p->portadaAntetitulo)"
-                            :maxlength="P::LARGOS['portada_antetitulo']" placeholder="Por ejemplo: Hecho a mano en Guatemala" data-texto-previa="portada_antetitulo" />
-                        <x-campo nombre="vitrina[portada_boton]" etiqueta="Texto del botón" :valor="$v('portada_boton', $p->portadaBoton)"
-                            :maxlength="P::LARGOS['portada_boton']" placeholder="Ver productos" data-texto-previa="portada_boton" />
-                        <x-campo nombre="vitrina[portada_titulo]" etiqueta="Título" :valor="$v('portada_titulo', $p->portadaTitulo)" class="sm:col-span-2"
-                            :maxlength="P::LARGOS['portada_titulo']" :placeholder="$tiendaActiva->nombre" data-texto-previa="portada_titulo" />
-                        <x-campo nombre="vitrina[portada_subtitulo]" etiqueta="Frase de bienvenida" :valor="$v('portada_subtitulo', $p->portadaSubtitulo)" class="sm:col-span-2"
-                            :maxlength="P::LARGOS['portada_subtitulo']" placeholder="Encuentre lo que busca y páguelo en quetzales, con IVA incluido." data-texto-previa="portada_subtitulo" />
-                    </div>
-                </section>
-
-                <section class="tarjeta p-6">
-                    <h3 class="text-base font-semibold text-stone-900">Imagen de portada</h3>
-                    <p class="mt-1 text-sm text-stone-500">JPG, PNG o WebP de hasta 5 MB, horizontal (por ejemplo 1600 × 900). Con el estilo suave se muestra al lado del texto.</p>
-                    <div class="mt-4 grid gap-4 sm:grid-cols-[14rem_1fr] sm:items-start">
-                        <div class="grid h-32 place-items-center overflow-hidden rounded-xl bg-stone-100 ring-1 ring-stone-200">
-                            @if ($banner)
-                                <img src="{{ $almacen->url($banner, 600) }}" alt="Imagen de portada actual" class="size-full object-cover">
-                            @else
-                                <span class="flex flex-col items-center gap-1 text-xs text-stone-400"><x-icono nombre="foto" clase="size-7" /> Sin imagen</span>
-                            @endif
-                        </div>
-                        <div>
-                            <label for="campo-banner" class="etiqueta">{{ $banner ? 'Reemplazar la imagen' : 'Subir una imagen' }}</label>
-                            <input id="campo-banner" type="file" name="banner" accept="image/jpeg,image/png,image/webp"
-                                class="mt-2 block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-stone-700">
-                            @error('banner')<p class="error-campo">{{ $message }}</p>@enderror
-                            @if ($banner)
-                                <label class="mt-3 flex items-center gap-2 text-xs text-stone-600">
-                                    <input type="checkbox" name="quitar_banner" value="1" class="size-4 rounded accent-marca-700"> Quitar la imagen de portada
-                                </label>
-                            @endif
-                        </div>
-                    </div>
+                {{-- La portada y las secciones ahora se arman en el editor de la tienda. --}}
+                <section class="relative isolate overflow-hidden rounded-2xl bg-stone-950 p-6 text-white shadow-elevada sm:p-8">
+                    <div class="absolute -top-20 -right-16 -z-10 size-72 rounded-full bg-marca-500/40 blur-3xl" aria-hidden="true"></div>
+                    <div class="absolute -bottom-24 left-10 -z-10 size-64 rounded-full bg-acento-400/25 blur-3xl" aria-hidden="true"></div>
+                    <p class="text-xs font-semibold tracking-[0.2em] text-marca-300 uppercase">Editor de la tienda</p>
+                    <h3 class="mt-2 text-2xl font-semibold tracking-tight">Arme su página de inicio como quiera</h3>
+                    <p class="mt-2 max-w-xl text-sm leading-relaxed text-stone-300">Portadas con imagen, carruseles, productos destacados, testimonios, preguntas frecuentes, promociones con cuenta regresiva y más. Agregue, ordene y vea los cambios al momento antes de publicar.</p>
+                    <a href="{{ route('panel.editor.edit') }}" class="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-stone-900 transition hover:-translate-y-0.5 hover:bg-marca-50">
+                        Abrir el editor <x-icono nombre="flecha-derecha" clase="size-4" />
+                    </a>
                 </section>
 
                 <section class="tarjeta p-6">
@@ -267,83 +218,6 @@
                     <p class="mt-1 text-sm text-stone-500">Una franja delgada arriba de todo, en todas las páginas. Ideal para promociones u horarios. Déjelo vacío para no mostrarla.</p>
                     <x-campo nombre="vitrina[anuncio]" etiqueta="Texto del anuncio" :valor="$v('anuncio', $p->anuncio)" class="mt-4"
                         :maxlength="P::LARGOS['anuncio']" placeholder="Envío gratis en compras desde Q300" data-texto-previa="anuncio" />
-                </section>
-            </div>
-
-            {{-- ============ SECCIONES ============ --}}
-            <div id="secciones" class="scroll-mt-16 space-y-6">
-                <h2 class="text-lg font-semibold text-stone-900">Secciones de la portada</h2>
-
-                <section class="tarjeta p-6">
-                    <h3 class="text-base font-semibold text-stone-900">Qué se muestra y en qué orden</h3>
-                    <p class="mt-1 text-sm text-stone-500">Marque las secciones que quiere mostrar y ordénelas con las flechas.</p>
-                    @include('panel.apariencia.aviso-plan', ['funcion' => App\Enums\FuncionPlan::SeccionesPortada])
-                    <ol class="mt-5 divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200" data-lista-secciones>
-                        @foreach ($secciones as $indice => $clave)
-                            <li class="flex items-center gap-3 bg-white px-4 py-3 first:rounded-t-xl last:rounded-b-xl" data-seccion="{{ $clave }}">
-                                <label class="flex flex-1 items-center gap-3 text-sm font-medium text-stone-800">
-                                    <input type="hidden" name="vitrina[secciones][{{ $clave }}][visible]" value="0">
-                                    <input type="checkbox" name="vitrina[secciones][{{ $clave }}][visible]" value="1" class="size-4 rounded accent-marca-700"
-                                        @checked(old("vitrina.secciones.{$clave}.visible", $p->muestra($clave))) data-campo-previa="secciones">
-                                    {{ P::SECCIONES[$clave] }}
-                                </label>
-                                <label class="sr-only" for="orden-{{ $clave }}">Posición de {{ P::SECCIONES[$clave] }}</label>
-                                <select id="orden-{{ $clave }}" name="vitrina[secciones][{{ $clave }}][orden]" class="entrada mt-0 w-20 py-1.5" data-orden-seccion>
-                                    @foreach (range(1, count(P::SECCIONES)) as $posicion)
-                                        <option value="{{ $posicion }}" @selected((int) old("vitrina.secciones.{$clave}.orden", $indice + 1) === $posicion)>{{ $posicion }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="hidden gap-1" data-flechas-seccion>
-                                    <button type="button" class="boton boton-fantasma boton-chico px-2" data-subir-seccion aria-label="Subir {{ P::SECCIONES[$clave] }}"><x-icono nombre="arriba" clase="size-4" /></button>
-                                    <button type="button" class="boton boton-fantasma boton-chico px-2" data-bajar-seccion aria-label="Bajar {{ P::SECCIONES[$clave] }}"><x-icono nombre="abajo" clase="size-4" /></button>
-                                </span>
-                            </li>
-                        @endforeach
-                    </ol>
-                </section>
-
-                <section class="tarjeta p-6">
-                    <h3 class="text-base font-semibold text-stone-900">Ventajas de comprar aquí</h3>
-                    <p class="mt-1 text-sm text-stone-500">Hasta {{ P::MAXIMO_VENTAJAS }} frases cortas con un ícono. Deje vacía una fila para no mostrarla.</p>
-                    @error('vitrina.ventajas')<p class="error-campo">{{ $message }}</p>@enderror
-                    <div class="mt-5 space-y-3">
-                        @foreach ($ventajas as $i => $ventaja)
-                            <div class="grid gap-2 sm:grid-cols-[11rem_1fr]">
-                                <div>
-                                    <label for="ventaja-icono-{{ $i }}" class="sr-only">Ícono de la ventaja {{ $i + 1 }}</label>
-                                    <select id="ventaja-icono-{{ $i }}" name="vitrina[ventajas][{{ $i }}][icono]" class="entrada mt-0" data-ventaja-icono="{{ $i }}">
-                                        @foreach (P::ICONOS_VENTAJA as $icono => $nombreIcono)
-                                            <option value="{{ $icono }}" @selected(old("vitrina.ventajas.{$i}.icono", $ventaja['icono']) === $icono)>{{ $nombreIcono }}</option>
-                                        @endforeach
-                                    </select>
-                                    @error("vitrina.ventajas.{$i}.icono")<p class="error-campo">{{ $message }}</p>@enderror
-                                </div>
-                                <div>
-                                    <label for="ventaja-texto-{{ $i }}" class="sr-only">Texto de la ventaja {{ $i + 1 }}</label>
-                                    <input id="ventaja-texto-{{ $i }}" type="text" name="vitrina[ventajas][{{ $i }}][texto]" value="{{ old("vitrina.ventajas.{$i}.texto", $ventaja['texto']) }}"
-                                        maxlength="{{ P::LARGOS['ventaja'] }}" class="entrada mt-0 {{ $errors->has("vitrina.ventajas.{$i}.texto") ? 'entrada-error' : '' }}"
-                                        placeholder="{{ ['Envíos a todo el país', 'Compra segura', 'Factura electrónica', 'Atención por WhatsApp'][$i] ?? '' }}" data-ventaja-texto="{{ $i }}">
-                                    @error("vitrina.ventajas.{$i}.texto")<p class="error-campo">{{ $message }}</p>@enderror
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </section>
-
-                <section class="tarjeta p-6">
-                    <h3 class="text-base font-semibold text-stone-900">Sobre nosotros</h3>
-                    <p class="mt-1 text-sm text-stone-500">Cuente en pocas líneas quiénes son. La confianza vende. Texto simple: los saltos de línea se respetan.</p>
-                    <div class="mt-5 space-y-5">
-                        <x-campo nombre="vitrina[nosotros_titulo]" etiqueta="Título" :valor="$v('nosotros_titulo', $p->nosotrosTitulo)"
-                            :maxlength="P::LARGOS['nosotros_titulo']" placeholder="Sobre nosotros" />
-                        <div>
-                            <label for="campo-nosotros-texto" class="etiqueta">Texto</label>
-                            <textarea id="campo-nosotros-texto" name="vitrina[nosotros_texto]" rows="5" maxlength="{{ P::LARGOS['nosotros_texto'] }}"
-                                class="entrada {{ $errors->has('vitrina.nosotros_texto') ? 'entrada-error' : '' }}"
-                                placeholder="Somos una familia de caficultores de Antigua Guatemala…">{{ $v('nosotros_texto', $p->nosotrosTexto) }}</textarea>
-                            @error('vitrina.nosotros_texto')<p class="error-campo">{{ $message }}</p>@else<p class="ayuda">Hasta {{ P::LARGOS['nosotros_texto'] }} caracteres. Recuerde marcar «Sobre nosotros» en la lista de secciones.</p>@enderror
-                        </div>
-                    </div>
                 </section>
             </div>
 

@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Vitrina;
 
 use App\Http\Requests\Solicitud;
+use App\Servicios\Vitrina\CatalogoVitrina;
+use Illuminate\Validation\Rule;
 
 /**
  * Parámetros de lectura de la vitrina: la página del listado y el texto de
@@ -21,9 +23,13 @@ class ConsultaVitrinaRequest extends Solicitud
         $pagina = filter_var($this->query('pagina'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::PAGINA_MAXIMA]]);
         $consulta = $this->query('q');
 
+        $orden = $this->query('orden');
+
         $this->merge([
             'pagina' => $pagina === false ? 1 : $pagina,
             'q' => is_string($consulta) ? mb_substr(trim($consulta), 0, self::LARGO_MAXIMO_BUSQUEDA) : null,
+            'orden' => is_string($orden) && array_key_exists($orden, CatalogoVitrina::ORDENES) ? $orden : array_key_first(CatalogoVitrina::ORDENES),
+            'ofertas' => $this->query('ofertas') === '1',
         ]);
     }
 
@@ -32,7 +38,19 @@ class ConsultaVitrinaRequest extends Solicitud
         return [
             'pagina' => ['required', 'integer', 'min:1', 'max:'.self::PAGINA_MAXIMA],
             'q' => ['nullable', 'string', 'max:'.self::LARGO_MAXIMO_BUSQUEDA],
+            'orden' => ['required', 'string', Rule::in(array_keys(CatalogoVitrina::ORDENES))],
+            'ofertas' => ['boolean'],
         ];
+    }
+
+    public function orden(): string
+    {
+        return (string) $this->validated('orden');
+    }
+
+    public function soloOfertas(): bool
+    {
+        return (bool) $this->validated('ofertas');
     }
 
     public function pagina(): int

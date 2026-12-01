@@ -141,6 +141,8 @@ class AppServiceProvider extends ServiceProvider
         // Carga de imágenes: por tienda, para que una tienda no degrade a las demás.
         RateLimiter::for('imagenes', fn (Request $request) => Limit::perMinute(20)->by('tienda:'.$request->user()?->tienda_id));
         RateLimiter::for('vista-previa', fn (Request $request) => Limit::perMinute(30)->by('vista-previa:'.$request->user()?->getAuthIdentifier()));
+        // El editor de la tienda refresca su vista previa con cada cambio (con espera de por medio).
+        RateLimiter::for('editor-vista-previa', fn (Request $request) => Limit::perMinute(90)->by('editor:'.$request->user()?->getAuthIdentifier()));
         // Vitrina: por visitante y por tienda. El límite por tienda evita que una degrade a las demás.
         // Corre antes de resolver la tienda, así que se identifica por el slug o el host, sin consultar.
         // Los de la vitrina salen de config/plataforma.php: la prueba de carga los sube porque todos sus usuarios comparten una IP.

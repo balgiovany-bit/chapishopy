@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Vitrina;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vitrina\ConsultaVitrinaRequest;
 use App\Multitienda\ContextoTienda;
+use App\Servicios\Contenido\ServicioEditorTienda;
+use App\Servicios\Vitrina\Bloques\PreparadorPagina;
 use App\Servicios\Vitrina\CatalogoVitrina;
 use App\Servicios\Vitrina\EnlaceWhatsApp;
 use App\Servicios\Vitrina\ServicioResenas;
@@ -22,9 +24,24 @@ class CatalogoController extends Controller
         private readonly ContextoTienda $contexto,
     ) {}
 
-    public function portada(): View
+    /** Inicio armado con el editor de la tienda: secciones en el orden que eligió el comercio. */
+    public function portada(ServicioEditorTienda $editor, PreparadorPagina $preparador): View
     {
-        return view('vitrina.portada', $this->catalogo->portada());
+        return view('vitrina.portada', $preparador->preparar($editor->paginaPublica(), $this->contexto->tienda()) + [
+            'hayProductos' => $this->catalogo->hayProductos(),
+        ]);
+    }
+
+    /** Todos los productos, con orden y filtro de ofertas. */
+    public function catalogo(ConsultaVitrinaRequest $request): View
+    {
+        $ofertas = $request->soloOfertas();
+
+        return view('vitrina.catalogo', [
+            'productos' => $this->catalogo->todos($request->pagina(), $request->orden(), $ofertas),
+            'orden' => $request->orden(),
+            'ofertas' => $ofertas,
+        ]);
     }
 
     public function categoria(ConsultaVitrinaRequest $request, string $categoria): View

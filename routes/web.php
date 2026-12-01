@@ -52,6 +52,7 @@ Route::middleware('guest:web')->group(function () {
 
 $rutasVitrina = function () {
     Route::get('/', [Vitrina\CatalogoController::class, 'portada'])->name('portada');
+    Route::get('productos', [Vitrina\CatalogoController::class, 'catalogo'])->name('catalogo');
     Route::get('categoria/{categoria}', [Vitrina\CatalogoController::class, 'categoria'])->name('categoria');
     Route::get('marca/{marca}', [Vitrina\CatalogoController::class, 'marca'])->name('marca');
     Route::get('producto/{producto}', [Vitrina\CatalogoController::class, 'producto'])->name('producto');
@@ -267,6 +268,14 @@ Route::prefix('panel')->name('panel.')->group(function () {
             // Vitrina: apariencia (solo el dueño, lo decide la policy) y páginas de contenido.
             Route::get('apariencia', [Panel\AparienciaController::class, 'edit'])->name('apariencia.edit');
             Route::put('apariencia', [Panel\AparienciaController::class, 'update'])->middleware('throttle:imagenes')->name('apariencia.update');
+
+            // Editor de la página de inicio (solo el dueño, lo decide la policy en el controlador).
+            Route::prefix('editor')->name('editor.')->controller(Panel\EditorTiendaController::class)->group(function () {
+                Route::get('/', 'edit')->name('edit');
+                Route::put('/', 'update')->name('update');
+                Route::post('vista-previa', 'vistaPrevia')->middleware('throttle:editor-vista-previa')->name('vista-previa');
+                Route::post('imagenes', 'subirImagen')->middleware('throttle:imagenes')->name('imagenes');
+            });
 
             Route::prefix('paginas')->name('paginas.')->controller(Panel\PaginaController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Pagina::class)->name('index');

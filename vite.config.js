@@ -16,6 +16,7 @@ export default defineConfig({
                 'resources/js/catalogo/catalogo.js',
                 'resources/js/vitrina/vitrina.js',
                 'resources/js/contenido/contenido.js',
+                'resources/js/editor/editor.js',
             ],
             refresh: true,
             // Se descargan al compilar y se sirven desde el propio dominio (la CSP

@@ -1,4 +1,4 @@
-@props(['titulo' => null, 'descripcion' => null, 'canonica' => null])
+@props(['titulo' => null, 'descripcion' => null, 'canonica' => null, 'vistaPrevia' => false])
 {{--
     Layout de la vitrina pública. La apariencia de la tienda entra solo de tres
     formas: variables CSS con valores ya validados (en un <style> con nonce),
@@ -15,8 +15,9 @@
         ? App\Servicios\Vitrina\EnlaceWhatsApp::para($tiendaPublica, 'Hola, tengo una consulta sobre '.$tiendaPublica->nombre.'.')
         : null;
 @endphp
-<x-layouts.base :titulo="$titulo" modulo="vitrina" indexable :descripcion="$descripcion ?? ($tiendaPublica->descripcion ?: $tiendaPublica->nombre)"
+<x-layouts.base :titulo="$titulo" modulo="vitrina" :indexable="! $vistaPrevia" :descripcion="$descripcion ?? ($tiendaPublica->descripcion ?: $tiendaPublica->nombre)"
     :sufijo="$tiendaPublica->nombre" :color-tema="$tema->primario" :fuentes="$tema->fuentes()"
+    :data-vista-previa="$vistaPrevia ? 'si' : null"
     data-plantilla="{{ $atributos['data-plantilla'] }}" data-tipografia="{{ $atributos['data-tipografia'] }}"
     data-esquinas="{{ $atributos['data-esquinas'] }}" data-fondo="{{ $atributos['data-fondo'] }}"
     data-portada="{{ $atributos['data-portada'] }}" data-pie="{{ $atributos['data-pie'] }}"
@@ -26,6 +27,11 @@
         <meta property="og:site_name" content="{{ $tiendaPublica->nombre }}">
         <meta property="og:title" content="{{ $titulo ?? $tiendaPublica->nombre }}">
         <style nonce="{{ Vite::cspNonce() }}">:root { {{ $tema->declaracionesCss() }} }</style>
+        {{-- Antes de pintar: con JavaScript, las secciones aparecen al desplazarse sin parpadear.
+             En la vista previa del editor no: se recarga con cada cambio. --}}
+        @unless ($vistaPrevia)
+            <script nonce="{{ Vite::cspNonce() }}">document.documentElement.classList.add('con-js');</script>
+        @endunless
     </x-slot:cabeza>
 
     @if ($personalizacion->anuncio)

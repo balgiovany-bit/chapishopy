@@ -199,10 +199,11 @@ class PersonalizacionVitrinaTest extends TestCase
             ],
         ])->assertSessionHasNoErrors();
 
+        // Sin guardar con el editor, la portada se arma con estas secciones, en este orden.
         $this->portada('cafe-antigua')
-            ->assertSeeInOrder(['Nuestra finca', 'Cultivamos café desde 1950.', 'id="titulo-novedades"', 'Envíos a todo el país', 'Pago protegido'], false)
-            ->assertDontSee('id="titulo-categorias"', false)
-            ->assertDontSee('id="titulo-destacados"', false);
+            ->assertSeeInOrder(['Nuestra finca', 'Cultivamos café desde 1950.', '>Lo más nuevo</h2>', 'Envíos a todo el país', 'Pago protegido'], false)
+            ->assertDontSee('data-tipo="categorias"', false)
+            ->assertDontSee('>Destacados</h2>', false);
     }
 
     public function test_un_icono_de_ventaja_fuera_de_la_lista_se_rechaza_y_se_admiten_cuatro_como_maximo(): void
@@ -301,7 +302,10 @@ class PersonalizacionVitrinaTest extends TestCase
             ->get(route('panel.apariencia.edit'))
             ->assertOk()
             ->assertSee('name="vitrina[tipografia]"', false)
-            ->assertSee('name="vitrina[portada_titulo]"', false)
+            // La portada y las secciones se editan ahora en el editor de la tienda.
+            ->assertDontSee('name="vitrina[portada_titulo]"', false)
+            ->assertSee(route('panel.editor.edit'), false)
+            ->assertSee('name="vitrina[anuncio]"', false)
             ->assertSee('name="vitrina[redes][instagram]"', false)
             ->assertSee('data-paleta', false);
     }

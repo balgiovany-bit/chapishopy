@@ -95,7 +95,7 @@ class AislamientoCacheVitrinaTest extends TestCase
     {
         $this->expectException(SinTiendaActiva::class);
 
-        app(CatalogoVitrina::class)->portada();
+        app(CatalogoVitrina::class)->hayProductos();
     }
 
     public function test_una_llave_con_tienda_invalida_se_rechaza(): void
