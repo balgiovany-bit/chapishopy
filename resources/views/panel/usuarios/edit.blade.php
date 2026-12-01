@@ -1,5 +1,5 @@
 <x-layouts.panel titulo="Editar usuario">
-    <a href="{{ route('panel.usuarios.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('panel.usuarios.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Usuarios
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="$usuario->nombre" :descripcion="$usuario->email" />

@@ -1,5 +1,5 @@
 <x-layouts.panel titulo="Pedir ayuda">
-    <a href="{{ route('panel.soporte.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('panel.soporte.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Soporte y quejas
     </a>
     <x-encabezado-pagina class="mt-3" titulo="Pedir ayuda" descripcion="Cuéntenos qué necesita. El equipo de {{ config('app.name') }} le responderá aquí mismo." />

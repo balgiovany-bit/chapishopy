@@ -4,7 +4,7 @@
     $fecha = fn ($valor) => $valor?->copy()->timezone($zona)->format('Y-m-d\TH:i');
 @endphp
 <x-layouts.panel :titulo="$nuevo ? 'Nuevo cupón' : 'Cupón '.$cupon->codigo">
-    <a href="{{ route('panel.cupones.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('panel.cupones.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Cupones
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="$nuevo ? 'Nuevo cupón' : $cupon->codigo"

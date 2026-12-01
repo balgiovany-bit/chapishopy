@@ -2,7 +2,7 @@
     $siguientes = $pedido->estado->siguientes();
 @endphp
 <x-layouts.panel :titulo="'Pedido #'.$pedido->numero">
-    <a href="{{ route('panel.pedidos.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('panel.pedidos.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Pedidos
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="'Pedido #'.$pedido->numero">

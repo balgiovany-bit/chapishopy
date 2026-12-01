@@ -1,6 +1,6 @@
 @php($nueva = ! $pagina->exists)
 <x-layouts.panel :titulo="$nueva ? 'Nueva página' : $pagina->titulo" modulo="contenido">
-    <a href="{{ route('panel.paginas.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('panel.paginas.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Páginas
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="$nueva ? 'Nueva página' : $pagina->titulo"

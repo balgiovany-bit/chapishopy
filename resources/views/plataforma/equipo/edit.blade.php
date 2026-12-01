@@ -1,6 +1,6 @@
 <x-layouts.plataforma :titulo="$miembro->nombre">
     @php($esUsted = $miembro->is(auth('plataforma')->user()))
-    <a href="{{ route('plataforma.equipo.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('plataforma.equipo.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Equipo
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="$miembro->nombre" :descripcion="$miembro->email.($esUsted ? ' · es usted' : '')" />

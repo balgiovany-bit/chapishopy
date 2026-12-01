@@ -1,5 +1,5 @@
 <x-layouts.panel :titulo="$cliente->nombre">
-    <a href="{{ route('panel.clientes.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('panel.clientes.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Clientes
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="$cliente->nombre" />

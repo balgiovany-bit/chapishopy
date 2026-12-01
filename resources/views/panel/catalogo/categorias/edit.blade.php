@@ -1,5 +1,5 @@
 <x-layouts.panel titulo="Editar categoría" modulo="catalogo">
-    <a href="{{ route('panel.categorias.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('panel.categorias.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Categorías
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="$categoria->nombre" :descripcion="'/'.$categoria->slug" />

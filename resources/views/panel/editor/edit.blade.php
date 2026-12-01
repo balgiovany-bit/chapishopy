@@ -15,7 +15,7 @@
 
         {{-- Barra superior --}}
         <header class="flex h-14 shrink-0 items-center gap-3 border-b border-stone-200 bg-white px-3 sm:px-4">
-            <a href="{{ $volver ?? route('panel.inicio') }}" class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">
+            <a href="{{ $volver ?? route('panel.inicio') }}" data-volver class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">
                 <x-icono nombre="chevron-izquierda" clase="size-4" />
                 <span class="hidden sm:inline">{{ isset($volver) ? 'Páginas' : 'Panel' }}</span>
             </a>

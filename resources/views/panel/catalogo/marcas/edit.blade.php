@@ -1,5 +1,5 @@
 <x-layouts.panel :titulo="$marca->nombre" modulo="catalogo">
-    <a href="{{ route('panel.marcas.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('panel.marcas.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Marcas
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="$marca->nombre" :descripcion="'/marca/'.$marca->slug" />

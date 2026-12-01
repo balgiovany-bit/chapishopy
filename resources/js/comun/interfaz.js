@@ -302,7 +302,73 @@ export function iniciarMunicipiosPorDepartamento() {
 }
 
 /** Activa todo lo común. Cada módulo lo llama una vez. */
+/**
+ * Memoria al volver (en la sesión del navegador, nunca en el servidor):
+ * - El menú lateral ([data-menu-memoria]) conserva su desplazamiento entre
+ *   páginas y, si el enlace activo quedó fuera de vista, lo muestra.
+ * - Cada página anota su última dirección con filtros y número de página.
+ *   Los enlaces «← Productos» ([data-volver]) regresan a esa dirección y a
+ *   la misma altura de la pantalla en que estaba la persona.
+ * Solo se guardan direcciones del mismo sitio.
+ */
+function leerMemoria(clave) {
+    try {
+        return window.sessionStorage.getItem(clave);
+    } catch {
+        return null;
+    }
+}
+
+function guardarMemoria(clave, valor) {
+    try {
+        window.sessionStorage.setItem(clave, valor);
+    } catch {
+        // Navegación privada o almacenamiento lleno: sin memoria, todo sigue funcionando.
+    }
+}
+
+export function iniciarMemoriaNavegacion() {
+    document.querySelectorAll('[data-menu-memoria]').forEach((menu) => {
+        const clave = `memoria:menu:${menu.dataset.menuMemoria}`;
+        const guardado = Number.parseInt(leerMemoria(clave) ?? '', 10);
+        if (Number.isFinite(guardado)) {
+            menu.scrollTop = guardado;
+        }
+        menu.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+        window.addEventListener('pagehide', () => guardarMemoria(clave, String(Math.round(menu.scrollTop))));
+    });
+
+    const aqui = `${window.location.pathname}${window.location.search}`;
+    guardarMemoria(`memoria:ultima:${window.location.pathname}`, aqui);
+    window.addEventListener('pagehide', () => guardarMemoria(`memoria:altura:${aqui}`, String(Math.round(window.scrollY))));
+
+    // Si se llegó aquí con «volver», se baja a donde estaba.
+    if (leerMemoria('memoria:restaurar') === aqui) {
+        guardarMemoria('memoria:restaurar', '');
+        const altura = Number.parseInt(leerMemoria(`memoria:altura:${aqui}`) ?? '', 10);
+        if (Number.isFinite(altura) && altura > 0) {
+            window.requestAnimationFrame(() => window.scrollTo(0, altura));
+        }
+    }
+
+    document.querySelectorAll('a[data-volver]').forEach((enlace) => {
+        const destino = new URL(enlace.href, window.location.href);
+        if (destino.origin !== window.location.origin || destino.search !== '') {
+            return;
+        }
+        const ultima = leerMemoria(`memoria:ultima:${destino.pathname}`);
+        if (ultima && ultima.startsWith(`${destino.pathname}`)) {
+            enlace.href = ultima;
+        }
+        enlace.addEventListener('click', () => {
+            const url = new URL(enlace.href, window.location.href);
+            guardarMemoria('memoria:restaurar', `${url.pathname}${url.search}`);
+        });
+    });
+}
+
 export function iniciarInterfazComun() {
+    iniciarMemoriaNavegacion();
     iniciarMenuMovil();
     iniciarDesplegables();
     iniciarAlertas();

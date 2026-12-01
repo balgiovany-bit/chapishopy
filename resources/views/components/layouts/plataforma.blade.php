@@ -18,7 +18,7 @@
                 </button>
             </div>
 
-            <nav class="relative mt-4 flex-1 space-y-6 overflow-y-auto px-3 pb-6" aria-label="Menú de plataforma">
+            <nav class="relative mt-4 flex-1 space-y-6 overflow-y-auto px-3 pb-6" aria-label="Menú de plataforma" data-menu-memoria="plataforma">
                 <div class="space-y-1">
                     <x-enlace-nav oscuro :href="route('plataforma.inicio')" icono="tablero" :activo="request()->routeIs('plataforma.inicio')">Resumen</x-enlace-nav>
                     <x-enlace-nav oscuro :href="route('plataforma.tiendas.index')" icono="tienda" :activo="request()->routeIs('plataforma.tiendas.*')">Tiendas</x-enlace-nav>

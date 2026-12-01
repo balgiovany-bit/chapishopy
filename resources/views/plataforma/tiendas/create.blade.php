@@ -1,5 +1,5 @@
 <x-layouts.plataforma titulo="Nueva tienda">
-    <a href="{{ route('plataforma.tiendas.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('plataforma.tiendas.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Tiendas
     </a>
     <x-encabezado-pagina class="mt-3" titulo="Nueva tienda"

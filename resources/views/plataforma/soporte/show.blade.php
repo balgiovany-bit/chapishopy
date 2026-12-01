@@ -1,5 +1,5 @@
 <x-layouts.plataforma :titulo="$solicitud->asunto">
-    <a href="{{ route('plataforma.soporte.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+    <a href="{{ route('plataforma.soporte.index') }}" data-volver class="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
         <x-icono nombre="chevron-izquierda" clase="size-4" /> Soporte y quejas
     </a>
     <div class="mt-3 flex flex-wrap items-center gap-3">
