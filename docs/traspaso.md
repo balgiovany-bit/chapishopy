@@ -83,7 +83,7 @@ Son instrucciones textuales del usuario. Aplican en cada sesión:
 | Docker | Si la sesión de Windows se reinicia, Docker Desktop queda apagado: enciéndalo (o `Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"`) y luego `docker start bal_prestamo_mysql tienda_mailpit` |
 | Credenciales de desarrollo | `credenciales-desarrollo.txt` en la raíz (fuera de Git) |
 | Sesión, caché, colas | `database` en desarrollo. Redis se usa en el `docker-compose` |
-| Cloudinary | Sin credenciales: se usa `AlmacenSimulado` |
+| Fotos | Sin credenciales de Cloudinary se usa `AlmacenLocal`: `storage/app/public/imagenes`, servido por el enlace `public/storage` (`php artisan storage:link`, ya creado). Las fotos de los datos de ejemplo no tienen archivo y muestran el dibujo de relleno |
 | Remoto | `https://gitlab.mindef.mil.gt/alumnos26/tienda-universal-bal.git` |
 
 **Si las pruebas fallan con "conexión rechazada"**, Docker Desktop está apagado. Enciéndalo y luego:
@@ -351,12 +351,12 @@ demostración se ve vacía y falsa**. Las causas son los puntos 1 y 1b de la tab
 
 | # | Qué | Detalle | Quién decide |
 | --- | --- | --- | --- |
-| 1 | **Las fotos de producto no se guardan** | Sin credenciales de Cloudinary se usa `AlmacenSimulado`: genera un `public_id` y muestra un dibujo de relleno de color. Un comercio que sube una foto en la VM **no la ve**. Es lo más visible de la demostración | El usuario crea una cuenta gratuita de Cloudinary y escribe `CLOUDINARY_*` en `.env.docker`. Después se despliega. Verifique antes que `AlmacenCloudinary` funcione con una cuenta real: **nunca se probó** contra Cloudinary |
+| 1 | ~~Las fotos de producto no se guardan~~ **Resuelto en local el 30/11/2026, falta desplegar** | `AlmacenLocal` guarda en el volumen `imagenes` de Docker, en WebP de 400, 800 y 1600 px; Nginx lo sirve y `respaldar.sh` lo respalda. Además, un editor en el navegador recorta y gira cada foto antes de subirla (anexo final del diseño). Probado en un proyecto de Docker aparte: las cuatro réplicas ven la misma foto, Nginx la sirve, y el respaldo y la restauración funcionan. **Pendiente del usuario:** actualizar en `CLAUDE.md` la regla «Van a Cloudinary, nunca al disco de la aplicación» (el asistente no tiene permiso para editarla) | Desplegar con autorización. Cloudinary sigue siendo opcional y manda si tiene credenciales |
 | 1b | **Catálogo de ejemplo pobre y repetido** | `CatalogoSeeder`: 8 tiendas usan `GENERICO` (3 productos iguales), y todas tienen solo 3. Para que la demostración se vea real hace falta un catálogo propio por rubro, de 8 a 12 productos con descripciones. Cambiarlo en internet obliga a volver a sembrar: con `down -v` o borrando datos se pierde la cuenta del usuario y lo que haya creado, así que hay que planearlo con él y con un respaldo | Proponer y preguntar |
 | 2 | Funciones por plan en la demostración | Café de Altura Antigua está en el plan Gratis, así que no muestra tipografías extra, redes ni WhatsApp. Para lucir la vitrina conviene subirla de plan desde Plataforma → Tiendas | Usuario |
 | 3 | Ingreso con Google apagado en producción | Faltan `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. La URI de retorno es `https://chapishopy.duckdns.org/cuenta/google/retorno`. Pasos en 7.4 | Usuario |
 | 4 | Enlaces de rastreo de paquetería vacíos | `plataforma.transportistas`. El comprador ve la empresa y la guía, pero no un enlace | Usuario: necesita confirmar el formato de cada empresa |
-| 5 | Avisos de suscripción a direcciones `.test` | `suscripciones:avisar` (cada hora) escribirá a los `dueno@<slug>.test` cuando las tiendas en prueba se acerquen a su vencimiento, y Gmail rebotará esos correos a la bandeja del usuario. Opciones: mover las fechas de las suscripciones de ejemplo, o no enviar a dominios reservados (`.test`). La segunda es un cambio de código | Preguntar |
+| 5 | ~~Avisos de suscripción a direcciones `.test`~~ **Resuelto en local el 30/11/2026, falta desplegar** | `OmitirDominiosReservados` quita de todo correo los dominios que no existen (`.test`, `.example`, `.invalid`, `.localhost` y `example.com/.net/.org`), y si no queda nadie no lo envía. **Urgente en la VM:** las tiendas de prueba vencen el 11/12 y el aviso de 7 días sale el 4/12 | Desplegar antes del 4/12 |
 | 6 | HSTS duplicado | La cabecera `Strict-Transport-Security` sale dos veces: la pone Laravel (`CabecerasSeguridad`) y la pone Caddy. Los navegadores la aceptan, así que es solo estética. Arreglarlo implica tocar el Caddyfile (`header >Strict-Transport-Security …`), y **eso está vetado sin preguntar** (decisión 20) | Preguntar |
 | 7 | Precios de los planes | Provisionales: Gratis Q0, Emprendedor Q149, Comercio Q449 | Usuario |
 | 8 | HTTP/3 | Requiere abrir UDP 443 en el firewall de la VPC (guía, sección 2). Es opcional | Usuario |
@@ -393,7 +393,7 @@ asistente no tiene permiso para esa prueba. Pregúntele si ya lo hizo.
 | --- | --- |
 | Sandbox de una pasarela real (Recurrente u otra) | Se cobra con el simulador. La pasarela real entra como otra implementación de `PasarelaPagos`, sin tocar el webhook |
 | Contrato con un certificador FEL | Facturas con `CertificadorSimulado`, sin validez fiscal (el PDF lo advierte) |
-| Credenciales de Cloudinary | Las imágenes usan `AlmacenSimulado` (ver 7.1, punto 1) |
+| Credenciales de Cloudinary | Opcionales. Sin ellas, las fotos van al volumen `imagenes` (ver 7.1, punto 1) |
 | Fuente oficial de códigos INE de municipio | Quedan vacíos |
 | Precios definitivos de los planes | Provisionales: Gratis Q0, Emprendedor Q149, Comercio Q449 |
 
