@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RubroTienda;
 use App\Http\Requests\RegistrarTiendaRequest;
 use App\Servicios\Plataforma\ServicioTiendas;
 use Illuminate\Http\RedirectResponse;
@@ -15,13 +16,13 @@ class RegistroTiendaController extends Controller
 
     public function create(): View
     {
-        return view('registro');
+        return view('registro', ['rubros' => RubroTienda::cases()]);
     }
 
     public function store(RegistrarTiendaRequest $request): RedirectResponse
     {
         [, $dueno] = $this->tiendas->registrar($request->safe()->only([
-            'nombre_tienda', 'slug', 'nombre_dueno', 'email_dueno', 'telefono', 'password',
+            'nombre_tienda', 'slug', 'nombre_dueno', 'email_dueno', 'telefono', 'rubro', 'password',
         ]));
 
         Auth::guard('web')->login($dueno);

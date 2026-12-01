@@ -7,7 +7,6 @@ use App\Enums\EstadoTienda;
 use App\Enums\EventoAuditoria;
 use App\Enums\RolUsuario;
 use App\Models\Plan;
-use App\Models\Producto;
 use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Models\TiendaApariencia;
@@ -15,7 +14,9 @@ use App\Models\User;
 use App\Multitienda\ContextoTienda;
 use App\Notifications\EnlaceDefinirContrasena;
 use App\Servicios\Auditoria\ServicioAuditoria;
+use App\Servicios\Catalogo\ServicioCamposProducto;
 use App\Servicios\Excepciones\ReglaContenido;
+use App\Servicios\Panel\ServicioPuestaEnMarcha;
 use App\Servicios\ServicioContadores;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,7 @@ class ServicioTiendas
     public function __construct(
         private readonly ServicioAuditoria $auditoria,
         private readonly ContextoTienda $contexto,
+        private readonly ServicioPuestaEnMarcha $puestaEnMarcha,
     ) {}
 
     /**
@@ -56,7 +58,7 @@ class ServicioTiendas
      * Registro público: el comercio elige su contraseña y queda en el plan de
      * registro configurado.
      *
-     * @param  array{nombre_tienda: string, slug: string, nombre_dueno: string, email_dueno: string, password: string, telefono?: ?string}  $datos
+     * @param  array{nombre_tienda: string, slug: string, nombre_dueno: string, email_dueno: string, password: string, rubro: string, telefono?: ?string}  $datos
      * @return array{0: Tienda, 1: User}
      */
     public function registrar(array $datos): array
@@ -86,7 +88,8 @@ class ServicioTiendas
 
     /**
      * El dueño abre su vitrina. Solo desde borrador (una suspendida la
-     * reactiva la plataforma) y con al menos un producto que se pueda ver.
+     * reactiva la plataforma) y con lo esencial listo: tipo de tienda, datos
+     * fiscales y de contacto, al menos un producto, envíos y cobros.
      *
      * @throws ReglaContenido
      */
@@ -98,10 +101,10 @@ class ServicioTiendas
                 : 'La tienda ya está publicada.');
         }
 
-        $tieneQueVender = $this->contexto->ejecutarEn($tienda, fn () => Producto::visiblesEnVitrina()->exists());
+        $faltan = $this->contexto->ejecutarEn($tienda, fn () => $this->puestaEnMarcha->faltantesParaAbrir($tienda));
 
-        if (! $tieneQueVender) {
-            throw new ReglaContenido('Publique al menos un producto antes de abrir su tienda.');
+        if ($faltan !== []) {
+            throw new ReglaContenido('Antes de abrir su tienda falta: '.implode('; ', $faltan).'.');
         }
 
         $this->cambiarEstado($tienda, EstadoTienda::Activa, 'Publicada por el comercio desde su panel.');
@@ -186,6 +189,7 @@ class ServicioTiendas
                     'slug' => $datos['slug'],
                     'email' => $datos['email_dueno'],
                     'telefono' => $datos['telefono'] ?? null,
+                    'rubro' => $datos['rubro'] ?? null,
                 ]);
 
                 $dueno = new User([
@@ -199,9 +203,11 @@ class ServicioTiendas
                 $dueno->save();
 
                 // La apariencia es un modelo operativo: se crea dentro del ámbito de la tienda nueva.
-                $this->contexto->ejecutarEn($tienda, function () {
+                $this->contexto->ejecutarEn($tienda, function () use ($tienda) {
                     TiendaApariencia::create([]);
                     app(ServicioContadores::class)->asegurar();
+                    // Los datos básicos de producto de su tipo de tienda, listos desde el primer día.
+                    app(ServicioCamposProducto::class)->asegurarBasicos($tienda);
                 });
 
                 $suscripcion = new Suscripcion($this->periodo($plan, $this->estadoInicial($plan)));

@@ -4,24 +4,47 @@ namespace Tests\Feature\Panel;
 
 use App\Enums\EstadoTienda;
 use App\Enums\EventoAuditoria;
+use App\Enums\RubroTienda;
 use App\Models\RegistroAuditoria;
+use App\Models\Tienda;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreaCatalogo;
+use Tests\Concerns\CreaCheckout;
 use Tests\Concerns\CreaEscenarios;
 use Tests\TestCase;
 
 /**
- * Una tienda nace en borrador. El dueño la publica desde su panel cuando tiene
- * algo que vender, y puede volver a ocultarla. Suspender sigue siendo cosa de
- * la plataforma.
+ * Una tienda nace en borrador. El dueño la abre desde su panel cuando tiene lo
+ * esencial: tipo de tienda, datos fiscales y de contacto, envíos y cobros y al
+ * menos un producto. Puede volver a ocultarla. Suspender es de la plataforma.
  */
 class PublicarTiendaTest extends TestCase
 {
-    use CreaCatalogo, CreaEscenarios, RefreshDatabase;
+    use CreaCatalogo, CreaCheckout, CreaEscenarios, RefreshDatabase;
 
-    public function test_el_dueno_publica_su_tienda_cuando_tiene_un_producto_publicado(): void
+    protected function setUp(): void
     {
-        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua', 'estado' => EstadoTienda::Borrador]);
+        parent::setUp();
+        $this->crearUbicaciones();
+    }
+
+    /** Lo esencial para abrir, menos los productos. */
+    private function tiendaLista(string $slug): Tienda
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => $slug, 'estado' => EstadoTienda::Borrador]);
+        $tienda->forceFill([
+            'rubro' => RubroTienda::Alimentos, 'nit' => 'CF', 'telefono' => '55551234',
+            'departamento_id' => $this->guatemala->id, 'municipio_id' => $this->capital->id,
+        ])->save();
+        $this->crearTarifa($tienda, $this->guatemala, null, '25.00');
+        $this->habilitarTransferencia($tienda);
+
+        return $tienda->refresh();
+    }
+
+    public function test_el_dueno_publica_su_tienda_cuando_tiene_lo_esencial(): void
+    {
+        $tienda = $this->tiendaLista('cafe-antigua');
         $this->crearTiendaPublica(['slug' => 'otra']);
         $this->crearProductoSimple($tienda, 'Café de altura');
         $dueno = $this->duenoDe($tienda);
@@ -35,13 +58,39 @@ class PublicarTiendaTest extends TestCase
 
     public function test_no_se_publica_una_tienda_sin_productos_publicados(): void
     {
-        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua', 'estado' => EstadoTienda::Borrador]);
+        $tienda = $this->tiendaLista('cafe-antigua');
         $this->crearTiendaPublica(['slug' => 'otra']);
         $this->crearProductoSimple($tienda, 'Aún en borrador', publicar: false);
 
         $this->actingAs($this->duenoDe($tienda))->post(route('panel.tienda.publicar'))->assertSessionHas('error');
 
         $this->assertSame(EstadoTienda::Borrador, $tienda->refresh()->estado);
+    }
+
+    public function test_no_se_abre_sin_envios_y_cobros_ni_tipo_de_tienda_y_dice_que_falta(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua', 'estado' => EstadoTienda::Borrador]);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+        $this->crearProductoSimple($tienda, 'Café de altura');
+
+        $respuesta = $this->actingAs($this->duenoDe($tienda))->post(route('panel.tienda.publicar'));
+
+        $respuesta->assertSessionHas('error', fn (string $mensaje) => str_contains($mensaje, 'tipo de tienda')
+            && str_contains($mensaje, 'envíos y cobros')
+            && str_contains($mensaje, 'datos fiscales'));
+        $this->assertSame(EstadoTienda::Borrador, $tienda->refresh()->estado);
+    }
+
+    public function test_lo_esencial_de_una_tienda_no_cuenta_para_otra(): void
+    {
+        $lista = $this->tiendaLista('lista');
+        $this->crearProductoSimple($lista, 'Café de altura');
+        $vacia = $this->crearTiendaPublica(['slug' => 'vacia', 'estado' => EstadoTienda::Borrador]);
+        $vacia->forceFill(['rubro' => RubroTienda::Alimentos, 'nit' => 'CF', 'telefono' => '55551234', 'municipio_id' => $this->capital->id])->save();
+
+        $this->actingAs($this->duenoDe($vacia))->post(route('panel.tienda.publicar'))
+            ->assertSessionHas('error', fn (string $mensaje) => str_contains($mensaje, 'envíos y cobros') && str_contains($mensaje, 'producto'));
+        $this->assertSame(EstadoTienda::Borrador, $vacia->refresh()->estado);
     }
 
     public function test_el_dueno_puede_ocultar_su_vitrina_y_el_empleado_no(): void

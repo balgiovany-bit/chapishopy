@@ -9,6 +9,22 @@
                     ayuda="Se llena solo con el nombre. Es la parte final de la dirección web que compartirá con sus clientes." />
                 <p class="ayuda">Su tienda quedará en <span class="font-mono font-semibold break-all text-stone-700">{{ url('/tienda') }}/<span data-slug-vista>su-tienda</span></span></p>
             </div>
+            <fieldset>
+                <legend class="etiqueta">¿Qué vende su tienda? <span class="text-red-600">*</span></legend>
+                <p class="ayuda mt-0 mb-3">Con esto le preparamos los datos que piden sus productos. Podrá cambiarlo después.</p>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    @foreach ($rubros as $rubro)
+                        <label class="group relative cursor-pointer">
+                            <input type="radio" name="rubro" value="{{ $rubro->value }}" class="peer sr-only" @checked(old('rubro') === $rubro->value) required>
+                            <span class="block h-full rounded-xl bg-white p-3 ring-1 ring-stone-200 transition peer-checked:bg-marca-50 peer-checked:ring-2 peer-checked:ring-marca-600 peer-focus-visible:outline-2 peer-focus-visible:outline-marca-500 group-hover:ring-stone-300">
+                                <span class="block text-sm font-semibold text-stone-900">{{ $rubro->etiqueta() }}</span>
+                                <span class="mt-0.5 block text-xs text-stone-500">{{ ucfirst($rubro->ejemplo()) }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('rubro')<p class="error-campo">{{ $message }}</p>@enderror
+            </fieldset>
         </fieldset>
 
         <fieldset class="space-y-5 border-t border-stone-100 pt-5">

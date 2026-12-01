@@ -53,33 +53,61 @@
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        @php
+            $hechos = collect($pasos)->where('hecho', true)->count();
+            $total = count($pasos);
+            $puedeIr = fn (array $paso) => match ($paso['permiso']) {
+                'dueno' => $esDueno,
+                'catalogo' => $puedeCatalogo,
+                default => false,
+            };
+        @endphp
         <section class="tarjeta overflow-hidden">
             <div class="border-b border-stone-100 px-6 py-5">
-                <h2 class="text-base font-semibold text-stone-900">Ponga su tienda en marcha</h2>
-                <p class="mt-1 text-sm text-stone-500">Los pasos para empezar a vender.</p>
+                <div class="flex items-baseline justify-between gap-3">
+                    <h2 class="text-base font-semibold text-stone-900">Ponga su tienda en marcha</h2>
+                    <span class="text-sm font-semibold text-marca-700 tabular-nums">{{ $hechos }} de {{ $total }}</span>
+                </div>
+                <p class="mt-1 text-sm text-stone-500">Un paso a la vez: el siguiente se habilita cuando termina el anterior.</p>
+                <progress max="{{ $total }}" value="{{ $hechos }}" aria-label="Pasos completados"
+                    class="mt-3 block h-2 w-full appearance-none overflow-hidden rounded-full bg-stone-100 [&::-moz-progress-bar]:bg-marca-600 [&::-webkit-progress-bar]:bg-stone-100 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-marca-600"></progress>
             </div>
             <ol class="divide-y divide-stone-100">
-                @php
-                    $pasos = [
-                        ['Proteja su cuenta con verificación en dos pasos', $usuario->tieneDosFactoresActivos(), $esDueno ? route('panel.dos-factores.edit') : null],
-                        ['Complete los datos fiscales y de contacto', filled($tienda->nit) && filled($tienda->telefono) && filled($tienda->municipio_id), $esDueno ? route('panel.tienda.edit') : null],
-                        ['Publique sus productos', $productosEnVitrina > 0, $puedeCatalogo ? route('panel.productos.index') : null],
-                        ['Dé a su vitrina sus colores y su logo', $aparienciaPersonalizada, $esDueno ? route('panel.apariencia.edit') : null],
-                        ['Escriba sus páginas de envíos y devoluciones', $paginasPublicadas > 0, $puedeCatalogo ? route('panel.paginas.create') : null],
-                        ['Abra su tienda al público', $tienda->esPublica(), null],
-                        ['Configure envíos y cobros', $enviosYCobros, $esDueno ? route('panel.envios.index') : null],
-                    ];
-                @endphp
-                @foreach ($pasos as [$texto, $hecho, $enlace])
-                    <li class="flex items-center gap-4 px-6 py-4">
-                        @if ($hecho)
+                @foreach ($pasos as $numero => $paso)
+                    @php
+                        $enlace = $paso['estado'] === 'pendiente' && $paso['ruta'] && $puedeIr($paso) ? route($paso['ruta']) : null;
+                    @endphp
+                    <li data-paso="{{ $paso['clave'] }}" data-estado="{{ $paso['estado'] }}" @class([
+                        'flex items-center gap-4 px-6 py-4',
+                        'bg-marca-50/60' => $paso['estado'] === 'pendiente',
+                    ])>
+                        @if ($paso['estado'] === 'hecho')
                             <span class="grid size-7 shrink-0 place-items-center rounded-full bg-marca-600 text-white"><x-icono nombre="check" clase="size-4" /></span>
+                        @elseif ($paso['estado'] === 'bloqueado')
+                            <span class="grid size-7 shrink-0 place-items-center rounded-full bg-stone-100 text-xs font-semibold text-stone-400" title="Se habilita al terminar los pasos anteriores">{{ $numero + 1 }}</span>
                         @else
-                            <span class="size-7 shrink-0 rounded-full border-2 border-dashed border-stone-300"></span>
+                            <span class="grid size-7 shrink-0 place-items-center rounded-full border-2 border-marca-600 text-xs font-bold text-marca-700">{{ $numero + 1 }}</span>
                         @endif
-                        <span class="flex-1 text-sm {{ $hecho ? 'text-stone-400 line-through' : 'font-medium text-stone-800' }}">{{ $texto }}</span>
-                        @if (! $hecho && $enlace)
-                            <a href="{{ $enlace }}" class="inline-flex items-center gap-1 text-sm font-semibold text-marca-700 hover:text-marca-800">Ir <x-icono nombre="flecha-derecha" clase="size-4" /></a>
+                        <div class="min-w-0 flex-1">
+                            <p @class([
+                                'text-sm',
+                                'text-stone-400 line-through' => $paso['estado'] === 'hecho',
+                                'text-stone-400' => $paso['estado'] === 'bloqueado',
+                                'font-semibold text-stone-900' => $paso['estado'] === 'pendiente',
+                            ])>
+                                {{ $paso['texto'] }}
+                                @unless ($paso['esencial'])
+                                    <span class="ml-1 text-xs font-normal text-stone-400">(recomendado)</span>
+                                @endunless
+                            </p>
+                            @if ($paso['estado'] === 'pendiente')
+                                <p class="mt-0.5 text-xs text-stone-500">{{ $paso['ayuda'] }}</p>
+                            @elseif ($paso['estado'] === 'bloqueado')
+                                <p class="mt-0.5 text-xs text-stone-400">Se habilita al terminar los pasos anteriores.</p>
+                            @endif
+                        </div>
+                        @if ($enlace)
+                            <a href="{{ $enlace }}" class="boton boton-primario shrink-0 px-3 py-1.5 text-sm">Hacerlo <x-icono nombre="flecha-derecha" clase="size-4" /></a>
                         @endif
                     </li>
                 @endforeach
@@ -99,7 +127,7 @@
                 @elseif ($tienda->estaSuspendida())
                     <p class="mt-2 text-sm leading-relaxed text-marca-100/80">La plataforma suspendió la tienda: la vitrina muestra un aviso. Comuníquese con soporte.</p>
                 @else
-                    <p class="mt-2 text-sm leading-relaxed text-marca-100/80">Su tienda está en preparación y nadie más la ve. Cuando tenga al menos un producto publicado, ábrala al público.</p>
+                    <p class="mt-2 text-sm leading-relaxed text-marca-100/80">Su tienda está en preparación y nadie más la ve. Cuando lo esencial esté listo, ábrala al público.</p>
                 @endif
                 <p class="mt-5 truncate rounded-lg bg-white/10 px-4 py-3 font-mono text-sm text-acento-100 ring-1 ring-white/15">{{ route('vitrina.portada', ['tienda' => $tienda->slug]) }}</p>
 
@@ -112,11 +140,13 @@
                                 <button type="submit" class="boton bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/15">Ocultar</button>
                             </form>
                         @endif
-                    @elseif (! $tienda->estaSuspendida() && $esDueno)
+                    @elseif (! $tienda->estaSuspendida() && $esDueno && $listaParaAbrir)
                         <form method="POST" action="{{ route('panel.tienda.publicar') }}" data-envio-unico>
                             @csrf
                             <x-boton variante="acento" icono="reanudar" data-texto-enviando="Publicando…">Abrir mi tienda al público</x-boton>
                         </form>
+                    @elseif (! $tienda->estaSuspendida())
+                        <p class="rounded-lg bg-white/10 px-4 py-3 text-sm text-marca-100 ring-1 ring-white/15">Termine los pasos de «Ponga su tienda en marcha» y aquí aparecerá el botón para abrirla.</p>
                     @endif
                 </div>
             </div>

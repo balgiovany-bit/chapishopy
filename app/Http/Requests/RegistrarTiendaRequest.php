@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\RubroTienda;
 use App\Http\Requests\Concerns\ValidaSlugTienda;
 use App\Rules\TelefonoGuatemala;
 use Illuminate\Validation\Rule;
@@ -28,6 +29,7 @@ class RegistrarTiendaRequest extends Solicitud
             'nombre_dueno' => ['required', 'string', 'min:2', 'max:120'],
             'email_dueno' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'telefono' => ['nullable', 'string', new TelefonoGuatemala],
+            'rubro' => ['required', 'string', Rule::enum(RubroTienda::class)],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'terminos' => ['accepted'],
         ];
@@ -38,6 +40,7 @@ class RegistrarTiendaRequest extends Solicitud
         return $this->mensajesSlug() + [
             'email_dueno.unique' => 'Ya existe una cuenta con ese correo. Ingrese al panel o use otro.',
             'terminos.accepted' => 'Debe aceptar las condiciones del servicio.',
+            'rubro.required' => 'Elija qué vende su tienda.',
         ];
     }
 

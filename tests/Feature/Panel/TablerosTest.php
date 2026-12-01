@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Panel;
 
+use App\Enums\EstadoTienda;
+use App\Enums\RubroTienda;
 use App\Models\AdministradorPlataforma;
 use App\Models\PedidoItem;
 use App\Models\Variante;
@@ -59,6 +61,27 @@ class TablerosTest extends TestCase
             ->assertSee('Pedidos por despachar')
             ->assertSee('Comprobantes por revisar')
             ->assertSee('Taza');
+    }
+
+    public function test_los_pasos_para_abrir_se_habilitan_en_orden(): void
+    {
+        $nueva = $this->crearTiendaPublica(['slug' => 'nueva', 'estado' => EstadoTienda::Borrador]);
+        $lista = $this->crearTiendaFacturable('lista', atributos: ['rubro' => RubroTienda::Alimentos, 'telefono' => '55551234']);
+        $this->crearProductoSimple($lista, 'Café de altura');
+
+        // Tienda recién creada: el primer paso pendiente es el tipo de tienda; lo que sigue espera.
+        $this->actingAs($this->duenoDe($nueva))->get(route('panel.inicio'))->assertOk()
+            ->assertSee('data-paso="rubro" data-estado="pendiente"', false)
+            ->assertSee('data-paso="datos" data-estado="bloqueado"', false)
+            ->assertSee('data-paso="productos" data-estado="bloqueado"', false)
+            ->assertSee('data-paso="abrir" data-estado="bloqueado"', false)
+            ->assertDontSee('Abrir mi tienda al público');
+
+        // Lo hecho en otra tienda no adelanta los pasos de esta.
+        $this->actingAs($this->duenoDe($lista), 'web')->get(route('panel.inicio'))->assertOk()
+            ->assertSee('data-paso="rubro" data-estado="hecho"', false)
+            ->assertSee('data-paso="productos" data-estado="hecho"', false)
+            ->assertSee('data-paso="envios" data-estado="pendiente"', false);
     }
 
     public function test_la_plataforma_ve_solo_agregados_de_todas_las_tiendas(): void

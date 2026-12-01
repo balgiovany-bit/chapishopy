@@ -28,7 +28,9 @@ class PantallasVitrinaPanelTest extends TestCase
 
         $this->actingAs($dueno)->get(route('panel.inicio'))
             ->assertOk()
-            ->assertSee('Abrir mi tienda al público')
+            // Con producto pero sin envíos ni datos fiscales todavía no se puede abrir: el tablero dice qué hacer.
+            ->assertDontSee('Abrir mi tienda al público')
+            ->assertSee('Termine los pasos de «Ponga su tienda en marcha»')
             ->assertSee(route('vitrina.portada', ['tienda' => 'cafe-antigua']));
 
         $this->actingAs($dueno)->get(route('panel.apariencia.edit'))

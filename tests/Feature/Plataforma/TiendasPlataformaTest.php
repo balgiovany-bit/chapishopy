@@ -107,13 +107,32 @@ class TiendasPlataformaTest extends TestCase
             'email_dueno' => 'pedro@xela.test',
             'password' => 'ClaveSegura-2026',
             'password_confirmation' => 'ClaveSegura-2026',
+            'rubro' => 'ropa',
             'terminos' => '1',
         ])->assertRedirect(route('panel.inicio'));
 
         $dueno = User::where('email', 'pedro@xela.test')->sole();
+        $this->assertSame('ropa', Tienda::where('slug', 'textiles-xela')->sole()->rubro?->value, 'El tipo de tienda se pregunta al registrarse');
         $this->assertAuthenticatedAs($dueno, 'web');
         $this->assertTrue($dueno->esDueno());
         // Primero debe activar el doble factor.
         $this->get(route('panel.inicio'))->assertRedirect(route('panel.dos-factores.edit'));
+    }
+
+    public function test_el_registro_exige_elegir_el_tipo_de_tienda(): void
+    {
+        Plan::factory()->gratuito()->create(['slug' => config('plataforma.plan_registro')]);
+
+        $this->post(route('registro.store'), [
+            'nombre_tienda' => 'Textiles Xela',
+            'slug' => 'textiles-xela',
+            'nombre_dueno' => 'Pedro Ajú',
+            'email_dueno' => 'pedro@xela.test',
+            'password' => 'ClaveSegura-2026',
+            'password_confirmation' => 'ClaveSegura-2026',
+            'terminos' => '1',
+        ])->assertSessionHasErrors('rubro');
+
+        $this->assertFalse(Tienda::where('slug', 'textiles-xela')->exists());
     }
 }
