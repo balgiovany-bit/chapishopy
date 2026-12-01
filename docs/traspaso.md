@@ -16,8 +16,8 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **29 commits locales sin push** desde `50a84bf`
-  (10 del 30/11 y 19 del 01/12); nada está desplegado.
+- **Pulido en curso, todo en local y sin subir.** Hay **32 commits locales sin push** desde `50a84bf`
+  (10 del 30/11 y 22 del 01/12); nada está desplegado.
   - 30/11: **editor de la tienda** y **vitrina por secciones** (7.1, «Hecho en el pulido»).
   - 01/12: tienda guiada paso a paso, datos de producto por tipo de tienda, categoría antes que
     producto, menú editable, páginas secundarias con secciones, editor de texto visual con vista
@@ -52,7 +52,7 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
-- **Pruebas.** **552 en verde** (01/12/2026). Antes, 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
+- **Pruebas.** **562 en verde** (01/12/2026). Antes, 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
   `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido` puede fallar si el segundo cambia entre dos peticiones (compara dos enlaces firmados): corre bien sola.
 - **Lo hecho el 30/11/2026**, en orden:
   1. Cambio de marca a Chapishopy.
