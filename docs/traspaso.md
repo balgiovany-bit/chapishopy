@@ -16,11 +16,12 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **54 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12 y 21 del 02/12. Nada está desplegado.
-  - 02/12 (cierre): **apartados**. Armas y municiones (o lo que el dueño marque) no se compran en
-    línea: se apartan en una sucursal, el stock queda reservado y se pagan y recogen en la tienda.
-    Detalle en 7.1, «Hecho el 02/12/2026 (apartados)».
+- **Pulido en curso, todo en local y sin subir.** Hay **59 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12 y 26 del 02/12. Nada está desplegado.
+  - 02/12 (cierre): armas y municiones **solo en vitrina**: se muestran con precio y dónde
+    conseguirlas, sin venderse en línea ni publicar existencias. Antes se hizo un apartado con reserva
+    y el usuario prefirió la vitrina: se deshizo con `git revert`. Detalle en 7.1, «Hecho el
+    02/12/2026 (solo vitrina)».
   - 02/12 (noche): las tiendas de ejemplo pasaron a ser **Armería El Quetzal, Moda La Ceiba y Tecno
     Kukulcán**, con subcategorías; tipo de tienda **Armería**; **ubicación por mapa** (OpenStreetMap)
     para la tienda y el comprador; **menú desplegable** con subcategorías; **quitar una categoría**
@@ -85,7 +86,7 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
-- **Pruebas.** **605 en verde** (02/12/2026, cierre). Antes, 593 (02/12, noche), 585 (02/12, tarde), 575 (02/12, mañana), 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
+- **Pruebas.** **599 en verde** (02/12/2026, cierre; el apartado y sus 12 pruebas se retiraron). Antes, 593 (02/12, noche), 585 (02/12, tarde), 575 (02/12, mañana), 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
   `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido` puede fallar si el segundo cambia entre dos peticiones (compara dos enlaces firmados): corre bien sola.
 - **Lo hecho el 01/12/2026:** 23 commits de pulido, todos en local. Tabla completa en 7.1, «Hecho el
   01/12/2026», y detalle técnico en los últimos anexos de `docs/diseno-logico-v2.md`. El usuario los
@@ -195,7 +196,7 @@ php artisan schedule:work             # tareas programadas en desarrollo
 **Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`, y el detalle está en la parte 1 de `credenciales-desarrollo.txt` (actualizado el 02/12/2026, noche, con las tiendas nuevas). El dueño y el administrador activan el doble factor en su primer ingreso; después de volver a sembrar, ninguna cuenta lo tiene configurado.
 
 - **Solo tres tiendas de ejemplo, una por plan** (decisión del usuario, 30/11/2026: diez eran demasiadas para revisarlas a mano). La base local se volvió a sembrar desde cero el 30/11 y dos veces el **02/12** (tarde y noche), siempre con su permiso y con respaldo previo en `C:\Users\<usuario>\respaldos-chapishopy\`. El doble factor de todas las cuentas se configura de nuevo en el primer ingreso.
-- **Desde el 02/12 (noche) las tres tiendas son Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno Kukulcán (Comercio)**, decisión del usuario. Cada una con 4 categorías y 8 subcategorías, 12 productos con stock de 6 a 120, ofertas, variantes, su ubicación en el mapa y un **comprador conocido**: `comprador@{slug}.test` (correo confirmado, acepta promociones). En la armería, los accesorios se compran en línea y las **armas y municiones solo se apartan** (7 productos), con dos sucursales en el mapa.
+- **Desde el 02/12 (noche) las tres tiendas son Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno Kukulcán (Comercio)**, decisión del usuario. Cada una con 4 categorías y 8 subcategorías, 12 productos con stock de 6 a 120, ofertas, variantes, su ubicación en el mapa y un **comprador conocido**: `comprador@{slug}.test` (correo confirmado, acepta promociones). En la armería, los accesorios se compran en línea y las **armas y municiones solo están en vitrina** (7 productos), con dos sucursales en el mapa.
 - **En el servidor siguen las diez tiendas** sembradas el 30/11. Reducirlas allá obliga a volver a sembrar la VM: se planea con el usuario y con un respaldo.
 - El servidor y el worker que se encienden desde una sesión del asistente se apagan al cerrar esa sesión. En el chat nuevo, vuelva a encenderlos.
 
@@ -498,13 +499,10 @@ teléfono (375 px), con las cuentas de la sección 3:
     ubicación») y verla al pie de la vitrina; como comprador, marcar el punto en una dirección y al
     comprar con envío; en el panel, verlo en el pedido y en la hoja impresa. **Visto en el navegador
     solo el mapa del pie y el menú**: el de elegir (panel, checkout, perfil) se probó con pruebas.
-23. **Apartados:** en Armería El Quetzal, abrir un arma o una munición («Solo se aparta», sin
-    carrito), ver las sucursales en el mapa, ingresar como `comprador@armeria-el-quetzal.test` y
-    apartar; verlo en **Mi cuenta → Mis apartados** con su código; como dueño, en **Apartados**,
-    marcarlo **Entregado** o **Cancelar** y cambiar los días; marcar otro producto como «Solo se
-    aparta». **Visto en el navegador:** la ficha sin sesión. El apartado se hizo con `curl`: queda el
-    apartado #1 del comprador de prueba (2 pistolas compactas, sucursal zona 10). La pantalla del
-    panel solo se vio con pruebas.
+23. **Solo vitrina:** en Armería El Quetzal, abrir un arma o una munición: precio, aviso, «Consulte
+    existencias en la tienda», las dos sucursales en el mapa, llamar y WhatsApp, sin botón de compra;
+    en el listado, la insignia «Se compra en tienda»; como dueño, marcar otro producto «Solo vitrina»
+    y ubicar un punto de retiro en el mapa (Envíos). **Visto en el navegador:** la ficha de la pistola.
 
 **Hecho el 01/12/2026**, en local y sin subir, un commit por cambio (detalle en el último anexo del
 diseño):
@@ -595,8 +593,9 @@ Stock e historial ya estaban hechos esa tarde.
 | Tiendas nuevas | Armería El Quetzal, Moda La Ceiba y Tecno Kukulcán con subcategorías y ubicación |
 
 - **Migraciones nuevas:** `2026_12_10_000001_agregar_ubicacion_por_mapa` y
-  `2026_12_11_000001_create_apartados_table`, ya aplicadas en local. Al desplegar corren con las
-  otras tres pendientes (cinco en total).
+  `2026_12_12_000001_agregar_solo_vitrina_y_ubicacion_de_sucursales`, ya aplicadas en local. Al
+  desplegar corren con las otras tres pendientes (cinco en total). La `2026_12_11_000001` de apartados
+  se retiró con el revert y nunca salió de local.
 - **El mapa usa los mosaicos públicos de OpenStreetMap.** Su política pide poco tráfico y la
   atribución visible (ya está). Si la tienda crece, hay que pasar a un proveedor de mosaicos propio
   o de pago. Los mapas se arman solo al verse en pantalla.
@@ -605,19 +604,21 @@ Stock e historial ya estaban hechos esa tarde.
   página, que lista sus subcategorías. Si el usuario lo quiere, hace falta un menú de teléfono como
   el de la plantilla moderna.
 
-**Hecho el 02/12/2026 (apartados)**. Pedido del usuario: «el catálogo y municiones solo para apartar
-y ver en dónde puedo conseguir; no es compra en línea, pero sí los accesorios». Eligió apartado con
-reserva de stock, días que decide cada tienda, sucursales en el mapa y una marca por producto.
+**Hecho el 02/12/2026 (solo vitrina)**. Pedido del usuario: el catálogo de la armería con armas y
+municiones. Primero pidió apartarlas y se construyó un apartado con reserva de stock (tabla
+`apartados`, código, vencimiento). Luego dijo: «o simplemente que sea como vitrina, no así que se
+pueda hacer compras de las armas y munición», y eligió **vitrina con precio y sin existencias**.
 
 | Commit | Qué |
 | --- | --- |
-| Apartados | `productos.solo_apartado`, tabla `apartados`, ubicación en `puntos_retiro`; `ServicioApartados` (reserva atómica, llave, tope de 5 por comprador, cierre condicional), `apartados:vencer` cada 10 minutos, ficha con «Dónde conseguirlo», «Mis apartados», pantalla del panel y conteo en el tablero |
-| Armería de ejemplo | Siete armas y municiones que solo se apartan y una segunda sucursal |
+| Apartados (luego revertidos) | Se hizo y se deshizo con `git revert` (`c6d7f60`, `062ae7c`) |
+| Solo vitrina | `productos.solo_vitrina` y ubicación de `puntos_retiro`; fuera del carrito y del checkout; ficha con precio, «Consulte existencias», «Dónde conseguirlo» en el mapa, llamar y WhatsApp; insignia «Se compra en tienda» |
+| Armería de ejemplo | Siete armas y municiones solo en vitrina y una segunda sucursal |
 
-- **Fuera de alcance, a propósito:** correos de apartado (el comprador ve el código en su cuenta y la
-  tienda en el panel) y el trámite de licencias, que hace la tienda en persona.
-- **Pruebas nuevas:** `ApartadosTest` (12). La base local se volvió a sembrar con respaldo previo
-  (`local-tienda_universal-2026-12-02-antes-de-apartados.sql`).
+- Si el usuario vuelve a querer el apartado, está en el historial: `git revert c6d7f60 062ae7c`
+  lo restituye, con ajustes para convivir con `solo_vitrina`.
+- **Pruebas nuevas:** `SoloVitrinaTest` (6). La base local se volvió a sembrar con respaldo previo
+  (`local-tienda_universal-2026-12-02-antes-de-vitrina.sql`).
 
 **Ideas para seguir con el editor**, de más a menos valor.
 
@@ -771,15 +772,14 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
     marcada. El envío de campañas está pendiente de decidir (7.1).
 37. **Tiendas de ejemplo: armería, ropa y tecnología** (02/12/2026, noche, decisión del usuario), una por
     plan. Reemplazan a Café, Textiles y Cerámica en local. En la armería, armas y municiones **solo
-    se apartan** (decisión 39).
+    están en vitrina** (decisión 39).
 38. **Ubicación por mapa con OpenStreetMap y Leaflet** (02/12/2026, autorizado): la tienda y el
     comprador; coordenadas DECIMAL(9,6) dentro de Guatemala, las dos o ninguna; la del pedido se
     congela al comprar. Google Maps se descartó por la llave y el cobro.
-39. **Apartados** (02/12/2026, decisión del usuario, tabla nueva autorizada): lo marcado «Solo se
-    aparta» no entra al carrito ni al checkout; se aparta con cuenta en una sucursal, reserva el
-    stock, se paga y se recoge en la tienda. Vigencia por tienda (1 a 15 días, 3 por defecto).
-    Pensado para armas y municiones, que requieren la licencia de la DIGECAM, pero sirve a cualquier
-    rubro.
+39. **Solo vitrina** (02/12/2026, decisión del usuario): lo marcado «Solo vitrina» se muestra con su
+    precio y dónde conseguirlo, pero no se vende en línea ni publica sus existencias. Reemplaza al
+    apartado, que el usuario descartó el mismo día. Pensado para armas y municiones (licencia de la
+    DIGECAM), pero sirve a cualquier rubro.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
