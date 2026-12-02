@@ -25,17 +25,30 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
 3. **Mi tienda.** Complete el NIT, el régimen fiscal (general o pequeño contribuyente), la dirección,
    el código de establecimiento de su RTU y su régimen de ISR. Sin NIT y dirección no se pueden
    emitir facturas.
-4. **Recorrido de inicio.** Mientras la tienda no abre, el inicio del panel invita al recorrido (menú
-   **Recorrido de inicio**): nueve pantallas con una tarea cada una, en este orden: bienvenida, su
-   tienda (qué vende, teléfono, NIT, cómo factura y dónde está), su estilo (plantilla, colores y
-   logo), su portada (un diseño listo con su título y su foto), categorías (con ideas según su tipo
-   de tienda), productos (con foto, queda publicado), entregas (envío a todo el país con un costo o
-   retiro en tienda), cobros (transferencia o contra entrega) y abrir la tienda. Cada paso se puede
-   saltar o dejar para después y retomar; todo se puede afinar luego en las pantallas del panel,
-   que tienen una ayuda «¿Qué hago aquí?».
+4. **Recorrido de inicio (obligatorio).** Mientras la tienda no abre, el inicio del panel lleva al
+   recorrido (menú **Recorrido de inicio**): nueve pantallas con una tarea cada una, en este orden:
+   bienvenida, su tienda (qué vende, teléfono, NIT, cómo factura y dónde está), categorías (con
+   ideas según su tipo de tienda), productos (con foto, queda publicado), entregas (envío a todo el
+   país con un costo o retiro en tienda), cobros (transferencia o contra entrega), su estilo
+   (plantilla, colores y logo), su portada (un diseño listo con su título y su foto) y abrir la
+   tienda. Al guardar cada paso aparece el aviso **Se guardó** y el botón **Siguiente**. Los pasos
+   esenciales no se saltan; el estilo y la portada sí. Lo guardado queda guardado: puede salir y
+   seguir donde se quedó, y todo se afina luego en las pantallas del panel, que tienen una ayuda
+   «¿Qué hago aquí?».
+   **El menú se desbloquea en orden.** Cada paso cumplido abre una parte del panel: con los datos
+   de la tienda, **Categorías**; con la primera categoría, **Productos**, **Marcas** y **Datos de
+   productos**; con el primer producto, **Envíos** y **Cobros**; con envíos y cobros, la vitrina
+   (**Editor**, **Apariencia**, **Menú**, **Páginas**), **Cupones** y **Usuarios**; y al abrir la
+   tienda, **Pedidos**, **Facturas**, **Devoluciones**, **Clientes** y **Reseñas**. Lo bloqueado se
+   ve con un candado y dice qué lo desbloquea. Una tienda que ya abrió no tiene candados.
 5. **Ponga su tienda en marcha.** El inicio del panel muestra los pasos en orden, con su avance. Cada
    uno se habilita al terminar los anteriores: tipo de tienda, datos fiscales y de contacto,
-   categorías, productos, envíos y cobros. Colores, logo y páginas son recomendados.
+   categorías, productos, envíos y cobros. Colores, logo y páginas son recomendados. **Hacerlo** lo
+   lleva al paso del recorrido, y en cualquier otra pantalla el botón **← Volver a la lista** lo
+   regresa aquí.
+   **Enlace de su tienda.** Sale solo del nombre al registrarse (por ejemplo `/tienda/mi-tienda`; si
+   ya existe, se le agrega un número). Con un plan de pago puede cambiarlo en **Mi tienda → Enlace de
+   su tienda**; el enlace anterior deja de funcionar, así que avise a sus clientes.
 6. **Abrir.** El botón **Abrir mi tienda al público** aparece cuando lo esencial está listo; si algo
    falta, el panel dice qué.
 

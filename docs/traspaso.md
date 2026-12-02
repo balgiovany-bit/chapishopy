@@ -1,6 +1,6 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado el **01/12/2026**.
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado el **02/12/2026**.
 
 **Dónde estamos:**
 
@@ -16,8 +16,12 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **33 commits locales sin push** desde `50a84bf`
-  (10 del 30/11 y 23 del 01/12); nada está desplegado.
+- **Pulido en curso, todo en local y sin subir.** Hay **36 commits locales sin push** desde `50a84bf`
+  (10 del 30/11, 23 del 01/12 y 3 del 02/12); el espejo sigue en `fd586bf`. Nada está desplegado.
+  - 02/12: **el panel se desbloquea en orden** mientras la tienda se pone en marcha, el recorrido es
+    **obligatorio** y avisa «Se guardó», y el **enlace de la tienda** sale del nombre (cambiarlo es
+    de los planes de pago). Detalle en 7.1, «Hecho el 02/12/2026». Una migración nueva
+    (`2026_12_09_000001`, solo datos), ya aplicada en la base de desarrollo.
   - 30/11: **editor de la tienda** y **vitrina por secciones** (7.1, «Hecho en el pulido»).
   - 01/12: **recorrido de inicio** (asistente de nueve pasos), datos de producto por tipo de tienda,
     categoría antes que producto, **logística del pedido** (contra entrega cobrada al entregar,
@@ -31,6 +35,13 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Lo que dijo el usuario al cerrar el 01/12/2026:** «aún no he revisado todo, por ahora forma
   local». Es decir: **no** se sube ni se despliega nada. Lo siguiente es que él revise en local con
   la lista de 7.1, «Qué revisar en local», y diga qué falla.
+- **El 02/12/2026 empezó a revisar en local:** registró su propia tienda, **GiosGios** (`giosgios`,
+  plan Gratis, borrador, tipo Alimentos, doble factor activo, con su correo de Gmail). De ahí salieron
+  los pedidos del 02/12. Al cerrar pidió: «deja el traspaso para el próximo chat». No autorizó push ni
+  despliegue.
+- **Respuesta pendiente de su lado (02/12):** se le explicó que el nombre a partir del NIT lo da el
+  **certificador FEL** contratado (Infile, Digifact, Grupo CDS…), no una API pública de la SAT, y se
+  propuso un «consultor de NIT» con versión simulada (7.1, idea 11). No ha dicho si lo quiere.
 - **Pendiente del usuario en su equipo:** subir en su `php.ini` los límites de fotos
   (`upload_max_filesize = 8M`, `post_max_size = 32M`) y reiniciar `php artisan serve`. Sin eso,
   las fotos de más de 2 MB no llegan en local (sección 3).
@@ -56,7 +67,7 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
-- **Pruebas.** **562 en verde** (01/12/2026). Antes, 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
+- **Pruebas.** **575 en verde** (02/12/2026). Antes, 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
   `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido` puede fallar si el segundo cambia entre dos peticiones (compara dos enlaces firmados): corre bien sola.
 - **Lo hecho el 01/12/2026:** 23 commits de pulido, todos en local. Tabla completa en 7.1, «Hecho el
   01/12/2026», y detalle técnico en los últimos anexos de `docs/diseno-logico-v2.md`. El usuario los
@@ -68,13 +79,14 @@ Copie y pegue esto como primer mensaje:
   4. El push al espejo público de GitHub.
   5. El despliegue, la demostración, el respaldo diario y la cuenta de plataforma del usuario.
 - **Lo que sigue.**
-  - Que el usuario **revise en local** lo del 30/11 y el 01/12 (7.1, «Qué revisar en local», doce
+  - Que el usuario **revise en local** lo del 30/11 al 02/12 (7.1, «Qué revisar en local», catorce
     puntos) y diga qué falla. Se corrige en local, con pruebas, un commit por cambio.
   - Cuando él lo apruebe, **el push y el despliegue, cada uno con su autorización**. Es **urgente
     antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción a direcciones `.test`,
-    y el arreglo ya está hecho en local (7.1, punto 5). Si el 3/12 sigue sin revisar, recuérdeselo:
-    puede autorizar solo ese arreglo. Al desplegar corren dos migraciones nuevas
-    (`2026_12_08_000001` y `2026_12_08_000002`); haga un respaldo antes (`scripts/respaldar.sh`).
+    y el arreglo ya está hecho en local (7.1, punto 5). **Se le recordó el 02/12** y no autorizó
+    nada todavía: si el chat nuevo es el 3/12 o antes, recuérdeselo de primero; puede autorizar
+    solo ese arreglo. Al desplegar corren tres migraciones nuevas (`2026_12_08_000001`,
+    `2026_12_08_000002` y `2026_12_09_000001`); haga un respaldo antes (`scripts/respaldar.sh`).
   - La prueba del evaluador, que hace el usuario (7.0).
   - El **pulido** (7.1), con las ideas para seguir del editor.
   - La operación del servidor (7.2), con la mudanza antes del **1/3/2027**.
@@ -154,7 +166,7 @@ asistente ya está apagado.
 **Comandos frecuentes:**
 
 ```bash
-php artisan test                      # 562 pruebas; tarda unos 4 minutos
+php artisan test                      # 575 pruebas; tarda unos 4 minutos
 vendor/bin/pint                       # formato
 composer audit && npm audit           # antes de cada entrega
 npm run build                         # recursos (las pruebas no lo necesitan)
@@ -162,7 +174,7 @@ php artisan inventario:verificar      # integridad del stock contra su libro de 
 php artisan schedule:work             # tareas programadas en desarrollo
 ```
 
-**Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`, y el detalle está en la parte 1 de `credenciales-desarrollo.txt`. El dueño y el administrador activan el doble factor en su primer ingreso.
+**Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`, y el detalle está en la parte 1 de `credenciales-desarrollo.txt` (actualizado el 02/12/2026 con la tienda GiosGios del usuario, sin su contraseña). El dueño y el administrador activan el doble factor en su primer ingreso; `dueno@textiles-xela.test` ya lo tiene configurado.
 
 - **Solo tres tiendas de ejemplo, una por plan** (decisión del usuario, 30/11/2026: diez eran demasiadas para revisarlas a mano). La base local se volvió a sembrar desde cero ese día, con su permiso; se perdieron `sumachimaltenango` y `vary-repuestos`, que eran tiendas de prueba suyas. El doble factor de todas las cuentas se configura de nuevo en el primer ingreso.
 - **En el servidor siguen las diez tiendas** sembradas el 30/11. Reducirlas allá obliga a volver a sembrar la VM: se planea con el usuario y con un respaldo.
@@ -436,7 +448,15 @@ teléfono (375 px), con las cuentas de la sección 3:
     cobrado, ver la factura); uno que no se pudo entregar (reintentar y cancelar); uno de retiro con
     su código; **Imprimir hoja** y **Imprimir hojas por despachar** (vista de impresión del navegador).
 12. **Recorrido de inicio**: registrar una tienda nueva y seguir los nueve pasos hasta abrirla, en
-    escritorio y en el teléfono; dejarlo para después y retomarlo desde el menú.
+    escritorio y en el teléfono; salir a la mitad y retomarlo desde el menú (ya no hay «Hacerlo
+    después»).
+13. **Desbloqueo en orden** (02/12, con GiosGios, que está a medias): el menú muestra candados y qué
+    desbloquea cada sección; escribir a mano `/panel/productos` lleva al paso que falta; cada paso
+    cumplido abre su grupo; al guardar en el recorrido sale «Se guardó» y «Siguiente»; en las demás
+    pantallas, «← Volver a la lista».
+14. **Enlace de la tienda** (02/12): en `/registro` ya no hay campo de enlace, solo la vista previa
+    que sale del nombre. En **Mi tienda**, con plan Gratis dice «Disponible en los planes de pago»;
+    con Textiles (Emprendedor) o Cerámica (Comercio) se puede cambiar y el viejo da 404.
 
 **Hecho el 01/12/2026**, en local y sin subir, un commit por cambio (detalle en el último anexo del
 diseño):
@@ -467,6 +487,24 @@ diseño):
   `CategoriaAntesDeProductoTest`, `MenuVitrinaTest`, `PaginasConSeccionesTest`,
   `RecuperarContrasenaPanelTest`, `LogisticaPedidoTest`, `AsistenteInicioTest`).
 
+**Hecho el 02/12/2026**, en local y sin subir, un commit por cambio (detalle en el último anexo del
+diseño, «desbloqueo en orden y enlace de la tienda por plan»):
+
+| Commit | Qué |
+| --- | --- |
+| Enlace de la tienda | El registro ya no pide el enlace: sale del nombre, con `-2`, `-3`… si está ocupado o reservado. Cambiarlo es la función de plan `enlace_propio` (Emprendedor y Comercio), desde Mi tienda; el viejo da 404. Migración `2026_12_09_000001` (solo datos) |
+| Desbloqueo en orden | Mientras la tienda se pone en marcha: datos → Categorías → Productos, Marcas y Datos de productos → Envíos y Cobros → vitrina, Cupones y Usuarios → al abrir, Pedidos, Facturas, Devoluciones, Clientes y Reseñas. Candado en el menú con su motivo; middleware `panel.desbloqueo` en el servidor. Recorrido obligatorio (sin «Hacerlo después»), en el orden de la lista, sin saltar esenciales; aviso «Se guardó» y «Siguiente»; «Hacerlo» de la lista lleva al paso; «← Volver a la lista» en cada pantalla |
+| Documentación | Anexo del diseño, manual y este traspaso |
+
+- **No hecho a propósito:** dominio propio (`www.sutienda.com`) para los planes de pago. El usuario
+  eligió solo cambiar el enlace; el dominio propio toca la resolución de la tienda, los certificados
+  y el Caddyfile (vetado) y se planea aparte si lo pide.
+- **Visto solo con pruebas, no en el navegador:** el menú con candados, la barra «Volver a la lista»,
+  el aviso «Se guardó» y la tarjeta del enlace en Mi tienda. Si el usuario reporta algo de cómo se
+  ven, empiece por una captura.
+- **Pruebas nuevas:** `DesbloqueoPanelTest` y `EnlaceTiendaTest`. Se ajustaron `AsistenteInicioTest`
+  y `PantallasVitrinaPanelTest` al nuevo orden. 575 en verde.
+
 **Ideas para seguir con el editor**, de más a menos valor.
 
 1. ~~Páginas con secciones~~ **Hecho el 01/12/2026.**
@@ -487,7 +525,16 @@ diseño):
    stock para siempre: un aviso a la tienda tras unos días (tarea programada y correo).
 10. **Datos de demostración al día.** Los seeders no tienen rubro, campos de producto, menú ni
     páginas con secciones: las tres tiendas de ejemplo se ven como antes del 01/12. Volver a sembrar
-    la base local borra lo que el usuario haya creado; se pregunta antes.
+    la base local borra lo que el usuario haya creado (ahora también su tienda GiosGios); se
+    pregunta antes.
+11. **Consultor de NIT** (propuesto el 02/12, sin respuesta del usuario). Al facturar, escribir el NIT
+    y que se llene el nombre. Lo da el certificador FEL con su contrato (Infile, Digifact, Grupo CDS;
+    casi todos solo el nombre, no la dirección), no hay API pública de la SAT. Propuesta: una
+    interfaz `ConsultaNit` con implementación simulada, como `CertificadorSimulado`, y la real
+    cuando haya certificador. Sin tablas nuevas. Pregunte antes de empezar: el usuario aún no dijo sí.
+12. **`PlanesSeeder` no fija `funciones`.** En una instalación desde cero los tres planes quedan con
+    `funciones` nulo, es decir, **todas** (también Gratis). Las bases existentes están bien porque las
+    migraciones las fijaron. Si se vuelve a sembrar desde cero, revíselo antes de abrir al público.
 
 **Pendientes ya comprobados, de más a menos visibles:**
 
@@ -598,7 +645,9 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 27. **Recuperar credenciales por correo** (01/12/2026, recomendación aceptada): ya existía para el panel y el comprador. Sin SMS. El doble factor perdido se recupera con los códigos o con soporte de la plataforma.
 28. **Por ahora solo en local** (01/12/2026): nada se sube ni se despliega hasta que el usuario termine de revisar.
 29. **Logística del pedido** (01/12/2026, autorizado por el usuario): contra entrega se prepara sin cobrar y **se factura al entregar**; «No se pudo entregar» (`NO_ENTREGADO`) y «Listo para recoger» (`LISTO_RETIRO`) son estados propios; **en camino no se cancela**. El código de retiro se deriva con HMAC de la llave de la aplicación: no se guarda, pero **cambia si se rota `APP_KEY`**.
-30. **Recorrido de inicio** (01/12/2026, aprobado por el usuario): sin cambios al modelo; su estado (`asistente_inicio`: `omitido` o `terminado`) va en `tienda_configuraciones`. Solo el dueño. «Entregas» crea una tarifa por departamento con el mismo costo (`ServicioEnvios::tarifaParaTodoElPais`), sin duplicar.
+30. **Recorrido de inicio** (01/12/2026, aprobado por el usuario): sin cambios al modelo; su estado (`asistente_inicio`: `terminado`; el viejo `omitido` ya no se usa) va en `tienda_configuraciones`. Solo el dueño. «Entregas» crea una tarifa por departamento con el mismo costo (`ServicioEnvios::tarifaParaTodoElPais`), sin duplicar.
+31. **Desbloqueo en orden y recorrido obligatorio** (02/12/2026, el usuario aprobó el orden): datos → categorías → productos → envíos y cobros → vitrina → abrir → ventas. Solo mientras la tienda está en borrador, sin pedidos y sin haber abierto nunca. Lo hace cumplir el servidor, no solo el menú. No hay «dejar para después»; estilo y portada sí se pueden saltar.
+32. **Enlace de la tienda** (02/12/2026, decisión del usuario): sale del nombre al registrarse y no se escribe; **cambiarlo** es función de los planes de pago (`enlace_propio`). Reemplaza la regla anterior de que solo la plataforma lo cambiaba. **Dominio propio: no**, por ahora.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
@@ -660,6 +709,15 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 - **Probar JavaScript sin dependencias.** Edge headless con `--dump-dom` corre scripts en `file://`, pero **no** importa módulos desde `file://`: incruste el código en un `<script>` clásico. Dentro de un `<script>`, una cadena con `</script>` cierra la etiqueta: pártala (`'<' + '/script>'`).
 - **Bloqueo global de doble envío** (`interfaz.js`). Escucha en el documento y bloquea los botones de todo POST. Un formulario que no debe bloquearse lleva `data-envio-libre` o `target`, y un botón con `formtarget` tampoco bloquea. Una prueba que espera un botón activo tras enviar debe tenerlo en cuenta.
 - **Prueba de página de error.** Con `APP_DEBUG=true`, la página de depuración muestra el código de la prueba, y un `assertSee` puede pasar por eso. Ponga `config(['app.debug' => false])`.
+- **Dos `->middleware()` en un grupo de rutas** (02/12/2026). En un `RouteRegistrar`
+  (`Route::prefix(...)->middleware(A)->name(...)->middleware(B)`), el segundo **reemplaza** al
+  primero: se pierde un candado o una policy sin aviso. Póngalos en una sola lista. En una ruta suelta
+  (`Route::get(...)->middleware(A)->middleware(B)`) sí se suman, pero por claridad también van en lista.
+- **Una tienda nueva de prueba en borrador tiene candados** (02/12/2026). Una prueba que entra al panel
+  con una tienda `EstadoTienda::Borrador` sin datos ni categorías recibe redirecciones. Complete los
+  pasos, use una tienda activa o marque el recorrido `terminado` en `tienda_configuraciones`.
+- **`cat > archivo` sin entrada** en la terminal del asistente se queda esperando para siempre. Escriba
+  los scripts con la herramienta de archivos en el scratchpad y córralos con `python -I ruta`.
 
 ## 10. Mapa de documentos
 

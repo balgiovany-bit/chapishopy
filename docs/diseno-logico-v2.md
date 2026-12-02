@@ -1015,9 +1015,10 @@ Revisión del flujo de compra a pedido del usuario; los cuatro arreglos los auto
 Pedido del usuario: que quien abre su tienda vaya paso a paso, como un recorrido, también para
 personalizarla. Sin cambios al modelo.
 
-- **Pasos** (`ServicioAsistenteInicio::PASOS`): bienvenida, tienda, estilo, portada, categoría,
-  producto, entrega, cobro y abrir. Una pantalla por paso (`panel/asistente/paso.blade.php` y un
-  parcial por paso), con avance, lista lateral, «Saltar por ahora» y «Hacerlo después».
+- **Pasos** (`ServicioAsistenteInicio::PASOS`; orden cambiado el 02/12/2026, ver el anexo
+  siguiente): bienvenida, tienda, categoría, producto, entrega, cobro, estilo, portada y abrir. Una
+  pantalla por paso (`panel/asistente/paso.blade.php` y un parcial por paso), con avance y lista
+  lateral.
 - **Cada paso guarda por los servicios de siempre:** `ServicioTiendas::actualizarDatos`,
   `ServicioApariencia::actualizar` (conserva `mostrar_marca_plataforma`), `ServicioEditorTienda`
   con un diseño de `Disenos` y el texto del dueño en la portada o en la primera diapositiva,
@@ -1034,3 +1035,59 @@ personalizarla. Sin cambios al modelo.
 - `RubroTienda::categoriasSugeridas()` da ideas de categorías por tipo de tienda.
 - Ayuda plegable `x-ayuda-pantalla` en apariencia, menú, datos de productos, envíos y cobros.
 - **Pruebas:** `AsistenteInicioTest`.
+
+## Anexo: desbloqueo en orden y enlace de la tienda por plan (02/12/2026)
+
+Pedidos del usuario: que el inicio sea obligatorio y que, conforme avanza, se desbloqueen las
+funciones en un orden lógico («antes de crear productos tiene que haber categorías»); que al terminar
+un punto de la lista se vea que se guardó y se vuelva a la lista o se siga paso a paso; y que el
+enlace de la tienda sea el estándar hasta que pague, cuando podrá elegir uno propio. Sin tablas
+nuevas.
+
+- **Grupos y lo que los desbloquea** (`ServicioDesbloqueo::GRUPOS`, cada uno exige los pasos de
+  `ServicioPuestaEnMarcha` anteriores):
+
+  | Grupo | Secciones | Se desbloquea con |
+  | --- | --- | --- |
+  | (siempre) | Inicio, Recorrido, Mi tienda, Seguridad, Soporte | — |
+  | `categorias` | Categorías | Tipo de tienda y datos fiscales |
+  | `catalogo` | Productos, Marcas, Datos de productos | Primera categoría |
+  | `entregas` | Envíos, Cobros | Primer producto publicado |
+  | `vitrina` | Editor, Apariencia, Menú, Páginas, Cupones, Usuarios | Envíos y cobros |
+  | `ventas` | Pedidos, Facturas, Devoluciones, Clientes, Reseñas | Abrir la tienda |
+
+- **Solo durante la puesta en marcha:** tienda en `borrador`, recorrido no `terminado` y sin
+  pedidos. Una tienda activa, suspendida o que ya abrió alguna vez no tiene candados.
+  `ServicioTiendas::cambiarEstado` marca el recorrido `terminado` cuando la tienda pasa a `activa`
+  (desde el panel o desde la plataforma), así que ocultarla después no vuelve a bloquear nada.
+- **El servidor lo hace cumplir:** middleware `panel.desbloqueo:{grupo}`
+  (`ExigirGrupoDesbloqueado`) en todas las rutas del grupo, también las de escritura y los POST del
+  recorrido. El dueño va al primer paso esencial pendiente del recorrido; los demás, al tablero. En
+  los grupos de rutas que ya tenían `->middleware('can:…')` se combinó en una lista: en un
+  `RouteRegistrar`, un segundo `->middleware()` **reemplaza** al primero.
+- **Menú:** `x-enlace-nav` con `bloqueado` muestra candado y el motivo propio de cada sección («Se
+  desbloquea al crear su primera categoría»). Lo calcula un compositor de la vista
+  `components.layouts.panel` (`bloqueosPanel`).
+- **Recorrido obligatorio:** se quitó «Hacerlo después» (ruta `panel.asistente.omitir`) y «Lo haré
+  por mi cuenta» del tablero. El orden pasó a ser el de la lista: tienda, categoría, producto,
+  entrega, cobro, estilo, portada y abrir. Un paso esencial pendiente no se salta
+  (`ServicioAsistenteInicio::permitido`); estilo y portada sí («Saltar por ahora»). Lo hecho se puede
+  repasar. Las tiendas con el estado viejo `omitido` quedan en puesta en marcha.
+- **Aviso al guardar:** el recorrido muestra «Se guardó» con el mensaje del paso y pasa al
+  siguiente, con el botón «Siguiente». «Hacerlo» de la lista del tablero lleva al paso del recorrido
+  (`ServicioPuestaEnMarcha`, clave `asistente`). Mientras dura la puesta en marcha, cada pantalla
+  del panel muestra «← Volver a la lista».
+- **Enlace de la tienda:** el registro ya no lo pide; `ServicioTiendas::enlaceDisponible` lo saca
+  del nombre (`Str::slug`) y agrega `-2`, `-3`… si está ocupado o reservado (sin letras queda
+  `tienda`, que está reservado, así que da `tienda-2`). Cambiarlo es la función de plan
+  `FuncionPlan::EnlacePropio` (`enlace_propio`): la migración `2026_12_09_000001` se la da a los
+  planes de pago con lista de funciones (Emprendedor y Comercio). Desde **Mi tienda**,
+  `PUT panel.tienda.enlace` con `CambiarEnlaceTiendaRequest` (mismas reglas de slug, ignorando el
+  propio); `ServicioTiendas::cambiarEnlace` revisa el plan, invalida la caché de la vitrina y audita
+  el anterior y el nuevo. El enlace viejo deja de funcionar (404). Antes, la regla era que solo la
+  plataforma lo cambiaba.
+- **No incluye dominio propio** (`www.sutienda.com`): el usuario eligió solo cambiar el enlace.
+  Un dominio propio cambia la resolución de la tienda, los certificados y el Caddyfile (vetado), y
+  se planea aparte.
+- **Pruebas:** `DesbloqueoPanelTest`, `EnlaceTiendaTest`; se ajustaron `AsistenteInicioTest` y
+  `PantallasVitrinaPanelTest` al nuevo orden.
