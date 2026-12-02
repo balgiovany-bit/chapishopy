@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Vitrina;
 
+use App\Enums\RubroTienda;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vitrina\ConsultaVitrinaRequest;
+use App\Models\PuntoRetiro;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Contenido\ServicioEditorTienda;
 use App\Servicios\ServicioLimitesPlan;
@@ -74,8 +76,17 @@ class CatalogoController extends Controller
         abort_if($ficha === null, 404);
 
         $tienda = $this->contexto->tienda();
+        $soloVitrina = $ficha['producto']->solo_vitrina;
 
         return view('vitrina.producto', $ficha + [
+            // Lo que solo está en vitrina: dónde conseguirlo (las sucursales activas de esta tienda).
+            'sucursales' => $soloVitrina
+                ? PuntoRetiro::where('activo', true)->with('municipio:id,nombre')->orderBy('nombre')
+                    ->get(['id', 'tienda_id', 'municipio_id', 'nombre', 'direccion', 'horario', 'latitud', 'longitud'])
+                : collect(),
+            // En una armería, el arma o la munición se compra con la licencia de la DIGECAM.
+            'pideLicencia' => $soloVitrina && $tienda->rubro === RubroTienda::Armeria,
+            'telefonoTienda' => $soloVitrina ? $tienda->telefono : null,
             'selector' => $this->catalogo->selector($ficha['producto']),
             'resenas' => $this->resenas->publicadas($ficha['producto']),
             'whatsapp' => EnlaceWhatsApp::para($tienda, "Hola, me interesa «{$ficha['producto']->nombre}»: ".route('vitrina.producto', ['producto' => $ficha['producto']->slug])),

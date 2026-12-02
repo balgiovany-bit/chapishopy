@@ -52,6 +52,7 @@ class ServicioProductos
                     'marca_id' => $datos['marca_id'] ?? null,
                     'descripcion_corta' => $datos['descripcion_corta'] ?? null,
                     'descripcion' => $datos['descripcion'] ?? null,
+                    'solo_vitrina' => (bool) ($datos['solo_vitrina'] ?? false),
                 ]);
 
                 if ($datos['tiene_opciones']) {

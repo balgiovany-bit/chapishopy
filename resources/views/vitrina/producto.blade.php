@@ -65,8 +65,17 @@
                     <p class="mt-5 text-base leading-relaxed text-stone-600">{{ $producto->descripcion_corta }}</p>
                 @endif
 
+                @if ($producto->solo_vitrina)
+                    {{-- Solo vitrina: se muestra, pero no se vende en línea ni se publica cuántas hay. --}}
+                    <div class="mt-6 rounded-caja bg-acento-50 px-4 py-3 text-sm text-acento-900 ring-1 ring-acento-600/20">
+                        <p class="font-semibold">Solo en vitrina: no se vende en línea.</p>
+                        <p class="mt-1">Se compra en la tienda{{ $pideLicencia ? ', con su DPI y su licencia vigente de la DIGECAM' : '' }}. Abajo verá dónde conseguirlo.</p>
+                    </div>
+                    <div class="mt-8 space-y-6">
+                @else
                 <form method="POST" action="{{ route('vitrina.carrito.agregar') }}" class="mt-8 space-y-6" data-agregar-carrito data-envio-unico>
                     @csrf
+                @endif
                     <div data-selector-variantes>
                         <script type="application/json" data-selector-datos>@json($selector)</script>
 
@@ -110,6 +119,9 @@
                         @error('variante_id')<p class="error-campo">{{ $message }}</p>@enderror
                     </div>
 
+                    @if ($producto->solo_vitrina)
+                        <p class="text-sm font-medium text-stone-600">Consulte existencias en la tienda.</p>
+                    @else
                     <p data-estado-variante class="text-sm font-medium {{ $inicial['disponible'] ? 'text-tienda-tinta' : 'text-red-600' }}">
                         @if (! $inicial['disponible'])
                             Agotado
@@ -123,7 +135,9 @@
                             {{ $inicial['disponibles'] }} disponibles
                         @endif
                     </p>
+                    @endif
 
+                    @unless ($producto->solo_vitrina)
                     <div class="flex flex-wrap items-end gap-3">
                         <div>
                             <label for="cantidad" class="text-sm font-semibold text-stone-900">Cantidad</label>
@@ -140,11 +154,45 @@
                         </button>
                     </div>
                     @error('cantidad')<p class="error-campo">{{ $message }}</p>@enderror
+                    @endunless
+                @if ($producto->solo_vitrina)
+                    </div>
+                @else
                 </form>
+                @endif
+
+                @if ($producto->solo_vitrina)
+                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-donde">
+                        <h2 id="titulo-donde" class="text-sm font-semibold text-stone-900">Dónde conseguirlo</h2>
+                        @if ($sucursales->isEmpty())
+                            <p class="mt-3 text-sm text-stone-600">Consulte a la tienda en qué local lo tiene.</p>
+                        @else
+                            <ul class="mt-4 space-y-5">
+                                @foreach ($sucursales as $sucursal)
+                                    <li class="text-sm text-stone-600">
+                                        <p class="font-semibold text-stone-900">{{ $sucursal->nombre }}</p>
+                                        <p>{{ $sucursal->direccion }}{{ $sucursal->municipio ? ', '.$sucursal->municipio->nombre : '' }}</p>
+                                        @if ($sucursal->horario)<p class="text-xs text-stone-500">{{ $sucursal->horario }}</p>@endif
+                                        @if ($sucursal->latitud !== null && $sucursal->longitud !== null)
+                                            <x-mapa-ver class="mt-2 text-tienda-tinta" :latitud="$sucursal->latitud" :longitud="$sucursal->longitud" alto="h-40" />
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        @if ($telefonoTienda)
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $telefonoTienda) }}" class="boton boton-tienda-contorno mt-5">
+                                <x-icono nombre="telefono" clase="size-4.5" /> Llamar a la tienda
+                            </a>
+                        @endif
+                    </section>
+                @endif
 
                 <ul class="mt-8 space-y-2.5 border-t border-stone-200 pt-6 text-sm text-stone-600">
-                    <li class="flex items-center gap-2.5"><x-icono nombre="camion" clase="size-5 text-tienda-tinta" /> Envíos a toda Guatemala; el costo se calcula al finalizar la compra.</li>
-                    <li class="flex items-center gap-2.5"><x-icono nombre="escudo" clase="size-5 text-tienda-tinta" /> Precio con IVA incluido y factura electrónica.</li>
+                    @unless ($producto->solo_vitrina)
+                        <li class="flex items-center gap-2.5"><x-icono nombre="camion" clase="size-5 text-tienda-tinta" /> Envíos a toda Guatemala; el costo se calcula al finalizar la compra.</li>
+                    @endunless
+                    <li class="flex items-center gap-2.5"><x-icono nombre="escudo" clase="size-5 text-tienda-tinta" /> Precio con IVA incluido{{ $producto->solo_vitrina ? '; se paga en la tienda.' : ' y factura electrónica.' }}</li>
                     @if ($whatsapp)
                         <li class="flex items-center gap-2.5">
                             <x-icono nombre="telefono" clase="size-5 text-tienda-tinta" />

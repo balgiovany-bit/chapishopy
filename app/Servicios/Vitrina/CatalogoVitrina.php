@@ -132,7 +132,7 @@ class CatalogoVitrina
      * mostrar (el servidor recalcula todo al cobrar) y cuántas unidades se
      * pueden comprar, con el tope del carrito.
      *
-     * @return array{opciones: list<array{id: int, nombre: string, valores: list<array{id: int, valor: string}>}>, variantes: list<array{id: int, huella: string, valores: list<int>, descripcion: string, precio: string, precio_comparacion: ?string, disponible: bool, disponibles: int, quedan: ?int}>}
+     * @return array{opciones: list<array{id: int, nombre: string, valores: list<array{id: int, valor: string}>}>, variantes: list<array{id: int, huella: string, valores: list<int>, descripcion: string, precio: string, precio_comparacion: ?string, disponible: bool, disponibles: ?int, quedan: ?int}>}
      */
     public function selector(Producto $producto): array
     {
@@ -153,9 +153,10 @@ class CatalogoVitrina
                     : null,
                 'disponible' => $variante->stock > 0,
                 // Cuántas puede comprar (decisión del usuario, 02/12/2026), con el tope del carrito.
-                'disponibles' => max(0, min((int) $variante->stock, CarritoItem::CANTIDAD_MAXIMA)),
+                // Lo que solo está en vitrina no publica su stock: se consulta en la tienda.
+                'disponibles' => $producto->solo_vitrina ? null : max(0, min((int) $variante->stock, CarritoItem::CANTIDAD_MAXIMA)),
                 // Con pocas, además el aviso de últimas unidades.
-                'quedan' => $variante->stock > 0 && $variante->stock <= (int) config('plataforma.stock_bajo', 3) ? (int) $variante->stock : null,
+                'quedan' => ! $producto->solo_vitrina && $variante->stock > 0 && $variante->stock <= (int) config('plataforma.stock_bajo', 3) ? (int) $variante->stock : null,
             ])->values()->all(),
         ];
     }
@@ -311,7 +312,7 @@ class CatalogoVitrina
     private function tarjetas(): Builder
     {
         return Producto::visiblesEnVitrina()
-            ->select(['id', 'tienda_id', 'categoria_id', 'nombre', 'slug', 'descripcion_corta', 'destacado', 'activo', 'created_at'])
+            ->select(['id', 'tienda_id', 'categoria_id', 'nombre', 'slug', 'descripcion_corta', 'destacado', 'solo_vitrina', 'activo', 'created_at'])
             ->with([
                 'variantesActivas:id,tienda_id,producto_id,precio,precio_comparacion,stock,activa',
                 // Dos fotos: la segunda aparece al pasar el puntero sobre la tarjeta.

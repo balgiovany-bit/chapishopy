@@ -184,6 +184,12 @@
                                 <x-campo nombre="meta_descripcion" etiqueta="Descripción" :valor="$producto->meta_descripcion" maxlength="160" />
                             </div>
                         </details>
+                        <label class="flex items-start gap-3 rounded-xl bg-acento-50/60 p-4 text-sm text-stone-700 ring-1 ring-acento-200">
+                            <input type="hidden" name="solo_vitrina" value="0">
+                            <input type="checkbox" name="solo_vitrina" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked(old('solo_vitrina', $producto->solo_vitrina))>
+                            <span><span class="font-semibold text-stone-900">Solo vitrina: se muestra, pero no se vende en línea.</span>
+                                Se ve con su precio y dónde conseguirlo, sin cuántas hay ni botón de compra. Para armas, municiones o lo que se vende solo en la tienda.</span>
+                        </label>
                         <label class="flex items-center gap-3 text-sm text-stone-700">
                             <input type="checkbox" name="destacado" value="1" class="size-4 rounded accent-marca-700" @checked(old('destacado', $producto->destacado))>
                             Destacar en la portada de la vitrina

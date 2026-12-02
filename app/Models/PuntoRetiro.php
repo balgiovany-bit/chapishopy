@@ -13,7 +13,7 @@ class PuntoRetiro extends Model
 
     protected $table = 'puntos_retiro';
 
-    protected $fillable = ['nombre', 'direccion', 'horario', 'activo'];
+    protected $fillable = ['nombre', 'direccion', 'latitud', 'longitud', 'horario', 'activo'];
 
     protected function casts(): array
     {

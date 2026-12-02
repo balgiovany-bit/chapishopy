@@ -174,9 +174,10 @@ trait CreaCheckout
         return $this->enTienda($tienda, function () use ($email, $nombre) {
             $cliente = Cliente::where('email', mb_strtolower($email))->first();
 
+            // Recargado: la fábrica no llena todas las columnas y las vistas leen, por ejemplo, google_id.
             return $cliente ?? Cliente::factory()->create([
                 'email' => mb_strtolower($email), 'nombre' => $nombre, 'telefono' => null, 'nit' => null, 'acepta_marketing' => false,
-            ]);
+            ])->fresh();
         });
     }
 
