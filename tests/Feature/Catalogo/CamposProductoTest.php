@@ -64,6 +64,23 @@ class CamposProductoTest extends TestCase
         $this->assertTrue($this->camposDe($repuestos)->every(fn (CampoProducto $c) => $c->origen === 'rubro'));
     }
 
+    /** Pedido del usuario (02/12/2026): las armerías son un tipo de tienda propio. */
+    public function test_la_armeria_es_un_tipo_de_tienda_con_sus_campos_y_categorias(): void
+    {
+        $this->get(route('registro.create'))->assertOk()->assertSee('Armería');
+
+        $armeria = $this->tienda('armeria-xela', RubroTienda::Armeria);
+        $this->tienda('otra', RubroTienda::Ropa);
+        $this->actingAs($this->duenoDe($armeria))->get(route('panel.campos.index'))->assertOk()->assertSee('Calibre');
+
+        $this->assertSame(
+            array_column(RubroTienda::Armeria->camposBasicos(), 'nombre'),
+            $this->camposDe($armeria)->pluck('nombre')->all(),
+        );
+        $this->assertContains('Calibre', $this->camposDe($armeria)->pluck('nombre')->all());
+        $this->assertContains('Limpieza y mantenimiento', RubroTienda::Armeria->categoriasSugeridas());
+    }
+
     public function test_cambiar_de_rubro_agrega_los_basicos_nuevos_sin_borrar_los_anteriores(): void
     {
         $tienda = $this->tienda('tienda-mixta', RubroTienda::Libros);

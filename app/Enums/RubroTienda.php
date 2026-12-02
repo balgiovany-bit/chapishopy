@@ -24,6 +24,7 @@ enum RubroTienda: string
     case Repuestos = 'repuestos';
     case Deportes = 'deportes';
     case Mascotas = 'mascotas';
+    case Armeria = 'armeria';
     case Otro = 'otro';
 
     public function etiqueta(): string
@@ -41,6 +42,7 @@ enum RubroTienda: string
             self::Repuestos => 'Repuestos para vehículos',
             self::Deportes => 'Deportes',
             self::Mascotas => 'Mascotas',
+            self::Armeria => 'Armería',
             self::Otro => 'Otros',
         };
     }
@@ -132,6 +134,14 @@ enum RubroTienda: string
                 ['nombre' => 'Tamaño de la mascota', 'tipo' => 'lista', 'opciones' => ['Pequeño', 'Mediano', 'Grande', 'Todos']],
                 ['nombre' => 'Contenido', 'tipo' => 'texto'],
             ],
+            // Armas y municiones se compran con trámite ante la DIGECAM: aquí van los datos del artículo.
+            self::Armeria => [
+                ['nombre' => 'Marca', 'tipo' => 'texto'],
+                ['nombre' => 'Calibre', 'tipo' => 'texto', 'ayuda' => 'Por ejemplo: 9 mm, .380, 12 GA. Si no aplica, déjelo vacío.'],
+                ['nombre' => 'Material', 'tipo' => 'texto', 'ayuda' => 'Por ejemplo: polímero, cuero, acero.'],
+                ['nombre' => 'Compatible con', 'tipo' => 'texto', 'ayuda' => 'Modelos con los que sirve, por ejemplo: Glock 17/19.'],
+                ['nombre' => 'Requiere licencia de la DIGECAM', 'tipo' => 'si_no'],
+            ],
             self::Otro => [
                 ['nombre' => 'Medidas', 'tipo' => 'texto'],
                 ['nombre' => 'Material', 'tipo' => 'texto'],
@@ -159,6 +169,7 @@ enum RubroTienda: string
             self::Repuestos => ['Frenos', 'Motor', 'Suspensión', 'Eléctrico', 'Filtros y aceites', 'Llantas'],
             self::Deportes => ['Fútbol', 'Ciclismo', 'Gimnasio', 'Ropa deportiva', 'Calzado'],
             self::Mascotas => ['Alimento', 'Juguetes', 'Camas', 'Higiene', 'Accesorios'],
+            self::Armeria => ['Fundas y portación', 'Ópticas y miras', 'Limpieza y mantenimiento', 'Ropa táctica', 'Protección'],
             self::Otro => ['Novedades', 'Más vendidos', 'Ofertas'],
         };
     }
