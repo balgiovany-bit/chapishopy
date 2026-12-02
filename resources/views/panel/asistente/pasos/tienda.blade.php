@@ -43,6 +43,8 @@
         <p class="etiqueta">¿Dónde está su tienda?</p>
         <x-campos-ubicacion class="mt-2" :departamentos="$departamentos" :municipios="$municipios" :departamento-id="$tienda->departamento_id" :municipio-id="$tienda->municipio_id" prefijo="tienda" />
         <x-campo class="mt-4" nombre="direccion" etiqueta="Dirección" :valor="$tienda->direccion" maxlength="255" placeholder="6a. avenida 1-20 zona 1" />
+        <x-mapa-elegir class="mt-4" etiqueta="Su tienda en el mapa" :latitud="$tienda->latitud" :longitud="$tienda->longitud"
+            ayuda="Toque el mapa donde está su negocio, o use su ubicación si está ahí. Sus compradores la verán al pie de la tienda." />
     </div>
 
     <x-boton icono="flecha-derecha" data-texto-enviando="Guardando…">Guardar y seguir</x-boton>

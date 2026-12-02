@@ -45,7 +45,7 @@ class CabecerasSeguridadTest extends TestCase
         $this->assertSame("'self'", $csp['base-uri'] ?? null);
         $this->assertSame("'self'", $csp['form-action'] ?? null);
         // Imágenes: propias, data: (QR y relleno) y solo el CDN configurado; nunca cualquier origen.
-        $this->assertSame("'self' data: ".config('plataforma.origen_imagenes'), $csp['img-src'] ?? null);
+        $this->assertSame("'self' data: ".config('plataforma.origen_imagenes').' https://tile.openstreetmap.org', $csp['img-src'] ?? null);
         $this->assertStringNotContainsString('*', implode(' ', $csp));
     }
 

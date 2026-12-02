@@ -141,7 +141,7 @@ class CuentaController extends Controller
             'direcciones' => $cliente->direcciones()
                 ->with(['departamento:id,nombre', 'municipio:id,nombre'])
                 ->orderByDesc('es_principal')->orderBy('id')
-                ->get(['id', 'tienda_id', 'cliente_id', 'nombre_contacto', 'telefono', 'departamento_id', 'municipio_id', 'direccion', 'referencia', 'es_principal']),
+                ->get(['id', 'tienda_id', 'cliente_id', 'nombre_contacto', 'telefono', 'departamento_id', 'municipio_id', 'direccion', 'referencia', 'latitud', 'longitud', 'es_principal']),
             'maximoDirecciones' => ServicioPerfilCliente::MAXIMO_DIRECCIONES,
             // Lo que la tienda tiene rebajado ahora (precio anterior mayor que el actual).
             'ofertas' => $this->catalogo->paraSeccion('ofertas', null, [], self::OFERTAS_EN_CUENTA),

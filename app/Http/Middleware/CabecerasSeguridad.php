@@ -31,7 +31,7 @@ class CabecerasSeguridad
         $respuesta->headers->set('X-Content-Type-Options', 'nosniff');
         $respuesta->headers->set('X-Frame-Options', $marcoPropio ? 'SAMEORIGIN' : 'DENY');
         $respuesta->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $respuesta->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+        $respuesta->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=()');
         $respuesta->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
 
         if ($request->isSecure()) {
@@ -65,7 +65,8 @@ class CabecerasSeguridad
             "default-src 'self'",
             'script-src '.implode(' ', $script),
             'style-src '.implode(' ', $estilo),
-            "img-src 'self' data: {$imagenes}",
+            // Mosaicos del mapa (OpenStreetMap), solo ese origen.
+            "img-src 'self' data: {$imagenes} https://tile.openstreetmap.org",
             'font-src '.implode(' ', $fuente),
             'connect-src '.implode(' ', $conexion),
             "object-src 'none'",

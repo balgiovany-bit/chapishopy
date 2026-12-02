@@ -26,7 +26,7 @@ class Pedido extends Model
     protected $table = 'pedidos';
 
     protected $fillable = [
-        'metodo_entrega', 'direccion_entrega', 'referencia_entrega',
+        'metodo_entrega', 'direccion_entrega', 'referencia_entrega', 'latitud_entrega', 'longitud_entrega',
         'nombre_facturacion', 'nit_facturacion', 'notas',
     ];
 

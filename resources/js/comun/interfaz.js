@@ -389,7 +389,18 @@ export function iniciarImprimir() {
     });
 }
 
+/**
+ * Carga el módulo del mapa (Leaflet, unos 40 KB) solo en las páginas que
+ * tienen uno: [data-mapa-elegir] o [data-mapa-ver].
+ */
+export function iniciarMapasSiHay() {
+    if (document.querySelector('[data-mapa-elegir], [data-mapa-ver]')) {
+        import('./mapa.js').then(({ iniciarMapas }) => iniciarMapas());
+    }
+}
+
 export function iniciarInterfazComun() {
+    iniciarMapasSiHay();
     iniciarMemoriaNavegacion();
     iniciarImprimir();
     iniciarMenuMovil();

@@ -25,7 +25,7 @@ class AsistenteTiendaRequest extends ActualizarTiendaRequest
             'departamento_id' => ['required', 'integer', Rule::exists('departamentos', 'id')],
             'municipio_id' => ['required', 'integer', Rule::exists('municipios', 'id')->where('departamento_id', (int) $this->input('departamento_id'))],
             'direccion' => ['nullable', 'string', 'max:255'],
-        ];
+        ] + $this->reglasUbicacion();
     }
 
     public function messages(): array

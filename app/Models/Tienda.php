@@ -28,7 +28,7 @@ class Tienda extends Model
 
     protected $fillable = [
         'nombre', 'descripcion', 'rubro', 'slug', 'nit', 'regimen_fiscal', 'codigo_establecimiento', 'telefono', 'email', 'direccion',
-        'departamento_id', 'municipio_id',
+        'departamento_id', 'municipio_id', 'latitud', 'longitud',
     ];
 
     protected $attributes = [

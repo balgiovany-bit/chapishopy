@@ -90,7 +90,7 @@ class ServicioPerfilCliente
         return $cliente->direcciones()
             ->orderByDesc('es_principal')
             ->orderBy('id')
-            ->first(['id', 'tienda_id', 'cliente_id', 'nombre_contacto', 'telefono', 'departamento_id', 'municipio_id', 'direccion', 'referencia', 'es_principal']);
+            ->first(['id', 'tienda_id', 'cliente_id', 'nombre_contacto', 'telefono', 'departamento_id', 'municipio_id', 'direccion', 'referencia', 'latitud', 'longitud', 'es_principal']);
     }
 
     /** @throws ValidationException si la contraseña actual no es correcta */
@@ -117,6 +117,8 @@ class ServicioPerfilCliente
             'municipio_id' => $datos['municipio_id'],
             'direccion' => $datos['direccion'],
             'referencia' => $datos['referencia'] ?? null,
+            'latitud' => $datos['latitud'] ?? null,
+            'longitud' => $datos['longitud'] ?? null,
         ];
     }
 }

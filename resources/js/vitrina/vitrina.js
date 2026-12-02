@@ -1,4 +1,4 @@
-import { iniciarAlertas, iniciarDesplegables, iniciarEnvioUnico, iniciarMunicipiosPorDepartamento } from '../comun/interfaz.js';
+import { iniciarAlertas, iniciarDesplegables, iniciarEnvioUnico, iniciarMapasSiHay, iniciarMunicipiosPorDepartamento } from '../comun/interfaz.js';
 import { iniciarSecciones } from './secciones.js';
 
 /**
@@ -390,6 +390,7 @@ function iniciarSubmenus() {
 iniciarAgregarAlCarrito();
 iniciarCheckout();
 iniciarSubmenus();
+iniciarMapasSiHay();
 iniciarMunicipiosPorDepartamento();
 iniciarDesplegables();
 iniciarAlertas();

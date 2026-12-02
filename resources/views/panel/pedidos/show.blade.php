@@ -343,6 +343,9 @@
                         @if ($pedido->referencia_entrega)<br><span class="text-xs">Referencia: {{ $pedido->referencia_entrega }}</span>@endif
                     @endif
                 </p>
+                @if (! $pedido->puntoRetiro && $pedido->latitud_entrega !== null)
+                    <x-mapa-ver class="mt-3 text-marca-700" :latitud="$pedido->latitud_entrega" :longitud="$pedido->longitud_entrega" />
+                @endif
                 @if ($pedido->guia_envio)<p class="mt-2 text-xs text-stone-500">{{ $pedido->courier }} · guía {{ $pedido->guia_envio }}</p>@endif
             </section>
 

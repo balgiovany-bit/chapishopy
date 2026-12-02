@@ -275,6 +275,9 @@ class ServicioPedidos
             'metodo_entrega' => $metodo,
             'direccion_entrega' => $esEnvio ? $datos['direccion'] : null,
             'referencia_entrega' => $esEnvio ? ($datos['referencia'] ?? null) : null,
+            // El punto del mapa se congela con el pedido; al retirar en tienda no aplica.
+            'latitud_entrega' => $esEnvio ? ($datos['latitud'] ?? null) : null,
+            'longitud_entrega' => $esEnvio ? ($datos['longitud'] ?? null) : null,
             'nombre_facturacion' => $datos['nombre_facturacion'],
             'nit_facturacion' => $datos['nit'],
             'notas' => $datos['notas'] ?? null,

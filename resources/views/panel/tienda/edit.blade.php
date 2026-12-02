@@ -109,6 +109,8 @@
                     </div>
                     <x-campo nombre="direccion" etiqueta="Dirección física del negocio" :valor="$tienda->direccion" maxlength="255" placeholder="4a. avenida 5-10, zona 1"
                         ayuda="La factura electrónica (FEL) exige la dirección del establecimiento que vende. También se muestra al pie de su tienda y sirve como punto de origen de sus envíos." />
+                    <x-mapa-elegir etiqueta="Su tienda en el mapa" :latitud="$tienda->latitud" :longitud="$tienda->longitud"
+                        ayuda="Toque el mapa donde está su negocio, o use su ubicación si está ahí. Sus compradores la verán al pie de la tienda." />
                 </div>
             </section>
 

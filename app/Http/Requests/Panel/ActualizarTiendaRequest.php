@@ -4,6 +4,7 @@ namespace App\Http\Requests\Panel;
 
 use App\Enums\RegimenFiscal;
 use App\Enums\RubroTienda;
+use App\Http\Requests\Concerns\ValidaUbicacion;
 use App\Http\Requests\Solicitud;
 use App\Multitienda\ContextoTienda;
 use App\Rules\NitGuatemala;
@@ -17,6 +18,8 @@ use Illuminate\Validation\Rule;
  */
 class ActualizarTiendaRequest extends Solicitud
 {
+    use ValidaUbicacion;
+
     protected array $camposEnMinusculas = ['email'];
 
     /** Se autoriza antes de validar: un empleado recibe 403, no errores de formulario. */
@@ -58,14 +61,14 @@ class ActualizarTiendaRequest extends Solicitud
                 'nullable', 'integer',
                 Rule::exists('municipios', 'id')->where('departamento_id', (int) $this->input('departamento_id')),
             ],
-        ];
+        ] + $this->reglasUbicacion();
     }
 
     public function messages(): array
     {
         return [
             'municipio_id.exists' => 'El municipio no pertenece al departamento elegido.',
-        ];
+        ] + $this->mensajesUbicacion();
     }
 
     public function attributes(): array

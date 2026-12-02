@@ -4,6 +4,7 @@ namespace App\Http\Requests\Vitrina;
 
 use App\Enums\MetodoEntrega;
 use App\Enums\MetodoPago;
+use App\Http\Requests\Concerns\ValidaUbicacion;
 use App\Http\Requests\Solicitud;
 use App\Rules\NitGuatemala;
 use App\Rules\TelefonoGuatemala;
@@ -17,6 +18,8 @@ use Illuminate\Validation\Rule;
  */
 class CheckoutRequest extends Solicitud
 {
+    use ValidaUbicacion;
+
     protected function prepareForValidation(): void
     {
         parent::prepareForValidation();
@@ -54,7 +57,7 @@ class CheckoutRequest extends Solicitud
             'notas' => ['nullable', 'string', 'max:500'],
             // Que el método esté habilitado en esta tienda lo decide ServicioPagos.
             'metodo_pago' => ['required', Rule::enum(MetodoPago::class)],
-        ];
+        ] + $this->reglasUbicacion();
     }
 
     public function messages(): array
@@ -66,7 +69,7 @@ class CheckoutRequest extends Solicitud
             'direccion.required_if' => 'Escriba la dirección de entrega.',
             'punto_retiro_id.required_if' => 'Elija dónde recogerá su pedido.',
             'llave_idempotencia.*' => 'El formulario venció. Recargue la página.',
-        ];
+        ] + $this->mensajesUbicacion();
     }
 
     public function attributes(): array
@@ -88,7 +91,7 @@ class CheckoutRequest extends Solicitud
     {
         return $this->safe()->only([
             'llave_idempotencia', 'nombre', 'telefono', 'metodo_entrega', 'departamento_id', 'municipio_id',
-            'direccion', 'referencia', 'punto_retiro_id', 'nit', 'nombre_facturacion', 'cupon', 'notas', 'metodo_pago',
-        ]) + ['departamento_id' => null, 'municipio_id' => null, 'punto_retiro_id' => null];
+            'direccion', 'referencia', 'punto_retiro_id', 'nit', 'nombre_facturacion', 'cupon', 'notas', 'metodo_pago', 'latitud', 'longitud',
+        ]) + ['departamento_id' => null, 'municipio_id' => null, 'punto_retiro_id' => null, 'latitud' => null, 'longitud' => null];
     }
 }

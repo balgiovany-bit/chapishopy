@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Vitrina;
 
+use App\Http\Requests\Concerns\ValidaUbicacion;
 use App\Http\Requests\Solicitud;
 use App\Rules\TelefonoGuatemala;
 use Illuminate\Validation\Rule;
@@ -9,6 +10,8 @@ use Illuminate\Validation\Rule;
 /** Dirección de envío guardada. El municipio debe ser del departamento elegido. */
 class DireccionClienteRequest extends Solicitud
 {
+    use ValidaUbicacion;
+
     protected function prepareForValidation(): void
     {
         parent::prepareForValidation();
@@ -33,12 +36,12 @@ class DireccionClienteRequest extends Solicitud
             // Mismo largo que acepta el checkout, para que la dirección guardada siempre se pueda usar.
             'referencia' => ['nullable', 'string', 'max:255'],
             'es_principal' => ['boolean'],
-        ];
+        ] + $this->reglasUbicacion();
     }
 
     public function messages(): array
     {
-        return ['municipio_id.exists' => 'El municipio no pertenece al departamento elegido.'];
+        return ['municipio_id.exists' => 'El municipio no pertenece al departamento elegido.'] + $this->mensajesUbicacion();
     }
 
     public function attributes(): array

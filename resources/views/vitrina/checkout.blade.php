@@ -85,6 +85,8 @@
                         </div>
                         <x-campo nombre="direccion" etiqueta="Dirección" maxlength="255" autocomplete="street-address" placeholder="3a. calle 4-15 zona 10" requerido :disabled="$metodoActual !== 'envio'" :valor="$direccionGuardada?->direccion" />
                         <x-campo nombre="referencia" etiqueta="Referencia para encontrar la dirección" maxlength="255" placeholder="Portón negro, frente al parque" :disabled="$metodoActual !== 'envio'" :valor="$direccionGuardada?->referencia" />
+                        <x-mapa-elegir vitrina etiqueta="Marque dónde le entregamos" :latitud="$direccionGuardada?->latitud" :longitud="$direccionGuardada?->longitud"
+                            ayuda="Así el repartidor llega sin perderse. Toque el mapa en su casa, o use su ubicación si está ahí." />
                     </div>
 
                     <div class="mt-6" data-seccion-retiro @if ($metodoActual !== 'retiro') hidden @endif>

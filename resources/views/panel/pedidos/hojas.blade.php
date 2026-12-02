@@ -43,6 +43,7 @@
                         @else
                             <p class="mt-2 text-sm">{{ $pedido->direccion_entrega }}<br>{{ $pedido->municipio?->nombre }}, {{ $pedido->departamento?->nombre }}</p>
                             @if ($pedido->referencia_entrega)<p class="text-sm">Referencia: {{ $pedido->referencia_entrega }}</p>@endif
+                            @if ($pedido->latitud_entrega !== null)<p class="text-sm">Punto en el mapa: <span class="font-mono">{{ $pedido->latitud_entrega }}, {{ $pedido->longitud_entrega }}</span></p>@endif
                         @endif
                     </div>
                     <div>

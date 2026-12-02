@@ -11,6 +11,8 @@
     :id="$prefijo.'-direccion'" :valor="$direccion?->direccion" />
 <x-campo nombre="referencia" etiqueta="Referencia para encontrarla" maxlength="255" placeholder="Portón verde, frente a la iglesia"
     :id="$prefijo.'-referencia'" :valor="$direccion?->referencia" />
+<x-mapa-elegir vitrina etiqueta="Punto en el mapa" :latitud="$direccion?->latitud" :longitud="$direccion?->longitud"
+    ayuda="Toque el mapa donde le entregan, o use su ubicación si está ahí." />
 <label class="flex items-center gap-2 text-sm text-stone-700">
     <input type="checkbox" name="es_principal" value="1" class="size-4 rounded accent-(--color-tienda)" @checked($direccion?->es_principal)>
     Usar como dirección principal
