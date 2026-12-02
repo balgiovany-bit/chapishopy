@@ -3,17 +3,14 @@
 namespace App\Http\Requests;
 
 use App\Enums\RubroTienda;
-use App\Http\Requests\Concerns\ValidaSlugTienda;
 use App\Rules\TelefonoGuatemala;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
-/** Registro público de un comercio nuevo. */
+/** Registro público de un comercio nuevo. El enlace no se pide: sale del nombre. */
 class RegistrarTiendaRequest extends Solicitud
 {
-    use ValidaSlugTienda;
-
-    protected array $camposEnMinusculas = ['email_dueno', 'slug'];
+    protected array $camposEnMinusculas = ['email_dueno'];
 
     protected function prepareForValidation(): void
     {
@@ -25,7 +22,6 @@ class RegistrarTiendaRequest extends Solicitud
     {
         return [
             'nombre_tienda' => ['required', 'string', 'min:2', 'max:120'],
-            'slug' => $this->reglasSlug(),
             'nombre_dueno' => ['required', 'string', 'min:2', 'max:120'],
             'email_dueno' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'telefono' => ['nullable', 'string', new TelefonoGuatemala],
@@ -37,7 +33,7 @@ class RegistrarTiendaRequest extends Solicitud
 
     public function messages(): array
     {
-        return $this->mensajesSlug() + [
+        return [
             'email_dueno.unique' => 'Ya existe una cuenta con ese correo. Ingrese al panel o use otro.',
             'terminos.accepted' => 'Debe aceptar las condiciones del servicio.',
             'rubro.required' => 'Elija qué vende su tienda.',

@@ -22,7 +22,7 @@ class RegistroTiendaController extends Controller
     public function store(RegistrarTiendaRequest $request): RedirectResponse
     {
         [, $dueno] = $this->tiendas->registrar($request->safe()->only([
-            'nombre_tienda', 'slug', 'nombre_dueno', 'email_dueno', 'telefono', 'rubro', 'password',
+            'nombre_tienda', 'nombre_dueno', 'email_dueno', 'telefono', 'rubro', 'password',
         ]));
 
         Auth::guard('web')->login($dueno);

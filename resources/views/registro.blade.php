@@ -4,10 +4,11 @@
         <fieldset class="space-y-5">
             <legend class="text-xs font-semibold tracking-wider text-stone-400 uppercase">Su comercio</legend>
             <x-campo nombre="nombre_tienda" id="nombre_tienda" etiqueta="Nombre de la tienda" requerido maxlength="120" autofocus placeholder="Café Antigua" />
-            <div>
-                <x-campo nombre="slug" etiqueta="Enlace de su tienda" requerido maxlength="60" data-slug-origen="nombre_tienda" autocomplete="off"
-                    ayuda="Se llena solo con el nombre. Es la parte final de la dirección web que compartirá con sus clientes." />
-                <p class="ayuda">Su tienda quedará en <span class="font-mono font-semibold break-all text-stone-700">{{ url('/tienda') }}/<span data-slug-vista>su-tienda</span></span></p>
+            <div class="rounded-xl bg-stone-50 px-4 py-3 ring-1 ring-stone-200">
+                <p class="text-sm font-medium text-stone-700">Enlace de su tienda</p>
+                <p class="mt-1 font-mono text-sm font-semibold break-all text-stone-800">{{ url('/tienda') }}/<span data-slug-desde="nombre_tienda">su-tienda</span></p>
+                <p class="ayuda mt-1.5">Sale solo del nombre (si ya existe, le agregamos un número). Con un plan de pago podrá elegir uno a su gusto.</p>
+                @error('slug')<p class="error-campo">{{ $message }}</p>@enderror
             </div>
             <fieldset>
                 <legend class="etiqueta">¿Qué vende su tienda? <span class="text-red-600">*</span></legend>

@@ -245,6 +245,19 @@ export function generarSlug(texto) {
  * un [data-slug-vista] donde se muestra la dirección resultante.
  */
 export function iniciarSlugAutomatico() {
+    // Solo vista: <span data-slug-desde="nombre_tienda"> muestra el enlace que saldrá del nombre.
+    document.querySelectorAll('[data-slug-desde]').forEach((vista) => {
+        const origen = document.getElementById(vista.dataset.slugDesde);
+        if (!origen) {
+            return;
+        }
+        const pintar = () => {
+            vista.textContent = generarSlug(origen.value) || 'su-tienda';
+        };
+        origen.addEventListener('input', pintar);
+        pintar();
+    });
+
     document.querySelectorAll('[data-slug-origen]').forEach((destino) => {
         const origen = document.getElementById(destino.dataset.slugOrigen);
         const vista = document.querySelector('[data-slug-vista]');

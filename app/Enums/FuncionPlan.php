@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * Funciones de personalización de la vitrina que dependen del plan. Lo básico
+ * Funciones de personalización que dependen del plan. Lo básico
  * (plantilla, colores, logo, portada, textos, fondo, esquinas, fotos) lo
  * tienen todos los planes; esto es lo que distingue a los superiores.
  */
@@ -13,6 +13,7 @@ enum FuncionPlan: string
     case SeccionesPortada = 'secciones_portada';
     case RedesYWhatsApp = 'redes_whatsapp';
     case QuitarMarca = 'quitar_marca';
+    case EnlacePropio = 'enlace_propio';
 
     public function etiqueta(): string
     {
@@ -21,6 +22,7 @@ enum FuncionPlan: string
             self::SeccionesPortada => 'Editor de la tienda completo',
             self::RedesYWhatsApp => 'Redes sociales y botón de WhatsApp',
             self::QuitarMarca => 'Quitar «Tienda creada con '.config('app.name').'»',
+            self::EnlacePropio => 'Enlace de la tienda a su gusto',
         };
     }
 
@@ -31,6 +33,7 @@ enum FuncionPlan: string
             self::SeccionesPortada => 'Todas las secciones del editor (carrusel, reseñas, preguntas, galería, promociones, cinta y logos) y sin límite de secciones.',
             self::RedesYWhatsApp => 'Enlaces a Facebook, Instagram, TikTok y YouTube, y botón flotante «Escríbanos».',
             self::QuitarMarca => 'Ocultar el enlace a la plataforma del pie de la vitrina.',
+            self::EnlacePropio => 'Cambiar la dirección que sale del nombre (/tienda/su-nombre) por la que el comercio elija.',
         };
     }
 

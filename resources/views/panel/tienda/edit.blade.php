@@ -32,7 +32,7 @@
                     <div>
                         <p class="etiqueta">Dirección web de su tienda</p>
                         <p class="mt-1.5 rounded-lg bg-stone-50 px-3.5 py-2.5 font-mono text-sm break-all text-stone-800 ring-1 ring-stone-200">{{ route('vitrina.portada', ['tienda' => $tienda->slug]) }}</p>
-                        <p class="ayuda">Compártala en sus redes y en WhatsApp. {{ $tienda->esPublica() ? 'Ya está publicada.' : 'Se verá cuando publique la tienda.' }} El enlace no se cambia, para no romper los que ya compartió.</p>
+                        <p class="ayuda">Compártala en sus redes y en WhatsApp. {{ $tienda->esPublica() ? 'Ya está publicada.' : 'Se verá cuando publique la tienda.' }}</p>
                     </div>
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-campo nombre="email" etiqueta="Correo de contacto" tipo="email" :valor="$tienda->email" />
@@ -119,9 +119,25 @@
 
         <aside class="space-y-6">
             <section class="tarjeta p-6">
-                <h2 class="text-sm font-semibold text-stone-900">Dirección pública</h2>
-                <p class="mt-3 rounded-lg bg-stone-50 px-4 py-3 font-mono text-sm text-stone-800 ring-1 ring-stone-200">/tienda/{{ $tienda->slug }}</p>
-                <p class="mt-3 text-xs leading-relaxed text-stone-500">Es la parte de la URL que identifica su tienda. Para cambiarla, escriba a soporte: un cambio rompe los enlaces que sus clientes ya tienen.</p>
+                <h2 class="text-sm font-semibold text-stone-900">Enlace de su tienda</h2>
+                @if ($puedeCambiarEnlace)
+                    {{-- Va en su propio formulario (form="form-enlace"): no se mezcla con los datos de la tienda. --}}
+                    <label for="campo-slug" class="sr-only">Enlace de su tienda</label>
+                    <div class="mt-3 flex items-center rounded-lg bg-white ring-1 ring-stone-300 focus-within:ring-2 focus-within:ring-marca-500">
+                        <span class="pl-3 font-mono text-sm text-stone-400">/tienda/</span>
+                        <input id="campo-slug" name="slug" form="form-enlace" value="{{ old('slug', $tienda->slug) }}" maxlength="60" required autocomplete="off"
+                            class="min-w-0 flex-1 rounded-r-lg border-0 bg-transparent py-2.5 pr-3 pl-0.5 font-mono text-sm text-stone-800 focus:ring-0">
+                    </div>
+                    @error('slug')<p class="error-campo">{{ $message }}</p>@enderror
+                    <p class="mt-3 text-xs leading-relaxed text-stone-500">Minúsculas, números y guiones. Al cambiarlo, el enlace anterior deja de funcionar: avise a sus clientes.</p>
+                    <button type="submit" form="form-enlace" class="boton boton-secundario boton-chico mt-3" data-texto-enviando="Guardando…">Cambiar enlace</button>
+                @else
+                    <p class="mt-3 rounded-lg bg-stone-50 px-4 py-3 font-mono text-sm break-all text-stone-800 ring-1 ring-stone-200">/tienda/{{ $tienda->slug }}</p>
+                    <p class="mt-3 flex items-start gap-2 text-xs leading-relaxed text-stone-500">
+                        <x-icono nombre="candado" clase="mt-0.5 size-3.5 shrink-0" />
+                        <span>Sale del nombre de su tienda. <strong class="font-semibold text-stone-700">Disponible en los planes de pago:</strong> elegir un enlace propio.</span>
+                    </p>
+                @endif
                 <dl class="mt-6 space-y-3 border-t border-stone-100 pt-5 text-sm">
                     <div class="flex justify-between gap-4"><dt class="text-stone-500">Creada</dt><dd class="text-stone-800"><x-fecha :valor="$tienda->created_at" formato="j M Y" /></dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-stone-500">Estado</dt><dd><x-insignia :tono="$tienda->estado->tono()">{{ $tienda->estado->etiqueta() }}</x-insignia></dd></div>
@@ -130,4 +146,10 @@
             </section>
         </aside>
     </form>
+    @if ($puedeCambiarEnlace)
+        <form id="form-enlace" method="POST" action="{{ route('panel.tienda.enlace') }}" hidden>
+            @csrf
+            @method('PUT')
+        </form>
+    @endif
 </x-layouts.panel>

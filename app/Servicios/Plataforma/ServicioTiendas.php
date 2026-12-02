@@ -5,6 +5,7 @@ namespace App\Servicios\Plataforma;
 use App\Enums\EstadoSuscripcion;
 use App\Enums\EstadoTienda;
 use App\Enums\EventoAuditoria;
+use App\Enums\FuncionPlan;
 use App\Enums\RolUsuario;
 use App\Models\Plan;
 use App\Models\Suscripcion;
@@ -18,6 +19,8 @@ use App\Servicios\Catalogo\ServicioCamposProducto;
 use App\Servicios\Excepciones\ReglaContenido;
 use App\Servicios\Panel\ServicioPuestaEnMarcha;
 use App\Servicios\ServicioContadores;
+use App\Servicios\ServicioLimitesPlan;
+use App\Servicios\Vitrina\CacheVitrina;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -34,6 +37,8 @@ class ServicioTiendas
         private readonly ServicioAuditoria $auditoria,
         private readonly ContextoTienda $contexto,
         private readonly ServicioPuestaEnMarcha $puestaEnMarcha,
+        private readonly ServicioLimitesPlan $limites,
+        private readonly CacheVitrina $cacheVitrina,
     ) {}
 
     /**
@@ -58,14 +63,65 @@ class ServicioTiendas
      * Registro público: el comercio elige su contraseña y queda en el plan de
      * registro configurado.
      *
-     * @param  array{nombre_tienda: string, slug: string, nombre_dueno: string, email_dueno: string, password: string, rubro: string, telefono?: ?string}  $datos
+     * El enlace no lo escribe el comercio: sale de su nombre. Cambiarlo por uno
+     * propio es una función de los planes de pago (cambiarEnlace).
+     *
+     * @param  array{nombre_tienda: string, nombre_dueno: string, email_dueno: string, password: string, rubro: string, telefono?: ?string}  $datos
      * @return array{0: Tienda, 1: User}
      */
     public function registrar(array $datos): array
     {
         $plan = Plan::where('activo', true)->where('slug', config('plataforma.plan_registro'))->firstOrFail();
+        $datos['slug'] = $this->enlaceDisponible($datos['nombre_tienda']);
 
         return $this->crear($datos, $plan, $datos['password'], EventoAuditoria::TiendaRegistrada, invitacionAceptada: true);
+    }
+
+    /**
+     * El enlace estándar: el nombre en minúsculas, sin tildes ni espacios. Si
+     * ya lo usa otra tienda o está reservado, se le agrega -2, -3…
+     */
+    public function enlaceDisponible(string $nombre): string
+    {
+        $base = Str::slug(Str::limit($nombre, 55, ''));
+        $base = rtrim(Str::limit(strlen($base) >= 3 ? $base : 'tienda', 55, ''), '-');
+        $reservados = config('plataforma.slugs_reservados');
+
+        for ($i = 1; $i <= 50; $i++) {
+            $candidato = $i === 1 ? $base : "{$base}-{$i}";
+            if (! in_array($candidato, $reservados, true) && ! Tienda::where('slug', $candidato)->exists()) {
+                return $candidato;
+            }
+        }
+
+        return $base.'-'.Str::lower(Str::random(4));
+    }
+
+    /**
+     * Enlace propio, elegido por el comercio. Solo con un plan que lo incluya;
+     * el anterior deja de funcionar en ese momento.
+     *
+     * @throws ReglaContenido
+     */
+    public function cambiarEnlace(Tienda $tienda, string $slug): void
+    {
+        if (! in_array(FuncionPlan::EnlacePropio, $this->limites->funcionesDe($tienda), true)) {
+            throw new ReglaContenido('Su plan usa el enlace que sale del nombre de la tienda. Para elegir uno propio, cambie a un plan de pago.');
+        }
+
+        $anterior = $tienda->slug;
+        if ($anterior === $slug) {
+            return;
+        }
+
+        try {
+            $tienda->forceFill(['slug' => $slug])->save();
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['slug' => 'Esa dirección la acaba de tomar otra tienda. Elija otra.']);
+        }
+
+        $this->cacheVitrina->invalidar($tienda->id);
+        $this->auditoria->registrar(EventoAuditoria::TiendaActualizada, $tienda, ['campos' => ['slug'], 'anterior' => $anterior, 'nuevo' => $slug], tiendaId: $tienda->id);
     }
 
     public function cambiarEstado(Tienda $tienda, EstadoTienda $estado, string $motivo): void

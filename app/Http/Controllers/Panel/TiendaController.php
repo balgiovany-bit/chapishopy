@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Panel;
 
+use App\Enums\FuncionPlan;
 use App\Enums\RegimenFiscal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\ActualizarTiendaRequest;
+use App\Http\Requests\Panel\CambiarEnlaceTiendaRequest;
 use App\Models\Departamento;
 use App\Models\Municipio;
 use App\Multitienda\ContextoTienda;
@@ -12,6 +14,7 @@ use App\Servicios\Excepciones\ReglaContenido;
 use App\Servicios\Fiscal\FrasesFel;
 use App\Servicios\Fiscal\ServicioDatosFiscales;
 use App\Servicios\Plataforma\ServicioTiendas;
+use App\Servicios\ServicioLimitesPlan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -24,7 +27,7 @@ class TiendaController extends Controller
         private readonly ServicioDatosFiscales $datosFiscales,
     ) {}
 
-    public function edit(): View
+    public function edit(ServicioLimitesPlan $limites): View
     {
         $tienda = $this->contexto->tienda();
         $this->authorize('update', $tienda);
@@ -36,7 +39,19 @@ class TiendaController extends Controller
             'escenarioIsr' => $this->datosFiscales->escenarioIsr(),
             'departamentos' => Departamento::orderBy('codigo')->get(['id', 'nombre']),
             'municipios' => Municipio::orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
+            'puedeCambiarEnlace' => in_array(FuncionPlan::EnlacePropio, $limites->funcionesDe($tienda), true),
         ]);
+    }
+
+    public function enlace(CambiarEnlaceTiendaRequest $request): RedirectResponse
+    {
+        try {
+            $this->tiendas->cambiarEnlace($this->contexto->tienda(), $request->validated('slug'));
+        } catch (ReglaContenido $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('panel.tienda.edit')->with('exito', 'Listo: su tienda ya usa el enlace nuevo.');
     }
 
     public function update(ActualizarTiendaRequest $request): RedirectResponse

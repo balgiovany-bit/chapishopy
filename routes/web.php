@@ -188,6 +188,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
 
             Route::get('tienda', [Panel\TiendaController::class, 'edit'])->name('tienda.edit');
             Route::put('tienda', [Panel\TiendaController::class, 'update'])->name('tienda.update');
+            Route::put('tienda/enlace', [Panel\TiendaController::class, 'enlace'])->name('tienda.enlace');
             Route::post('tienda/publicar', [Panel\TiendaController::class, 'publicar'])->name('tienda.publicar');
             Route::post('tienda/ocultar', [Panel\TiendaController::class, 'ocultar'])->name('tienda.ocultar');
 
