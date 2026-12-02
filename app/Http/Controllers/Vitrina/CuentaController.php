@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Vitrina;
 
+use App\Enums\EstadoApartado;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Vitrina\Concerns\EnlacePedido;
 use App\Http\Requests\Vitrina\AvisosClienteRequest;
@@ -9,6 +10,7 @@ use App\Http\Requests\Vitrina\ContrasenaClienteRequest;
 use App\Http\Requests\Vitrina\IngresoClienteRequest;
 use App\Http\Requests\Vitrina\RecuperarClienteRequest;
 use App\Http\Requests\Vitrina\RegistroClienteRequest;
+use App\Models\Apartado;
 use App\Models\Cliente;
 use App\Models\Departamento;
 use App\Models\Municipio;
@@ -39,8 +41,12 @@ class CuentaController extends Controller
     public function ingresar(Request $request): View
     {
         // Destinos de regreso de una lista cerrada: nunca una URL que venga de la petición.
-        if ($request->query('volver') === 'checkout') {
+        $volver = (string) $request->query('volver');
+        if ($volver === 'checkout') {
             $request->session()->put('url.intended', route('vitrina.checkout.show'));
+        } elseif (preg_match('/^producto:([a-z0-9]+(?:-[a-z0-9]+)*)$/', $volver, $coincidencia) === 1) {
+            // Para apartar: vuelve a la ficha. Solo el enlace del producto; la ruta la arma el servidor.
+            $request->session()->put('url.intended', route('vitrina.producto', ['producto' => $coincidencia[1]]));
         }
 
         return view('vitrina.cuenta.ingresar', ['paraComprar' => $this->vieneDelCheckout($request)]);
@@ -145,6 +151,11 @@ class CuentaController extends Controller
             'maximoDirecciones' => ServicioPerfilCliente::MAXIMO_DIRECCIONES,
             // Lo que la tienda tiene rebajado ahora (precio anterior mayor que el actual).
             'ofertas' => $this->catalogo->paraSeccion('ofertas', null, [], self::OFERTAS_EN_CUENTA),
+            // Lo apartado para recoger en la tienda: los activos primero.
+            'apartados' => Apartado::where('cliente_id', $cliente->id)
+                ->with('puntoRetiro:id,tienda_id,nombre,direccion,horario')
+                ->latest('id')->limit(20)->get()
+                ->sortBy(fn (Apartado $apartado) => $apartado->estado === EstadoApartado::Activo ? 0 : 1)->values(),
             'departamentos' => Departamento::orderBy('nombre')->get(['id', 'nombre']),
             'municipios' => Municipio::orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
         ]);

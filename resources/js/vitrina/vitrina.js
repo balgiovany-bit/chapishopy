@@ -1,4 +1,4 @@
-import { iniciarAlertas, iniciarDesplegables, iniciarEnvioUnico, iniciarMapasSiHay, iniciarMunicipiosPorDepartamento } from '../comun/interfaz.js';
+import { iniciarAlertas, iniciarConfirmaciones, iniciarDesplegables, iniciarEnvioUnico, iniciarMapasSiHay, iniciarMunicipiosPorDepartamento } from '../comun/interfaz.js';
 import { iniciarSecciones } from './secciones.js';
 
 /**
@@ -131,7 +131,8 @@ function iniciarSelectorVariantes() {
             }
         }
         if (textoAgregar) {
-            textoAgregar.textContent = vendible ? 'Agregar al carrito' : completa ? 'No disponible' : 'Elija una opción';
+            // «Apartar» en lo que solo se aparta; «Agregar al carrito» en lo demás.
+            textoAgregar.textContent = vendible ? (textoAgregar.dataset.textoAccion ?? 'Agregar al carrito') : completa ? 'No disponible' : 'Elija una opción';
         }
     };
 
@@ -391,6 +392,7 @@ iniciarAgregarAlCarrito();
 iniciarCheckout();
 iniciarSubmenus();
 iniciarMapasSiHay();
+iniciarConfirmaciones();
 iniciarMunicipiosPorDepartamento();
 iniciarDesplegables();
 iniciarAlertas();

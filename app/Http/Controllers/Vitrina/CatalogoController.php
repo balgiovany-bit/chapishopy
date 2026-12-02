@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers\Vitrina;
 
+use App\Enums\RubroTienda;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vitrina\ConsultaVitrinaRequest;
+use App\Models\PuntoRetiro;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Contenido\ServicioEditorTienda;
+use App\Servicios\Pedidos\ServicioApartados;
 use App\Servicios\ServicioLimitesPlan;
 use App\Servicios\Vitrina\Bloques\PaginaInicio;
 use App\Servicios\Vitrina\Bloques\PreparadorPagina;
 use App\Servicios\Vitrina\CatalogoVitrina;
 use App\Servicios\Vitrina\EnlaceWhatsApp;
+use App\Servicios\Vitrina\ServicioCuentaCliente;
 use App\Servicios\Vitrina\ServicioResenas;
 use Illuminate\View\View;
 
@@ -24,6 +28,8 @@ class CatalogoController extends Controller
         private readonly CatalogoVitrina $catalogo,
         private readonly ServicioResenas $resenas,
         private readonly ContextoTienda $contexto,
+        private readonly ServicioCuentaCliente $cuentas,
+        private readonly ServicioApartados $apartados,
     ) {}
 
     /** Inicio armado con el editor de la tienda: secciones en el orden que eligió el comercio. */
@@ -74,8 +80,18 @@ class CatalogoController extends Controller
         abort_if($ficha === null, 404);
 
         $tienda = $this->contexto->tienda();
+        $soloApartado = $ficha['producto']->solo_apartado;
 
         return view('vitrina.producto', $ficha + [
+            // Lo que solo se aparta: dónde conseguirlo (las sucursales) y si ya puede apartar.
+            'sucursales' => $soloApartado
+                ? PuntoRetiro::where('activo', true)->with('municipio:id,nombre')->orderBy('nombre')
+                    ->get(['id', 'tienda_id', 'municipio_id', 'nombre', 'direccion', 'horario', 'latitud', 'longitud'])
+                : collect(),
+            'conCuenta' => $soloApartado && $this->cuentas->actual() !== null,
+            'diasApartado' => $soloApartado ? $this->apartados->diasVigencia() : null,
+            // En una armería, el arma o la munición se entrega con la licencia de la DIGECAM.
+            'pideLicencia' => $soloApartado && $tienda->rubro === RubroTienda::Armeria,
             'selector' => $this->catalogo->selector($ficha['producto']),
             'resenas' => $this->resenas->publicadas($ficha['producto']),
             'whatsapp' => EnlaceWhatsApp::para($tienda, "Hola, me interesa «{$ficha['producto']->nombre}»: ".route('vitrina.producto', ['producto' => $ficha['producto']->slug])),

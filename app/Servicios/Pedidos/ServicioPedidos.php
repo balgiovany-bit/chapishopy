@@ -227,6 +227,10 @@ class ServicioPedidos
                 throw new ReglaCheckout("«{$nombre}» ya no está disponible. Quítelo del carrito para continuar.");
             }
 
+            if ($variante->producto->solo_apartado) {
+                throw new ReglaCheckout("«{$nombre}» no se compra en línea: apártelo y recójalo en la tienda. Quítelo del carrito para continuar.");
+            }
+
             if ($variante->stock < $item->cantidad) {
                 throw new ReglaCheckout($variante->stock === 0
                     ? "«{$nombre}» se agotó mientras completaba su compra."

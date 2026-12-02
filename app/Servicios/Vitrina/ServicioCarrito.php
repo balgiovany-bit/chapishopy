@@ -163,6 +163,7 @@ class ServicioCarrito
             $producto = $variante?->producto;
             $aviso = match (true) {
                 $variante === null || $producto === null || $variante->trashed() || ! $variante->activa || ! $visibles->has($producto->id) => 'Ya no está disponible. Quítelo para continuar.',
+                $producto->solo_apartado => 'Ahora solo se aparta en la tienda. Quítelo para continuar.',
                 $variante->stock <= 0 => 'Se agotó. Quítelo o vuelva más tarde.',
                 $variante->stock < $item->cantidad => 'Solo quedan '.$variante->stock.'. Ajuste la cantidad.',
                 default => null,
@@ -205,10 +206,16 @@ class ServicioCarrito
         $variante = Variante::whereKey($varianteId)
             ->where('activa', true)
             ->whereHas('producto', fn ($producto) => $producto->visiblesEnVitrina())
+            ->with('producto:id,tienda_id,solo_apartado')
             ->first(['id', 'tienda_id', 'producto_id', 'stock', 'activa']);
 
         if ($variante === null) {
             throw new ReglaCarrito('Esa opción ya no está disponible.', $campo);
+        }
+
+        // Lo que solo se aparta (armas, municiones…) se paga y se recoge en la tienda, nunca en línea.
+        if ($variante->producto->solo_apartado) {
+            throw new ReglaCarrito('Este producto no se compra en línea: apártelo y recójalo en la tienda.', $campo);
         }
 
         return $variante;

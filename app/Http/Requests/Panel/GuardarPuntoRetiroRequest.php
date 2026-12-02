@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests\Panel;
 
+use App\Http\Requests\Concerns\ValidaUbicacion;
 use App\Http\Requests\Solicitud;
 use Illuminate\Validation\Rule;
 
 class GuardarPuntoRetiroRequest extends Solicitud
 {
+    use ValidaUbicacion;
+
     protected function prepareForValidation(): void
     {
         parent::prepareForValidation();
@@ -22,12 +25,12 @@ class GuardarPuntoRetiroRequest extends Solicitud
             'direccion' => ['required', 'string', 'max:255'],
             'horario' => ['nullable', 'string', 'max:160'],
             'activo' => ['boolean'],
-        ];
+        ] + $this->reglasUbicacion();
     }
 
     public function messages(): array
     {
-        return ['municipio_id.exists' => 'El municipio no pertenece al departamento elegido.'];
+        return ['municipio_id.exists' => 'El municipio no pertenece al departamento elegido.'] + $this->mensajesUbicacion();
     }
 
     public function attributes(): array

@@ -19,7 +19,7 @@ class CrearProductoRequest extends Solicitud
     {
         parent::prepareForValidation();
         $this->normalizarTexto(['precio', 'sku', 'stock']);
-        $this->merge(['tiene_opciones' => $this->boolean('tiene_opciones')]);
+        $this->merge(['tiene_opciones' => $this->boolean('tiene_opciones'), 'solo_apartado' => $this->boolean('solo_apartado')]);
 
         // Las filas de opción vacías que deja el formulario no cuentan.
         if (is_array($this->input('opciones'))) {
@@ -43,6 +43,7 @@ class CrearProductoRequest extends Solicitud
             'descripcion_corta' => ['nullable', 'string', 'max:300'],
             'descripcion' => ['nullable', 'string', 'max:5000'],
             'tiene_opciones' => ['boolean'],
+            'solo_apartado' => ['boolean'],
             // El tipo de cada valor lo revisa ServicioCamposProducto contra los campos de la tienda.
             'especificaciones' => ['nullable', 'array', 'max:100'],
             'especificaciones.*' => ['nullable', 'string', 'max:255'],

@@ -12,6 +12,8 @@
             <x-campos-ubicacion :departamentos="$departamentos" :municipios="$municipios" :departamento-id="$punto->departamento_id" :municipio-id="$punto->municipio_id" prefijo="punto" />
             <x-campo nombre="direccion" etiqueta="Dirección" :valor="$punto->direccion" requerido maxlength="255" />
             <x-campo nombre="horario" etiqueta="Horario" :valor="$punto->horario" maxlength="160" />
+            <x-mapa-elegir etiqueta="Dónde está, en el mapa" :latitud="$punto->latitud" :longitud="$punto->longitud"
+                ayuda="Los compradores lo ven al apartar y al elegir dónde recoger." />
             <label class="flex items-center gap-3 text-sm text-stone-700">
                 <input type="hidden" name="activo" value="0">
                 <input type="checkbox" name="activo" value="1" class="size-4 rounded accent-marca-700" @checked(old('activo', $punto->activo))>

@@ -65,8 +65,21 @@
                     <p class="mt-5 text-base leading-relaxed text-stone-600">{{ $producto->descripcion_corta }}</p>
                 @endif
 
-                <form method="POST" action="{{ route('vitrina.carrito.agregar') }}" class="mt-8 space-y-6" data-agregar-carrito data-envio-unico>
+                @if ($producto->solo_apartado)
+                    <div class="mt-6 rounded-caja bg-acento-50 px-4 py-3 text-sm text-acento-900 ring-1 ring-acento-600/20">
+                        <p class="font-semibold">Solo se aparta: no se compra en línea.</p>
+                        <p class="mt-1">Apártelo y páguelo al recogerlo en la sucursal que elija, dentro de {{ $diasApartado }} {{ $diasApartado === 1 ? 'día' : 'días' }}.
+                            Lleve su DPI{{ $pideLicencia ? ' y su licencia vigente de la DIGECAM' : '' }}.</p>
+                    </div>
+                @endif
+
+                {{-- Lo que solo se aparta va al formulario de apartados; lo demás, al carrito. --}}
+                <form method="POST" action="{{ $producto->solo_apartado ? route('vitrina.apartados.store') : route('vitrina.carrito.agregar') }}" class="mt-8 space-y-6"
+                    @unless ($producto->solo_apartado) data-agregar-carrito @endunless data-envio-unico>
                     @csrf
+                    @if ($producto->solo_apartado)
+                        <input type="hidden" name="llave_idempotencia" value="{{ old('llave_idempotencia', (string) Illuminate\Support\Str::uuid()) }}">
+                    @endif
                     <div data-selector-variantes>
                         <script type="application/json" data-selector-datos>@json($selector)</script>
 
@@ -124,6 +137,18 @@
                         @endif
                     </p>
 
+                    @if ($producto->solo_apartado && $sucursales->isNotEmpty())
+                        <div>
+                            <label for="punto-apartado" class="text-sm font-semibold text-stone-900">¿Dónde lo recoge?</label>
+                            <select id="punto-apartado" name="punto_retiro_id" class="entrada-tienda mt-2" required>
+                                @foreach ($sucursales as $sucursal)
+                                    <option value="{{ $sucursal->id }}" @selected((string) old('punto_retiro_id') === (string) $sucursal->id)>{{ $sucursal->nombre }}{{ $sucursal->municipio ? ' · '.$sucursal->municipio->nombre : '' }}</option>
+                                @endforeach
+                            </select>
+                            @error('punto_retiro_id')<p class="error-campo">{{ $message }}</p>@enderror
+                        </div>
+                    @endif
+
                     <div class="flex flex-wrap items-end gap-3">
                         <div>
                             <label for="cantidad" class="text-sm font-semibold text-stone-900">Cantidad</label>
@@ -134,17 +159,53 @@
                                 <button type="button" data-cantidad-mas class="grid size-11 place-items-center text-stone-600 hover:text-stone-900" aria-label="Agregar uno"><x-icono nombre="mas" clase="size-4" /></button>
                             </div>
                         </div>
-                        <button type="submit" data-boton-agregar @disabled($todoAgotado)
-                            class="boton boton-tienda h-12 flex-1 px-6 text-base {{ $estilo === 'moderna' ? 'rounded-full' : ($estilo === 'minimalista' ? 'rounded-none tracking-wide uppercase' : '') }}">
-                            <x-icono nombre="bolsa" clase="size-5" /> <span data-texto-agregar>{{ $todoAgotado ? 'Agotado' : 'Agregar al carrito' }}</span>
-                        </button>
+                        @php($claseBoton = 'boton boton-tienda h-12 flex-1 px-6 text-base '.($estilo === 'moderna' ? 'rounded-full' : ($estilo === 'minimalista' ? 'rounded-none tracking-wide uppercase' : '')))
+                        @if (! $producto->solo_apartado)
+                            <button type="submit" data-boton-agregar @disabled($todoAgotado) class="{{ $claseBoton }}">
+                                <x-icono nombre="bolsa" clase="size-5" /> <span data-texto-agregar>{{ $todoAgotado ? 'Agotado' : 'Agregar al carrito' }}</span>
+                            </button>
+                        @elseif ($sucursales->isEmpty())
+                            <p class="flex-1 text-sm text-stone-600">Esta tienda todavía no tiene sucursales para recoger apartados. Escríbale para saber dónde conseguirlo.</p>
+                        @elseif ($conCuenta)
+                            <button type="submit" data-boton-agregar @disabled($todoAgotado) class="{{ $claseBoton }}">
+                                <x-icono nombre="candado" clase="size-5" /> <span data-texto-agregar data-texto-accion="Apartar">{{ $todoAgotado ? 'Agotado' : 'Apartar' }}</span>
+                            </button>
+                        @else
+                            <a href="{{ route('vitrina.cuenta.ingresar', ['volver' => 'producto:'.$producto->slug]) }}" class="{{ $claseBoton }}">
+                                <x-icono nombre="candado" clase="size-5" /> Ingrese para apartar
+                            </a>
+                        @endif
                     </div>
                     @error('cantidad')<p class="error-campo">{{ $message }}</p>@enderror
+                    @if ($producto->solo_apartado)
+                        @error('variante_id')<p class="error-campo">{{ $message }}</p>@enderror
+                        @error('llave_idempotencia')<p class="error-campo">{{ $message }}</p>@enderror
+                    @endif
                 </form>
 
+                @if ($producto->solo_apartado && $sucursales->isNotEmpty())
+                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-donde">
+                        <h2 id="titulo-donde" class="text-sm font-semibold text-stone-900">Dónde conseguirlo</h2>
+                        <ul class="mt-4 space-y-5">
+                            @foreach ($sucursales as $sucursal)
+                                <li class="text-sm text-stone-600">
+                                    <p class="font-semibold text-stone-900">{{ $sucursal->nombre }}</p>
+                                    <p>{{ $sucursal->direccion }}{{ $sucursal->municipio ? ', '.$sucursal->municipio->nombre : '' }}</p>
+                                    @if ($sucursal->horario)<p class="text-xs text-stone-500">{{ $sucursal->horario }}</p>@endif
+                                    @if ($sucursal->latitud !== null && $sucursal->longitud !== null)
+                                        <x-mapa-ver class="mt-2 text-tienda-tinta" :latitud="$sucursal->latitud" :longitud="$sucursal->longitud" alto="h-40" />
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
                 <ul class="mt-8 space-y-2.5 border-t border-stone-200 pt-6 text-sm text-stone-600">
-                    <li class="flex items-center gap-2.5"><x-icono nombre="camion" clase="size-5 text-tienda-tinta" /> Envíos a toda Guatemala; el costo se calcula al finalizar la compra.</li>
-                    <li class="flex items-center gap-2.5"><x-icono nombre="escudo" clase="size-5 text-tienda-tinta" /> Precio con IVA incluido y factura electrónica.</li>
+                    @unless ($producto->solo_apartado)
+                        <li class="flex items-center gap-2.5"><x-icono nombre="camion" clase="size-5 text-tienda-tinta" /> Envíos a toda Guatemala; el costo se calcula al finalizar la compra.</li>
+                    @endunless
+                    <li class="flex items-center gap-2.5"><x-icono nombre="escudo" clase="size-5 text-tienda-tinta" /> Precio con IVA incluido{{ $producto->solo_apartado ? '; se paga en la tienda.' : ' y factura electrónica.' }}</li>
                     @if ($whatsapp)
                         <li class="flex items-center gap-2.5">
                             <x-icono nombre="telefono" clase="size-5 text-tienda-tinta" />

@@ -56,6 +56,7 @@
                         <x-enlace-nav :href="route('panel.marcas.index')" :bloqueado="$candado('catalogo')" icono="destellos" :activo="request()->routeIs('panel.marcas.*')">Marcas</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.campos.index')" :bloqueado="$candado('catalogo')" icono="documento" :activo="request()->routeIs('panel.campos.*')">Datos de productos</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.pedidos.index')" :bloqueado="$candado('ventas')" icono="bolsa" :activo="request()->routeIs('panel.pedidos.*')">Pedidos</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.apartados.index')" :bloqueado="$candado('ventas')" icono="candado" :activo="request()->routeIs('panel.apartados.*')">Apartados</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.documentos.index')" :bloqueado="$candado('ventas')" icono="documento" :activo="request()->routeIs('panel.documentos.*')">Facturas</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.devoluciones.index')" :bloqueado="$candado('ventas')" icono="reanudar" :activo="request()->routeIs('panel.devoluciones.*')">Devoluciones</x-enlace-nav>
                         <x-enlace-nav :href="route('panel.envios.index')" :bloqueado="$candado('entregas')" icono="camion" :activo="request()->routeIs('panel.envios.*', 'panel.tarifas.*', 'panel.puntos-retiro.*')">Envíos</x-enlace-nav>

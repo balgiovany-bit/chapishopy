@@ -2,12 +2,14 @@
 
 namespace App\Servicios\Pedidos;
 
+use App\Enums\EstadoApartado;
 use App\Enums\EstadoDevolucion;
 use App\Enums\EstadoDocumentoFiscal;
 use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
 use App\Enums\EstadoResena;
 use App\Enums\MetodoPago;
+use App\Models\Apartado;
 use App\Models\ComprobanteTransferencia;
 use App\Models\Devolucion;
 use App\Models\DocumentoFiscal;
@@ -39,6 +41,7 @@ class ServicioResumenTienda
                     ->orWhere(fn ($contraEntrega) => $contraEntrega->where('estado', EstadoPedido::Pendiente)
                         ->whereHas('pagos', fn ($pagos) => $pagos->where('metodo', MetodoPago::ContraEntrega)->where('estado', EstadoPago::Pendiente))))
                     ->count(), 'ruta' => route('panel.pedidos.index')],
+                'Apartados por entregar' => ['cantidad' => Apartado::where('estado', EstadoApartado::Activo)->count(), 'ruta' => route('panel.apartados.index')],
                 'Pedidos en revisión' => ['cantidad' => Pedido::where('estado', EstadoPedido::Revision)->count(), 'ruta' => route('panel.pedidos.index', ['estado' => EstadoPedido::Revision->value])],
                 'Comprobantes por revisar' => ['cantidad' => ComprobanteTransferencia::whereNull('validado_at')->whereNull('rechazado_motivo')->count(), 'ruta' => route('panel.pedidos.index', ['estado' => EstadoPedido::Pendiente->value])],
                 'Devoluciones por revisar' => ['cantidad' => Devolucion::where('estado', EstadoDevolucion::Solicitada)->count(), 'ruta' => route('panel.devoluciones.index', ['estado' => EstadoDevolucion::Solicitada->value])],

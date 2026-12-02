@@ -1,6 +1,6 @@
 <x-layouts.vitrina titulo="Mi cuenta">
     @php
-        $secciones = ['pedidos' => 'Mis pedidos'] + ($ofertas->isNotEmpty() ? ['ofertas' => 'Ofertas'] : [])
+        $secciones = ['pedidos' => 'Mis pedidos'] + ($apartados->isNotEmpty() ? ['apartados' => 'Mis apartados'] : []) + ($ofertas->isNotEmpty() ? ['ofertas' => 'Ofertas'] : [])
             + ['datos' => 'Mis datos', 'direcciones' => 'Direcciones', 'seguridad' => 'Contraseña', 'avisos' => 'Promociones'];
     @endphp
     <div class="mx-auto max-w-3xl px-5 sm:px-8">
@@ -62,6 +62,36 @@
                 </ul>
             @endif
         </section>
+
+        {{-- Apartados: se pagan y se recogen en la sucursal --}}
+        @if ($apartados->isNotEmpty())
+            <section id="apartados" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-apartados">
+                <h2 id="titulo-apartados" class="text-base font-semibold text-stone-900">Mis apartados</h2>
+                <p class="mt-1 text-sm text-stone-500">Se pagan y se recogen en la sucursal. Muestre el código y su DPI.</p>
+                <ul class="mt-4 divide-y divide-stone-100">
+                    @foreach ($apartados as $apartado)
+                        @php($activo = $apartado->estado === App\Enums\EstadoApartado::Activo)
+                        <li class="py-4 text-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="font-semibold text-stone-900">Apartado #{{ $apartado->numero }} · {{ $apartado->nombre_producto }}{{ $apartado->descripcion_variante ? ' ('.$apartado->descripcion_variante.')' : '' }}</p>
+                                <x-insignia :tono="$apartado->estado->tono()">{{ $apartado->estado->etiqueta() }}</x-insignia>
+                            </div>
+                            <p class="mt-1 text-stone-600">{{ $apartado->cantidad }} × <x-dinero :monto="$apartado->precio_unitario" /> = <x-dinero :monto="$apartado->total()" class="font-medium text-stone-900" /></p>
+                            <p class="text-stone-600">Recoger en <span class="font-medium text-stone-800">{{ $apartado->puntoRetiro->nombre }}</span>, {{ $apartado->puntoRetiro->direccion }}</p>
+                            @if ($activo)
+                                <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+                                    <p class="text-stone-600">Código <strong class="font-mono text-base tracking-widest text-stone-900">{{ $apartado->codigo() }}</strong> · vence <x-fecha :valor="$apartado->vence_at" formato="j M, H:i" /></p>
+                                    <form method="POST" action="{{ route('vitrina.apartados.cancelar', ['numero' => $apartado->numero]) }}" data-confirmar="¿Cancelar el apartado #{{ $apartado->numero }}? Las unidades vuelven a la venta.">
+                                        @csrf
+                                        <button type="submit" class="text-sm font-medium text-red-700 hover:underline">Cancelar apartado</button>
+                                    </form>
+                                </div>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
 
         {{-- Ofertas: lo que la tienda tiene rebajado ahora --}}
         @if ($ofertas->isNotEmpty())
