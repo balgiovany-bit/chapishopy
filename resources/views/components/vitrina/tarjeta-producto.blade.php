@@ -48,9 +48,6 @@
                 @if ($nuevo && ! $agotado)
                     <span class="rounded-full bg-stone-900/85 px-2.5 py-1 text-xs font-semibold text-white shadow-suave backdrop-blur">Nuevo</span>
                 @endif
-                @if ($producto->solo_apartado)
-                    <span class="rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-stone-900 shadow-suave ring-1 ring-stone-900/10">Solo se aparta</span>
-                @endif
             </div>
         </div>
         <div class="flex flex-1 flex-col gap-1.5 {{ $cuerpo }}">

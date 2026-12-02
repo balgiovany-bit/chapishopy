@@ -84,7 +84,6 @@
                     <x-campos-ubicacion :departamentos="$departamentos" :municipios="$municipios" prefijo="punto" />
                     <x-campo nombre="direccion" etiqueta="Dirección" requerido maxlength="255" />
                     <x-campo nombre="horario" etiqueta="Horario" maxlength="160" placeholder="Lunes a viernes de 9:00 a 17:00" />
-                    <x-mapa-elegir etiqueta="Dónde está, en el mapa" ayuda="Los compradores lo ven al apartar y al elegir dónde recoger." />
                     <input type="hidden" name="activo" value="1">
                     <x-boton icono="mas" data-texto-enviando="Guardando…">Agregar punto</x-boton>
                 </form>

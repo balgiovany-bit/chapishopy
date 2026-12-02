@@ -9,7 +9,6 @@ enum TipoMovimientoInventario: string
     case Devolucion = 'devolucion';
     case Ajuste = 'ajuste';
     case Liberacion = 'liberacion';
-    case Apartado = 'apartado';
 
     public function etiqueta(): string
     {
@@ -19,7 +18,6 @@ enum TipoMovimientoInventario: string
             self::Devolucion => 'Devolución',
             self::Ajuste => 'Ajuste',
             self::Liberacion => 'Liberación',
-            self::Apartado => 'Apartado',
         };
     }
 }

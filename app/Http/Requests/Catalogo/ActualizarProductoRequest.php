@@ -13,7 +13,7 @@ class ActualizarProductoRequest extends Solicitud
     protected function prepareForValidation(): void
     {
         parent::prepareForValidation();
-        $this->merge(['destacado' => $this->boolean('destacado'), 'solo_apartado' => $this->boolean('solo_apartado')]);
+        $this->merge(['destacado' => $this->boolean('destacado')]);
     }
 
     public function rules(): array
@@ -26,7 +26,6 @@ class ActualizarProductoRequest extends Solicitud
             'descripcion_corta' => ['nullable', 'string', 'max:300'],
             'descripcion' => ['nullable', 'string', 'max:5000'],
             'destacado' => ['boolean'],
-            'solo_apartado' => ['boolean'],
             'meta_titulo' => ['nullable', 'string', 'max:70'],
             'meta_descripcion' => ['nullable', 'string', 'max:160'],
             // El tipo de cada valor lo revisa ServicioCamposProducto contra los campos de la tienda.

@@ -311,7 +311,7 @@ class CatalogoVitrina
     private function tarjetas(): Builder
     {
         return Producto::visiblesEnVitrina()
-            ->select(['id', 'tienda_id', 'categoria_id', 'nombre', 'slug', 'descripcion_corta', 'destacado', 'solo_apartado', 'activo', 'created_at'])
+            ->select(['id', 'tienda_id', 'categoria_id', 'nombre', 'slug', 'descripcion_corta', 'destacado', 'activo', 'created_at'])
             ->with([
                 'variantesActivas:id,tienda_id,producto_id,precio,precio_comparacion,stock,activa',
                 // Dos fotos: la segunda aparece al pasar el puntero sobre la tarjeta.

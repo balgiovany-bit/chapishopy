@@ -18,7 +18,7 @@ class Producto extends Model
 
     protected $fillable = [
         'categoria_id', 'marca_id', 'nombre', 'slug', 'descripcion', 'descripcion_corta',
-        'destacado', 'solo_apartado', 'meta_titulo', 'meta_descripcion',
+        'destacado', 'meta_titulo', 'meta_descripcion',
     ];
 
     protected function casts(): array
@@ -26,7 +26,6 @@ class Producto extends Model
         return [
             'activo' => 'boolean',
             'destacado' => 'boolean',
-            'solo_apartado' => 'boolean',
         ];
     }
 

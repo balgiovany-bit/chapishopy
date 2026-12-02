@@ -9,7 +9,6 @@ use App\Http\Controllers\PasarelaSimuladaController;
 use App\Http\Controllers\Plataforma;
 use App\Http\Controllers\RegistroTiendaController;
 use App\Http\Controllers\Vitrina;
-use App\Models\Apartado;
 use App\Models\CampoProducto;
 use App\Models\Categoria;
 use App\Models\Cliente;
@@ -100,12 +99,6 @@ $rutasVitrina = function () {
                 Route::delete('direcciones/{direccion}', [Vitrina\PerfilController::class, 'eliminarDireccion'])->whereNumber('direccion')->name('direcciones.destroy');
                 Route::put('seguridad', [Vitrina\PerfilController::class, 'contrasena'])->middleware('throttle:contrasena')->name('seguridad');
             });
-        });
-
-        // Apartar lo que no se compra en línea: exige la cuenta del comprador en esta tienda.
-        Route::prefix('apartados')->name('apartados.')->middleware('cliente.cuenta')->controller(Vitrina\ApartadoController::class)->group(function () {
-            Route::post('/', 'store')->middleware('throttle:checkout')->name('store');
-            Route::post('{numero}/cancelar', 'cancelar')->whereNumber('numero')->middleware('throttle:checkout')->name('cancelar');
         });
 
         Route::prefix('carrito')->name('carrito.')->controller(Vitrina\CarritoController::class)->group(function () {
@@ -239,14 +232,6 @@ Route::prefix('panel')->name('panel.')->group(function () {
                     Route::post('rechazar', 'rechazar')->name('rechazar');
                     Route::post('reembolso', 'reembolso')->name('reembolso');
                 });
-
-            // Apartados: lo que no se compra en línea. Todo el equipo consulta; dueño y administrador entregan o cancelan.
-            Route::prefix('apartados')->middleware('panel.desbloqueo:ventas')->name('apartados.')->controller(Panel\ApartadoController::class)->group(function () {
-                Route::get('/', 'index')->middleware('can:viewAny,'.Apartado::class)->name('index');
-                Route::put('dias', 'dias')->name('dias');
-                Route::post('{apartado}/entregar', 'entregar')->whereNumber('apartado')->middleware('can:update,apartado')->name('entregar');
-                Route::post('{apartado}/cancelar', 'cancelar')->whereNumber('apartado')->middleware('can:update,apartado')->name('cancelar');
-            });
 
             // Clientes: todo el equipo consulta; nadie edita los datos del comprador.
             Route::get('clientes', [Panel\ClienteController::class, 'index'])->middleware(['panel.desbloqueo:ventas', 'can:viewAny,'.Cliente::class])->name('clientes.index');

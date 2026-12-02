@@ -16,8 +16,6 @@ class ServicioContadores
 {
     public const PEDIDOS = 'pedidos';
 
-    public const APARTADOS = 'apartados';
-
     /**
      * Los contadores que toda tienda usa. Se crean con la tienda (asegurar()):
      * si se crearan con el primer pedido, compras simultáneas competirían por
@@ -26,7 +24,6 @@ class ServicioContadores
      */
     public const CLAVES_DE_TIENDA = [
         self::PEDIDOS,
-        self::APARTADOS,
         'devoluciones',
         'documentos_fiscales:FACT',
         'documentos_fiscales:FPEQ',

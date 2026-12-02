@@ -112,8 +112,7 @@ class ServicioEnvios
     public function guardarPunto(?PuntoRetiro $punto, array $datos): PuntoRetiro
     {
         $punto ??= new PuntoRetiro;
-        // La ubicación en el mapa es opcional: si el formulario no la trae, se conserva.
-        $punto->fill(collect($datos)->only(['nombre', 'direccion', 'latitud', 'longitud', 'horario', 'activo'])->all());
+        $punto->fill(collect($datos)->only(['nombre', 'direccion', 'horario', 'activo'])->all());
         $punto->forceFill(['departamento_id' => $datos['departamento_id'], 'municipio_id' => $datos['municipio_id']]);
         $punto->save();
 

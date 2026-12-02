@@ -36,12 +36,6 @@
                 @include('panel.catalogo.productos.campo-marca', ['actual' => null])
                 <x-campo nombre="descripcion_corta" etiqueta="Descripción corta" maxlength="300" ayuda="Aparece en el listado de la vitrina." />
                 @include('panel.catalogo.productos.especificaciones', ['valores' => []])
-                <label class="flex items-start gap-3 rounded-xl bg-acento-50/60 p-4 text-sm text-stone-700 ring-1 ring-acento-200">
-                    <input type="hidden" name="solo_apartado" value="0">
-                    <input type="checkbox" name="solo_apartado" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked(old('solo_apartado', false))>
-                    <span><span class="font-semibold text-stone-900">Solo se aparta: no se compra en línea.</span>
-                        El comprador lo aparta en una sucursal y lo paga al recogerlo. Para armas, municiones o lo que deba entregar en persona.</span>
-                </label>
             </div>
         </section>
 
