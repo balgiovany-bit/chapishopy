@@ -4,7 +4,9 @@ namespace Tests\Feature\Panel;
 
 use App\Enums\EstadoTienda;
 use App\Models\Pagina;
+use App\Models\TiendaConfiguracion;
 use App\Servicios\Contenido\ServicioPaginas;
+use App\Servicios\Panel\ServicioAsistenteInicio;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreaCatalogo;
 use Tests\Concerns\CreaEscenarios;
@@ -32,6 +34,10 @@ class PantallasVitrinaPanelTest extends TestCase
             ->assertDontSee('Abrir mi tienda al público')
             ->assertSee('Termine los pasos de «Ponga su tienda en marcha»')
             ->assertSee(route('vitrina.portada', ['tienda' => 'cafe-antigua']));
+
+        // En plena puesta en marcha la vitrina está bloqueada; una tienda que ya abrió una vez (aquí, oculta) no.
+        $this->actingAs($dueno)->get(route('panel.apariencia.edit'))->assertRedirect();
+        $this->enTienda($tienda, fn () => TiendaConfiguracion::create(['clave' => ServicioAsistenteInicio::CLAVE, 'valor' => ServicioAsistenteInicio::TERMINADO]));
 
         $this->actingAs($dueno)->get(route('panel.apariencia.edit'))
             ->assertOk()

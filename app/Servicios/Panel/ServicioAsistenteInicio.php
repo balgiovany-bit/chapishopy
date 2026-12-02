@@ -20,18 +20,28 @@ class ServicioAsistenteInicio
 {
     public const CLAVE = 'asistente_inicio';
 
-    /** @var array<string, array{titulo: string, resumen: string}> */
+    public const TERMINADO = 'terminado';
+
+    /**
+     * En el mismo orden que la lista del tablero y que el desbloqueo del panel:
+     * primero lo que hace falta para vender, después el estilo.
+     *
+     * @var array<string, array{titulo: string, resumen: string}>
+     */
     public const PASOS = [
         'bienvenida' => ['titulo' => 'Bienvenida', 'resumen' => 'Qué va a lograr'],
-        'tienda' => ['titulo' => 'Su tienda', 'resumen' => 'Qué vende y cómo encontrarle'],
-        'estilo' => ['titulo' => 'Su estilo', 'resumen' => 'Plantilla, colores y logo'],
-        'portada' => ['titulo' => 'Su portada', 'resumen' => 'Lo primero que ve el comprador'],
+        'tienda' => ['titulo' => 'Su tienda', 'resumen' => 'Qué vende y sus datos fiscales'],
         'categoria' => ['titulo' => 'Categorías', 'resumen' => 'Cómo ordena sus productos'],
         'producto' => ['titulo' => 'Productos', 'resumen' => 'Lo que vende'],
         'entrega' => ['titulo' => 'Entregas', 'resumen' => 'Envío o retiro en tienda'],
         'cobro' => ['titulo' => 'Cobros', 'resumen' => 'Cómo le pagan'],
+        'estilo' => ['titulo' => 'Su estilo', 'resumen' => 'Plantilla, colores y logo'],
+        'portada' => ['titulo' => 'Su portada', 'resumen' => 'Lo primero que ve el comprador'],
         'abrir' => ['titulo' => 'Abrir la tienda', 'resumen' => 'Revisar y publicar'],
     ];
+
+    /** Los pasos sin los que no se avanza. Estilo y portada son recomendados: se pueden saltar. */
+    public const ESENCIALES = ['tienda', 'categoria', 'producto', 'entrega', 'cobro', 'abrir'];
 
     public function __construct(
         private readonly ServicioPuestaEnMarcha $puestaEnMarcha,
@@ -44,16 +54,16 @@ class ServicioAsistenteInicio
         return TiendaConfiguracion::where('clave', self::CLAVE)->value('valor');
     }
 
-    /** 'terminado' u 'omitido' (dejado para después; se puede retomar). */
+    /** 'terminado' cuando la tienda abre. (Las tiendas anteriores pueden tener 'omitido', que ya no se usa.) */
     public function marcar(string $estado): void
     {
         TiendaConfiguracion::updateOrCreate(['clave' => self::CLAVE], ['valor' => $estado]);
     }
 
-    /** El tablero invita al recorrido mientras la tienda no abre y no se dejó para después. */
+    /** El tablero invita al recorrido mientras la tienda no ha abierto nunca. Es obligatorio: no se deja para después. */
     public function debeInvitar(Tienda $tienda): bool
     {
-        return ! $tienda->esPublica() && ! $tienda->estaSuspendida() && ! in_array($this->estado(), ['terminado', 'omitido'], true);
+        return ! $tienda->esPublica() && ! $tienda->estaSuspendida() && $this->estado() !== self::TERMINADO;
     }
 
     /**
@@ -82,6 +92,28 @@ class ServicioAsistenteInicio
     public function siguientePendiente(Tienda $tienda): string
     {
         return collect($this->hechos($tienda))->search(false) ?: 'abrir';
+    }
+
+    /** El primer paso esencial sin hacer: a donde se manda a quien intenta saltárselo. */
+    public function pasoPendienteEsencial(Tienda $tienda): string
+    {
+        $hechos = $this->hechos($tienda);
+
+        return collect(self::ESENCIALES)->first(fn (string $paso) => ! $hechos[$paso]) ?? 'abrir';
+    }
+
+    /**
+     * Un paso se puede abrir si ya está hecho o si no hay un esencial pendiente
+     * antes que él. Así el recorrido va en orden, pero lo hecho se puede repasar.
+     */
+    public function permitido(Tienda $tienda, string $paso): bool
+    {
+        if ($paso === 'bienvenida' || $this->hechos($tienda)[$paso]) {
+            return true;
+        }
+        $claves = array_keys(self::PASOS);
+
+        return array_search($paso, $claves, true) <= array_search($this->pasoPendienteEsencial($tienda), $claves, true);
     }
 
     public function siguienteDe(string $paso): ?string

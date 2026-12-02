@@ -3,7 +3,8 @@
     <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Bienvenido a su tienda en línea</h1>
     <p class="mt-3 text-base leading-relaxed text-stone-600">
         Le vamos a acompañar paso a paso para dejar <strong>{{ $tienda->nombre }}</strong> lista para vender. Es una tarea por
-        pantalla; toma unos 15 minutos y puede dejarlo a medias y volver cuando quiera.
+        pantalla y en orden: cada paso que termina <strong>desbloquea una parte del panel</strong>. Toma unos 15 minutos;
+        lo que guarde queda guardado, así que puede dejarlo a medias y seguir donde se quedó.
     </p>
 
     <ol class="mt-6 grid gap-3 sm:grid-cols-2">

@@ -11,12 +11,14 @@ use App\Models\Plan;
 use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Models\TiendaApariencia;
+use App\Models\TiendaConfiguracion;
 use App\Models\User;
 use App\Multitienda\ContextoTienda;
 use App\Notifications\EnlaceDefinirContrasena;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Catalogo\ServicioCamposProducto;
 use App\Servicios\Excepciones\ReglaContenido;
+use App\Servicios\Panel\ServicioAsistenteInicio;
 use App\Servicios\Panel\ServicioPuestaEnMarcha;
 use App\Servicios\ServicioContadores;
 use App\Servicios\ServicioLimitesPlan;
@@ -133,6 +135,14 @@ class ServicioTiendas
         }
 
         $tienda->forceFill(['estado' => $estado])->save();
+
+        // Una tienda que abre deja atrás la puesta en marcha: si después se oculta, no vuelve a tener candados.
+        if ($estado === EstadoTienda::Activa) {
+            $this->contexto->ejecutarEn($tienda, fn () => TiendaConfiguracion::updateOrCreate(
+                ['clave' => ServicioAsistenteInicio::CLAVE],
+                ['valor' => ServicioAsistenteInicio::TERMINADO],
+            ));
+        }
 
         $this->auditoria->registrar(
             EventoAuditoria::TiendaEstadoCambiado,

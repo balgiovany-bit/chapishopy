@@ -178,7 +178,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
         Route::middleware(['tienda.activa', 'dos.factores:panel'])->group(function () {
             Route::get('/', Panel\TableroController::class)->name('inicio');
 
-            Route::prefix('usuarios')->name('usuarios.')->controller(Panel\UsuarioController::class)->group(function () {
+            Route::prefix('usuarios')->middleware('panel.desbloqueo:vitrina')->name('usuarios.')->controller(Panel\UsuarioController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.User::class)->name('index');
                 Route::get('crear', 'create')->middleware('can:create,'.User::class)->name('create');
                 Route::post('/', 'store')->middleware('can:create,'.User::class)->name('store');
@@ -195,19 +195,18 @@ Route::prefix('panel')->name('panel.')->group(function () {
             // Asistente de inicio: una tarea por pantalla (solo el dueño, lo decide la policy en el controlador).
             Route::prefix('asistente')->name('asistente.')->controller(Panel\AsistenteInicioController::class)->group(function () {
                 Route::post('tienda', 'tienda')->name('tienda');
-                Route::post('estilo', 'estilo')->middleware('throttle:imagenes')->name('estilo');
-                Route::post('portada', 'portada')->middleware('throttle:imagenes')->name('portada');
-                Route::post('categoria', 'categoria')->name('categoria');
-                Route::post('producto', 'producto')->middleware('throttle:imagenes')->name('producto');
-                Route::post('entrega', 'entrega')->name('entrega');
-                Route::post('cobro', 'cobro')->name('cobro');
+                Route::post('estilo', 'estilo')->middleware(['panel.desbloqueo:vitrina', 'throttle:imagenes'])->name('estilo');
+                Route::post('portada', 'portada')->middleware(['panel.desbloqueo:vitrina', 'throttle:imagenes'])->name('portada');
+                Route::post('categoria', 'categoria')->middleware('panel.desbloqueo:categorias')->name('categoria');
+                Route::post('producto', 'producto')->middleware(['panel.desbloqueo:catalogo', 'throttle:imagenes'])->name('producto');
+                Route::post('entrega', 'entrega')->middleware('panel.desbloqueo:entregas')->name('entrega');
+                Route::post('cobro', 'cobro')->middleware('panel.desbloqueo:entregas')->name('cobro');
                 Route::post('abrir', 'abrir')->name('abrir');
-                Route::post('omitir', 'omitir')->name('omitir');
                 Route::get('{paso?}', 'mostrar')->whereAlpha('paso')->name('mostrar');
             });
 
             // Ventas: pedidos, envíos y cupones.
-            Route::prefix('pedidos')->name('pedidos.')->controller(Panel\PedidoController::class)->group(function () {
+            Route::prefix('pedidos')->middleware('panel.desbloqueo:ventas')->name('pedidos.')->controller(Panel\PedidoController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Pedido::class)->name('index');
                 // Antes de {pedido}: «hojas» no es un número de pedido.
                 Route::get('hojas', 'hojas')->middleware('can:viewAny,'.Pedido::class)->name('hojas');
@@ -215,16 +214,16 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::patch('{pedido}/estado', 'cambiarEstado')->middleware('can:update,pedido')->name('estado');
                 Route::get('{pedido}/hoja', 'hoja')->middleware('can:view,pedido')->name('hoja');
             });
-            Route::prefix('pedidos/{pedido}/comprobantes/{comprobante}')->name('comprobantes.')->middleware('can:update,pedido')
+            Route::prefix('pedidos/{pedido}/comprobantes/{comprobante}')->name('comprobantes.')->middleware(['panel.desbloqueo:ventas', 'can:update,pedido'])
                 ->controller(Panel\ComprobanteController::class)->group(function () {
                     Route::post('validar', 'validar')->name('validar');
                     Route::post('rechazar', 'rechazar')->name('rechazar');
                 });
 
             // Devoluciones: todo el equipo consulta; dueño y administrador registran, aprueban y reembolsan.
-            Route::get('devoluciones', [Panel\DevolucionController::class, 'index'])->middleware('can:viewAny,'.Devolucion::class)->name('devoluciones.index');
-            Route::post('pedidos/{pedido}/devoluciones', [Panel\DevolucionController::class, 'store'])->middleware('can:update,pedido')->name('devoluciones.store');
-            Route::prefix('devoluciones/{devolucion}')->name('devoluciones.')->middleware('can:update,devolucion')
+            Route::get('devoluciones', [Panel\DevolucionController::class, 'index'])->middleware(['panel.desbloqueo:ventas', 'can:viewAny,'.Devolucion::class])->name('devoluciones.index');
+            Route::post('pedidos/{pedido}/devoluciones', [Panel\DevolucionController::class, 'store'])->middleware(['panel.desbloqueo:ventas', 'can:update,pedido'])->name('devoluciones.store');
+            Route::prefix('devoluciones/{devolucion}')->name('devoluciones.')->middleware(['panel.desbloqueo:ventas', 'can:update,devolucion'])
                 ->controller(Panel\DevolucionController::class)->group(function () {
                     Route::post('aprobar', 'aprobar')->name('aprobar');
                     Route::post('rechazar', 'rechazar')->name('rechazar');
@@ -232,12 +231,12 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 });
 
             // Clientes: todo el equipo consulta; nadie edita los datos del comprador.
-            Route::get('clientes', [Panel\ClienteController::class, 'index'])->middleware('can:viewAny,'.Cliente::class)->name('clientes.index');
-            Route::get('clientes/{cliente}', [Panel\ClienteController::class, 'show'])->middleware('can:view,cliente')->name('clientes.show');
+            Route::get('clientes', [Panel\ClienteController::class, 'index'])->middleware(['panel.desbloqueo:ventas', 'can:viewAny,'.Cliente::class])->name('clientes.index');
+            Route::get('clientes/{cliente}', [Panel\ClienteController::class, 'show'])->middleware(['panel.desbloqueo:ventas', 'can:view,cliente'])->name('clientes.show');
 
             // Reseñas: todo el equipo las ve; dueño y administrador las moderan.
-            Route::get('resenas', [Panel\ResenaController::class, 'index'])->middleware('can:viewAny,'.Resena::class)->name('resenas.index');
-            Route::prefix('resenas/{resena}')->name('resenas.')->middleware('can:update,resena')
+            Route::get('resenas', [Panel\ResenaController::class, 'index'])->middleware(['panel.desbloqueo:ventas', 'can:viewAny,'.Resena::class])->name('resenas.index');
+            Route::prefix('resenas/{resena}')->name('resenas.')->middleware(['panel.desbloqueo:ventas', 'can:update,resena'])
                 ->controller(Panel\ResenaController::class)->group(function () {
                     Route::post('aprobar', 'aprobar')->name('aprobar');
                     Route::post('rechazar', 'rechazar')->name('rechazar');
@@ -254,7 +253,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
             });
 
             // Facturación: todo el equipo consulta y descarga; dueño y administrador reintentan.
-            Route::prefix('documentos')->name('documentos.')->controller(Panel\DocumentoFiscalController::class)->group(function () {
+            Route::prefix('documentos')->middleware('panel.desbloqueo:ventas')->name('documentos.')->controller(Panel\DocumentoFiscalController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.DocumentoFiscal::class)->name('index');
                 Route::get('{documento}/pdf', 'pdf')->middleware('can:view,documento')->name('pdf');
                 Route::get('{documento}/xml', 'xml')->middleware('can:view,documento')->name('xml');
@@ -262,11 +261,11 @@ Route::prefix('panel')->name('panel.')->group(function () {
             });
 
             // Cobros: solo el dueño (lo decide TiendaPolicy). Las credenciales, además, fuera de una sesión de soporte.
-            Route::get('pagos', [Panel\PagoController::class, 'edit'])->name('pagos.edit');
-            Route::put('pagos/metodos', [Panel\PagoController::class, 'guardarMetodos'])->name('pagos.metodos');
-            Route::put('pagos/credenciales', [Panel\PagoController::class, 'guardarCredenciales'])->middleware('sin.impersonacion')->name('pagos.credenciales');
+            Route::get('pagos', [Panel\PagoController::class, 'edit'])->middleware('panel.desbloqueo:entregas')->name('pagos.edit');
+            Route::put('pagos/metodos', [Panel\PagoController::class, 'guardarMetodos'])->middleware('panel.desbloqueo:entregas')->name('pagos.metodos');
+            Route::put('pagos/credenciales', [Panel\PagoController::class, 'guardarCredenciales'])->middleware(['panel.desbloqueo:entregas', 'sin.impersonacion'])->name('pagos.credenciales');
 
-            Route::prefix('envios')->controller(Panel\EnvioController::class)->group(function () {
+            Route::prefix('envios')->middleware('panel.desbloqueo:entregas')->controller(Panel\EnvioController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.TarifaEnvio::class)->name('envios.index');
                 Route::post('tarifas', 'guardarTarifa')->middleware('can:create,'.TarifaEnvio::class)->name('tarifas.store');
                 Route::get('tarifas/{tarifa}/editar', 'editarTarifa')->middleware('can:update,tarifa')->name('tarifas.edit');
@@ -276,7 +275,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::put('puntos/{punto}', 'actualizarPunto')->middleware('can:update,punto')->name('puntos-retiro.update');
             });
 
-            Route::prefix('cupones')->name('cupones.')->controller(Panel\CuponController::class)->group(function () {
+            Route::prefix('cupones')->middleware('panel.desbloqueo:vitrina')->name('cupones.')->controller(Panel\CuponController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Cupon::class)->name('index');
                 Route::get('crear', 'create')->middleware('can:create,'.Cupon::class)->name('create');
                 Route::post('/', 'store')->middleware('can:create,'.Cupon::class)->name('store');
@@ -285,20 +284,20 @@ Route::prefix('panel')->name('panel.')->group(function () {
             });
 
             // Vitrina: apariencia (solo el dueño, lo decide la policy) y páginas de contenido.
-            Route::get('apariencia', [Panel\AparienciaController::class, 'edit'])->name('apariencia.edit');
-            Route::put('apariencia', [Panel\AparienciaController::class, 'update'])->middleware('throttle:imagenes')->name('apariencia.update');
-            Route::get('menu', [Panel\MenuVitrinaController::class, 'edit'])->name('menu.edit');
-            Route::put('menu', [Panel\MenuVitrinaController::class, 'update'])->name('menu.update');
+            Route::get('apariencia', [Panel\AparienciaController::class, 'edit'])->middleware('panel.desbloqueo:vitrina')->name('apariencia.edit');
+            Route::put('apariencia', [Panel\AparienciaController::class, 'update'])->middleware(['panel.desbloqueo:vitrina', 'throttle:imagenes'])->name('apariencia.update');
+            Route::get('menu', [Panel\MenuVitrinaController::class, 'edit'])->middleware('panel.desbloqueo:vitrina')->name('menu.edit');
+            Route::put('menu', [Panel\MenuVitrinaController::class, 'update'])->middleware('panel.desbloqueo:vitrina')->name('menu.update');
 
             // Editor de la página de inicio (solo el dueño, lo decide la policy en el controlador).
-            Route::prefix('editor')->name('editor.')->controller(Panel\EditorTiendaController::class)->group(function () {
+            Route::prefix('editor')->middleware('panel.desbloqueo:vitrina')->name('editor.')->controller(Panel\EditorTiendaController::class)->group(function () {
                 Route::get('/', 'edit')->name('edit');
                 Route::put('/', 'update')->name('update');
                 Route::post('vista-previa', 'vistaPrevia')->middleware('throttle:editor-vista-previa')->name('vista-previa');
                 Route::post('imagenes', 'subirImagen')->middleware('throttle:imagenes')->name('imagenes');
             });
 
-            Route::prefix('paginas')->name('paginas.')->controller(Panel\PaginaController::class)->group(function () {
+            Route::prefix('paginas')->middleware('panel.desbloqueo:vitrina')->name('paginas.')->controller(Panel\PaginaController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Pagina::class)->name('index');
                 Route::get('crear', 'create')->middleware('can:create,'.Pagina::class)->name('create');
                 Route::post('/', 'store')->middleware('can:create,'.Pagina::class)->name('store');
@@ -310,7 +309,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
 
             // Páginas armadas con secciones: el mismo editor visual de la página de inicio.
             Route::prefix('paginas/{pagina}/secciones')->name('paginas.secciones.')->controller(Panel\PaginaSeccionesController::class)
-                ->middleware('can:update,pagina')->group(function () {
+                ->middleware(['panel.desbloqueo:vitrina', 'can:update,pagina'])->group(function () {
                     Route::get('/', 'edit')->name('edit');
                     Route::put('/', 'update')->name('update');
                     Route::post('vista-previa', 'vistaPrevia')->middleware('throttle:editor-vista-previa')->name('vista-previa');
@@ -318,7 +317,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 });
 
             // Catálogo. Las rutas anidadas usan scopeBindings: /productos/A/variantes/{de B} no existe.
-            Route::prefix('marcas')->name('marcas.')->controller(Catalogo\MarcaController::class)->group(function () {
+            Route::prefix('marcas')->middleware('panel.desbloqueo:catalogo')->name('marcas.')->controller(Catalogo\MarcaController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Marca::class)->name('index');
                 Route::post('/', 'store')->middleware('can:create,'.Marca::class)->name('store');
                 Route::get('{marca}/editar', 'edit')->middleware('can:update,marca')->name('edit');
@@ -326,14 +325,14 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::delete('{marca}', 'destroy')->middleware('can:delete,marca')->name('destroy');
             });
 
-            Route::prefix('campos')->name('campos.')->controller(Catalogo\CampoProductoController::class)->group(function () {
+            Route::prefix('campos')->middleware('panel.desbloqueo:catalogo')->name('campos.')->controller(Catalogo\CampoProductoController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.CampoProducto::class)->name('index');
                 Route::post('/', 'store')->middleware('can:create,'.CampoProducto::class)->name('store');
                 Route::put('{campo}', 'update')->middleware('can:update,campo')->name('update');
                 Route::delete('{campo}', 'destroy')->middleware('can:delete,campo')->name('destroy');
             });
 
-            Route::prefix('categorias')->name('categorias.')->controller(Catalogo\CategoriaController::class)->group(function () {
+            Route::prefix('categorias')->middleware('panel.desbloqueo:categorias')->name('categorias.')->controller(Catalogo\CategoriaController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Categoria::class)->name('index');
                 Route::post('/', 'store')->middleware('can:create,'.Categoria::class)->name('store');
                 Route::get('{categoria}/editar', 'edit')->middleware('can:update,categoria')->name('edit');
@@ -341,7 +340,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::delete('{categoria}', 'destroy')->middleware('can:delete,categoria')->name('destroy');
             });
 
-            Route::prefix('productos')->name('productos.')->group(function () {
+            Route::prefix('productos')->middleware('panel.desbloqueo:catalogo')->name('productos.')->group(function () {
                 Route::controller(Catalogo\ProductoController::class)->group(function () {
                     Route::get('/', 'index')->middleware('can:viewAny,'.Producto::class)->name('index');
                     Route::get('crear', 'create')->middleware('can:create,'.Producto::class)->name('create');

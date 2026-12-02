@@ -8,6 +8,7 @@ use App\Http\Middleware\EvitarCache;
 use App\Http\Middleware\ExigirAdministradorActivo;
 use App\Http\Middleware\ExigirCuentaCliente;
 use App\Http\Middleware\ExigirDosFactores;
+use App\Http\Middleware\ExigirGrupoDesbloqueado;
 use App\Http\Middleware\ExigirUtf8Valido;
 use App\Http\Middleware\ForzarHttps;
 use App\Http\Middleware\RedirigirClienteConSesion;
@@ -49,6 +50,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'cliente.cuenta' => ExigirCuentaCliente::class,
             'cliente.invitado' => RedirigirClienteConSesion::class,
             'plataforma.activa' => ExigirAdministradorActivo::class,
+            'panel.desbloqueo' => ExigirGrupoDesbloqueado::class,
         ]);
 
         // La tenencia se resuelve ANTES de vincular modelos de la ruta: si no,

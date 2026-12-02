@@ -3,6 +3,7 @@
     $usuario = auth('web')->user();
     $tienda = $tiendaActiva ?? null;
     $soporte = $impersonacion ?? null;
+    $candado = fn (string $grupo) => ($bloqueosPanel ?? [])[$grupo] ?? null;
 @endphp
 <x-layouts.base :titulo="$titulo" :modulo="$modulo" :fuentes="$fuentes" class="bg-stone-50">
     <x-slot:cabeza>{{ $cabeza ?? '' }}</x-slot:cabeza>
@@ -50,21 +51,21 @@
                 <div>
                     <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">Comercio</p>
                     <div class="space-y-1">
-                        <x-enlace-nav :href="route('panel.productos.index')" icono="cubo" :activo="request()->routeIs('panel.productos.*')">Productos</x-enlace-nav>
-                        <x-enlace-nav :href="route('panel.categorias.index')" icono="etiqueta" :activo="request()->routeIs('panel.categorias.*')">Categorías</x-enlace-nav>
-                        <x-enlace-nav :href="route('panel.marcas.index')" icono="destellos" :activo="request()->routeIs('panel.marcas.*')">Marcas</x-enlace-nav>
-                        <x-enlace-nav :href="route('panel.campos.index')" icono="documento" :activo="request()->routeIs('panel.campos.*')">Datos de productos</x-enlace-nav>
-                        <x-enlace-nav :href="route('panel.pedidos.index')" icono="bolsa" :activo="request()->routeIs('panel.pedidos.*')">Pedidos</x-enlace-nav>
-                        <x-enlace-nav :href="route('panel.documentos.index')" icono="documento" :activo="request()->routeIs('panel.documentos.*')">Facturas</x-enlace-nav>
-                        <x-enlace-nav :href="route('panel.devoluciones.index')" icono="reanudar" :activo="request()->routeIs('panel.devoluciones.*')">Devoluciones</x-enlace-nav>
-                        <x-enlace-nav :href="route('panel.envios.index')" icono="camion" :activo="request()->routeIs('panel.envios.*', 'panel.tarifas.*', 'panel.puntos-retiro.*')">Envíos</x-enlace-nav>
-                        <x-enlace-nav :href="route('panel.cupones.index')" icono="etiqueta" :activo="request()->routeIs('panel.cupones.*')">Cupones</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.categorias.index')" :bloqueado="$candado('categorias')" icono="etiqueta" :activo="request()->routeIs('panel.categorias.*')">Categorías</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.productos.index')" :bloqueado="$candado('catalogo')" icono="cubo" :activo="request()->routeIs('panel.productos.*')">Productos</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.marcas.index')" :bloqueado="$candado('catalogo')" icono="destellos" :activo="request()->routeIs('panel.marcas.*')">Marcas</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.campos.index')" :bloqueado="$candado('catalogo')" icono="documento" :activo="request()->routeIs('panel.campos.*')">Datos de productos</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.pedidos.index')" :bloqueado="$candado('ventas')" icono="bolsa" :activo="request()->routeIs('panel.pedidos.*')">Pedidos</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.documentos.index')" :bloqueado="$candado('ventas')" icono="documento" :activo="request()->routeIs('panel.documentos.*')">Facturas</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.devoluciones.index')" :bloqueado="$candado('ventas')" icono="reanudar" :activo="request()->routeIs('panel.devoluciones.*')">Devoluciones</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.envios.index')" :bloqueado="$candado('entregas')" icono="camion" :activo="request()->routeIs('panel.envios.*', 'panel.tarifas.*', 'panel.puntos-retiro.*')">Envíos</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.cupones.index')" :bloqueado="$candado('vitrina')" icono="etiqueta" :activo="request()->routeIs('panel.cupones.*')">Cupones</x-enlace-nav>
                         @if ($tienda)
                             @can('update', $tienda)
-                                <x-enlace-nav :href="route('panel.pagos.edit')" icono="tarjeta" :activo="request()->routeIs('panel.pagos.*')">Cobros</x-enlace-nav>
+                                <x-enlace-nav :href="route('panel.pagos.edit')" :bloqueado="$candado('entregas')" icono="tarjeta" :activo="request()->routeIs('panel.pagos.*')">Cobros</x-enlace-nav>
                             @endcan
                         @endif
-                        <x-enlace-nav :href="route('panel.clientes.index')" icono="usuario" :activo="request()->routeIs('panel.clientes.*')">Clientes</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.clientes.index')" :bloqueado="$candado('ventas')" icono="usuario" :activo="request()->routeIs('panel.clientes.*')">Clientes</x-enlace-nav>
                     </div>
                 </div>
 
@@ -73,14 +74,14 @@
                     <div class="space-y-1">
                         @if ($tienda)
                             @can('update', $tienda)
-                                <x-enlace-nav :href="route('panel.editor.edit')" icono="capas" :activo="request()->routeIs('panel.editor.*')">Editor de la tienda</x-enlace-nav>
-                                <x-enlace-nav :href="route('panel.apariencia.edit')" icono="pincel" :activo="request()->routeIs('panel.apariencia.*')">Apariencia</x-enlace-nav>
-                                <x-enlace-nav :href="route('panel.menu.edit')" icono="menu" :activo="request()->routeIs('panel.menu.*')">Menú de la tienda</x-enlace-nav>
+                                <x-enlace-nav :href="route('panel.editor.edit')" :bloqueado="$candado('vitrina')" icono="capas" :activo="request()->routeIs('panel.editor.*')">Editor de la tienda</x-enlace-nav>
+                                <x-enlace-nav :href="route('panel.apariencia.edit')" :bloqueado="$candado('vitrina')" icono="pincel" :activo="request()->routeIs('panel.apariencia.*')">Apariencia</x-enlace-nav>
+                                <x-enlace-nav :href="route('panel.menu.edit')" :bloqueado="$candado('vitrina')" icono="menu" :activo="request()->routeIs('panel.menu.*')">Menú de la tienda</x-enlace-nav>
                             @endcan
                         @endif
-                        <x-enlace-nav :href="route('panel.resenas.index')" icono="destellos" :activo="request()->routeIs('panel.resenas.*')">Reseñas</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.resenas.index')" :bloqueado="$candado('ventas')" icono="destellos" :activo="request()->routeIs('panel.resenas.*')">Reseñas</x-enlace-nav>
                         @can('viewAny', App\Models\Pagina::class)
-                            <x-enlace-nav :href="route('panel.paginas.index')" icono="documento" :activo="request()->routeIs('panel.paginas.*')">Páginas</x-enlace-nav>
+                            <x-enlace-nav :href="route('panel.paginas.index')" :bloqueado="$candado('vitrina')" icono="documento" :activo="request()->routeIs('panel.paginas.*')">Páginas</x-enlace-nav>
                         @endcan
                         @if ($tienda?->esPublica())
                             <x-enlace-nav :href="route('vitrina.portada', ['tienda' => $tienda->slug])" icono="flecha-externa" target="_blank" rel="noopener">Ver mi tienda</x-enlace-nav>
@@ -92,7 +93,7 @@
                     <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">Administración</p>
                     <div class="space-y-1">
                         @can('viewAny', App\Models\User::class)
-                            <x-enlace-nav :href="route('panel.usuarios.index')" icono="usuarios" :activo="request()->routeIs('panel.usuarios.*')">Usuarios</x-enlace-nav>
+                            <x-enlace-nav :href="route('panel.usuarios.index')" :bloqueado="$candado('vitrina')" icono="usuarios" :activo="request()->routeIs('panel.usuarios.*')">Usuarios</x-enlace-nav>
                         @endcan
                         @if ($tienda)
                             @can('update', $tienda)
@@ -161,6 +162,12 @@
                     </x-alerta>
                 @endforeach
                 <x-alertas-sesion class="mb-6" />
+                @if (($bloqueosPanel ?? []) !== [] && ! request()->routeIs('panel.inicio'))
+                    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-marca-50 px-4 py-3 text-sm ring-1 ring-marca-100" data-volver-lista>
+                        <span class="text-marca-900">Está poniendo su tienda en marcha. Cuando termine aquí, vuelva a la lista para seguir con el siguiente paso.</span>
+                        <a href="{{ route('panel.inicio') }}" class="boton boton-secundario boton-chico">← Volver a la lista</a>
+                    </div>
+                @endif
                 {{ $slot }}
             </main>
         </div>

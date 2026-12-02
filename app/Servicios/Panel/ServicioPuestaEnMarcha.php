@@ -23,10 +23,16 @@ use App\Servicios\Vitrina\TemaVitrina;
  */
 class ServicioPuestaEnMarcha
 {
+    /** El paso del recorrido de inicio donde el dueño cumple cada uno. */
+    private const EN_EL_RECORRIDO = [
+        'rubro' => 'tienda', 'datos' => 'tienda', 'categorias' => 'categoria', 'productos' => 'producto',
+        'envios' => 'entrega', 'apariencia' => 'estilo',
+    ];
+
     public function __construct(private readonly ServicioMetodosPago $metodosPago) {}
 
     /**
-     * @return list<array{clave: string, texto: string, ayuda: string, esencial: bool, hecho: bool, estado: string, ruta: ?string, permiso: string}>
+     * @return list<array{clave: string, texto: string, ayuda: string, esencial: bool, hecho: bool, estado: string, ruta: ?string, asistente: ?string, permiso: string}>
      */
     public function pasos(Tienda $tienda, ?User $usuario = null): array
     {
@@ -57,7 +63,7 @@ class ServicioPuestaEnMarcha
             $resultado[] = [
                 'clave' => $clave, 'texto' => $texto, 'ayuda' => $ayuda, 'esencial' => $esencial, 'hecho' => $hecho,
                 'estado' => $hecho ? 'hecho' : ($faltaEsencial ? 'bloqueado' : 'pendiente'),
-                'ruta' => $ruta, 'permiso' => $permiso,
+                'ruta' => $ruta, 'asistente' => self::EN_EL_RECORRIDO[$clave] ?? null, 'permiso' => $permiso,
             ];
             $faltaEsencial = $faltaEsencial || ($esencial && ! $hecho);
         }
@@ -67,7 +73,7 @@ class ServicioPuestaEnMarcha
             'clave' => 'abrir', 'texto' => 'Abra su tienda al público', 'ayuda' => 'Desde aquí mismo, cuando lo esencial esté listo.',
             'esencial' => true, 'hecho' => $abierta,
             'estado' => $abierta ? 'hecho' : ($faltaEsencial ? 'bloqueado' : 'pendiente'),
-            'ruta' => null, 'permiso' => 'dueno',
+            'ruta' => null, 'asistente' => null, 'permiso' => 'dueno',
         ];
 
         return $resultado;

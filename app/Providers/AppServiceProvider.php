@@ -30,6 +30,7 @@ use App\Servicios\Catalogo\Imagenes\AlmacenLocal;
 use App\Servicios\Catalogo\Imagenes\AlmacenSimulado;
 use App\Servicios\Fiscal\Certificacion\Certificador;
 use App\Servicios\Fiscal\Certificacion\CertificadorSimulado;
+use App\Servicios\Panel\ServicioDesbloqueo;
 use App\Servicios\Plataforma\ServicioComunicados;
 use App\Servicios\Vitrina\CacheVitrina;
 use App\View\Composers\CompositorVitrina;
@@ -100,6 +101,11 @@ class AppServiceProvider extends ServiceProvider
         View::composer('components.layouts.vitrina', CompositorVitrina::class);
         // Comunicados de la plataforma, arriba de cada pantalla del panel de las tiendas.
         View::composer('components.layouts.panel', fn ($vista) => $vista->with('comunicadosPlataforma', app(ServicioComunicados::class)->vigentes()));
+        // Candados del menú mientras la tienda se pone en marcha (el servidor los hace cumplir con panel.desbloqueo).
+        View::composer('components.layouts.panel', function ($vista) {
+            $contexto = app(ContextoTienda::class);
+            $vista->with('bloqueosPanel', $contexto->tieneTienda() ? app(ServicioDesbloqueo::class)->bloqueos($contexto->tienda()) : []);
+        });
     }
 
     /**

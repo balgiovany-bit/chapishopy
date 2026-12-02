@@ -17,14 +17,10 @@
                 <div class="max-w-xl">
                     <p class="text-sm font-semibold text-acento-300">{{ $empezar ? 'Su tienda, paso a paso' : 'Siga donde se quedó' }}</p>
                     <h2 class="mt-1 text-xl font-bold sm:text-2xl">{{ $empezar ? 'Le acompañamos a dejar su tienda lista para vender' : 'Su tienda va avanzando' }}</h2>
-                    <p class="mt-2 text-sm text-marca-100/85">Una tarea por pantalla: qué vende, su estilo, su portada, sus productos, cómo entrega y cómo cobra. Unos 15 minutos.</p>
+                    <p class="mt-2 text-sm text-marca-100/85">Una tarea por pantalla, en orden: sus datos, sus categorías, sus productos, cómo entrega y cobra, y su estilo. Cada paso que termina desbloquea una parte del panel.</p>
                 </div>
                 <div class="flex shrink-0 flex-col gap-2 sm:items-end">
                     <x-boton variante="acento" icono="flecha-derecha" :href="$empezar ? route('panel.asistente.mostrar') : route('panel.asistente.mostrar', $pasoAsistente)">{{ $empezar ? 'Empezar el recorrido' : 'Continuar el recorrido' }}</x-boton>
-                    <form method="POST" action="{{ route('panel.asistente.omitir') }}">
-                        @csrf
-                        <button type="submit" class="text-xs text-marca-100/80 underline-offset-2 hover:underline">Lo haré por mi cuenta</button>
-                    </form>
                 </div>
             </div>
         </section>
@@ -98,7 +94,13 @@
             <ol class="divide-y divide-stone-100">
                 @foreach ($pasos as $numero => $paso)
                     @php
-                        $enlace = $paso['estado'] === 'pendiente' && $paso['ruta'] && $puedeIr($paso) ? route($paso['ruta']) : null;
+                        // El dueño hace cada paso dentro del recorrido: guarda, ve el aviso y sigue al siguiente.
+                        $enlace = match (true) {
+                            $paso['estado'] !== 'pendiente' || ! $puedeIr($paso) => null,
+                            $esDueno && $paso['asistente'] !== null => route('panel.asistente.mostrar', $paso['asistente']),
+                            $paso['ruta'] !== null => route($paso['ruta']),
+                            default => null,
+                        };
                     @endphp
                     <li data-paso="{{ $paso['clave'] }}" data-estado="{{ $paso['estado'] }}" @class([
                         'flex items-center gap-4 px-6 py-4',

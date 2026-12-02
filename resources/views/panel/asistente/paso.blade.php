@@ -7,6 +7,9 @@
     $total = count($pasos);
     $claves = array_keys($pasos);
     $anterior = $claves[$numero - 2] ?? null;
+    $posicionPendiente = array_search($pendiente, $claves, true);
+    $permitido = fn (string $clave) => $clave === 'bienvenida' || $hechos[$clave] || array_search($clave, $claves, true) <= $posicionPendiente;
+    $esencial = in_array($paso, App\Servicios\Panel\ServicioAsistenteInicio::ESENCIALES, true);
 @endphp
 <x-layouts.base :titulo="'Recorrido de inicio · '.$pasos[$paso]['titulo']" modulo="panel" class="bg-stone-50 text-stone-900">
     <header class="border-b border-stone-200 bg-white">
@@ -14,11 +17,7 @@
             <x-marca />
             <p class="hidden truncate text-sm text-stone-500 sm:block">Recorrido de inicio · {{ $tienda->nombre }}</p>
             <div class="ml-auto flex items-center gap-2">
-                <form method="POST" action="{{ route('panel.asistente.omitir') }}">
-                    @csrf
-                    <button type="submit" class="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100">Hacerlo después</button>
-                </form>
-                <a href="{{ route('panel.inicio') }}" class="boton boton-secundario boton-chico">Ir al panel</a>
+                <a href="{{ route('panel.inicio') }}" class="boton boton-secundario boton-chico">← Volver a la lista</a>
             </div>
         </div>
         <div class="mx-auto max-w-6xl px-5 pb-3">
@@ -36,6 +35,15 @@
             <ol class="space-y-1">
                 @foreach ($pasos as $clave => $info)
                     <li>
+                        @if (! $permitido($clave))
+                            <span class="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-stone-400" aria-disabled="true" title="Se habilita al terminar los pasos anteriores">
+                                <span class="grid size-6 shrink-0 place-items-center rounded-full bg-stone-100"><x-icono nombre="candado" clase="size-3.5" /></span>
+                                <span class="min-w-0">
+                                    <span class="block truncate">{{ $info['titulo'] }}</span>
+                                    <span class="block truncate text-xs">Se habilita al terminar el anterior</span>
+                                </span>
+                            </span>
+                        @else
                         <a href="{{ route('panel.asistente.mostrar', $clave) }}" @if ($clave === $paso) aria-current="step" @endif
                             @class(['flex items-center gap-3 rounded-lg px-3 py-2 text-sm', 'bg-white font-semibold text-stone-900 shadow-suave ring-1 ring-stone-200' => $clave === $paso, 'text-stone-600 hover:bg-white' => $clave !== $paso])>
                             @if ($hechos[$clave] && $clave !== 'bienvenida')
@@ -48,13 +56,22 @@
                                 <span class="block truncate text-xs font-normal text-stone-400">{{ $info['resumen'] }}</span>
                             </span>
                         </a>
+                        @endif
                     </li>
                 @endforeach
             </ol>
         </nav>
 
         <main id="contenido" class="min-w-0">
-            <x-alertas-sesion class="mb-6" />
+            {{-- Al guardar un paso, un aviso claro de que quedó guardado; los demás mensajes, como siempre. --}}
+            @if (session()->has('exito'))
+                <x-alerta tipo="exito" titulo="Se guardó" class="mb-6" descartable>{{ session('exito') }}</x-alerta>
+            @endif
+            @foreach (['info' => 'info', 'aviso' => 'aviso', 'error' => 'error'] as $llave => $tipo)
+                @if (session()->has($llave))
+                    <x-alerta :tipo="$tipo" class="mb-6" descartable>{{ session($llave) }}</x-alerta>
+                @endif
+            @endforeach
             <section class="rounded-2xl bg-white p-6 shadow-suave ring-1 ring-stone-200 sm:p-8">
                 @include('panel.asistente.pasos.'.$paso)
             </section>
@@ -66,9 +83,13 @@
                     <span></span>
                 @endif
                 @if ($siguiente && $paso !== 'bienvenida')
-                    <a href="{{ route('panel.asistente.mostrar', $siguiente) }}" class="font-medium text-stone-500 hover:text-stone-800">
-                        {{ $hechos[$paso] ? 'Siguiente' : 'Saltar por ahora' }}: {{ $pasos[$siguiente]['titulo'] }} →
-                    </a>
+                    @if ($hechos[$paso])
+                        <a href="{{ route('panel.asistente.mostrar', $siguiente) }}" class="boton boton-primario">Siguiente: {{ $pasos[$siguiente]['titulo'] }} →</a>
+                    @elseif (! $esencial)
+                        <a href="{{ route('panel.asistente.mostrar', $siguiente) }}" class="font-medium text-stone-500 hover:text-stone-800">Saltar por ahora: {{ $pasos[$siguiente]['titulo'] }} →</a>
+                    @else
+                        <span class="text-stone-400">Complete este paso para seguir.</span>
+                    @endif
                 @endif
             </div>
         </main>

@@ -53,11 +53,19 @@ class AsistenteInicioController extends Controller
         private readonly ServicioAsistenteInicio $asistente,
     ) {}
 
-    public function mostrar(ServicioPuestaEnMarcha $puestaEnMarcha, ServicioCamposProducto $campos, ServicioMetodosPago $metodos, ServicioApariencia $apariencia, string $paso = 'bienvenida'): View
+    public function mostrar(ServicioPuestaEnMarcha $puestaEnMarcha, ServicioCamposProducto $campos, ServicioMetodosPago $metodos, ServicioApariencia $apariencia, string $paso = 'bienvenida'): View|RedirectResponse
     {
         abort_unless(isset(ServicioAsistenteInicio::PASOS[$paso]), 404);
         $tienda = $this->contexto->tienda();
         $this->authorize('update', $tienda);
+
+        // Va en orden: un paso esencial pendiente no se salta.
+        if (! $this->asistente->permitido($tienda, $paso)) {
+            $pendiente = $this->asistente->pasoPendienteEsencial($tienda);
+
+            return redirect()->route('panel.asistente.mostrar', $pendiente)
+                ->with('info', 'Primero termine «'.ServicioAsistenteInicio::PASOS[$pendiente]['titulo'].'»: los pasos se desbloquean en orden.');
+        }
 
         $datos = match ($paso) {
             'tienda' => ['rubros' => RubroTienda::cases(), 'regimenes' => RegimenFiscal::cases()] + $this->ubicaciones(),
@@ -79,6 +87,7 @@ class AsistenteInicioController extends Controller
             'paso' => $paso,
             'numero' => array_search($paso, array_keys(ServicioAsistenteInicio::PASOS), true) + 1,
             'hechos' => $this->asistente->hechos($tienda),
+            'pendiente' => $this->asistente->pasoPendienteEsencial($tienda),
             'siguiente' => $this->asistente->siguienteDe($paso),
             'urlVitrina' => route('vitrina.portada', [PorSegmentoRuta::PARAMETRO => $tienda->slug]),
         ]);
@@ -88,7 +97,7 @@ class AsistenteInicioController extends Controller
     {
         $tiendas->actualizarDatos($this->autorizada(), $request->validated());
 
-        return $this->avanzar('tienda', 'Datos guardados.');
+        return $this->avanzar('tienda', 'Sus datos quedaron guardados. Ya puede crear sus categorías.');
     }
 
     public function estilo(AsistenteEstiloRequest $request, ServicioApariencia $apariencia): RedirectResponse
@@ -110,7 +119,7 @@ class AsistenteInicioController extends Controller
             return back()->withInput()->with('error', 'No pudimos guardar el logo. Intente de nuevo en unos minutos.');
         }
 
-        return $this->avanzar('estilo', 'Estilo guardado.');
+        return $this->avanzar('estilo', 'Su estilo quedó guardado.');
     }
 
     public function portada(AsistentePortadaRequest $request): RedirectResponse
@@ -177,7 +186,7 @@ class AsistenteInicioController extends Controller
             ]);
         }
 
-        return $this->avanzar('entrega', 'Entregas listas. Puede afinar costos por departamento en Envíos.');
+        return $this->avanzar('entrega', 'Sus entregas quedaron guardadas. Puede afinar costos por departamento en Envíos.');
     }
 
     public function cobro(AsistenteCobroRequest $request, ServicioMetodosPago $metodos): RedirectResponse
@@ -190,7 +199,7 @@ class AsistenteInicioController extends Controller
             $datos['contra_entrega'],
         );
 
-        return $this->avanzar('cobro', 'Cobros listos.');
+        return $this->avanzar('cobro', 'Sus formas de cobro quedaron guardadas. Ya puede darle estilo a su vitrina.');
     }
 
     public function abrir(ServicioTiendas $tiendas): RedirectResponse
@@ -202,17 +211,9 @@ class AsistenteInicioController extends Controller
         } catch (ReglaContenido $e) {
             return back()->with('error', $e->getMessage());
         }
-        $this->asistente->marcar('terminado');
+        $this->asistente->marcar(ServicioAsistenteInicio::TERMINADO);
 
         return redirect()->route('panel.inicio')->with('exito', '¡Su tienda está abierta al público! Compártala con sus clientes.');
-    }
-
-    public function omitir(): RedirectResponse
-    {
-        $this->autorizada();
-        $this->asistente->marcar('omitido');
-
-        return redirect()->route('panel.inicio')->with('info', 'Puede retomar el recorrido cuando quiera desde el menú «Recorrido de inicio».');
     }
 
     private function autorizada(): Tienda
