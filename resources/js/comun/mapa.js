@@ -20,6 +20,7 @@ const ATRIBUCION = '&copy; <a href="https://www.openstreetmap.org/copyright">Ope
 
 function crearMapa(contenedor, opciones = {}) {
     const mapa = L.map(contenedor, { scrollWheelZoom: false, ...opciones });
+    mapa.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     L.tileLayer(MOSAICOS, { maxZoom: 19, attribution: ATRIBUCION }).addTo(mapa);
     return mapa;
 }
