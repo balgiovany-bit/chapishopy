@@ -1182,3 +1182,44 @@ agregar armerías». Stock e historial ya estaban (anexo anterior). Lo demás se
   productos, su ubicación y un comprador `comprador@{slug}.test`.
 - **Pruebas:** `UbicacionMapaTest`; nuevas en `CamposProductoTest`, `AsistenteInicioTest` y
   `MenuVitrinaTest`; se ajustó `CabecerasSeguridadTest`.
+
+## Anexo: apartados (02/12/2026, noche)
+
+Pedido del usuario: el catálogo de la armería con armas y municiones «solo para apartar y ver en
+dónde conseguirlas; no es compra en línea, pero los accesorios sí». Eligió: apartado con reserva de
+stock, vigencia que decide cada tienda, sucursales en el mapa y una marca por producto. Tabla nueva
+autorizada.
+
+- **Migración `2026_12_11_000001`:** `productos.solo_apartado` (bool), `puntos_retiro.latitud` y
+  `longitud` (DECIMAL(9,6)) y la tabla `apartados`: `tienda_id`, `numero` (contador `apartados`),
+  `cliente_id`, `variante_id`, `punto_retiro_id`, nombre, descripción de variante, SKU y precio
+  congelados, `cantidad`, `estado` (`activo`, `entregado`, `cancelado`, `vencido`), `vence_at`,
+  `cerrado_at` y `llave_idempotencia` (única por tienda). Sin borrado: solo cambia de estado.
+- **Fuera del carrito y del checkout:** `ServicioCarrito::varianteVendible` rechaza un producto
+  `solo_apartado`, el resumen del carrito lo avisa si cambió después de agregarlo, y
+  `ServicioPedidos::renglonesVendibles` lo rechaza al comprar.
+- **`ServicioApartados`:**
+  - `apartar()` exige el cliente de la tienda, la llave (el doble envío devuelve el mismo
+    apartado), un tope de 5 activos por comprador (bloqueando su fila), una sucursal activa de la
+    tienda y una variante activa de un producto visible y `solo_apartado`. Crea el apartado y
+    descuenta con `ServicioInventario::descontar` (tipo nuevo `apartado`); si no alcanza, se revierte
+    todo.
+  - `entregar()`, `cancelar()` y `vencerVencidos()` cierran con una actualización condicional sobre
+    `estado = activo`: solo un proceso gana. Cancelar y vencer liberan el stock (movimiento
+    `liberacion`) una sola vez; entregar no lo toca. Se audita con `apartado_creado` y
+    `apartado_cerrado`.
+  - Vigencia en `tienda_configuraciones` (`apartado_dias`, 1 a 15, por defecto 3).
+- **Código de seis dígitos** derivado con HMAC de `APP_KEY` (`Apartado::codigo()`), como el de retiro:
+  no se guarda, pero cambia si se rota la llave.
+- **Rutas:** vitrina `POST apartados` y `POST apartados/{numero}/cancelar` con `cliente.cuenta` (el de
+  otro comprador da 404); panel `panel.apartados.*` con `panel.desbloqueo:ventas` y `ApartadoPolicy`
+  (todo el equipo consulta; dueño y administrador entregan o cancelan; 403 entre tiendas).
+  `apartados:vencer` cada 10 minutos.
+- **Regreso al ingresar:** `cuenta/ingresar?volver=producto:{slug}` vuelve a la ficha. Solo acepta un
+  slug con el formato de producto y arma la ruta en el servidor.
+- **Interfaz:** ficha con aviso, sucursal y «Apartar» (o «Ingrese para apartar»), y «Dónde
+  conseguirlo» con cada sucursal en el mapa; insignia «Solo se aparta» en las tarjetas; «Mis
+  apartados» en la cuenta; pantalla Apartados en el panel; conteo en «Requiere su atención».
+- **No incluye correos** de apartado (al comprador ni a la tienda): el comprador ve el código en su
+  cuenta y la tienda en el panel y el tablero.
+- **Pruebas:** `ApartadosTest` (12).

@@ -76,8 +76,15 @@ En **Usuarios**, el dueño invita a su equipo:
   página de la categoría, que las lista.
 - **Armerías.** Es un tipo de tienda propio: sugiere categorías (fundas, ópticas, limpieza, ropa
   táctica, protección) y pide calibre, compatibilidad y si el artículo requiere licencia de la
-  DIGECAM. La plataforma no hace el trámite de la licencia: armas y municiones se venden con el
-  proceso de la DIGECAM, no con envío a domicilio.
+  DIGECAM. La plataforma no hace el trámite de la licencia: armas y municiones se marcan como
+  **Solo se aparta** (ver abajo), y se pagan y entregan en la sucursal con la licencia.
+- **Solo se aparta.** Un producto marcado así (casilla en el producto) no entra al carrito: el
+  comprador, con su cuenta, elige la sucursal y la cantidad y pulsa **Apartar**. Las unidades quedan
+  reservadas los días que usted elija y recibe un código de seis dígitos. Lo atiende en **Apartados**
+  (menú Ventas): revise el código, el DPI y, en una armería, la licencia; cobre y pulse
+  **Entregado**. Si nadie lo recoge a tiempo, vence solo y las unidades vuelven a la venta; también
+  puede **Cancelar**. Los días de vigencia (1 a 15, empiezan en 3) se cambian al pie de esa pantalla.
+  El empleado solo consulta.
 - **Marcas** (opcional): créelas en **Marcas** y elíjalas en cada producto. En la vitrina cada marca
   tiene su página.
 - El **enlace** de productos, categorías y páginas se crea solo con el nombre; solo se cambia en
@@ -149,7 +156,8 @@ En **Usuarios**, el dueño invita a su equipo:
 
 - **Envíos**:
   - Tarifas por departamento o por municipio, con días estimados y monto para envío gratis.
-  - Puntos de retiro en tienda.
+  - Puntos de retiro en tienda (sus sucursales), cada uno con su punto en el mapa: los compradores
+    los ven en «Dónde conseguirlo» al apartar.
 - **Cupones**: porcentaje, monto fijo o envío gratis, con vigencia, monto mínimo y límite de usos.
 
 ### Cobros
@@ -309,7 +317,12 @@ Además:
      con «¿Olvidó su contraseña?».
    - **Promociones por correo**: si quiere recibir las ofertas, descuentos y novedades de la tienda
      (lo elige al crear la cuenta y lo cambia aquí cuando quiera).
-7. **Su pedido.** El correo de confirmación trae un enlace personal a su pedido, donde verá:
+7. **Lo que solo se aparta** (por ejemplo armas y municiones en una armería) no se compra en línea: la
+   ficha dice «Solo se aparta» y muestra en el mapa las sucursales donde conseguirlo. Elija la
+   sucursal y la cantidad y pulse **Apartar** (necesita su cuenta). En **Mi cuenta → Mis apartados**
+   verá el código y hasta cuándo puede recogerlo; llévelo con su DPI (y su licencia de la DIGECAM si es
+   un arma o munición) y pague en la tienda. Si ya no lo quiere, **Cancelar apartado**.
+8. **Su pedido.** El correo de confirmación trae un enlace personal a su pedido, donde verá:
    - El seguimiento.
    - La factura, para descargar.
    - Sus notas de crédito.
