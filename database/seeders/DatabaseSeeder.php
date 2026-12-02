@@ -65,21 +65,23 @@ class DatabaseSeeder extends Seeder
         $planes = Plan::orderBy('orden')->get();
         $contexto = app(ContextoTienda::class);
 
-        // [nombre, slug, municipio de la tienda, tipo de tienda]. Una por plan, en
-        // el orden de PlanesSeeder: Gratis, Emprendedor y Comercio.
+        // [nombre, slug, municipio, tipo de tienda, latitud, longitud]. Una por plan, en
+        // el orden de PlanesSeeder: Gratis, Emprendedor y Comercio (decisión del usuario, 02/12/2026).
         $comercios = [
-            ['Café de Altura Antigua', 'cafe-antigua', 'Antigua Guatemala', RubroTienda::Alimentos],
-            ['Textiles de Xela', 'textiles-xela', 'Quetzaltenango', RubroTienda::Ropa],
-            ['Cerámica Chinautla', 'ceramica-chinautla', 'Chinautla', RubroTienda::Artesania],
+            ['Armería El Quetzal', 'armeria-el-quetzal', 'Guatemala', RubroTienda::Armeria, '14.634915', '-90.506882'],
+            ['Moda La Ceiba', 'moda-la-ceiba', 'Quetzaltenango', RubroTienda::Ropa, '14.834722', '-91.518056'],
+            ['Tecno Kukulcán', 'tecno-kukulcan', 'Mixco', RubroTienda::Tecnologia, '14.630600', '-90.606400'],
         ];
 
-        foreach ($comercios as $indice => [$nombre, $slug, $municipioNombre, $rubro]) {
+        foreach ($comercios as $indice => [$nombre, $slug, $municipioNombre, $rubro, $latitud, $longitud]) {
             $municipio = Municipio::where('nombre', $municipioNombre)->firstOrFail();
 
             $tienda = Tienda::factory()->create([
                 'nombre' => $nombre,
                 'slug' => $slug,
                 'rubro' => $rubro,
+                'latitud' => $latitud,
+                'longitud' => $longitud,
                 'nit' => ($base = (string) (1000000 + $indice * 7919)).NitGuatemala::verificadorDe($base),
                 'regimen_fiscal' => $indice % 2 === 0 ? RegimenFiscal::General : RegimenFiscal::PequenoContribuyente,
                 'departamento_id' => $municipio->departamento_id,

@@ -22,9 +22,9 @@ class VitrinaSeeder extends Seeder
 {
     /** [primario, secundario] por tienda, en el orden de DatabaseSeeder. */
     private const PALETAS = [
-        ['#6B3E26', '#E9B44C'], // café
-        ['#9F1239', '#1D4ED8'], // textiles
-        ['#9A3412', '#F59E0B'], // cerámica
+        ['#3F4A2B', '#C9A227'], // armería
+        ['#9F1239', '#F59E0B'], // ropa
+        ['#1D4ED8', '#06B6D4'], // tecnología
     ];
 
     private const PAGINAS = [
