@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Multitienda\PerteneceATienda;
 use Database\Factories\ClienteFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -30,6 +31,15 @@ class Cliente extends Authenticatable
             'email_verified_at' => 'datetime',
             'acepta_marketing' => 'boolean',
         ];
+    }
+
+    /**
+     * A quién se le pueden mandar promociones: las aceptó y confirmó que el
+     * correo es suyo (uno sin confirmar podría ser de otra persona).
+     */
+    public function scopeAceptanPromociones(Builder $consulta): Builder
+    {
+        return $consulta->where('acepta_marketing', true)->whereNotNull('email_verified_at');
     }
 
     public function direcciones(): HasMany

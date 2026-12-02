@@ -59,4 +59,31 @@ class ClientesPanelTest extends TestCase
 
         $this->actingAs($this->duenoDe($cafe))->get(route('panel.clientes.show', $ajena))->assertForbidden();
     }
+
+    /**
+     * Para mandar promociones: solo a quien las aceptó y confirmó su correo.
+     * Un correo sin confirmar podría ser de otra persona.
+     */
+    public function test_la_tienda_ve_quien_acepta_promociones_con_el_correo_confirmado(): void
+    {
+        $cafe = $this->crearTiendaFacturable('cafe-antigua');
+        $otra = $this->crearTiendaFacturable('otra', atributos: ['nit' => $this->nitValido('7654321')]);
+        $this->enTienda($cafe, function () {
+            Cliente::factory()->create(['nombre' => 'Ana Acepta', 'acepta_marketing' => true]);
+            Cliente::factory()->create(['nombre' => 'Beto No Acepta', 'acepta_marketing' => false]);
+            Cliente::factory()->create(['nombre' => 'Carla Sin Confirmar', 'acepta_marketing' => true, 'email_verified_at' => null]);
+        });
+        $this->enTienda($otra, fn () => Cliente::factory()->create(['nombre' => 'Dina Ajena', 'acepta_marketing' => true]));
+        $dueno = $this->duenoDe($cafe);
+
+        $this->actingAs($dueno)->get(route('panel.clientes.index'))->assertOk()
+            ->assertSee('Ana Acepta')->assertSee('Beto No Acepta')->assertSee('Carla Sin Confirmar')
+            ->assertSee('1 acepta recibir promociones');
+
+        $this->actingAs($dueno)->get(route('panel.clientes.index', ['promociones' => 1]))->assertOk()
+            ->assertSee('Ana Acepta')
+            ->assertDontSee('Beto No Acepta')
+            ->assertDontSee('Carla Sin Confirmar')
+            ->assertDontSee('Dina Ajena');
+    }
 }

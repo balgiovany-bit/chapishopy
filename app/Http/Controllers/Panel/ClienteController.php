@@ -14,18 +14,22 @@ class ClienteController extends Controller
     public function index(FiltrarClientesRequest $request): View
     {
         $buscar = $request->validated('buscar');
+        $promociones = (bool) $request->validated('promociones');
 
         return view('panel.clientes.index', [
             // select() va antes de los agregados: después los reemplazaría.
-            'clientes' => $this->conTotales(Cliente::query()->select(['id', 'tienda_id', 'nombre', 'email', 'telefono', 'created_at']))
+            'clientes' => $this->conTotales(Cliente::query()->select(['id', 'tienda_id', 'nombre', 'email', 'telefono', 'acepta_marketing', 'email_verified_at', 'created_at']))
                 ->when($buscar, fn ($consulta) => $consulta->where(fn ($q) => $q
                     ->where('nombre', 'like', '%'.$buscar.'%')
                     ->orWhere('email', 'like', '%'.$buscar.'%')))
+                ->when($promociones, fn ($consulta) => $consulta->aceptanPromociones())
                 ->orderByDesc('total_comprado')
                 ->orderBy('nombre')
                 ->paginate(25)
                 ->withQueryString(),
             'buscar' => $buscar,
+            'promociones' => $promociones,
+            'conPromociones' => Cliente::aceptanPromociones()->count(),
         ]);
     }
 

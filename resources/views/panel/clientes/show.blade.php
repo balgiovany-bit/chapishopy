@@ -39,7 +39,7 @@
                 @if ($cliente->nit)<p class="mt-2 text-stone-600">NIT {{ $cliente->nit }}</p>@endif
                 <p class="mt-3 text-xs text-stone-500">
                     Cliente desde <x-fecha :valor="$cliente->created_at" formato="j \d\e F \d\e Y" />.
-                    {{ $cliente->acepta_marketing ? 'Acepta recibir avisos de la tienda.' : 'No ha aceptado recibir avisos.' }}
+                    {{ $cliente->acepta_marketing ? ($cliente->email_verified_at ? 'Acepta recibir promociones por correo.' : 'Aceptó recibir promociones, pero aún no confirma su correo.') : 'No ha aceptado recibir promociones.' }}
                 </p>
             </section>
 

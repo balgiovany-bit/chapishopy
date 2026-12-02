@@ -10,6 +10,7 @@ class FiltrarClientesRequest extends Solicitud
     {
         return [
             'buscar' => ['nullable', 'string', 'max:120'],
+            'promociones' => ['nullable', 'boolean'],
         ];
     }
 }
