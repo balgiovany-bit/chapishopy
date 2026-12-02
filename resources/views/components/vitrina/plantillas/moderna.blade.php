@@ -26,6 +26,7 @@
             @endif
 
             <x-vitrina.boton-menu :menu="$menu" />
+            <x-vitrina.boton-cuenta claro />
             <x-vitrina.boton-carrito :unidades="$unidades" claro />
         </div>
         <div class="px-5 pb-3 md:hidden">

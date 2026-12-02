@@ -70,7 +70,7 @@ class CheckoutController extends Controller
             'puntos' => PuntoRetiro::where('activo', true)->with('municipio:id,nombre')->orderBy('nombre')->get(),
             'metodos' => MetodoEntrega::cases(),
             'metodosPago' => $this->metodosPago->disponibles(),
-            // Con sesión, el formulario viene lleno con sus datos (el comprador puede cambiarlos).
+            // Comprar exige cuenta: el formulario viene lleno con sus datos (puede cambiarlos, salvo el correo).
             'cliente' => $cliente,
             // Y con su dirección principal, si guardó alguna.
             'direccionGuardada' => $cliente ? $this->perfil->principal($cliente) : null,
@@ -80,7 +80,8 @@ class CheckoutController extends Controller
     public function store(CheckoutRequest $request): RedirectResponse
     {
         try {
-            $pedido = $this->pedidos->crearDesdeCarrito($this->token($request), $request->datosPedido());
+            // La ruta exige cuenta (cliente.cuenta): el pedido es de quien tiene la sesión.
+            $pedido = $this->pedidos->crearDesdeCarrito($this->token($request), $request->datosPedido(), $this->cuentas->actual());
         } catch (ReglaCheckout $e) {
             return back()->withInput()->withErrors([$e->campo => $e->getMessage()]);
         }

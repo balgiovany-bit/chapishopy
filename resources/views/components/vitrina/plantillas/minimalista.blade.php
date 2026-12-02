@@ -16,6 +16,7 @@
             <x-vitrina.logo :tienda="$tienda" :tema="$tema" grande class="justify-center font-titulos" />
             <div class="flex items-center justify-end gap-2">
                 <x-vitrina.boton-menu :menu="$menu" class="hidden sm:inline-flex" />
+                <x-vitrina.boton-cuenta />
                 <x-vitrina.boton-carrito :unidades="$unidades" />
             </div>
         </div>

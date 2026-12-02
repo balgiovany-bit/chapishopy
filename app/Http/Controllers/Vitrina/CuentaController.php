@@ -13,6 +13,7 @@ use App\Models\Cliente;
 use App\Models\Departamento;
 use App\Models\Municipio;
 use App\Models\Pedido;
+use App\Servicios\Vitrina\CatalogoVitrina;
 use App\Servicios\Vitrina\ServicioCarrito;
 use App\Servicios\Vitrina\ServicioCuentaCliente;
 use App\Servicios\Vitrina\ServicioPerfilCliente;
@@ -25,11 +26,14 @@ class CuentaController extends Controller
 {
     use EnlacePedido;
 
+    private const OFERTAS_EN_CUENTA = 4;
+
     private const AVISO_CORREO = 'Si el correo es correcto, le enviamos un enlace. Revise su bandeja de entrada (y la de correo no deseado).';
 
     public function __construct(
         private readonly ServicioCuentaCliente $cuentas,
         private readonly ServicioCarrito $carritos,
+        private readonly CatalogoVitrina $catalogo,
     ) {}
 
     public function ingresar(Request $request): View
@@ -39,33 +43,51 @@ class CuentaController extends Controller
             $request->session()->put('url.intended', route('vitrina.checkout.show'));
         }
 
-        return view('vitrina.cuenta.ingresar');
+        return view('vitrina.cuenta.ingresar', ['paraComprar' => $this->vieneDelCheckout($request)]);
     }
 
     public function ingresarStore(IngresoClienteRequest $request): RedirectResponse
     {
-        $token = $request->cookie($this->carritos->nombreCookie());
-        $this->cuentas->ingresar($request->validated('email'), $request->validated('password'), is_string($token) ? $token : null, $request);
+        $this->cuentas->ingresar($request->validated('email'), $request->validated('password'), $this->tokenCarrito($request), $request);
 
         return redirect()->intended(route('vitrina.cuenta.show'));
     }
 
-    public function registro(): View
+    public function registro(Request $request): View
     {
-        return view('vitrina.cuenta.registro');
+        return view('vitrina.cuenta.registro', ['paraComprar' => $this->vieneDelCheckout($request)]);
     }
 
     public function registroStore(RegistroClienteRequest $request): RedirectResponse
     {
-        $this->cuentas->registrar([
+        $nueva = $this->cuentas->registrar([
             'nombre' => $request->validated('nombre'),
             'email' => $request->validated('email'),
             'password' => $request->validated('password'),
             'acepta_marketing' => $request->boolean('acepta_marketing'),
-        ]);
+        ], $this->tokenCarrito($request), $request);
 
-        // Misma respuesta si el correo ya tenía cuenta: no se revela.
+        if ($nueva) {
+            // Vuelve a donde iba (el checkout, si venía de comprar).
+            return redirect()->intended(route('vitrina.cuenta.show'))
+                ->with('exito', 'Su cuenta está lista. Le enviamos un correo para confirmarlo: hágalo para poder volver a entrar otro día.');
+        }
+
+        // Si el correo ya tenía cuenta no se revela: se le manda el enlace.
         return redirect()->route('vitrina.cuenta.ingresar')->with('exito', self::AVISO_CORREO);
+    }
+
+    /** Si al ingresar vuelve al checkout: la pantalla lo explica. */
+    private function vieneDelCheckout(Request $request): bool
+    {
+        return $request->session()->get('url.intended') === route('vitrina.checkout.show');
+    }
+
+    private function tokenCarrito(Request $request): ?string
+    {
+        $token = $request->cookie($this->carritos->nombreCookie());
+
+        return is_string($token) ? $token : null;
     }
 
     public function recuperar(): View
@@ -121,9 +143,19 @@ class CuentaController extends Controller
                 ->orderByDesc('es_principal')->orderBy('id')
                 ->get(['id', 'tienda_id', 'cliente_id', 'nombre_contacto', 'telefono', 'departamento_id', 'municipio_id', 'direccion', 'referencia', 'es_principal']),
             'maximoDirecciones' => ServicioPerfilCliente::MAXIMO_DIRECCIONES,
+            // Lo que la tienda tiene rebajado ahora (precio anterior mayor que el actual).
+            'ofertas' => $this->catalogo->paraSeccion('ofertas', null, [], self::OFERTAS_EN_CUENTA),
             'departamentos' => Departamento::orderBy('nombre')->get(['id', 'nombre']),
             'municipios' => Municipio::orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
         ]);
+    }
+
+    /** Vuelve a mandar el enlace para confirmar el correo de la cuenta con sesión. */
+    public function reenviarConfirmacion(): RedirectResponse
+    {
+        $this->cuentas->reenviarConfirmacion($this->cuentas->actual());
+
+        return back()->with('exito', 'Le enviamos de nuevo el enlace. Revise su bandeja de entrada (y la de correo no deseado).');
     }
 
     public function avisos(AvisosClienteRequest $request): RedirectResponse

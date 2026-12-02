@@ -23,13 +23,15 @@
                 {{-- Contacto --}}
                 <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
                     <h2 class="text-base font-semibold text-stone-900">1. Sus datos</h2>
-                    @unless ($cliente)
-                        <p class="mt-1 text-sm text-stone-600">¿Ya tiene cuenta? <a href="{{ route('vitrina.cuenta.ingresar', ['volver' => 'checkout']) }}" class="font-medium text-tienda-tinta underline-offset-2 hover:underline">Ingrese</a> y llenamos sus datos. También puede comprar sin cuenta.</p>
-                    @endunless
+                    <p class="mt-1 text-sm text-stone-600">El pedido queda en su cuenta: lo verá en <a href="{{ route('vitrina.cuenta.show') }}" class="font-medium text-tienda-tinta underline-offset-2 hover:underline">Mi cuenta</a> cuando vuelva.</p>
                     <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                        <x-campo nombre="nombre" etiqueta="Nombre completo" requerido autocomplete="name" maxlength="120" class="sm:col-span-2" :valor="$cliente?->nombre" />
-                        <x-campo nombre="email" etiqueta="Correo" tipo="email" requerido autocomplete="email" ayuda="Ahí le avisaremos del estado de su pedido." :valor="$cliente?->email" />
-                        <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" requerido autocomplete="tel" inputmode="tel" placeholder="5555 1234" :valor="$cliente?->telefono" />
+                        <x-campo nombre="nombre" etiqueta="Nombre completo" requerido autocomplete="name" maxlength="120" class="sm:col-span-2" :valor="$cliente->nombre" />
+                        <div>
+                            <p class="etiqueta">Correo</p>
+                            <p class="mt-1.5 truncate rounded-control bg-stone-50 px-3 py-2.5 text-sm text-stone-700 ring-1 ring-stone-200">{{ $cliente->email }}</p>
+                            <p class="mt-1.5 text-xs text-stone-500">Ahí le avisaremos del estado de su pedido.</p>
+                        </div>
+                        <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" requerido autocomplete="tel" inputmode="tel" placeholder="5555 1234" :valor="$cliente->telefono" />
                     </div>
                 </section>
 

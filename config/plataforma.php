@@ -95,6 +95,8 @@ return [
         'checkout_tienda' => (int) env('PLATAFORMA_LIMITE_CHECKOUT_TIENDA', 300),
         'carrito_ip' => (int) env('PLATAFORMA_LIMITE_CARRITO_IP', 60),
         'carrito_tienda' => (int) env('PLATAFORMA_LIMITE_CARRITO_TIENDA', 1200),
+        // Inicios de sesión por minuto e IP (panel, plataforma y compradores). Solo la prueba de carga lo sube.
+        'ingreso_ip' => (int) env('PLATAFORMA_LIMITE_INGRESO_IP', 10),
     ],
 
     /*

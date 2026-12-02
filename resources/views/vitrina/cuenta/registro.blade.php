@@ -1,7 +1,11 @@
 <x-layouts.vitrina titulo="Crear cuenta">
     <div class="mx-auto max-w-md px-5 sm:px-8">
         <h1 class="text-2xl font-bold tracking-tight text-stone-900">Crear su cuenta</h1>
-        <p class="mt-2 text-sm text-stone-600">La cuenta es de esta tienda. Le pediremos confirmar su correo.</p>
+        <p class="mt-2 text-sm text-stone-600">
+            La cuenta es de esta tienda.
+            {{ $paraComprar ? 'Al crearla vuelve a su compra con el carrito como lo dejó.' : 'Con ella ve sus pedidos y facturas cuando vuelva.' }}
+            Le enviaremos un correo para confirmar su dirección.
+        </p>
 
         <form method="POST" action="{{ route('vitrina.cuenta.registro.store') }}" class="mt-8 space-y-5 rounded-caja bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
             @csrf
@@ -13,9 +17,9 @@
             <label class="flex items-start gap-2.5 text-sm text-stone-700">
                 <input type="hidden" name="acepta_marketing" value="0">
                 <input type="checkbox" name="acepta_marketing" value="1" class="mt-0.5 accent-(--color-tienda)" @checked(old('acepta_marketing') === '1')>
-                Quiero recibir avisos de la tienda, como recordatorios de lo que dejo en el carrito.
+                Quiero recibir por correo las ofertas, descuentos y novedades de la tienda. Puedo dejar de recibirlos cuando quiera desde mi cuenta.
             </label>
-            <button type="submit" class="boton boton-tienda w-full" data-texto-enviando="Creando…">Crear cuenta</button>
+            <button type="submit" class="boton boton-tienda w-full" data-texto-enviando="Creando…">{{ $paraComprar ? 'Crear cuenta y seguir con la compra' : 'Crear cuenta' }}</button>
         </form>
 
         <p class="mt-6 text-center text-sm text-stone-600">¿Ya tiene cuenta? <a href="{{ route('vitrina.cuenta.ingresar') }}" class="font-semibold text-tienda-tinta underline-offset-2 hover:underline">Ingrese</a>.</p>

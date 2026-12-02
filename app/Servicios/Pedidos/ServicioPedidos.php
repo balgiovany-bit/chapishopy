@@ -30,8 +30,6 @@ use App\Servicios\ServicioContadores;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * Crea el pedido a partir del carrito. Es la operación que la prueba de carga
@@ -58,20 +56,23 @@ class ServicioPedidos
     ) {}
 
     /**
-     * @param  array{llave_idempotencia: string, nombre: string, email: string, telefono?: ?string, metodo_entrega: string, departamento_id?: ?int, municipio_id?: ?int, punto_retiro_id?: ?int, direccion?: ?string, referencia?: ?string, nit: string, nombre_facturacion: string, metodo_pago: string, cupon?: ?string, notas?: ?string}  $datos
+     * Comprar exige cuenta (decisión del usuario, 02/12/2026): el pedido es
+     * del comprador con sesión, nunca de un correo escrito en el formulario.
+     *
+     * @param  array{llave_idempotencia: string, nombre: string, telefono?: ?string, metodo_entrega: string, departamento_id?: ?int, municipio_id?: ?int, punto_retiro_id?: ?int, direccion?: ?string, referencia?: ?string, nit: string, nombre_facturacion: string, metodo_pago: string, cupon?: ?string, notas?: ?string}  $datos
      *
      * @throws ReglaCheckout
      */
-    public function crearDesdeCarrito(?string $token, array $datos): Pedido
+    public function crearDesdeCarrito(?string $token, array $datos, Cliente $cliente): Pedido
     {
-        // La contraseña aleatoria del comprador nuevo se cifra con bcrypt (cientos de milisegundos):
-        // se calcula antes de tomar los bloqueos, para no alargar la cola del producto más vendido.
-        // La prueba de carga lo mostró. Si el cliente ya existe, no hace falta.
-        $hashInvitado = Cliente::where('email', mb_strtolower($datos['email']))->exists() ? null : Hash::make(Str::random(48));
+        // Segunda barrera además del guard: un comprador de otra tienda nunca compra aquí.
+        if ($cliente->tienda_id !== (int) app(ContextoTienda::class)->id()) {
+            throw new ReglaCheckout('Ingrese a su cuenta de esta tienda para comprar.');
+        }
 
         // Hasta tres intentos: si MySQL elige esta transacción como víctima de un interbloqueo,
         // se repite entera (todo lo que hace es idempotente por la llave y los bloqueos).
-        return DB::transaction(function () use ($token, $datos, $hashInvitado) {
+        return DB::transaction(function () use ($token, $datos, $cliente) {
             $carrito = $this->carritoBloqueado($token);
             $llave = $datos['llave_idempotencia'];
 
@@ -91,7 +92,7 @@ class ServicioPedidos
 
             $renglones = $this->renglonesVendibles($carrito);
             $subtotal = Dinero::sumar(...$renglones->map(fn (array $renglon) => $renglon['subtotal'])->all());
-            $cliente = $this->cliente($datos, $hashInvitado);
+            $this->actualizarPerfil($cliente, $datos);
 
             $aplicado = filled($datos['cupon'] ?? null) ? $this->cupones->aplicar($datos['cupon'], $subtotal, $cliente->id) : null;
             $descuento = $aplicado['descuento'] ?? '0.00';
@@ -245,31 +246,20 @@ class ServicioPedidos
     }
 
     /**
-     * El comprador sin cuenta queda como cliente de esta tienda, identificado
-     * por su correo. Su contraseña es aleatoria hasta que defina una propia
-     * cuando exista la cuenta del comprador. No se sobrescriben datos de un
-     * cliente que ya existía.
+     * Lo que el comprador escribió en «Sus datos» queda en su perfil: la
+     * tienda lo contacta por ese teléfono, y la próxima compra viene llena.
+     * Un NIT solo se guarda si no es consumidor final. El correo no cambia.
      */
-    private function cliente(array $datos, ?string $hashInvitado): Cliente
+    private function actualizarPerfil(Cliente $cliente, array $datos): void
     {
-        $email = mb_strtolower($datos['email']);
+        $cliente->fill(array_filter([
+            'nombre' => $datos['nombre'],
+            'telefono' => $datos['telefono'] ?? null,
+            'nit' => $datos['nit'] === 'CF' ? null : $datos['nit'],
+        ], fn ($valor) => $valor !== null));
 
-        $existente = Cliente::where('email', $email)->first();
-        if ($existente !== null) {
-            return $existente;
-        }
-
-        try {
-            return DB::transaction(fn () => Cliente::create([
-                'nombre' => $datos['nombre'],
-                'email' => $email,
-                'telefono' => $datos['telefono'] ?? null,
-                'nit' => $datos['nit'] === 'CF' ? null : $datos['nit'],
-                // Solo si el cliente apareció entre la consulta previa y la transacción falta el hash.
-                'password' => $hashInvitado ?? Hash::make(Str::random(48)),
-            ]));
-        } catch (UniqueConstraintViolationException) {
-            return Cliente::where('email', $email)->firstOrFail();
+        if ($cliente->isDirty()) {
+            $cliente->save();
         }
     }
 

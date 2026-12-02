@@ -288,8 +288,8 @@ class CheckoutTest extends TestCase
         $variante = $this->varianteDe($this->crearProductoSimple($tienda, 'Café', '85.00', 5));
         $token = $this->llenarCarrito($tienda, $variante);
 
-        $this->pagar($tienda, $token, $this->datosCheckout(['nit' => '12-ABC', 'email' => 'no-es-correo', 'municipio_id' => $this->peten->municipios()->first()->id]))
-            ->assertSessionHasErrors(['nit', 'email', 'municipio_id']);
+        $this->pagar($tienda, $token, $this->datosCheckout(['nit' => '12-ABC', 'nombre' => '', 'municipio_id' => $this->peten->municipios()->first()->id]))
+            ->assertSessionHasErrors(['nit', 'nombre', 'municipio_id']);
 
         $this->pagar($tienda, $token, $this->datosCheckout(['nit' => '576937-k', 'nombre_facturacion' => 'Ana López']))->assertRedirect();
         $this->assertSame('576937K', $this->pedidosDe($tienda)->sole()->nit_facturacion);
@@ -300,7 +300,7 @@ class CheckoutTest extends TestCase
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
         $this->crearTiendaPublica(['slug' => 'otra']);
 
-        $this->get(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']))->assertRedirect(route('vitrina.carrito.show', ['tienda' => 'cafe-antigua']));
+        $this->verCheckout($tienda, null)->assertRedirect(route('vitrina.carrito.show', ['tienda' => 'cafe-antigua']));
     }
 
     public function test_el_pedido_se_consulta_solo_con_enlace_firmado_y_de_su_tienda(): void
@@ -342,8 +342,7 @@ class CheckoutTest extends TestCase
         $this->crearTarifa($tienda, $this->guatemala, null, '35.00');
         $token = $this->llenarCarrito($tienda, $this->varianteDe($this->crearProductoSimple($tienda, 'Café', '85.00', 5)));
 
-        $this->withCookie('carrito_'.$tienda->id, $token)
-            ->get(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']))
+        $this->verCheckout($tienda, $token)
             ->assertOk()
             ->assertSee('Guatemala')
             ->assertSee('Petén (sin envío por ahora)')

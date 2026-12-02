@@ -20,6 +20,8 @@ x-carga: &carga
     PLATAFORMA_LIMITE_CHECKOUT_TIENDA: "100000"
     PLATAFORMA_LIMITE_CARRITO_TIENDA: "100000"
     PLATAFORMA_LIMITE_BUSQUEDA_TIENDA: "100000"
+    # Comprar exige cuenta: cada usuario de k6 inicia sesión una vez.
+    PLATAFORMA_LIMITE_INGRESO_IP: "100000"
 
 services:
   app1:

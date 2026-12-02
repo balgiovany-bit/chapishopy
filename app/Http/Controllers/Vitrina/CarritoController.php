@@ -29,7 +29,11 @@ class CarritoController extends Controller
     {
         $carrito = $this->carritos->buscar($this->token($request));
 
-        return view('vitrina.carrito', ['resumen' => $this->carritos->resumen($carrito)]);
+        return view('vitrina.carrito', [
+            'resumen' => $this->carritos->resumen($carrito),
+            // Comprar exige cuenta: sin sesión se avisa antes de pulsar.
+            'conCuenta' => $this->cuentas->actual() !== null,
+        ]);
     }
 
     public function agregar(AgregarAlCarritoRequest $request): RedirectResponse|JsonResponse

@@ -23,11 +23,13 @@ use Laravel\Socialite\AbstractUser as UsuarioSocial;
  * - Una cuenta es de una sola tienda: el proveedor del guard consulta con el
  *   ámbito de la tienda de la URL, así que credenciales y sesión de una tienda
  *   no sirven en otra.
- * - Quien compró como invitado ya es cliente, con contraseña aleatoria. Nadie
- *   le pone contraseña desde un formulario: el registro con un correo que ya
- *   existe solo envía a ese correo el enlace para definirla.
- * - Para entrar hay que haber probado que el correo es suyo (verificación o
- *   enlace de contraseña). Las respuestas no revelan qué correos existen.
+ * - Comprar exige cuenta (02/12/2026). Quien compró como invitado antes de eso
+ *   ya es cliente, con contraseña aleatoria. Nadie le pone contraseña desde un
+ *   formulario: el registro con un correo que ya existe solo envía a ese
+ *   correo el enlace para definirla.
+ * - El registro con un correo nuevo entra de una vez. Para volver a entrar
+ *   hay que haber probado que el correo es suyo (verificación o enlace de
+ *   contraseña). Las respuestas no revelan qué correos existen.
  * - Los enlaces se arman dentro del job del correo: ningún secreto viaja en la
  *   cola. El de contraseña lleva una huella de la contraseña actual, así que
  *   deja de servir en cuanto se usa.
@@ -53,15 +55,25 @@ class ServicioCuentaCliente
         return $cliente instanceof Cliente && $cliente->tienda_id === (int) $this->contexto->id() ? $cliente : null;
     }
 
-    /** @param  array{nombre: string, email: string, password: string, acepta_marketing: bool}  $datos */
-    public function registrar(array $datos): void
+    /**
+     * Con un correo nuevo, la cuenta se crea y la persona entra de una vez
+     * para poder comprar sin salir de la tienda (decisión del usuario,
+     * 02/12/2026); el correo de confirmación sale igual, y para volver a
+     * entrar otro día hay que haberlo confirmado. Una cuenta nueva no tiene
+     * historial que exponer. Con un correo que ya existe no entra nadie: se
+     * manda el enlace a ese correo, y la respuesta no lo revela.
+     *
+     * @param  array{nombre: string, email: string, password: string, acepta_marketing: bool}  $datos
+     * @return bool Si se creó la cuenta y quedó con sesión.
+     */
+    public function registrar(array $datos, ?string $tokenCarrito, Request $request): bool
     {
         $existente = Cliente::where('email', $datos['email'])->first();
 
         if ($existente !== null) {
             $this->encolar(TipoCorreo::CuentaReclamar, $existente);
 
-            return;
+            return false;
         }
 
         try {
@@ -72,13 +84,16 @@ class ServicioCuentaCliente
                 'acepta_marketing' => $datos['acepta_marketing'],
             ]);
         } catch (UniqueConstraintViolationException) {
-            // Se registró a la vez (o compró en ese instante): se trata como existente.
+            // Se registró a la vez desde otra pestaña: se trata como existente.
             $this->encolar(TipoCorreo::CuentaReclamar, Cliente::where('email', $datos['email'])->firstOrFail());
 
-            return;
+            return false;
         }
 
         $this->encolar(TipoCorreo::CuentaVerificar, $cliente);
+        $this->iniciarSesion($cliente, $tokenCarrito, $request, ['metodo' => 'registro']);
+
+        return true;
     }
 
     public function verificar(Cliente $cliente, string $huella): bool
@@ -126,11 +141,17 @@ class ServicioCuentaCliente
         }
 
         RateLimiter::clear($llave);
+        $this->iniciarSesion($cliente, $tokenCarrito, $request);
+    }
+
+    /** Sesión nueva (rotada), el carrito del navegador a su nombre y el registro de auditoría. */
+    private function iniciarSesion(Cliente $cliente, ?string $tokenCarrito, Request $request, array $datos = []): void
+    {
         Auth::guard('cliente')->login($cliente);
         // Rotación de sesión: el identificador anterior deja de servir.
         $request->session()->regenerate();
         $this->carritos->asociarCliente($tokenCarrito, $cliente);
-        $this->auditoria->registrar(EventoAuditoria::InicioSesionExitoso, actor: $cliente, guard: 'cliente');
+        $this->auditoria->registrar(EventoAuditoria::InicioSesionExitoso, datos: $datos, actor: $cliente, guard: 'cliente');
     }
 
     /**
@@ -171,11 +192,7 @@ class ServicioCuentaCliente
             ])->save();
         }
 
-        Auth::guard('cliente')->login($cliente);
-        // Rotación de sesión: el identificador anterior deja de servir.
-        $request->session()->regenerate();
-        $this->carritos->asociarCliente($tokenCarrito, $cliente);
-        $this->auditoria->registrar(EventoAuditoria::InicioSesionExitoso, datos: ['metodo' => 'google'], actor: $cliente, guard: 'cliente');
+        $this->iniciarSesion($cliente, $tokenCarrito, $request, ['metodo' => 'google']);
     }
 
     private function crearDesdeGoogle(UsuarioSocial $usuario, string $email, string $googleId): Cliente
@@ -238,6 +255,14 @@ class ServicioCuentaCliente
         // Solo se renueva la sesión: el personal de la tienda que use el mismo navegador sigue en su panel.
         $request->session()->regenerate(true);
         $request->session()->regenerateToken();
+    }
+
+    /** Solo si aún no lo confirmó; si ya lo hizo no se manda nada. */
+    public function reenviarConfirmacion(Cliente $cliente): void
+    {
+        if ($cliente->email_verified_at === null) {
+            $this->encolar(TipoCorreo::CuentaVerificar, $cliente);
+        }
     }
 
     public function cambiarAvisos(Cliente $cliente, bool $acepta): void

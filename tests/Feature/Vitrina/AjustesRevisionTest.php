@@ -73,7 +73,7 @@ class AjustesRevisionTest extends TestCase
         $this->crearTarifa($tienda, $this->guatemala, null, '25.00');
         $token = $this->llenarCarrito($tienda, $this->varianteDe($this->crearProductoSimple($tienda, 'Café', '85.00', 5)));
 
-        $this->withCookie('carrito_'.$tienda->id, $token)->get(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']))
+        $this->verCheckout($tienda, $token)
             ->assertOk()
             ->assertSee('Tarjetas aceptadas', false)
             ->assertSee('Visa')

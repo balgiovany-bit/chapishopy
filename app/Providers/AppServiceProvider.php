@@ -140,7 +140,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configurarLimitesDeTasa(): void
     {
-        RateLimiter::for('inicio-sesion', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('inicio-sesion', fn (Request $request) => Limit::perMinute((int) config('plataforma.limites.ingreso_ip', 10))->by($request->ip()));
         RateLimiter::for('dos-factores', fn (Request $request) => Limit::perMinute(10)->by($request->session()->getId().'|'.$request->ip()));
         RateLimiter::for('contrasena', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('registro', fn (Request $request) => Limit::perHour(5)->by($request->ip()));

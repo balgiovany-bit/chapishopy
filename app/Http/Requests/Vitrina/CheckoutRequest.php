@@ -17,8 +17,6 @@ use Illuminate\Validation\Rule;
  */
 class CheckoutRequest extends Solicitud
 {
-    protected array $camposEnMinusculas = ['email'];
-
     protected function prepareForValidation(): void
     {
         parent::prepareForValidation();
@@ -40,7 +38,6 @@ class CheckoutRequest extends Solicitud
         return [
             'llave_idempotencia' => ['required', 'uuid'],
             'nombre' => ['required', 'string', 'min:2', 'max:120'],
-            'email' => ['required', 'string', 'email', 'max:255'],
             'telefono' => ['required', 'string', new TelefonoGuatemala],
             'metodo_entrega' => ['required', Rule::enum(MetodoEntrega::class)],
             'departamento_id' => ['nullable', $envio, 'integer', Rule::exists('departamentos', 'id')],
@@ -76,7 +73,6 @@ class CheckoutRequest extends Solicitud
     {
         return [
             'nombre' => 'el nombre',
-            'email' => 'el correo',
             'telefono' => 'el teléfono',
             'direccion' => 'la dirección',
             'referencia' => 'la referencia',
@@ -87,11 +83,11 @@ class CheckoutRequest extends Solicitud
         ];
     }
 
-    /** Solo los campos que el servicio usa; nunca montos. */
+    /** Solo los campos que el servicio usa; nunca montos ni correo (el pedido es de la cuenta con sesión). */
     public function datosPedido(): array
     {
         return $this->safe()->only([
-            'llave_idempotencia', 'nombre', 'email', 'telefono', 'metodo_entrega', 'departamento_id', 'municipio_id',
+            'llave_idempotencia', 'nombre', 'telefono', 'metodo_entrega', 'departamento_id', 'municipio_id',
             'direccion', 'referencia', 'punto_retiro_id', 'nit', 'nombre_facturacion', 'cupon', 'notas', 'metodo_pago',
         ]) + ['departamento_id' => null, 'municipio_id' => null, 'punto_retiro_id' => null];
     }

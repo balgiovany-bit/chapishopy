@@ -2,6 +2,7 @@
 
 namespace Tests\Concerns;
 
+use App\Models\Cliente;
 use App\Models\Cupon;
 use App\Models\Departamento;
 use App\Models\Municipio;
@@ -134,13 +135,49 @@ trait CreaCheckout
         });
     }
 
+    /**
+     * Envía el checkout con la sesión del comprador del correo de $datos
+     * (comprar exige cuenta): lo crea en la tienda, ya verificado, si no
+     * existe. La sesión no queda puesta para las peticiones siguientes.
+     */
     protected function pagar(Tienda $tienda, string $token, array $datos): TestResponse
     {
+        $cliente = $this->compradorCon($tienda, $datos['email'] ?? 'ana@correo.test', $datos['nombre'] ?? 'Ana López');
+        $guard = $this->app['auth']->guard('cliente');
+        $guard->setUser($cliente);
+
         $respuesta = $this->withCookie('carrito_'.$tienda->id, $token)
             ->post(route('vitrina.checkout.store', ['tienda' => $tienda->slug]), $datos);
         $this->defaultCookies = [];
+        $guard->forgetUser();
 
         return $respuesta;
+    }
+
+    /** Abre el checkout con la sesión del comprador de ese correo, como hace pagar(). */
+    protected function verCheckout(Tienda $tienda, ?string $token, string $email = 'ana@correo.test'): TestResponse
+    {
+        $guard = $this->app['auth']->guard('cliente');
+        $guard->setUser($this->compradorCon($tienda, $email));
+
+        $respuesta = $this->withCookies($token === null ? [] : ['carrito_'.$tienda->id => $token])
+            ->get(route('vitrina.checkout.show', ['tienda' => $tienda->slug]));
+        $this->defaultCookies = [];
+        $guard->forgetUser();
+
+        return $respuesta;
+    }
+
+    /** El comprador de la tienda con ese correo, con cuenta verificada; lo crea si no existe. */
+    protected function compradorCon(Tienda $tienda, string $email, string $nombre = 'Ana López'): Cliente
+    {
+        return $this->enTienda($tienda, function () use ($email, $nombre) {
+            $cliente = Cliente::where('email', mb_strtolower($email))->first();
+
+            return $cliente ?? Cliente::factory()->create([
+                'email' => mb_strtolower($email), 'nombre' => $nombre, 'telefono' => null, 'nit' => null, 'acepta_marketing' => false,
+            ]);
+        });
     }
 
     protected function pedidosDe(Tienda $tienda): Collection

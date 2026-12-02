@@ -56,6 +56,8 @@ class ConcurrenciaUltimaUnidadTest extends TestCase
             'MAIL_MAILER' => 'array',
             'BCRYPT_ROUNDS' => '4',
             'PUNTO_RETIRO_ID' => (string) $puntoRetiroId,
+            // Comprar exige cuenta: los dos procesos compran con la misma, como dos pestañas.
+            'CLIENTE_ID' => (string) $this->compradorCon($tienda, 'concurrente@correo.test', 'Comprador concurrente')->id,
         ];
 
         $resultados = Process::concurrently(function (Pool $pool) use ($compras, $tienda, $instante, $entorno) {

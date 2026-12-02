@@ -7,6 +7,7 @@
             <x-vitrina.logo :tienda="$tienda" :tema="$tema" class="mr-auto md:mr-0" />
             <x-vitrina.buscador class="mx-auto hidden w-full max-w-md md:block" />
             <x-vitrina.boton-menu :menu="$menu" />
+            <x-vitrina.boton-cuenta />
             <x-vitrina.boton-carrito :unidades="$unidades" />
         </div>
         <div class="border-t border-stone-100 md:hidden">

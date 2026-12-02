@@ -142,13 +142,13 @@ class CredencialesPasarelaTest extends TestCase
         $this->crearTarifa($tienda, $this->guatemala, null, '35.00');
         $token = $this->llenarCarrito($tienda, $this->varianteDe($this->crearProductoSimple($tienda, 'Café', '85.00', 5)));
 
-        $this->withCookie('carrito_'.$tienda->id, $token)->get(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']))
+        $this->verCheckout($tienda, $token)
             ->assertOk()->assertDontSee('Tarjeta de crédito o débito');
         $this->pagar($tienda, $token, $this->datosCheckout(['metodo_pago' => 'tarjeta']))->assertSessionHasErrors('metodo_pago');
         $this->pagar($tienda, $token, $this->datosCheckout(['metodo_pago' => 'transferencia']))->assertSessionHasErrors('metodo_pago');
 
         $this->habilitarSimulador($tienda);
-        $this->withCookie('carrito_'.$tienda->id, $token)->get(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']))
+        $this->verCheckout($tienda, $token)
             ->assertSee('Tarjeta de crédito o débito');
         $this->assertCount(0, $this->pedidosDe($tienda));
     }

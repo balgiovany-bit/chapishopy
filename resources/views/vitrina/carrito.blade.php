@@ -86,6 +86,9 @@
                         <p class="mt-2 text-center text-xs text-stone-500">Resuelva los avisos de su carrito para continuar.</p>
                     @else
                         <a href="{{ route('vitrina.checkout.show') }}" class="boton boton-tienda mt-6 w-full py-3">Finalizar compra <x-icono nombre="flecha-derecha" clase="size-4.5" /></a>
+                        @unless ($conCuenta)
+                            <p class="mt-2 text-center text-xs text-stone-500">Para terminar la compra ingrese a su cuenta o créela en un minuto. Su carrito no se pierde.</p>
+                        @endunless
                     @endif
                     <a href="{{ route('vitrina.portada') }}" class="mt-4 block text-center text-sm font-medium text-tienda-tinta hover:underline">Seguir comprando</a>
                 </aside>

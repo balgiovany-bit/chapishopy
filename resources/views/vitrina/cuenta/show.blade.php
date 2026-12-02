@@ -1,6 +1,7 @@
 <x-layouts.vitrina titulo="Mi cuenta">
     @php
-        $secciones = ['pedidos' => 'Mis pedidos', 'datos' => 'Mis datos', 'direcciones' => 'Direcciones', 'seguridad' => 'Contraseña', 'avisos' => 'Avisos'];
+        $secciones = ['pedidos' => 'Mis pedidos'] + ($ofertas->isNotEmpty() ? ['ofertas' => 'Ofertas'] : [])
+            + ['datos' => 'Mis datos', 'direcciones' => 'Direcciones', 'seguridad' => 'Contraseña', 'avisos' => 'Promociones'];
     @endphp
     <div class="mx-auto max-w-3xl px-5 sm:px-8">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -17,6 +18,16 @@
                 <button type="submit" class="boton boton-tienda-contorno">Cerrar sesión</button>
             </form>
         </div>
+
+        @if ($cliente->email_verified_at === null)
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-caja bg-acento-50 p-4 text-sm text-acento-800 ring-1 ring-acento-600/20">
+                <p class="min-w-0 flex-1">Confirme su correo con el enlace que le enviamos. Sin eso no podrá volver a entrar otro día ni recibirá las ofertas de la tienda.</p>
+                <form method="POST" action="{{ route('vitrina.cuenta.confirmacion') }}">
+                    @csrf
+                    <button type="submit" class="boton boton-tienda-contorno" data-texto-enviando="Enviando…">Enviar el enlace otra vez</button>
+                </form>
+            </div>
+        @endif
 
         <nav class="mt-6 overflow-x-auto" aria-label="Secciones de mi cuenta">
             <ul class="flex gap-1 text-sm font-medium text-stone-600">
@@ -51,6 +62,21 @@
                 </ul>
             @endif
         </section>
+
+        {{-- Ofertas: lo que la tienda tiene rebajado ahora --}}
+        @if ($ofertas->isNotEmpty())
+            <section id="ofertas" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-ofertas">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 id="titulo-ofertas" class="text-base font-semibold text-stone-900">Ofertas para usted</h2>
+                    <a href="{{ route('vitrina.catalogo', ['ofertas' => 1]) }}" class="text-sm font-medium text-tienda-tinta underline-offset-2 hover:underline">Ver todas</a>
+                </div>
+                <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    @foreach ($ofertas as $producto)
+                        <x-vitrina.tarjeta-producto :producto="$producto" :estilo="$tema->plantilla->value" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         {{-- Datos personales --}}
         <section id="datos" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-datos">
@@ -143,13 +169,13 @@
 
         {{-- Avisos --}}
         <section id="avisos" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-avisos">
-            <h2 id="titulo-avisos" class="text-base font-semibold text-stone-900">Avisos</h2>
+            <h2 id="titulo-avisos" class="text-base font-semibold text-stone-900">Promociones por correo</h2>
             <form method="POST" action="{{ route('vitrina.cuenta.avisos') }}" class="mt-3 flex flex-wrap items-center gap-3 text-sm">
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="acepta_marketing" value="{{ $cliente->acepta_marketing ? '0' : '1' }}">
-                <span class="text-stone-600">{{ $cliente->acepta_marketing ? 'Recibe avisos de la tienda, como recordatorios de su carrito.' : 'No recibe avisos de la tienda.' }}</span>
-                <button type="submit" class="boton boton-tienda-contorno">{{ $cliente->acepta_marketing ? 'Dejar de recibirlos' : 'Recibir avisos' }}</button>
+                <span class="text-stone-600">{{ $cliente->acepta_marketing ? 'Recibe las ofertas, descuentos y novedades de la tienda, y recordatorios de su carrito.' : 'No recibe ofertas ni novedades de la tienda.' }}</span>
+                <button type="submit" class="boton boton-tienda-contorno">{{ $cliente->acepta_marketing ? 'Dejar de recibirlas' : 'Quiero recibirlas' }}</button>
             </form>
             <p class="mt-3 text-xs text-stone-500">Los correos de sus pedidos y facturas le llegan siempre.</p>
         </section>

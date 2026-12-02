@@ -54,13 +54,23 @@ class CuentaCompradorTest extends TestCase
         return $enlace;
     }
 
+    /**
+     * Registra y, si la cuenta era nueva y quedó con sesión, la cierra: las
+     * pruebas de aquí miran lo que pasa cuando la persona vuelve otro día.
+     */
     private function registrar(string $slug, string $email, bool $avisos = false)
     {
-        return $this->post(route('vitrina.cuenta.registro.store', ['tienda' => $slug]), [
+        $respuesta = $this->post(route('vitrina.cuenta.registro.store', ['tienda' => $slug]), [
             'nombre' => 'Ana López', 'email' => $email,
             'password' => self::CONTRASENA, 'password_confirmation' => self::CONTRASENA,
             'acepta_marketing' => $avisos ? '1' : '0',
         ]);
+
+        if ($this->isAuthenticated('cliente')) {
+            $this->post(route('vitrina.cuenta.salir', ['tienda' => $slug]));
+        }
+
+        return $respuesta;
     }
 
     private function ingresar(string $slug, string $email, string $password = self::CONTRASENA)
@@ -72,12 +82,18 @@ class CuentaCompradorTest extends TestCase
     {
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
 
-        $this->registrar('cafe-antigua', 'ana@correo.test', avisos: true)->assertRedirect()->assertSessionHasNoErrors();
+        // La cuenta nueva entra de una vez (para poder comprar sin salir de la tienda).
+        $this->post(route('vitrina.cuenta.registro.store', ['tienda' => 'cafe-antigua']), [
+            'nombre' => 'Ana López', 'email' => 'ana@correo.test',
+            'password' => self::CONTRASENA, 'password_confirmation' => self::CONTRASENA, 'acepta_marketing' => '1',
+        ])->assertRedirect(route('vitrina.cuenta.show', ['tienda' => 'cafe-antigua']))->assertSessionHasNoErrors();
+        $this->assertAuthenticated('cliente');
         $cliente = $this->cliente($tienda, 'ana@correo.test');
         $this->assertNull($cliente->email_verified_at);
         $this->assertTrue($cliente->acepta_marketing);
+        $this->post(route('vitrina.cuenta.salir', ['tienda' => 'cafe-antigua']));
 
-        // Sin verificar el correo no entra.
+        // Otro día, sin haber verificado el correo, no entra.
         $this->ingresar('cafe-antigua', 'ana@correo.test')->assertSessionHasErrors('email');
         $this->assertGuest('cliente');
 
@@ -166,7 +182,7 @@ class CuentaCompradorTest extends TestCase
         // Las pruebas no reenvían cookies solas: se pasa la del carrito, como haría el navegador.
         $cookie = $respuesta->getCookie('carrito_'.$tienda->id)->getValue();
         $this->withCookie('carrito_'.$tienda->id, $cookie)->get(route('vitrina.checkout.show', ['tienda' => 'cafe-antigua']))
-            ->assertOk()->assertSee('value="ana@correo.test"', false);
+            ->assertOk()->assertSee('ana@correo.test');
     }
 
     public function test_quien_ingresa_desde_el_checkout_vuelve_al_checkout_y_nada_mas(): void

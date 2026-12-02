@@ -90,6 +90,7 @@ $rutasVitrina = function () {
             Route::middleware('cliente.cuenta')->group(function () {
                 Route::get('/', 'show')->name('show');
                 Route::put('avisos', 'avisos')->name('avisos');
+                Route::post('confirmacion', 'reenviarConfirmacion')->middleware('throttle:contrasena')->name('confirmacion');
                 Route::post('salir', 'salir')->name('salir');
                 // Perfil: datos, direcciones guardadas y contraseña. Las direcciones se buscan por el cliente de la sesión.
                 Route::put('datos', [Vitrina\PerfilController::class, 'datos'])->name('datos');
@@ -109,7 +110,8 @@ $rutasVitrina = function () {
             });
         });
 
-        Route::prefix('checkout')->name('checkout.')->controller(Vitrina\CheckoutController::class)->group(function () {
+        // Comprar exige cuenta en esta tienda (decisión del usuario, 02/12/2026); mirar y llenar el carrito, no.
+        Route::prefix('checkout')->name('checkout.')->middleware('cliente.cuenta')->controller(Vitrina\CheckoutController::class)->group(function () {
             Route::get('/', 'show')->name('show');
             Route::post('/', 'store')->middleware('throttle:checkout')->name('store');
             Route::get('cotizacion', 'cotizar')->middleware('throttle:carrito')->name('cotizar');

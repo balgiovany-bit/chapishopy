@@ -22,6 +22,9 @@ class ExigirCuentaCliente
     public function handle(Request $request, Closure $next): Response
     {
         if ($this->cuentas->actual() === null) {
+            // Una consulta del navegador (la cotización del checkout) no debe volverse el destino al ingresar.
+            abort_if($request->expectsJson(), 401);
+
             return redirect()->guest(route('vitrina.cuenta.ingresar'));
         }
 

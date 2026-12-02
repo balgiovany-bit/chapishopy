@@ -2,6 +2,8 @@
 //
 // 150 compradores simultáneos recorren la vitrina de la tienda "carga":
 // portada → ficha → agregar al carrito → checkout con retiro y contra entrega.
+// Comprar exige cuenta: cada usuario virtual inicia sesión una vez con su
+// comprador de CargaSeeder (comprador{N}@carga.test) y conserva sus cookies.
 // Tres de cada diez van por la "Edición limitada" (50 unidades): ahí compiten
 // por las últimas unidades, y el sistema debe vender exactamente las que hay.
 //
@@ -17,6 +19,8 @@ import { Counter, Trend } from 'k6/metrics';
 const BASE = `${__ENV.BASE || 'http://web'}/tienda/carga`;
 
 export const options = {
+    // La sesión del comprador se conserva entre vueltas del mismo usuario virtual.
+    noCookiesReset: true,
     scenarios: {
         compradores: {
             executor: 'ramping-vus',
@@ -55,7 +59,27 @@ function registrar(respuesta) {
     return respuesta;
 }
 
+/** Inicia sesión con el comprador de este usuario virtual. Devuelve si quedó con sesión. */
+function ingresar() {
+    let r = registrar(http.get(`${BASE}/cuenta/ingresar`, { tags: { tipo: 'pagina' } }));
+    if (r.status !== 200) return false;
+    r = registrar(http.post(`${BASE}/cuenta/ingresar`, {
+        _token: token(r.body),
+        email: `comprador${__VU}@carga.test`,
+        password: __ENV.CONTRASENA_COMPRADORES || 'Compra-de-carga-2026',
+    }, { redirects: 0, tags: { tipo: 'ingreso' } }));
+
+    return r.status === 302 && !(r.headers.Location || '').includes('/ingresar');
+}
+
+let conSesion = false;
+
 export default function () {
+    if (!conSesion) {
+        conSesion = ingresar();
+        if (!conSesion) return;
+    }
+
     const inicio = Date.now();
     const limitada = Math.random() < 0.3;
 
@@ -85,7 +109,6 @@ export default function () {
         _token: token(r.body),
         llave_idempotencia: campo(r.body, /name="llave_idempotencia" value="([^"]+)"/),
         nombre: `Comprador ${__VU}`,
-        email: `comprador${__VU}-${__ITER}@carga.test`,
         telefono: '55551234',
         metodo_entrega: 'retiro',
         punto_retiro_id: punto,
