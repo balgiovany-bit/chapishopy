@@ -16,8 +16,12 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **36 commits locales sin push** desde `50a84bf`
-  (10 del 30/11, 23 del 01/12 y 3 del 02/12); el espejo sigue en `fd586bf`. Nada está desplegado.
+- **Pulido en curso, todo en local y sin subir.** Hay **44 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12 y 11 del 02/12. Nada está desplegado.
+  - 02/12 (tarde): **comprar exige cuenta** y el pedido queda en «Mi cuenta» del comprador, el
+    registro entra de una vez, **stock visible** en la ficha, filtro de **promociones** en Clientes,
+    recorrido de inicio **sin botones repetidos** y **las tres tiendas con 12 productos** cada una.
+    Detalle en 7.1, «Hecho el 02/12/2026 (tarde)». **La base local se volvió a sembrar** (ver abajo).
   - 02/12: **el panel se desbloquea en orden** mientras la tienda se pone en marcha, el recorrido es
     **obligatorio** y avisa «Se guardó», y el **enlace de la tienda** sale del nombre (cambiarlo es
     de los planes de pago). Detalle en 7.1, «Hecho el 02/12/2026». Una migración nueva
@@ -39,6 +43,13 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
   plan Gratis, borrador, tipo Alimentos, doble factor activo, con su correo de Gmail). De ahí salieron
   los pedidos del 02/12. Al cerrar pidió: «deja el traspaso para el próximo chat». No autorizó push ni
   despliegue.
+- **El 02/12/2026 por la tarde** pidió llenar las tres tiendas, que el comprador tenga perfil con su
+  historial (comprar con cuenta), correo para promociones, stock visible, reiniciar lo de su correo y
+  revisar los botones duplicados del recorrido. Eligió **volver a sembrar toda la base local**: se
+  borraron **GiosGios** y **Panadería Bal** (de su segundo correo) y los pedidos de prueba. Hay
+  respaldo previo en `C:\Users\<usuario>\respaldos-chapishopy\local-tienda_universal-2026-12-02-antes-de-sembrar.sql`.
+  Su correo quedó libre para registrarse de nuevo y repetir el recorrido de inicio. No autorizó push
+  ni despliegue.
 - **Respuesta pendiente de su lado (02/12):** se le explicó que el nombre a partir del NIT lo da el
   **certificador FEL** contratado (Infile, Digifact, Grupo CDS…), no una API pública de la SAT, y se
   propuso un «consultor de NIT» con versión simulada (7.1, idea 11). No ha dicho si lo quiere.
@@ -67,7 +78,7 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
-- **Pruebas.** **575 en verde** (02/12/2026). Antes, 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
+- **Pruebas.** **585 en verde** (02/12/2026, tarde). Antes, 575 (02/12, mañana), 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
   `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido` puede fallar si el segundo cambia entre dos peticiones (compara dos enlaces firmados): corre bien sola.
 - **Lo hecho el 01/12/2026:** 23 commits de pulido, todos en local. Tabla completa en 7.1, «Hecho el
   01/12/2026», y detalle técnico en los últimos anexos de `docs/diseno-logico-v2.md`. El usuario los
@@ -79,7 +90,7 @@ Copie y pegue esto como primer mensaje:
   4. El push al espejo público de GitHub.
   5. El despliegue, la demostración, el respaldo diario y la cuenta de plataforma del usuario.
 - **Lo que sigue.**
-  - Que el usuario **revise en local** lo del 30/11 al 02/12 (7.1, «Qué revisar en local», catorce
+  - Que el usuario **revise en local** lo del 30/11 al 02/12 (7.1, «Qué revisar en local», dieciocho
     puntos) y diga qué falla. Se corrige en local, con pruebas, un commit por cambio.
   - Cuando él lo apruebe, **el push y el despliegue, cada uno con su autorización**. Es **urgente
     antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción a direcciones `.test`,
@@ -176,7 +187,8 @@ php artisan schedule:work             # tareas programadas en desarrollo
 
 **Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`, y el detalle está en la parte 1 de `credenciales-desarrollo.txt` (actualizado el 02/12/2026 con la tienda GiosGios del usuario, sin su contraseña). El dueño y el administrador activan el doble factor en su primer ingreso; `dueno@textiles-xela.test` ya lo tiene configurado.
 
-- **Solo tres tiendas de ejemplo, una por plan** (decisión del usuario, 30/11/2026: diez eran demasiadas para revisarlas a mano). La base local se volvió a sembrar desde cero ese día, con su permiso; se perdieron `sumachimaltenango` y `vary-repuestos`, que eran tiendas de prueba suyas. El doble factor de todas las cuentas se configura de nuevo en el primer ingreso.
+- **Solo tres tiendas de ejemplo, una por plan** (decisión del usuario, 30/11/2026: diez eran demasiadas para revisarlas a mano). La base local se volvió a sembrar desde cero el 30/11 y otra vez el **02/12 por la tarde**, las dos con su permiso. El doble factor de todas las cuentas se configura de nuevo en el primer ingreso.
+- **Cada tienda tiene 12 productos** con descripciones, stock de 4 a 120, ofertas y variantes, y un **comprador conocido**: `comprador@{slug}.test` (correo confirmado, acepta promociones). El de Café ya tiene el pedido #1, de la prueba del 02/12.
 - **En el servidor siguen las diez tiendas** sembradas el 30/11. Reducirlas allá obliga a volver a sembrar la VM: se planea con el usuario y con un respaldo.
 - El servidor y el worker que se encienden desde una sesión del asistente se apagan al cerrar esa sesión. En el chat nuevo, vuelva a encenderlos.
 
@@ -185,7 +197,7 @@ php artisan schedule:work             # tareas programadas en desarrollo
 | Plataforma | `/plataforma/ingresar` | `admin@chapishopy.test` |
 | Panel, dueño | `/panel/ingresar` | `dueno@cafe-antigua.test` (Gratis), `dueno@textiles-xela.test` (Emprendedor), `dueno@ceramica-chinautla.test` (Comercio) |
 | Panel, empleado | `/panel/ingresar` | `empleado@{slug}.test` |
-| Vitrina | `/tienda/{slug}` | Sin cuenta, o con la cuenta del comprador en `/tienda/{slug}/cuenta` |
+| Vitrina | `/tienda/{slug}` | Mirar y llenar el carrito, sin cuenta. Comprar exige cuenta: `comprador@{slug}.test` o una nueva en `/tienda/{slug}/cuenta/registro` |
 
 Tiendas de ejemplo para la vitrina:
 
@@ -457,6 +469,17 @@ teléfono (375 px), con las cuentas de la sección 3:
 14. **Enlace de la tienda** (02/12): en `/registro` ya no hay campo de enlace, solo la vista previa
     que sale del nombre. En **Mi tienda**, con plan Gratis dice «Disponible en los planes de pago»;
     con Textiles (Emprendedor) o Cerámica (Comercio) se puede cambiar y el viejo da 404.
+15. **Comprar con cuenta** (02/12, tarde): agregar al carrito sin cuenta; «Finalizar compra» pide
+    ingresar o crear la cuenta y regresa al checkout con el carrito; crear una cuenta nueva entra de
+    una vez; el pedido aparece en **Mi cuenta → Mis pedidos**; cerrar sesión y volver a entrar (pide
+    confirmar el correo si no lo hizo). Use un correo real suyo para ver llegar la confirmación.
+16. **Stock visible:** la ficha dice «N disponibles» y el + no pasa de ahí; al cambiar talla o color
+    cambia el número; el carrito dice «Puede llevar hasta N».
+17. **Promociones:** casilla al registrarse (sin marcar), **Mi cuenta → Promociones por correo**, y
+    en el panel **Clientes** la columna y el filtro «Solo quienes aceptan promociones».
+18. **Recorrido sin botones repetidos:** registrar de nuevo su tienda y recorrerlo; cada pantalla con
+    un solo botón para avanzar; en el tablero, «Continuar el recorrido» y la lista con «Es el que
+    sigue».
 
 **Hecho el 01/12/2026**, en local y sin subir, un commit por cambio (detalle en el último anexo del
 diseño):
@@ -505,6 +528,32 @@ diseño, «desbloqueo en orden y enlace de la tienda por plan»):
 - **Pruebas nuevas:** `DesbloqueoPanelTest` y `EnlaceTiendaTest`. Se ajustaron `AsistenteInicioTest`
   y `PantallasVitrinaPanelTest` al nuevo orden. 575 en verde.
 
+**Hecho el 02/12/2026 (tarde)**, en local y sin subir, un commit por cambio (detalle en el último
+anexo del diseño, «comprar con cuenta, stock visible y catálogo de ejemplo»):
+
+| Commit | Qué |
+| --- | --- |
+| Stock visible | La ficha dice cuántas hay (tope 99) y limita la cantidad; el carrito, hasta cuántas puede llevar. Reemplaza «nunca el stock exacto» |
+| Comprar con cuenta | Checkout con `cliente.cuenta`; ingresar o registrarse y volver con el carrito; el registro con correo nuevo entra de una vez; el pedido es del cliente con sesión y actualiza su perfil; «Mi cuenta» con ofertas, aviso de confirmar correo y reenvío; ícono de cuenta en el encabezado. Prueba de carga con compradores sembrados y `CargaSeeder` arreglado |
+| Promociones en Clientes | Columna, filtro y conteo de quienes aceptan promociones y confirmaron el correo |
+| Recorrido | Un solo botón para avanzar por pantalla y en el tablero; «Continuar el recorrido» ya no salta a «Su estilo» |
+| Datos de ejemplo | 12 productos por tienda, rubro, comprador conocido; `PlanesSeeder` fija funciones al crear |
+| Documentación | Anexo del diseño, manual, prueba de carga y este traspaso |
+
+- **Comprobado en vivo** (servidor local, con `curl` y cookies): carrito sin cuenta → checkout pide
+  ingresar → vuelve al checkout → compra → pedido #1 en «Mi cuenta»; el doble envío devuelve el mismo
+  pedido; el stock bajó de 60 a 58 y `inventario:verificar` salió íntegro. Capturas de la ficha y del
+  ingreso en escritorio y teléfono. **No se recorrió el panel con sesión** (pide doble factor): el
+  recorrido sin botones repetidos y el filtro de promociones se vieron solo con pruebas.
+- **Pendiente de decidir: el envío de promociones.** Hoy se recoge el permiso y el panel muestra a
+  quién se le puede escribir, pero **no hay forma de mandar una campaña**. Hacerlo pide decidir con el
+  usuario: una tabla nueva (`campanas` o similar, sección 10 de `CLAUDE.md`), el enlace para darse de
+  baja en cada correo y el límite de envíos de Gmail (unos 500 al día). Se pregunta antes.
+- **La prueba de carga no se ha repetido** con el ingreso del comprador (`docs/prueba-de-carga.md`).
+- **Pruebas nuevas:** `CompraConCuentaTest` (8) y una prueba nueva en `AsistenteInicioTest` y otra en `ClientesPanelTest`. Se ajustaron `CheckoutTest`, `CuentaCompradorTest`,
+  `CredencialesPasarelaTest`, `AjustesRevisionTest`, `AsistenteInicioTest`, `DesbloqueoPanelTest`,
+  `ClientesPanelTest` y la de concurrencia.
+
 **Ideas para seguir con el editor**, de más a menos valor.
 
 1. ~~Páginas con secciones~~ **Hecho el 01/12/2026.**
@@ -523,25 +572,23 @@ diseño, «desbloqueo en orden y enlace de la tienda por plan»):
    `AlmacenSimulado`. Las fotos las sube el usuario, o se acuerda una fuente con licencia.
 9. **Aviso de contra entrega estancado.** Un pedido contra entrega que nadie atiende retiene su
    stock para siempre: un aviso a la tienda tras unos días (tarea programada y correo).
-10. **Datos de demostración al día.** Los seeders no tienen rubro, campos de producto, menú ni
-    páginas con secciones: las tres tiendas de ejemplo se ven como antes del 01/12. Volver a sembrar
-    la base local borra lo que el usuario haya creado (ahora también su tienda GiosGios); se
-    pregunta antes.
+10. **Datos de demostración al día.** El 02/12 se sumaron rubro, 12 productos por tienda y un
+    comprador conocido. Faltan campos de producto, menú y páginas con secciones. Volver a sembrar la
+    base local borra lo que el usuario haya creado; se pregunta antes.
 11. **Consultor de NIT** (propuesto el 02/12, sin respuesta del usuario). Al facturar, escribir el NIT
     y que se llene el nombre. Lo da el certificador FEL con su contrato (Infile, Digifact, Grupo CDS;
     casi todos solo el nombre, no la dirección), no hay API pública de la SAT. Propuesta: una
     interfaz `ConsultaNit` con implementación simulada, como `CertificadorSimulado`, y la real
     cuando haya certificador. Sin tablas nuevas. Pregunte antes de empezar: el usuario aún no dijo sí.
-12. **`PlanesSeeder` no fija `funciones`.** En una instalación desde cero los tres planes quedan con
-    `funciones` nulo, es decir, **todas** (también Gratis). Las bases existentes están bien porque las
-    migraciones las fijaron. Si se vuelve a sembrar desde cero, revíselo antes de abrir al público.
+12. ~~`PlanesSeeder` no fija `funciones`~~ **Hecho el 02/12/2026**: las fija al crear el plan, sin
+    pisar lo editado. (La base local tenía las tres en nulo: Gratis tenía todo hasta que se resembró.)
 
 **Pendientes ya comprobados, de más a menos visibles:**
 
 | # | Qué | Detalle | Quién decide |
 | --- | --- | --- | --- |
 | 1 | ~~Las fotos de producto no se guardan~~ **Resuelto en local el 30/11/2026, falta desplegar** | `AlmacenLocal` guarda en el volumen `imagenes` de Docker, en WebP de 400, 800 y 1600 px; Nginx lo sirve y `respaldar.sh` lo respalda. Además, un editor en el navegador recorta y gira cada foto antes de subirla (anexo final del diseño). Probado en un proyecto de Docker aparte: las cuatro réplicas ven la misma foto, Nginx la sirve, y el respaldo y la restauración funcionan. **Pendiente del usuario:** actualizar en `CLAUDE.md` la regla «Van a Cloudinary, nunca al disco de la aplicación» (el asistente no tiene permiso para editarla) | Desplegar con autorización. Cloudinary sigue siendo opcional y manda si tiene credenciales |
-| 1b | **Catálogo de ejemplo pobre y repetido** | `CatalogoSeeder`: 8 tiendas usan `GENERICO` (3 productos iguales), y todas tienen solo 3. Para que la demostración se vea real hace falta un catálogo propio por rubro, de 8 a 12 productos con descripciones. Cambiarlo en internet obliga a volver a sembrar: con `down -v` o borrando datos se pierde la cuenta del usuario y lo que haya creado, así que hay que planearlo con él y con un respaldo | Proponer y preguntar |
+| 1b | **Catálogo de ejemplo pobre y repetido** (**resuelto en local el 02/12/2026**: 12 productos por tienda; en el servidor sigue igual hasta volver a sembrar la VM) | `CatalogoSeeder`: 8 tiendas usan `GENERICO` (3 productos iguales), y todas tienen solo 3. Para que la demostración se vea real hace falta un catálogo propio por rubro, de 8 a 12 productos con descripciones. Cambiarlo en internet obliga a volver a sembrar: con `down -v` o borrando datos se pierde la cuenta del usuario y lo que haya creado, así que hay que planearlo con él y con un respaldo | Proponer y preguntar |
 | 2 | Funciones por plan en la demostración | Café de Altura Antigua está en el plan Gratis, así que no muestra tipografías extra, redes ni WhatsApp. Para lucir la vitrina conviene subirla de plan desde Plataforma → Tiendas | Usuario |
 | 3 | Ingreso con Google apagado en producción | Faltan `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. La URI de retorno es `https://chapishopy.duckdns.org/cuenta/google/retorno`. Pasos en 7.4 | Usuario |
 | 4 | Enlaces de rastreo de paquetería vacíos | `plataforma.transportistas`. El comprador ve la empresa y la guía, pero no un enlace | Usuario: necesita confirmar el formato de cada empresa |
@@ -648,6 +695,15 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 30. **Recorrido de inicio** (01/12/2026, aprobado por el usuario): sin cambios al modelo; su estado (`asistente_inicio`: `terminado`; el viejo `omitido` ya no se usa) va en `tienda_configuraciones`. Solo el dueño. «Entregas» crea una tarifa por departamento con el mismo costo (`ServicioEnvios::tarifaParaTodoElPais`), sin duplicar.
 31. **Desbloqueo en orden y recorrido obligatorio** (02/12/2026, el usuario aprobó el orden): datos → categorías → productos → envíos y cobros → vitrina → abrir → ventas. Solo mientras la tienda está en borrador, sin pedidos y sin haber abierto nunca. Lo hace cumplir el servidor, no solo el menú. No hay «dejar para después»; estilo y portada sí se pueden saltar.
 32. **Enlace de la tienda** (02/12/2026, decisión del usuario): sale del nombre al registrarse y no se escribe; **cambiarlo** es función de los planes de pago (`enlace_propio`). Reemplaza la regla anterior de que solo la plataforma lo cambiaba. **Dominio propio: no**, por ahora.
+33. **Comprar exige cuenta** (02/12/2026, decisión del usuario): la tienda está abierta para mirar y
+    llenar el carrito; terminar la compra pide ingresar o registrarse. Ya no hay compradores invitados.
+34. **El registro con correo nuevo entra de una vez** (02/12/2026, el usuario eligió esto frente a un
+    código por correo): confirma el correo después; para volver a entrar otro día hay que haberlo
+    confirmado. Un correo que ya existe solo recibe el enlace.
+35. **Stock visible** (02/12/2026, pedido del usuario): la ficha dice cuántas unidades hay, con tope de
+    99. Reemplaza la regla de no publicar el stock alto.
+36. **Promociones solo a correos confirmados** que las aceptaron; la casilla del registro no viene
+    marcada. El envío de campañas está pendiente de decidir (7.1).
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
@@ -716,6 +772,12 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 - **Una tienda nueva de prueba en borrador tiene candados** (02/12/2026). Una prueba que entra al panel
   con una tienda `EstadoTienda::Borrador` sin datos ni categorías recibe redirecciones. Complete los
   pasos, use una tienda activa o marque el recorrido `terminado` en `tienda_configuraciones`.
+- **Comprar exige cuenta en las pruebas** (02/12/2026). `pagar()` de `CreaCheckout` pone la sesión del
+  comprador del correo de los datos (lo crea verificado) y la quita después; `verCheckout()` abre el
+  checkout igual. No use `actingAs($cliente, 'cliente')` para eso: cambia el guard por defecto y un
+  `actingAs($usuario)` posterior entraría como comprador.
+- **Un heredoc de Bash con barras invertidas** sigue comiéndoselas también en scripts de Python
+  (`'\\'` llega como `'\'`). Para reemplazos en PHP use la herramienta de edición.
 - **`cat > archivo` sin entrada** en la terminal del asistente se queda esperando para siempre. Escriba
   los scripts con la herramienta de archivos en el scratchpad y córralos con `python -I ruta`.
 

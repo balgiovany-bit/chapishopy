@@ -26,6 +26,12 @@ y los baja en 20 s. Cada usuario repite el recorrido de un comprador:
 
 Entre un paso y otro espera de 1 a 2 s, como lo haría una persona.
 
+**Desde el 02/12/2026 comprar exige cuenta.** Cada usuario virtual inicia sesión una sola vez, al
+empezar, con su comprador de `CargaSeeder` (`comprador{N}@carga.test`, 200 cuentas verificadas) y
+conserva sus cookies entre vueltas (`noCookiesReset`). Los resultados de abajo son de antes de ese
+cambio: el checkout ya no crea clientes, así que no deberían empeorar, pero la prueba **no se ha
+repetido** con el ingreso.
+
 Tres de cada diez usuarios van por la **"Edición limitada"**, que solo tiene **50 unidades**. Compiten
 por las últimas: el sistema debe vender exactamente 50 y rechazar limpiamente al resto. Los otros
 siete compran un producto con stock de sobra.
@@ -154,6 +160,7 @@ Córrala **antes de abrir la plataforma al público**: al terminar se borra la b
    PLATAFORMA_LIMITE_CHECKOUT_TIENDA=100000
    PLATAFORMA_LIMITE_CARRITO_TIENDA=100000
    PLATAFORMA_LIMITE_BUSQUEDA_TIENDA=100000
+   PLATAFORMA_LIMITE_INGRESO_IP=100000
    ```
 
    Aplíquelo y siembre la tienda de carga. El sembrado se niega en producción; se corre con otro

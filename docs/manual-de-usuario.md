@@ -31,8 +31,10 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
    ideas según su tipo de tienda), productos (con foto, queda publicado), entregas (envío a todo el
    país con un costo o retiro en tienda), cobros (transferencia o contra entrega), su estilo
    (plantilla, colores y logo), su portada (un diseño listo con su título y su foto) y abrir la
-   tienda. Al guardar cada paso aparece el aviso **Se guardó** y el botón **Siguiente**. Los pasos
-   esenciales no se saltan; el estilo y la portada sí. Lo guardado queda guardado: puede salir y
+   tienda. Cada pantalla tiene un solo botón para avanzar: **Guardar y seguir** en las que tienen
+   formulario (si vuelve a una ya hecha, **Seguir sin cambios** pasa sin guardar) y **Siguiente** en
+   categorías y productos, que se guardan uno por uno. Al guardar aparece el aviso **Se guardó**. Los
+   pasos esenciales no se saltan; el estilo y la portada sí. Lo guardado queda guardado: puede salir y
    seguir donde se quedó, y todo se afina luego en las pantallas del panel, que tienen una ayuda
    «¿Qué hago aquí?».
    **El menú se desbloquea en orden.** Cada paso cumplido abre una parte del panel: con los datos
@@ -43,9 +45,10 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
    ve con un candado y dice qué lo desbloquea. Una tienda que ya abrió no tiene candados.
 5. **Ponga su tienda en marcha.** El inicio del panel muestra los pasos en orden, con su avance. Cada
    uno se habilita al terminar los anteriores: tipo de tienda, datos fiscales y de contacto,
-   categorías, productos, envíos y cobros. Colores, logo y páginas son recomendados. **Hacerlo** lo
-   lleva al paso del recorrido, y en cualquier otra pantalla el botón **← Volver a la lista** lo
-   regresa aquí.
+   categorías, productos, envíos y cobros. Colores, logo y páginas son recomendados. Mientras la
+   tienda se pone en marcha, el botón **Empezar** o **Continuar el recorrido** de arriba lo lleva al
+   paso que sigue, que la lista marca con **Es el que sigue**; en cualquier otra pantalla el botón
+   **← Volver a la lista** lo regresa aquí.
    **Enlace de su tienda.** Sale solo del nombre al registrarse (por ejemplo `/tienda/mi-tienda`; si
    ya existe, se le agrega un número). Con un plan de pago puede cambiarlo en **Mi tienda → Enlace de
    su tienda**; el enlace anterior deja de funcionar, así que avise a sus clientes.
@@ -224,7 +227,9 @@ un pedido ya facturado también emite su nota de crédito.
 
 ### Clientes
 
-En **Clientes** ve a quienes le han comprado: cuántos pedidos pagaron, cuánto compraron y su último pedido, con búsqueda por nombre o correo. Desde el detalle llega a cada pedido. Los datos del comprador son suyos: el panel no los edita.
+En **Clientes** ve a quienes tienen cuenta en su tienda: cuántos pedidos pagaron, cuánto compraron y su último pedido, con búsqueda por nombre o correo. Desde el detalle llega a cada pedido. Los datos del comprador son suyos: el panel no los edita.
+
+La columna **Promociones** y la casilla **Solo quienes aceptan promociones** muestran a quién puede escribirle con ofertas: solo cuentan quienes las aceptaron **y** confirmaron su correo. Arriba de la lista está cuántos son.
 
 ### Reseñas
 
@@ -261,28 +266,37 @@ Además:
 
 ## 2. Para el comprador
 
-1. Entre a la tienda, elija el producto (y su talla o color) y **agréguelo al carrito**. El carrito
-   se guarda aunque cierre el navegador.
-2. En **Finalizar compra**, elija una de dos entregas:
+1. Entre a la tienda, elija el producto (y su talla o color) y **agréguelo al carrito**. La ficha
+   dice cuántas unidades hay (hasta 99) y la cantidad no pasa de eso. El carrito se guarda aunque
+   cierre el navegador. Para mirar y llenar el carrito no hace falta cuenta.
+2. **Para terminar la compra necesita su cuenta en esa tienda.** Al pulsar **Finalizar compra** sin
+   haber entrado, la tienda le pide **ingresar** o **crear su cuenta** (nombre, correo y contraseña),
+   y lo devuelve a la compra con el carrito como lo dejó. La cuenta nueva entra de una vez; le llega
+   un correo para confirmar su dirección, y sin confirmarla no podrá volver a entrar otro día ni
+   recibirá ofertas. Si su correo ya tenía compras en la tienda, le llega un enlace para activar la
+   cuenta. También puede entrar antes, con el ícono de la persona arriba, junto al carrito.
+3. En **Finalizar compra**, su correo es el de la cuenta; el nombre, el teléfono y el NIT que escriba
+   quedan en su perfil para la próxima vez. Elija una de dos entregas:
    - **Envío**: departamento, municipio y dirección. El costo se calcula al momento.
    - **Retiro en tienda**.
-3. Datos de factura: NIT, CUI o **CF**. El sistema revisa el dígito verificador del NIT.
-4. Elija cómo pagar:
+4. Datos de factura: NIT, CUI o **CF**. El sistema revisa el dígito verificador del NIT.
+5. Elija cómo pagar:
    - **Tarjeta**: se abre la página de la pasarela. Sus datos de tarjeta nunca pasan por la tienda.
    - **Transferencia**: verá la cuenta de la tienda; luego suba la foto del comprobante en la página
      de su pedido.
    - **Contra entrega**: paga al recibir.
-5. **Su cuenta (opcional).** En **Mi cuenta** (al pie de la tienda) puede registrarse con su correo o
-   con **Continuar con Google** (si la plataforma lo tiene activado). Si ya compró antes, use el mismo
-   correo: con Google entra de una vez; con contraseña le llegará un enlace para activar la cuenta.
-   La cuenta es de esa tienda. Dentro de **Mi cuenta**:
-   - **Mis pedidos**, con su seguimiento.
+6. **Su cuenta.** En **Mi cuenta** (el ícono de la persona arriba, o al pie de la tienda) también
+   puede registrarse con **Continuar con Google** (si la plataforma lo tiene activado). La cuenta es
+   de esa tienda. Dentro de **Mi cuenta**:
+   - **Mis pedidos**: todos sus pedidos en la tienda, con su seguimiento.
+   - **Ofertas para usted**: lo que la tienda tiene rebajado ahora.
    - **Mis datos**: nombre, teléfono y NIT. El correo no se cambia.
    - **Direcciones**: hasta cinco, una principal, que se llena sola al comprar.
    - **Contraseña**: se cambia escribiendo la actual. Quien entra con Google y quiere una, la crea
      con «¿Olvidó su contraseña?».
-   - **Avisos**: si quiere recibir recordatorios de la tienda.
-6. **Su pedido.** El correo de confirmación trae un enlace personal a su pedido, donde verá:
+   - **Promociones por correo**: si quiere recibir las ofertas, descuentos y novedades de la tienda
+     (lo elige al crear la cuenta y lo cambia aquí cuando quiera).
+7. **Su pedido.** El correo de confirmación trae un enlace personal a su pedido, donde verá:
    - El seguimiento.
    - La factura, para descargar.
    - Sus notas de crédito.

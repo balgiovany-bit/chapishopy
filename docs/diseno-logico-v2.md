@@ -1091,3 +1091,54 @@ nuevas.
   se planea aparte.
 - **Pruebas:** `DesbloqueoPanelTest`, `EnlaceTiendaTest`; se ajustaron `AsistenteInicioTest` y
   `PantallasVitrinaPanelTest` al nuevo orden.
+
+## Anexo: comprar con cuenta, stock visible y catálogo de ejemplo (02/12/2026)
+
+Pedido del usuario al revisar en local: «el cliente debe tener su perfil para ver su historia y
+pedidos; al volver solo queda el correlativo del pedido y no se sabe de quién es». Decidió que para
+completar la compra hay que tener cuenta, que la tienda sigue abierta para mirar, y que el correo sirva
+para mandar promociones. Sin cambios al modelo de datos.
+
+- **Comprar exige cuenta.** El grupo `vitrina.checkout.*` lleva `cliente.cuenta`. Sin sesión, el
+  checkout lleva a `cuenta/ingresar` (con `url.intended` al checkout); la pantalla dice «Ingrese para
+  terminar su compra» y ofrece crear la cuenta. La cotización (JSON) responde 401 sin tocar el
+  destino. Mirar el catálogo y llenar el carrito siguen sin cuenta. Ya **no se crean compradores
+  invitados**: reemplaza el punto «Comprador sin cuenta» del anexo de la fase 4 y el hash de la
+  contraseña del invitado fuera de la transacción (ya no hay hash en el checkout). Los invitados que
+  ya existían reclaman su cuenta como antes.
+- **El pedido es de la sesión.** `ServicioPedidos::crearDesdeCarrito($token, $datos, Cliente $cliente)`
+  rechaza un cliente de otra tienda y guarda en su perfil el nombre, el teléfono y el NIT (si no es CF)
+  que escribió. `CheckoutRequest` ya no recibe `email`; el checkout muestra el de la cuenta sin campo.
+- **Registro que entra de una vez** (decisión del usuario frente a un código por correo). Con un
+  correo nuevo, `ServicioCuentaCliente::registrar` crea la cuenta, inicia sesión (rotada, carrito
+  asociado, auditoría con `metodo: registro`) y manda el correo de verificación. Para volver a
+  entrar otro día hay que haberlo confirmado, como antes. Con un correo existente no entra nadie: se
+  manda el enlace y la respuesta no lo revela. Una cuenta nueva no tiene historial que exponer.
+  «Mi cuenta» avisa si falta confirmar y permite pedir el enlace otra vez
+  (`POST cuenta/confirmacion`, `throttle:contrasena`).
+- **Promociones.** El registro pregunta, sin marcar de antemano, si quiere recibir ofertas,
+  descuentos y novedades (`acepta_marketing`). Solo cuentan quienes además confirmaron el correo
+  (`Cliente::scopeAceptanPromociones`): el panel de Clientes los filtra y los cuenta. **El envío de
+  campañas no existe todavía**: hace falta decidir si es una tabla nueva y cómo se da de baja.
+- **Ofertas en la cuenta:** «Ofertas para usted» reutiliza `CatalogoVitrina::paraSeccion('ofertas')`.
+- **Acceso a la cuenta** en el encabezado de las tres plantillas (`x-vitrina.boton-cuenta`), sin datos
+  de la persona porque las páginas públicas pueden ir en caché.
+- **Stock visible.** Reemplaza «nunca el stock exacto» del selector de variantes: el navegador recibe
+  `disponibles` (el stock con tope de `CarritoItem::CANTIDAD_MAXIMA`, 99). La ficha dice «N
+  disponibles» o «Más de 99 disponibles» (con pocas, sigue «¡Últimas N unidades!») y la cantidad no
+  pasa de eso; el carrito dice hasta cuántas puede llevar. El servidor sigue validando al agregar y al
+  comprar.
+- **Recorrido sin botones repetidos.** Categorías y Productos ya no traen «Listo, seguir…» además del
+  «Siguiente» de abajo; un paso con formulario ya hecho avanza con «Guardar y seguir» y abajo solo hay
+  «Seguir sin cambios»; en el tablero, con la franja «Continuar el recorrido», la lista marca «Es el
+  que sigue» en vez de otro «Hacerlo». Corrige además `siguientePendiente()`, que seguía el orden de
+  `hechos()` y mandaba a «Su estilo» después de los datos.
+- **Datos de ejemplo.** Doce productos por tienda con stock de 4 a 120, ofertas y variantes dentro del
+  límite de cada plan; cada tienda con su rubro y un comprador `comprador@{slug}.test`.
+  `PlanesSeeder` fija funciones y campos propios solo al crear el plan (desde cero quedaban en nulo y
+  Gratis tenía todo).
+- **Prueba de carga:** `CargaSeeder` siembra 200 compradores verificados y vuelve a abrir la tienda
+  (estaba rota desde el 01/12: faltaban rubro y categoría, y el enlace ya no se elegía);
+  `PLATAFORMA_LIMITE_INGRESO_IP` sube el límite de inicio de sesión solo en ese entorno.
+- **Pruebas:** `CompraConCuentaTest`; se ajustaron las del checkout con el ayudante `pagar()`, que
+  ahora compra con sesión, y `verCheckout()`.
