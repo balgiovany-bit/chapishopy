@@ -22,21 +22,24 @@ use Illuminate\Support\Str;
  * huellas, libro de inventario). Solo desarrollo.
  *
  * Cada producto: [nombre, categoría, precio, stock, descripción corta,
- * precio anterior o null, destacado]. Los combinados: [nombre, categoría,
+ * precio anterior o null, destacado, y opcional si solo se aparta]. Los combinados: [nombre, categoría,
  * [[opción, valores]], precio, stock por variante, descripción corta].
  */
 class CatalogoSeeder extends Seeder
 {
     private const CATALOGOS = [
-        // Plan Gratis: hasta 20 productos y 3 variantes por producto. Solo
-        // artículos que se venden sin licencia: armas y municiones se compran
-        // con trámite ante la DIGECAM, no con envío a domicilio.
+        // Plan Gratis: hasta 20 productos y 3 variantes por producto. Los
+        // accesorios se compran en línea; armas y municiones solo se apartan
+        // (octavo dato en true): se pagan y se entregan en la sucursal, con la
+        // licencia de la DIGECAM (decisión del usuario, 02/12/2026).
         'armeria-el-quetzal' => [
             'categorias' => [
                 'Fundas y portación' => ['Fundas', 'Cinturones y portacargadores'],
                 'Ópticas y miras' => ['Miras réflex', 'Linternas tácticas'],
                 'Limpieza y mantenimiento' => ['Kits de limpieza', 'Lubricantes'],
                 'Protección' => ['Protección auditiva', 'Lentes de tiro'],
+                'Armas' => ['Pistolas', 'Revólveres', 'Escopetas'],
+                'Municiones' => ['Calibre 9 mm', 'Calibre .38', 'Calibre 12'],
             ],
             'productos' => [
                 ['Funda de polímero para Glock 17/19', 'Fundas', '350.00', 20, 'Retención por clic, para llevar a la cintura.', null, true],
@@ -50,6 +53,13 @@ class CatalogoSeeder extends Seeder
                 ['Orejeras electrónicas de tiro', 'Protección auditiva', '780.00', 10, 'Bloquean el disparo y dejan oír la voz.', null, false],
                 ['Tapones auditivos (5 pares)', 'Protección auditiva', '45.00', 80, 'Espuma suave, reducción de 32 dB.', null, false],
                 ['Lentes de tiro con tres micas', 'Lentes de tiro', '240.00', 22, 'Micas transparente, amarilla y oscura.', '280.00', false],
+                ['Pistola 9 mm compacta', 'Pistolas', '6850.00', 5, 'Cargador de 15 tiros y armazón de polímero.', null, false, true],
+                ['Pistola 9 mm de servicio', 'Pistolas', '7900.00', 4, 'Cañón de 4.5 pulgadas y miras de tres puntos.', null, false, true],
+                ['Revólver .38 Special', 'Revólveres', '5200.00', 3, 'Seis tiros, cañón de 4 pulgadas.', null, false, true],
+                ['Escopeta calibre 12 de bomba', 'Escopetas', '4600.00', 3, 'Cañón de 18.5 pulgadas, para cinco cartuchos.', null, false, true],
+                ['Munición 9 mm (caja de 50)', 'Calibre 9 mm', '275.00', 40, 'Punta redonda encamisada, 115 grains.', null, false, true],
+                ['Munición .38 Special (caja de 50)', 'Calibre .38', '310.00', 30, 'Punta de plomo, 158 grains.', null, false, true],
+                ['Cartuchos calibre 12 (caja de 25)', 'Calibre 12', '225.00', 25, 'Perdigón número 8, para tiro deportivo.', null, false, true],
             ],
             'combinados' => [
                 ['Cinturón táctico reforzado', 'Cinturones y portacargadores', [['Talla', 'S, M, G']], '225.00', 10, 'Doble capa de nailon con hebilla de acero.'],
@@ -141,11 +151,13 @@ class CatalogoSeeder extends Seeder
 
                 $productos = app(ServicioProductos::class);
 
-                foreach ($catalogo['productos'] as [$nombre, $categoria, $precio, $stock, $corta, $anterior, $destacado]) {
+                foreach ($catalogo['productos'] as $fila) {
+                    [$nombre, $categoria, $precio, $stock, $corta, $anterior, $destacado] = $fila;
                     $producto = $productos->crear([
                         'nombre' => $nombre, 'categoria_id' => $categorias[$categoria],
                         'descripcion_corta' => $corta, 'descripcion' => $this->descripcion($corta, $tienda->nombre),
                         'tiene_opciones' => false, 'sku' => null, 'precio' => $precio, 'stock' => $stock,
+                        'solo_apartado' => $fila[7] ?? false,
                     ], $dueno);
                     $this->terminar($producto, $anterior, $destacado);
                 }

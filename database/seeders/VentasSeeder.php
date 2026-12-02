@@ -35,6 +35,13 @@ class VentasSeeder extends Seeder
         ['Escuintla', null, '45.00', 3, null],
     ];
 
+    /** Sucursales de más por tienda: [nombre, municipio, dirección, latitud, longitud]. */
+    private const SUCURSALES = [
+        'armeria-el-quetzal' => [
+            ['Sucursal zona 10', 'Guatemala', '12 calle 2-25, zona 10', '14.601100', '-90.510200'],
+        ],
+    ];
+
     public function run(): void
     {
         if (app()->isProduction()) {
@@ -77,9 +84,21 @@ class VentasSeeder extends Seeder
                         'departamento_id' => $tienda->municipio->departamento_id,
                         'municipio_id' => $tienda->municipio_id,
                         'direccion' => $tienda->direccion ?? 'Dirección por confirmar',
+                        'latitud' => $tienda->latitud,
+                        'longitud' => $tienda->longitud,
                         'horario' => 'Lunes a sábado de 9:00 a 18:00',
                         'activo' => true,
                     ]);
+
+                    // Sucursales de más, con su punto en el mapa (donde se recogen los apartados).
+                    foreach (self::SUCURSALES[$tienda->slug] ?? [] as [$nombre, $municipioNombre, $direccion, $latitud, $longitud]) {
+                        $municipio = Municipio::where('nombre', $municipioNombre)->firstOrFail();
+                        $envios->guardarPunto(null, [
+                            'nombre' => $nombre, 'departamento_id' => $municipio->departamento_id, 'municipio_id' => $municipio->id,
+                            'direccion' => $direccion, 'latitud' => $latitud, 'longitud' => $longitud,
+                            'horario' => 'Lunes a viernes de 9:00 a 17:00, sábado de 9:00 a 13:00', 'activo' => true,
+                        ]);
+                    }
                 }
 
                 // Cobros: transferencia, contra entrega y el simulador de pasarela para pagar con tarjeta.
