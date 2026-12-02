@@ -10,6 +10,8 @@
     $posicionPendiente = array_search($pendiente, $claves, true);
     $permitido = fn (string $clave) => $clave === 'bienvenida' || $hechos[$clave] || array_search($clave, $claves, true) <= $posicionPendiente;
     $esencial = in_array($paso, App\Servicios\Panel\ServicioAsistenteInicio::ESENCIALES, true);
+    // Estos pasos avanzan con su propio «Guardar y seguir»: abajo no se repite otro botón principal.
+    $conFormulario = in_array($paso, ['tienda', 'entrega', 'cobro', 'estilo', 'portada'], true);
 @endphp
 <x-layouts.base :titulo="'Recorrido de inicio · '.$pasos[$paso]['titulo']" modulo="panel" class="bg-stone-50 text-stone-900">
     <header class="border-b border-stone-200 bg-white">
@@ -83,7 +85,9 @@
                     <span></span>
                 @endif
                 @if ($siguiente && $paso !== 'bienvenida')
-                    @if ($hechos[$paso])
+                    @if ($hechos[$paso] && $conFormulario)
+                        <a href="{{ route('panel.asistente.mostrar', $siguiente) }}" class="font-medium text-stone-500 hover:text-stone-800">Seguir sin cambios: {{ $pasos[$siguiente]['titulo'] }} →</a>
+                    @elseif ($hechos[$paso])
                         <a href="{{ route('panel.asistente.mostrar', $siguiente) }}" class="boton boton-primario">Siguiente: {{ $pasos[$siguiente]['titulo'] }} →</a>
                     @elseif (! $esencial)
                         <a href="{{ route('panel.asistente.mostrar', $siguiente) }}" class="font-medium text-stone-500 hover:text-stone-800">Saltar por ahora: {{ $pasos[$siguiente]['titulo'] }} →</a>

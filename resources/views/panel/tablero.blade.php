@@ -97,6 +97,8 @@
                         // El dueño hace cada paso dentro del recorrido: guarda, ve el aviso y sigue al siguiente.
                         $enlace = match (true) {
                             $paso['estado'] !== 'pendiente' || ! $puedeIr($paso) => null,
+                            // Con la franja «Continuar el recorrido» arriba, un «Hacerlo» aquí sería un segundo botón al mismo lugar.
+                            $invitarAsistente && $esDueno && $paso['asistente'] !== null => null,
                             $esDueno && $paso['asistente'] !== null => route('panel.asistente.mostrar', $paso['asistente']),
                             $paso['ruta'] !== null => route($paso['ruta']),
                             default => null,
@@ -133,6 +135,8 @@
                         </div>
                         @if ($enlace)
                             <a href="{{ $enlace }}" class="boton boton-primario shrink-0 px-3 py-1.5 text-sm">Hacerlo <x-icono nombre="flecha-derecha" clase="size-4" /></a>
+                        @elseif ($paso['estado'] === 'pendiente' && $invitarAsistente && $esDueno)
+                            <span class="shrink-0 rounded-full bg-marca-100 px-2.5 py-1 text-xs font-semibold text-marca-800">Es el que sigue</span>
                         @endif
                     </li>
                 @endforeach

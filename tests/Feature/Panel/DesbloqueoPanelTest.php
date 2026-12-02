@@ -146,9 +146,12 @@ class DesbloqueoPanelTest extends TestCase
         // Quien lo había dejado para después antes de este cambio también tiene candados.
         $this->enTienda($this->nueva, fn () => TiendaConfiguracion::create(['clave' => ServicioAsistenteInicio::CLAVE, 'valor' => 'omitido']));
 
+        // Un solo botón lleva al recorrido (02/12/2026: sin «Hacerlo» repetido); la lista marca el paso que sigue.
         $this->get(route('panel.inicio'))->assertOk()
             ->assertDontSee('Hacerlo después')
-            ->assertSee(route('panel.asistente.mostrar', 'tienda'), false);
+            ->assertSee('Empezar el recorrido')
+            ->assertSee(route('panel.asistente.mostrar'), false)
+            ->assertSee('Es el que sigue');
         $this->get(route('panel.asistente.mostrar', 'tienda'))->assertOk()
             ->assertDontSee('Hacerlo después')
             ->assertSee('Volver a la lista');

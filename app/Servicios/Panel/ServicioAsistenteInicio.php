@@ -91,7 +91,10 @@ class ServicioAsistenteInicio
     /** El primer paso sin hacer, para «Continuar el recorrido». */
     public function siguientePendiente(Tienda $tienda): string
     {
-        return collect($this->hechos($tienda))->search(false) ?: 'abrir';
+        $hechos = $this->hechos($tienda);
+
+        // En el orden del recorrido (PASOS), no en el de hechos(): si no, tras los datos mandaba a «Su estilo».
+        return collect(array_keys(self::PASOS))->first(fn (string $paso) => ! $hechos[$paso]) ?? 'abrir';
     }
 
     /** El primer paso esencial sin hacer: a donde se manda a quien intenta saltárselo. */

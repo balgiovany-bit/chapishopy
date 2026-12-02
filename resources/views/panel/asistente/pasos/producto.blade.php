@@ -47,7 +47,3 @@
         <x-boton icono="check" data-texto-enviando="Publicando…">Guardar y publicar</x-boton>
     </form>
 @endif
-
-@if ($productos->isNotEmpty())
-    <x-boton class="mt-8" icono="flecha-derecha" :href="route('panel.asistente.mostrar', 'entrega')">Listo, seguir con las entregas</x-boton>
-@endif

@@ -226,6 +226,33 @@ class AsistenteInicioTest extends TestCase
         $this->get(route('panel.inicio'))->assertOk()->assertDontSee('Empezar el recorrido')->assertDontSee('Continuar el recorrido');
     }
 
+    /**
+     * Revisión del usuario (02/12/2026): botones duplicados. Cada pantalla
+     * tiene una sola acción principal para avanzar.
+     */
+    public function test_cada_pantalla_tiene_un_solo_boton_para_seguir(): void
+    {
+        $this->completarHastaProducto();
+
+        // Categorías y productos: el «Siguiente» de abajo, sin un segundo «Listo, seguir…».
+        foreach (['categoria' => 'Productos', 'producto' => 'Entregas'] as $paso => $siguiente) {
+            $html = $this->get(route('panel.asistente.mostrar', $paso))->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, 'Siguiente: '.$siguiente), "Paso {$paso}");
+            $this->assertStringNotContainsString('Listo, seguir', $html, "Paso {$paso}");
+        }
+
+        // Un paso con formulario ya hecho: «Guardar y seguir» es la acción; pasar sin guardar es un enlace discreto.
+        $html = $this->get(route('panel.asistente.mostrar', 'tienda'))->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, 'Guardar y seguir'));
+        $this->assertStringNotContainsString('Siguiente: Categorías', $html);
+        $this->assertStringContainsString('Seguir sin cambios: Categorías', $html);
+
+        // El tablero: «Continuar el recorrido» arriba, sin un «Hacerlo» que lleve al mismo lugar.
+        $html = $this->get(route('panel.inicio'))->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, 'Continuar el recorrido'));
+        $this->assertStringNotContainsString('>Hacerlo', $html);
+    }
+
     public function test_no_se_deja_para_despues_pero_se_retoma_desde_el_menu(): void
     {
         $this->get(route('panel.inicio'))->assertOk()

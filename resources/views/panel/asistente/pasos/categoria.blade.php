@@ -38,7 +38,3 @@
     <x-campo class="flex-1" nombre="nombre" etiqueta="Otra categoría" maxlength="80" placeholder="Escriba el nombre" requerido />
     <x-boton variante="secundario" icono="mas" data-texto-enviando="Creando…">Crear</x-boton>
 </form>
-
-@if ($categorias->isNotEmpty())
-    <x-boton class="mt-8" icono="flecha-derecha" :href="route('panel.asistente.mostrar', 'producto')">Listo, seguir con los productos</x-boton>
-@endif
