@@ -150,6 +150,20 @@ class AsistenteInicioController extends Controller
         return redirect()->route('panel.asistente.mostrar', 'categoria')->with('exito', "Categoría «{$categoria->nombre}» creada. Agregue otra o siga al siguiente paso.");
     }
 
+    /** Deseleccionar una categoría elegida en el recorrido (la policy ya revisó que sea de esta tienda). */
+    public function quitarCategoria(Categoria $categoria, ServicioCategorias $categorias): RedirectResponse
+    {
+        $this->autorizada();
+
+        try {
+            $categorias->quitarVacia($categoria);
+        } catch (ReglaCatalogo $e) {
+            return redirect()->route('panel.asistente.mostrar', 'categoria')->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('panel.asistente.mostrar', 'categoria')->with('exito', "Se quitó «{$categoria->nombre}».");
+    }
+
     public function producto(AsistenteProductoRequest $request, ServicioProductos $productos, ServicioImagenes $imagenes): RedirectResponse
     {
         $this->autorizada();

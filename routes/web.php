@@ -200,6 +200,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::post('estilo', 'estilo')->middleware(['panel.desbloqueo:vitrina', 'throttle:imagenes'])->name('estilo');
                 Route::post('portada', 'portada')->middleware(['panel.desbloqueo:vitrina', 'throttle:imagenes'])->name('portada');
                 Route::post('categoria', 'categoria')->middleware('panel.desbloqueo:categorias')->name('categoria');
+                Route::delete('categoria/{categoria}', 'quitarCategoria')->whereNumber('categoria')->middleware(['panel.desbloqueo:categorias', 'can:delete,categoria'])->name('categoria.quitar');
                 Route::post('producto', 'producto')->middleware(['panel.desbloqueo:catalogo', 'throttle:imagenes'])->name('producto');
                 Route::post('entrega', 'entrega')->middleware('panel.desbloqueo:entregas')->name('entrega');
                 Route::post('cobro', 'cobro')->middleware('panel.desbloqueo:entregas')->name('cobro');

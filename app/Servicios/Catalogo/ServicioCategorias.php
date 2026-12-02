@@ -91,6 +91,22 @@ class ServicioCategorias
         });
     }
 
+    /**
+     * Deshacer una categoría elegida por error en el recorrido de inicio. Solo
+     * si está vacía: con productos o subcategorías, quitarla los dejaría sin
+     * categoría, y eso se decide en la pantalla de Categorías.
+     *
+     * @throws ReglaCatalogo
+     */
+    public function quitarVacia(Categoria $categoria): void
+    {
+        if (Producto::where('categoria_id', $categoria->id)->exists() || Categoria::where('parent_id', $categoria->id)->exists()) {
+            throw new ReglaCatalogo("«{$categoria->nombre}» ya tiene productos o subcategorías: para quitarla, cámbielos antes desde Categorías.");
+        }
+
+        $this->eliminar($categoria);
+    }
+
     private function validarPadre(?int $padreId, ?Categoria $categoria): void
     {
         if ($padreId === null) {

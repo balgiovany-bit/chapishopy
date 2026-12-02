@@ -155,6 +155,34 @@ class AsistenteInicioTest extends TestCase
         $this->assertSame(0, $this->enTienda($this->otra, fn () => Categoria::count()));
     }
 
+    /** Revisión del usuario (02/12/2026): las categorías se eligen pero no se podían deseleccionar. */
+    public function test_paso_categoria_deja_quitar_la_que_se_eligio_por_error(): void
+    {
+        $this->completarDatos();
+        $this->post(route('panel.asistente.categoria'), ['nombre' => 'Frenos']);
+        $this->post(route('panel.asistente.categoria'), ['nombre' => 'Motor']);
+        $motor = $this->enEsta(fn () => Categoria::where('nombre', 'Motor')->sole());
+
+        $this->get(route('panel.asistente.mostrar', 'categoria'))->assertOk()->assertSee('Quitar «Motor»', false);
+
+        $this->delete(route('panel.asistente.categoria.quitar', $motor))
+            ->assertRedirect(route('panel.asistente.mostrar', 'categoria'))->assertSessionHas('exito');
+        $this->assertSame(['Frenos'], $this->enEsta(fn () => Categoria::pluck('nombre')->all()));
+        // Vuelve a la lista de ideas para elegirla otra vez si quiere.
+        $this->get(route('panel.asistente.mostrar', 'categoria'))->assertOk()->assertSee('Motor');
+
+        // Con productos no se quita: el producto se quedaría sin categoría.
+        $frenos = $this->enEsta(fn () => Categoria::where('nombre', 'Frenos')->sole());
+        $this->crearProductoSimple($this->tienda, 'Pastillas', categoria: $frenos);
+        $this->delete(route('panel.asistente.categoria.quitar', $frenos))->assertSessionHas('error');
+        $this->assertSame(['Frenos'], $this->enEsta(fn () => Categoria::pluck('nombre')->all()));
+
+        // La de otra tienda no se toca.
+        $ajena = $this->crearCategoria($this->otra, 'Ajena');
+        $this->delete(route('panel.asistente.categoria.quitar', $ajena))->assertForbidden();
+        $this->assertSame(1, $this->enTienda($this->otra, fn () => Categoria::count()));
+    }
+
     public function test_paso_producto_crea_y_publica_con_foto_y_rechaza_una_categoria_ajena(): void
     {
         $this->completarDatos();

@@ -4,10 +4,19 @@
 @if ($categorias->isNotEmpty())
     <div class="mt-6">
         <p class="etiqueta">Sus categorías</p>
+        <p class="ayuda mt-0">¿Eligió una por error? Pulse la ✕ para quitarla.</p>
         <ul class="mt-2 flex flex-wrap gap-2">
             @foreach ($categorias as $categoria)
-                <li class="inline-flex items-center gap-1.5 rounded-full bg-marca-50 px-3 py-1.5 text-sm font-medium text-marca-800 ring-1 ring-marca-200">
+                <li class="inline-flex items-center gap-1 rounded-full bg-marca-50 py-1 pr-1 pl-3 text-sm font-medium text-marca-800 ring-1 ring-marca-200">
                     <x-icono nombre="check" clase="size-3.5" /> {{ $categoria->nombre }}
+                    <form method="POST" action="{{ route('panel.asistente.categoria.quitar', $categoria) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="grid size-6 place-items-center rounded-full text-marca-700 hover:bg-marca-100 hover:text-red-700"
+                            aria-label="Quitar «{{ $categoria->nombre }}»" title="Quitar «{{ $categoria->nombre }}»">
+                            <x-icono nombre="cerrar" clase="size-3.5" />
+                        </button>
+                    </form>
                 </li>
             @endforeach
         </ul>
