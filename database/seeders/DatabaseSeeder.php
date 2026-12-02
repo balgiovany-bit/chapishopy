@@ -6,6 +6,7 @@ use App\Enums\EstadoSuscripcion;
 use App\Enums\EstadoTienda;
 use App\Enums\RegimenFiscal;
 use App\Enums\RolUsuario;
+use App\Enums\RubroTienda;
 use App\Models\AdministradorPlataforma;
 use App\Models\Cliente;
 use App\Models\DireccionCliente;
@@ -64,20 +65,21 @@ class DatabaseSeeder extends Seeder
         $planes = Plan::orderBy('orden')->get();
         $contexto = app(ContextoTienda::class);
 
-        // [nombre, slug, municipio de la tienda]. Una por plan, en el orden de
-        // PlanesSeeder: Gratis, Emprendedor y Comercio.
+        // [nombre, slug, municipio de la tienda, tipo de tienda]. Una por plan, en
+        // el orden de PlanesSeeder: Gratis, Emprendedor y Comercio.
         $comercios = [
-            ['Café de Altura Antigua', 'cafe-antigua', 'Antigua Guatemala'],
-            ['Textiles de Xela', 'textiles-xela', 'Quetzaltenango'],
-            ['Cerámica Chinautla', 'ceramica-chinautla', 'Chinautla'],
+            ['Café de Altura Antigua', 'cafe-antigua', 'Antigua Guatemala', RubroTienda::Alimentos],
+            ['Textiles de Xela', 'textiles-xela', 'Quetzaltenango', RubroTienda::Ropa],
+            ['Cerámica Chinautla', 'ceramica-chinautla', 'Chinautla', RubroTienda::Artesania],
         ];
 
-        foreach ($comercios as $indice => [$nombre, $slug, $municipioNombre]) {
+        foreach ($comercios as $indice => [$nombre, $slug, $municipioNombre, $rubro]) {
             $municipio = Municipio::where('nombre', $municipioNombre)->firstOrFail();
 
             $tienda = Tienda::factory()->create([
                 'nombre' => $nombre,
                 'slug' => $slug,
+                'rubro' => $rubro,
                 'nit' => ($base = (string) (1000000 + $indice * 7919)).NitGuatemala::verificadorDe($base),
                 'regimen_fiscal' => $indice % 2 === 0 ? RegimenFiscal::General : RegimenFiscal::PequenoContribuyente,
                 'departamento_id' => $municipio->departamento_id,
@@ -111,8 +113,14 @@ class DatabaseSeeder extends Seeder
             ]);
 
             // Clientes y direcciones son operativos: se crean dentro del ámbito de la tienda.
-            $contexto->ejecutarEn($tienda, function () use ($municipio, $hash) {
-                Cliente::factory()->count(self::CLIENTES_POR_TIENDA)->create(['password' => $hash])->each(function (Cliente $cliente) use ($municipio) {
+            $contexto->ejecutarEn($tienda, function () use ($municipio, $hash, $slug) {
+                // Un comprador conocido por tienda, para entrar a «Mi cuenta» y comprar con él.
+                $conocido = Cliente::factory()->create([
+                    'nombre' => 'Comprador de prueba', 'email' => "comprador@{$slug}.test",
+                    'password' => $hash, 'acepta_marketing' => true,
+                ]);
+
+                Cliente::factory()->count(self::CLIENTES_POR_TIENDA)->create(['password' => $hash])->push($conocido)->each(function (Cliente $cliente) use ($municipio) {
                     $direccion = new DireccionCliente([
                         'nombre_contacto' => $cliente->nombre,
                         'telefono' => $cliente->telefono,

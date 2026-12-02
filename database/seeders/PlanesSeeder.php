@@ -8,6 +8,11 @@ use Illuminate\Database\Seeder;
 /**
  * Los tres planes del diseño v2. Seguro de ejecutar en producción: no duplica.
  * Los precios de Emprendedor y Comercio son provisionales: el diseño no los fija.
+ *
+ * Las funciones y los campos propios se fijan solo al crear el plan: después
+ * los edita la plataforma, y volver a sembrar no debe pisarlos. Son los mismos
+ * valores que dejaron las migraciones en las bases que ya existían (sin ellos,
+ * una instalación desde cero daba todas las funciones al plan Gratis).
  */
 class PlanesSeeder extends Seeder
 {
@@ -52,8 +57,20 @@ class PlanesSeeder extends Seeder
             ],
         ];
 
+        $alCrear = [
+            'gratis' => ['funciones' => [], 'limite_campos_propios' => 0],
+            'emprendedor' => ['funciones' => ['tipografias_extra', 'secciones_portada', 'redes_whatsapp', 'enlace_propio'], 'limite_campos_propios' => 10],
+            'comercio' => ['funciones' => ['tipografias_extra', 'secciones_portada', 'redes_whatsapp', 'quitar_marca', 'enlace_propio'], 'limite_campos_propios' => null],
+        ];
+
         foreach ($planes as $plan) {
-            Plan::updateOrCreate(['slug' => $plan['slug']], $plan + ['activo' => true]);
+            $existente = Plan::where('slug', $plan['slug'])->first();
+
+            if ($existente !== null) {
+                $existente->update($plan + ['activo' => true]);
+            } else {
+                Plan::create($plan + $alCrear[$plan['slug']] + ['activo' => true]);
+            }
         }
     }
 }
