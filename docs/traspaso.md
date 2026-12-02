@@ -16,8 +16,12 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **44 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12 y 11 del 02/12. Nada está desplegado.
+- **Pulido en curso, todo en local y sin subir.** Hay **51 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12 y 18 del 02/12. Nada está desplegado.
+  - 02/12 (noche): las tiendas de ejemplo pasaron a ser **Armería El Quetzal, Moda La Ceiba y Tecno
+    Kukulcán**, con subcategorías; tipo de tienda **Armería**; **ubicación por mapa** (OpenStreetMap)
+    para la tienda y el comprador; **menú desplegable** con subcategorías; **quitar una categoría**
+    elegida por error en el recorrido. Detalle en 7.1, «Hecho el 02/12/2026 (noche)».
   - 02/12 (tarde): **comprar exige cuenta** y el pedido queda en «Mi cuenta» del comprador, el
     registro entra de una vez, **stock visible** en la ficha, filtro de **promociones** en Clientes,
     recorrido de inicio **sin botones repetidos** y **las tres tiendas con 12 productos** cada una.
@@ -78,7 +82,7 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
-- **Pruebas.** **585 en verde** (02/12/2026, tarde). Antes, 575 (02/12, mañana), 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
+- **Pruebas.** **593 en verde** (02/12/2026, noche). Antes, 585 (02/12, tarde), 575 (02/12, mañana), 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
   `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido` puede fallar si el segundo cambia entre dos peticiones (compara dos enlaces firmados): corre bien sola.
 - **Lo hecho el 01/12/2026:** 23 commits de pulido, todos en local. Tabla completa en 7.1, «Hecho el
   01/12/2026», y detalle técnico en los últimos anexos de `docs/diseno-logico-v2.md`. El usuario los
@@ -90,7 +94,7 @@ Copie y pegue esto como primer mensaje:
   4. El push al espejo público de GitHub.
   5. El despliegue, la demostración, el respaldo diario y la cuenta de plataforma del usuario.
 - **Lo que sigue.**
-  - Que el usuario **revise en local** lo del 30/11 al 02/12 (7.1, «Qué revisar en local», dieciocho
+  - Que el usuario **revise en local** lo del 30/11 al 02/12 (7.1, «Qué revisar en local», veintidós
     puntos) y diga qué falla. Se corrige en local, con pruebas, un commit por cambio.
   - Cuando él lo apruebe, **el push y el despliegue, cada uno con su autorización**. Es **urgente
     antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción a direcciones `.test`,
@@ -185,23 +189,24 @@ php artisan inventario:verificar      # integridad del stock contra su libro de 
 php artisan schedule:work             # tareas programadas en desarrollo
 ```
 
-**Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`, y el detalle está en la parte 1 de `credenciales-desarrollo.txt` (actualizado el 02/12/2026 con la tienda GiosGios del usuario, sin su contraseña). El dueño y el administrador activan el doble factor en su primer ingreso; `dueno@textiles-xela.test` ya lo tiene configurado.
+**Cuentas de desarrollo.** Todas usan la contraseña `Contrasena-Prueba-2026`, y el detalle está en la parte 1 de `credenciales-desarrollo.txt` (actualizado el 02/12/2026, noche, con las tiendas nuevas). El dueño y el administrador activan el doble factor en su primer ingreso; después de volver a sembrar, ninguna cuenta lo tiene configurado.
 
-- **Solo tres tiendas de ejemplo, una por plan** (decisión del usuario, 30/11/2026: diez eran demasiadas para revisarlas a mano). La base local se volvió a sembrar desde cero el 30/11 y otra vez el **02/12 por la tarde**, las dos con su permiso. El doble factor de todas las cuentas se configura de nuevo en el primer ingreso.
-- **Cada tienda tiene 12 productos** con descripciones, stock de 4 a 120, ofertas y variantes, y un **comprador conocido**: `comprador@{slug}.test` (correo confirmado, acepta promociones). El de Café ya tiene el pedido #1, de la prueba del 02/12.
+- **Solo tres tiendas de ejemplo, una por plan** (decisión del usuario, 30/11/2026: diez eran demasiadas para revisarlas a mano). La base local se volvió a sembrar desde cero el 30/11 y dos veces el **02/12** (tarde y noche), siempre con su permiso y con respaldo previo en `C:\Users\<usuario>\respaldos-chapishopy\`. El doble factor de todas las cuentas se configura de nuevo en el primer ingreso.
+- **Desde el 02/12 (noche) las tres tiendas son Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno Kukulcán (Comercio)**, decisión del usuario. Cada una con 4 categorías y 8 subcategorías, 12 productos con stock de 6 a 120, ofertas, variantes, su ubicación en el mapa y un **comprador conocido**: `comprador@{slug}.test` (correo confirmado, acepta promociones). La armería solo tiene artículos que se venden sin licencia (fundas, miras, limpieza, protección): armas y municiones se compran con trámite ante la DIGECAM.
 - **En el servidor siguen las diez tiendas** sembradas el 30/11. Reducirlas allá obliga a volver a sembrar la VM: se planea con el usuario y con un respaldo.
 - El servidor y el worker que se encienden desde una sesión del asistente se apagan al cerrar esa sesión. En el chat nuevo, vuelva a encenderlos.
 
 | Área | URL | Correo |
 | --- | --- | --- |
 | Plataforma | `/plataforma/ingresar` | `admin@chapishopy.test` |
-| Panel, dueño | `/panel/ingresar` | `dueno@cafe-antigua.test` (Gratis), `dueno@textiles-xela.test` (Emprendedor), `dueno@ceramica-chinautla.test` (Comercio) |
+| Panel, dueño | `/panel/ingresar` | `dueno@armeria-el-quetzal.test` (Gratis), `dueno@moda-la-ceiba.test` (Emprendedor), `dueno@tecno-kukulcan.test` (Comercio) |
 | Panel, empleado | `/panel/ingresar` | `empleado@{slug}.test` |
 | Vitrina | `/tienda/{slug}` | Mirar y llenar el carrito, sin cuenta. Comprar exige cuenta: `comprador@{slug}.test` o una nueva en `/tienda/{slug}/cuenta/registro` |
 
 Tiendas de ejemplo para la vitrina:
 
-- `cafe-antigua` (clásica), `textiles-xela` (moderna) y `ceramica-chinautla` (minimalista), cada una con su catálogo propio.
+- En local: `armeria-el-quetzal` (clásica), `moda-la-ceiba` (moderna) y `tecno-kukulcan` (minimalista), cada una con su catálogo propio.
+- En el servidor siguen las de antes (`cafe-antigua` y las demás): la prueba del evaluador (7.0) usa `cafe-antigua` mientras no se vuelva a sembrar la VM.
 - Ya no hay tiendas de ejemplo en borrador ni suspendidas. Para ver esos estados, cámbielos desde Plataforma → Tiendas.
 
 ### 3.1 Servidor en producción (desde el 30/11/2026)
@@ -480,6 +485,16 @@ teléfono (375 px), con las cuentas de la sección 3:
 18. **Recorrido sin botones repetidos:** registrar de nuevo su tienda y recorrerlo; cada pantalla con
     un solo botón para avanzar; en el tablero, «Continuar el recorrido» y la lista con «Es el que
     sigue».
+19. **Armería** (02/12, noche): en `/registro` aparece el tipo «Armería»; el recorrido sugiere sus
+    categorías y el producto pide calibre, compatibilidad y si requiere licencia.
+20. **Quitar categorías en el recorrido:** cada categoría elegida tiene su ✕; con productos no se
+    quita y lo explica.
+21. **Menú desplegable:** en la computadora, cada categoría con subcategorías se abre con «Todo en …»
+    y sus subcategorías; en la plantilla moderna, el menú del teléfono las muestra con sangría.
+22. **Mapa:** en Mi tienda o en el paso «Su tienda», marcar la tienda (tocando el mapa o con «Usar mi
+    ubicación») y verla al pie de la vitrina; como comprador, marcar el punto en una dirección y al
+    comprar con envío; en el panel, verlo en el pedido y en la hoja impresa. **Visto en el navegador
+    solo el mapa del pie y el menú**: el de elegir (panel, checkout, perfil) se probó con pruebas.
 
 **Hecho el 01/12/2026**, en local y sin subir, un commit por cambio (detalle en el último anexo del
 diseño):
@@ -553,6 +568,31 @@ anexo del diseño, «comprar con cuenta, stock visible y catálogo de ejemplo»)
 - **Pruebas nuevas:** `CompraConCuentaTest` (8) y una prueba nueva en `AsistenteInicioTest` y otra en `ClientesPanelTest`. Se ajustaron `CheckoutTest`, `CuentaCompradorTest`,
   `CredencialesPasarelaTest`, `AjustesRevisionTest`, `AsistenteInicioTest`, `DesbloqueoPanelTest`,
   `ClientesPanelTest` y la de concurrencia.
+
+**Hecho el 02/12/2026 (noche)**, a partir de los apuntes del usuario («ubicación por mapa, con
+subcategorías, con stock, historia de compra y perfil de usuarios, armería, ropa, tecnología, poder
+deseleccionar las categorías, menú de editor desplegable, agregar armerías»). Las dudas se le
+preguntaron y respondió: reemplazar las tiendas, mapa para la tienda y el comprador con
+OpenStreetMap, y que lo de deseleccionar es el recorrido y lo desplegable es el menú de la vitrina.
+Stock e historial ya estaban hechos esa tarde.
+
+| Commit | Qué |
+| --- | --- |
+| Armería | Tipo de tienda `RubroTienda::Armeria` con sus campos y categorías sugeridas |
+| Quitar categoría | ✕ en cada categoría del recorrido; solo si está vacía (`ServicioCategorias::quitarVacia`); 403 con la de otra tienda |
+| Menú desplegable | `<details data-submenu>` en la computadora; sangría en el menú del teléfono de la plantilla moderna |
+| Mapa | Leaflet 1.9.4 (npm, autorizado), migración `2026_12_10_000001` (coordenadas en tiendas, direcciones y pedidos), CSP `img-src` a `tile.openstreetmap.org`, `geolocation=(self)` |
+| Tiendas nuevas | Armería El Quetzal, Moda La Ceiba y Tecno Kukulcán con subcategorías y ubicación |
+
+- **Migración nueva:** `2026_12_10_000001_agregar_ubicacion_por_mapa`, ya aplicada en local. Al
+  desplegar corre con las otras tres pendientes.
+- **El mapa usa los mosaicos públicos de OpenStreetMap.** Su política pide poco tráfico y la
+  atribución visible (ya está). Si la tienda crece, hay que pasar a un proveedor de mosaicos propio
+  o de pago. Los mapas se arman solo al verse en pantalla.
+- **Pendiente: el menú desplegable en el teléfono** de las plantillas clásica y minimalista. Su fila
+  de categorías se desliza de lado y un desplegable quedaría cortado; ahí la categoría lleva a su
+  página, que lista sus subcategorías. Si el usuario lo quiere, hace falta un menú de teléfono como
+  el de la plantilla moderna.
 
 **Ideas para seguir con el editor**, de más a menos valor.
 
@@ -704,6 +744,12 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
     99. Reemplaza la regla de no publicar el stock alto.
 36. **Promociones solo a correos confirmados** que las aceptaron; la casilla del registro no viene
     marcada. El envío de campañas está pendiente de decidir (7.1).
+37. **Tiendas de ejemplo: armería, ropa y tecnología** (02/12/2026, noche, decisión del usuario), una por
+    plan. Reemplazan a Café, Textiles y Cerámica en local. **La armería no vende armas ni municiones**
+    en los datos de ejemplo: requieren trámite ante la DIGECAM.
+38. **Ubicación por mapa con OpenStreetMap y Leaflet** (02/12/2026, autorizado): la tienda y el
+    comprador; coordenadas DECIMAL(9,6) dentro de Guatemala, las dos o ninguna; la del pedido se
+    congela al comprar. Google Maps se descartó por la llave y el cobro.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
@@ -772,6 +818,9 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 - **Una tienda nueva de prueba en borrador tiene candados** (02/12/2026). Una prueba que entra al panel
   con una tienda `EstadoTienda::Borrador` sin datos ni categorías recibe redirecciones. Complete los
   pasos, use una tienda activa o marque el recorrido `terminado` en `tienda_configuraciones`.
+- **`migrate:fresh` tumba el worker** que esté corriendo (borra sus tablas): vuelva a encenderlo.
+- **`php artisan migrate --env=testing`** sin `.env.testing` migra la base de **desarrollo**, no la de
+  pruebas (las pruebas migran solas con `RefreshDatabase`).
 - **Comprar exige cuenta en las pruebas** (02/12/2026). `pagar()` de `CreaCheckout` pone la sesión del
   comprador del correo de los datos (lo crea verificado) y la quita después; `verCheckout()` abre el
   checkout igual. No use `actingAs($cliente, 'cliente')` para eso: cambia el guard por defecto y un

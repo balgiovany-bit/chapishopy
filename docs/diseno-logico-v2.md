@@ -1142,3 +1142,43 @@ para mandar promociones. Sin cambios al modelo de datos.
   `PLATAFORMA_LIMITE_INGRESO_IP` sube el límite de inicio de sesión solo en ese entorno.
 - **Pruebas:** `CompraConCuentaTest`; se ajustaron las del checkout con el ayudante `pagar()`, que
   ahora compra con sesión, y `verCheckout()`.
+
+## Anexo: armería, mapa, menú desplegable y tiendas nuevas (02/12/2026, noche)
+
+Apuntes del usuario: «ubicación por mapa, con subcategorías, con stock, historia de compra y perfil de
+usuarios, armería, ropa, tecnología, poder deseleccionar las categorías, menú de editor desplegable,
+agregar armerías». Stock e historial ya estaban (anexo anterior). Lo demás se le preguntó antes.
+
+- **Armería.** `RubroTienda::Armeria` (`armeria`, columna de texto: sin migración) con campos
+  marca, calibre, material, compatibilidad y «Requiere licencia de la DIGECAM» (sí/no), y categorías
+  sugeridas. La plataforma no gestiona licencias; los datos de ejemplo no incluyen armas ni municiones.
+- **Quitar una categoría en el recorrido.** `DELETE panel.asistente.categoria.quitar`
+  (`can:delete,categoria`, 403 con la de otra tienda). `ServicioCategorias::quitarVacia` solo borra
+  (lógico) una categoría sin productos ni subcategorías; si no, lo explica.
+- **Menú desplegable.** En modo automático, `x-vitrina.menu` lleva las subcategorías activas
+  (`CatalogoVitrina::categorias()` ya las cargaba). En pantallas `md` y mayores, un `<details
+  data-submenu>` con «Todo en …» y las subcategorías: funciona sin JavaScript y `vitrina.js` deja uno
+  abierto a la vez (se cierra al pulsar fuera o con Escape). La fila de categorías de las plantillas
+  clásica y minimalista deja de desplazarse de lado desde `md` para no cortar el desplegable. En el
+  menú del teléfono de la plantilla moderna van con sangría. Un menú propio del dueño no cambia.
+- **Ubicación por mapa** (autorizada: tabla tocada y dependencia nueva).
+  - Migración `2026_12_10_000001`: `latitud`/`longitud` DECIMAL(9,6) nulas en `tiendas` y
+    `direcciones_cliente`; `latitud_entrega`/`longitud_entrega` en `pedidos`, copiadas al comprar con
+    envío (se congelan como los precios; al retirar en tienda quedan nulas).
+  - Validación `ValidaUbicacion`: texto con hasta seis decimales, las dos o ninguna, dentro de
+    Guatemala (latitud 13.5 a 18, longitud −92.5 a −88). Nunca pasan por float.
+  - Interfaz: `x-mapa-elegir` (marcar tocando el mapa o con la ubicación del teléfono; campos ocultos)
+    y `x-mapa-ver` (mapa más enlace «Abrir en el mapa» a openstreetmap.org, que sirve sin JavaScript y
+    al imprimir). `resources/js/comun/mapa.js` con Leaflet 1.9.4, cargado con `import()` solo en las
+    páginas que tienen un mapa; los de solo ver se arman al entrar en pantalla. Punto con
+    `circleMarker`, sin las imágenes del marcador de Leaflet.
+  - Dónde: Mi tienda y el paso «Su tienda» del recorrido; pie de la vitrina; checkout (envío) y
+    direcciones del perfil; detalle del pedido y hoja impresa en el panel.
+  - Cabeceras: `img-src` suma solo `https://tile.openstreetmap.org`; `Permissions-Policy` pasa a
+    `geolocation=(self)`.
+  - Los mosaicos públicos de OpenStreetMap son para poco tráfico: con mucho uso, un proveedor propio.
+- **Tiendas de ejemplo:** Armería El Quetzal (Gratis, clásica), Moda La Ceiba (Emprendedor, moderna)
+  y Tecno Kukulcán (Comercio, minimalista), cada una con cuatro categorías y ocho subcategorías, doce
+  productos, su ubicación y un comprador `comprador@{slug}.test`.
+- **Pruebas:** `UbicacionMapaTest`; nuevas en `CamposProductoTest`, `AsistenteInicioTest` y
+  `MenuVitrinaTest`; se ajustó `CabecerasSeguridadTest`.

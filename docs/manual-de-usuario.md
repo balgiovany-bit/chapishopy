@@ -24,11 +24,12 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
    Microsoft Authenticator o similar, y guarde los códigos de recuperación.
 3. **Mi tienda.** Complete el NIT, el régimen fiscal (general o pequeño contribuyente), la dirección,
    el código de establecimiento de su RTU y su régimen de ISR. Sin NIT y dirección no se pueden
-   emitir facturas.
+   emitir facturas. En **Su tienda en el mapa** toque el mapa donde está su negocio (o pulse **Usar mi
+   ubicación** si está ahí): sus compradores lo verán al pie de la tienda, con un enlace para abrirlo.
 4. **Recorrido de inicio (obligatorio).** Mientras la tienda no abre, el inicio del panel lleva al
    recorrido (menú **Recorrido de inicio**): nueve pantallas con una tarea cada una, en este orden:
    bienvenida, su tienda (qué vende, teléfono, NIT, cómo factura y dónde está), categorías (con
-   ideas según su tipo de tienda), productos (con foto, queda publicado), entregas (envío a todo el
+   ideas según su tipo de tienda; la ✕ quita una elegida por error si todavía no tiene productos), productos (con foto, queda publicado), entregas (envío a todo el
    país con un costo o retiro en tienda), cobros (transferencia o contra entrega), su estilo
    (plantilla, colores y logo), su portada (un diseño listo con su título y su foto) y abrir la
    tienda. Cada pantalla tiene un solo botón para avanzar: **Guardar y seguir** en las que tienen
@@ -70,7 +71,13 @@ En **Usuarios**, el dueño invita a su equipo:
 - **Categorías y subcategorías**, con imagen opcional. Cree primero las principales («Ropa») y dentro
   de cada una sus subcategorías con **+ Subcategoría** («Camisas»). En el producto elija la más
   específica. **Sin al menos una categoría no se pueden crear productos**: «Nuevo producto» lleva a
-  crearla.
+  crearla. En la computadora, el menú de la tienda despliega cada categoría con sus subcategorías y
+  «Todo en …»; en el teléfono, la plantilla moderna las muestra en su menú y las otras dos llevan a la
+  página de la categoría, que las lista.
+- **Armerías.** Es un tipo de tienda propio: sugiere categorías (fundas, ópticas, limpieza, ropa
+  táctica, protección) y pide calibre, compatibilidad y si el artículo requiere licencia de la
+  DIGECAM. La plataforma no hace el trámite de la licencia: armas y municiones se venden con el
+  proceso de la DIGECAM, no con envío a domicilio.
 - **Marcas** (opcional): créelas en **Marcas** y elíjalas en cada producto. En la vitrina cada marca
   tiene su página.
 - El **enlace** de productos, categorías y páginas se crea solo con el nombre; solo se cambia en
@@ -157,6 +164,10 @@ En **Cobros** el dueño elige qué métodos ofrece:
 - **Contra entrega.** Se cobra al entregar. Marque el pedido como **Pagado** cuando reciba el dinero.
 
 ### Pedidos
+
+Si el comprador marcó en el mapa dónde le entregan, el pedido lo muestra con **Abrir en el mapa**, y la
+hoja impresa trae el punto en números (latitud, longitud) para escribirlo en cualquier aplicación de
+mapas.
 
 Cada pedido pasa por estos estados, y el panel solo ofrece los que corresponden a ese pedido:
 
@@ -277,7 +288,8 @@ Además:
    cuenta. También puede entrar antes, con el ícono de la persona arriba, junto al carrito.
 3. En **Finalizar compra**, su correo es el de la cuenta; el nombre, el teléfono y el NIT que escriba
    quedan en su perfil para la próxima vez. Elija una de dos entregas:
-   - **Envío**: departamento, municipio y dirección. El costo se calcula al momento.
+   - **Envío**: departamento, municipio y dirección. El costo se calcula al momento. Puede marcar en
+     el mapa dónde le entregan (o pulsar **Usar mi ubicación**), para que el repartidor llegue mejor.
    - **Retiro en tienda**.
 4. Datos de factura: NIT, CUI o **CF**. El sistema revisa el dígito verificador del NIT.
 5. Elija cómo pagar:
@@ -291,7 +303,8 @@ Además:
    - **Mis pedidos**: todos sus pedidos en la tienda, con su seguimiento.
    - **Ofertas para usted**: lo que la tienda tiene rebajado ahora.
    - **Mis datos**: nombre, teléfono y NIT. El correo no se cambia.
-   - **Direcciones**: hasta cinco, una principal, que se llena sola al comprar.
+   - **Direcciones**: hasta cinco, una principal, que se llena sola al comprar, cada una con su punto
+     en el mapa si quiere.
    - **Contraseña**: se cambia escribiendo la actual. Quien entra con Google y quiere una, la crea
      con «¿Olvidó su contraseña?».
    - **Promociones por correo**: si quiere recibir las ofertas, descuentos y novedades de la tienda
