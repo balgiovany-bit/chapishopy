@@ -19,6 +19,9 @@ function huellaDe(ids) {
     return [...ids].map(Number).sort((a, b) => a - b).join('-');
 }
 
+/** Tope de unidades por renglón del carrito (CarritoItem::CANTIDAD_MAXIMA). */
+const CANTIDAD_MAXIMA = 99;
+
 /** Mismo texto que la vista: "quedan" solo llega cuando son pocas unidades. */
 function textoDisponibilidad(variante) {
     if (!variante.disponible) {
@@ -27,7 +30,10 @@ function textoDisponibilidad(variante) {
     if (variante.quedan === 1) {
         return '¡Última unidad!';
     }
-    return variante.quedan ? `¡Últimas ${variante.quedan} unidades!` : 'Disponible';
+    if (variante.quedan) {
+        return `¡Últimas ${variante.quedan} unidades!`;
+    }
+    return variante.disponibles >= CANTIDAD_MAXIMA ? `Más de ${CANTIDAD_MAXIMA} disponibles` : `${variante.disponibles} disponibles`;
 }
 
 /**
@@ -59,6 +65,7 @@ function iniciarSelectorVariantes() {
     const estado = document.querySelector('[data-estado-variante]');
     const botonAgregar = formulario?.querySelector('[data-boton-agregar]');
     const textoAgregar = formulario?.querySelector('[data-texto-agregar]');
+    const campoCantidad = formulario?.querySelector('[data-cantidad-producto]');
     const radios = [...botones.querySelectorAll('[data-valor-opcion]')];
     const porHuella = new Map(selector.variantes.map((variante) => [variante.huella, variante]));
 
@@ -115,6 +122,13 @@ function iniciarSelectorVariantes() {
         }
         if (botonAgregar) {
             botonAgregar.disabled = !vendible;
+        }
+        // La cantidad no pasa de lo que hay de esta variante.
+        if (campoCantidad && vendible) {
+            campoCantidad.max = String(variante.disponibles);
+            if ((Number.parseInt(campoCantidad.value, 10) || 1) > variante.disponibles) {
+                campoCantidad.value = String(variante.disponibles);
+            }
         }
         if (textoAgregar) {
             textoAgregar.textContent = vendible ? 'Agregar al carrito' : completa ? 'No disponible' : 'Elija una opción';

@@ -26,6 +26,9 @@
                                         <p class="mt-0.5 text-sm text-stone-500">{{ $linea->descripcionVariante }}</p>
                                     @endif
                                     <p class="mt-1 text-sm text-stone-600"><x-dinero :monto="$linea->precioUnitario" /> c/u</p>
+                                    @if ($linea->disponible)
+                                        <p class="mt-0.5 text-xs text-stone-500">Puede llevar hasta {{ $linea->maximo }}</p>
+                                    @endif
                                     @if ($linea->aviso)
                                         <p class="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-acento-50 px-2.5 py-1 text-xs font-medium text-acento-800 ring-1 ring-acento-600/20">
                                             <x-icono nombre="alerta" clase="size-4 shrink-0" /> {{ $linea->aviso }}

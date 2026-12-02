@@ -117,8 +117,10 @@
                             ¡Última unidad!
                         @elseif ($inicial['quedan'])
                             ¡Últimas {{ $inicial['quedan'] }} unidades!
+                        @elseif ($inicial['disponibles'] >= App\Models\CarritoItem::CANTIDAD_MAXIMA)
+                            Más de {{ App\Models\CarritoItem::CANTIDAD_MAXIMA }} disponibles
                         @else
-                            Disponible
+                            {{ $inicial['disponibles'] }} disponibles
                         @endif
                     </p>
 
@@ -127,7 +129,7 @@
                             <label for="cantidad" class="text-sm font-semibold text-stone-900">Cantidad</label>
                             <div class="mt-2 flex items-center rounded-lg bg-white ring-1 ring-stone-300" data-cantidad>
                                 <button type="button" data-cantidad-menos class="grid size-11 place-items-center text-stone-600 hover:text-stone-900" aria-label="Quitar uno"><x-icono nombre="menos" clase="size-4" /></button>
-                                <input id="cantidad" type="number" name="cantidad" value="{{ old('cantidad', 1) }}" min="1" max="{{ App\Models\CarritoItem::CANTIDAD_MAXIMA }}" inputmode="numeric"
+                                <input id="cantidad" type="number" name="cantidad" value="{{ old('cantidad', 1) }}" min="1" max="{{ max(1, $inicial['disponibles']) }}" inputmode="numeric" data-cantidad-producto
                                     class="w-14 border-0 bg-transparent p-0 text-center text-sm font-semibold tabular-nums focus:ring-0 focus:outline-none">
                                 <button type="button" data-cantidad-mas class="grid size-11 place-items-center text-stone-600 hover:text-stone-900" aria-label="Agregar uno"><x-icono nombre="mas" clase="size-4" /></button>
                             </div>

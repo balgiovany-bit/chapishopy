@@ -2,6 +2,7 @@
 
 namespace App\Servicios\Vitrina;
 
+use App\Models\CarritoItem;
 use App\Models\Categoria;
 use App\Models\Marca;
 use App\Models\Pagina;
@@ -128,10 +129,10 @@ class CatalogoVitrina
 
     /**
      * Datos del selector de variantes para el navegador: precios para
-     * mostrar (el servidor recalcula todo al cobrar) y disponibilidad, nunca
-     * el stock exacto.
+     * mostrar (el servidor recalcula todo al cobrar) y cuántas unidades se
+     * pueden comprar, con el tope del carrito.
      *
-     * @return array{opciones: list<array{id: int, nombre: string, valores: list<array{id: int, valor: string}>}>, variantes: list<array{id: int, huella: string, valores: list<int>, descripcion: string, precio: string, precio_comparacion: ?string, disponible: bool, quedan: ?int}>}
+     * @return array{opciones: list<array{id: int, nombre: string, valores: list<array{id: int, valor: string}>}>, variantes: list<array{id: int, huella: string, valores: list<int>, descripcion: string, precio: string, precio_comparacion: ?string, disponible: bool, disponibles: int, quedan: ?int}>}
      */
     public function selector(Producto $producto): array
     {
@@ -151,7 +152,9 @@ class CatalogoVitrina
                     ? $variante->precio_comparacion
                     : null,
                 'disponible' => $variante->stock > 0,
-                // Solo cuando quedan pocas: el inventario completo no se publica.
+                // Cuántas puede comprar (decisión del usuario, 02/12/2026), con el tope del carrito.
+                'disponibles' => max(0, min((int) $variante->stock, CarritoItem::CANTIDAD_MAXIMA)),
+                // Con pocas, además el aviso de últimas unidades.
                 'quedan' => $variante->stock > 0 && $variante->stock <= (int) config('plataforma.stock_bajo', 3) ? (int) $variante->stock : null,
             ])->values()->all(),
         ];

@@ -30,19 +30,39 @@ class AjustesRevisionTest extends TestCase
         Mail::fake();
     }
 
-    public function test_el_producto_avisa_cuando_quedan_pocas_unidades_y_no_revela_el_stock_alto(): void
+    /**
+     * Decisión del usuario (02/12/2026): el comprador ve cuántas unidades
+     * puede comprar, y la cantidad no pasa de eso. Con pocas, el aviso de
+     * últimas unidades. El tope es el del carrito (99).
+     */
+    public function test_el_producto_muestra_cuantas_unidades_hay_y_limita_la_cantidad(): void
     {
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
         $this->crearTiendaPublica(['slug' => 'otra']);
         $pocas = $this->crearProductoSimple($tienda, 'Taza', '45.00', 2);
         $muchas = $this->crearProductoSimple($tienda, 'Café', '85.00', 40);
         $una = $this->crearProductoSimple($tienda, 'Jarra', '95.00', 1);
+        $sobrado = $this->crearProductoSimple($tienda, 'Bolsa', '15.00', 500);
 
-        $this->get(route('vitrina.producto', ['tienda' => 'cafe-antigua', 'producto' => $pocas->slug]))->assertOk()->assertSee('¡Últimas 2 unidades!');
+        $this->get(route('vitrina.producto', ['tienda' => 'cafe-antigua', 'producto' => $pocas->slug]))->assertOk()
+            ->assertSee('¡Últimas 2 unidades!')
+            ->assertSee('max="2"', false);
         $this->get(route('vitrina.producto', ['tienda' => 'cafe-antigua', 'producto' => $una->slug]))->assertOk()->assertSee('¡Última unidad!');
-        $this->get(route('vitrina.producto', ['tienda' => 'cafe-antigua', 'producto' => $muchas->slug]))->assertOk()
-            ->assertSee('Disponible')
-            ->assertDontSee('"quedan":40', false);
+        $respuesta = $this->get(route('vitrina.producto', ['tienda' => 'cafe-antigua', 'producto' => $muchas->slug]))->assertOk()
+            ->assertSee('40 disponibles')
+            ->assertSee('max="40"', false);
+        $this->assertSame(40, $respuesta->viewData('selector')['variantes'][0]['disponibles']);
+
+        // Más de lo que cabe en un carrito: se muestra el tope, no el inventario completo.
+        $this->get(route('vitrina.producto', ['tienda' => 'cafe-antigua', 'producto' => $sobrado->slug]))->assertOk()
+            ->assertSee('Más de 99 disponibles')
+            ->assertSee('max="99"', false);
+
+        // En el carrito también se ve hasta cuántas puede llevar.
+        $token = $this->llenarCarrito($tienda, $this->varianteDe($pocas));
+        $this->withCookie('carrito_'.$tienda->id, $token)->get(route('vitrina.carrito.show', ['tienda' => 'cafe-antigua']))
+            ->assertOk()
+            ->assertSee('Puede llevar hasta 2');
     }
 
     public function test_el_checkout_muestra_las_tarjetas_aceptadas(): void
