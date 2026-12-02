@@ -15,7 +15,7 @@
         </div>
         @if ($menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty())
             <nav class="border-t border-stone-100" aria-label="Menú" data-menu-estilo="{{ $menu['estilo'] }}">
-                <ul class="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-3 py-1.5 text-sm font-medium text-stone-600 sm:px-6">
+                <ul class="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-3 md:flex-wrap md:overflow-visible py-1.5 text-sm font-medium text-stone-600 sm:px-6">
                     <x-vitrina.menu :menu="$menu" :categorias="$categorias" variante="clasica" con-inicio en-lista />
                 </ul>
             </nav>

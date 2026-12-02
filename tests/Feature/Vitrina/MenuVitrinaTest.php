@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Vitrina;
 
+use App\Enums\PlantillaVitrina;
+use App\Models\TiendaApariencia;
 use App\Models\TiendaConfiguracion;
 use App\Servicios\Vitrina\MenuVitrina;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,6 +28,32 @@ class MenuVitrinaTest extends TestCase
         $this->crearCategoria($tienda, 'Cafés especiales');
 
         $this->get(route('vitrina.portada', ['tienda' => 'cafe-antigua']))->assertOk()->assertSee('Cafés especiales');
+    }
+
+    /** Pedido del usuario (02/12/2026): el menú se despliega con las subcategorías. */
+    public function test_las_categorias_con_subcategorias_se_despliegan_en_el_menu(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'ropa-xela']);
+        $otra = $this->crearTiendaPublica(['slug' => 'otra']);
+        $ropa = $this->crearCategoria($tienda, 'Ropa');
+        $this->crearCategoria($tienda, 'Camisas', ['parent_id' => $ropa->id]);
+        $this->crearCategoria($tienda, 'Calzado');
+        $this->crearCategoria($otra, 'Subcategoría ajena', ['parent_id' => $this->crearCategoria($otra, 'Ajena')->id]);
+
+        $html = $this->get(route('vitrina.portada', ['tienda' => 'ropa-xela']))->assertOk()
+            ->assertSee('data-submenu', false)
+            ->assertSee('Todo en Ropa')
+            ->assertSee('Camisas')
+            ->assertSee(route('vitrina.categoria', ['tienda' => 'ropa-xela', 'categoria' => 'camisas']), false)
+            ->assertDontSee('Subcategoría ajena')
+            ->getContent();
+
+        // Calzado no tiene subcategorías: es un enlace simple, sin desplegable.
+        $this->assertSame(1, substr_count($html, 'data-submenu'));
+
+        // En la plantilla moderna, el menú del teléfono las muestra debajo de su categoría.
+        $this->enTienda($tienda, fn () => TiendaApariencia::firstOrCreate([])->fill(['plantilla' => PlantillaVitrina::Moderna])->save());
+        $this->get(route('vitrina.portada', ['tienda' => 'ropa-xela']))->assertOk()->assertSee('data-subcategoria-movil', false);
     }
 
     public function test_el_dueno_arma_su_menu_con_boton_y_estilo(): void

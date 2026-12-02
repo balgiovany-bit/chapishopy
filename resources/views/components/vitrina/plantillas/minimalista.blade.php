@@ -23,7 +23,7 @@
         @if ($menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty())
             <nav aria-label="Menú" data-menu-estilo="{{ $menu['estilo'] }}">
                 <ul @class([
-                    'mx-auto flex max-w-7xl items-center justify-start overflow-x-auto px-5 pb-4 sm:justify-center sm:px-8',
+                    'mx-auto flex max-w-7xl items-center justify-start overflow-x-auto px-5 md:flex-wrap md:overflow-visible pb-4 sm:justify-center sm:px-8',
                     'gap-6 text-[11px] font-semibold tracking-[0.2em] text-stone-500 uppercase' => $menu['estilo'] === 'simple',
                     'gap-2 text-sm font-medium text-stone-600' => $menu['estilo'] !== 'simple',
                 ])>

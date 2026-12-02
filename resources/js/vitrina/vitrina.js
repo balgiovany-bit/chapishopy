@@ -356,8 +356,40 @@ function iniciarCheckout() {
     cotizar();
 }
 
+/**
+ * Desplegables de subcategorías del menú ([data-submenu], un <details>): uno
+ * abierto a la vez, y se cierran al pulsar fuera o con Escape.
+ */
+function iniciarSubmenus() {
+    const submenus = [...document.querySelectorAll('details[data-submenu]')];
+    if (submenus.length === 0) {
+        return;
+    }
+    const cerrar = (salvo) => submenus.forEach((submenu) => {
+        if (submenu !== salvo) {
+            submenu.open = false;
+        }
+    });
+    submenus.forEach((submenu) => submenu.addEventListener('toggle', () => {
+        if (submenu.open) {
+            cerrar(submenu);
+        }
+    }));
+    document.addEventListener('click', (evento) => {
+        if (!evento.target.closest('details[data-submenu]')) {
+            cerrar(null);
+        }
+    });
+    document.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Escape') {
+            cerrar(null);
+        }
+    });
+}
+
 iniciarAgregarAlCarrito();
 iniciarCheckout();
+iniciarSubmenus();
 iniciarMunicipiosPorDepartamento();
 iniciarDesplegables();
 iniciarAlertas();
