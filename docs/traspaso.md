@@ -1,6 +1,32 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado el **02/12/2026**.
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **cierre del
+02/12/2026**.
+
+**Para retomar (cierre del 02/12/2026):**
+
+1. **Lo primero, si el chat nuevo es el 3/12 o antes:** recordarle al usuario que el arreglo de correos
+   a dominios `.test` debe llegar a la VM **antes del 4/12** (7.1, pendiente 5). Está en los commits
+   locales, que **no se han subido**. Sin su autorización no se hace push ni despliegue.
+2. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan migrate:status`
+   sin pendientes, y luego `php artisan serve` y `php artisan queue:work`. Lo que encendió esta sesión
+   ya está apagado. `public/hot` no existe; `npm run build` se corrió al cierre.
+3. **Lo que el usuario va a probar** está en 7.1, «Qué revisar en local», puntos 15 a 23: comprar con
+   cuenta, stock visible, promociones, recorrido sin botones repetidos, armería, quitar categorías,
+   menú desplegable, mapa y armas «solo vitrina». Él dice qué falla y se corrige en local.
+4. **Decisiones que esperan al usuario** (no empezar sin su respuesta):
+   - **Mandar promociones por correo:** hoy se recoge el permiso y el panel muestra a quién se le
+     puede escribir, pero no hay envío de campañas. Pide tabla nueva, enlace de baja y cuidar el
+     límite de Gmail (7.1, «Hecho el 02/12/2026 (tarde)»).
+   - **Menú desplegable en el teléfono** para las plantillas clásica y minimalista (7.1, «Hecho el
+     02/12/2026 (noche)»).
+   - **Consultor de NIT** (7.1, idea 11), propuesto antes y sin respuesta.
+   - **Cuándo subir y desplegar** los 60 commits, y si se vuelve a sembrar la VM con las tiendas
+     nuevas (allá siguen Café y las otras nueve).
+5. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
+   Kukulcán (Comercio), con `dueno@{slug}.test`, `empleado@{slug}.test` y `comprador@{slug}.test`
+   (contraseña de la sección 3). Los dueños configuran el doble factor al entrar. El correo del
+   usuario quedó libre: **no tiene tienda ni cuenta en local**.
 
 **Dónde estamos:**
 
@@ -16,8 +42,8 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **59 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12 y 26 del 02/12. Nada está desplegado.
+- **Pulido en curso, todo en local y sin subir.** Hay **60 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12 y 27 del 02/12. Nada está desplegado.
   - 02/12 (cierre): armas y municiones **solo en vitrina**: se muestran con precio y dónde
     conseguirlas, sin venderse en línea ni publicar existencias. Antes se hizo un apartado con reserva
     y el usuario prefirió la vitrina: se deshizo con `git revert`. Detalle en 7.1, «Hecho el
@@ -42,7 +68,11 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
     portada centrada y más baja, tamaño de tarjetas y fotos que ya llegan (7.1, «Hecho el
     01/12/2026»). Dos migraciones nuevas, ya aplicadas en la base de desarrollo.
 - **Visto solo con pruebas automáticas, nunca en el navegador con sesión iniciada:** el recorrido
-  de inicio, el editor de texto visual, la hoja de pedido impresa y las pantallas de logística.
+  de inicio (también sin botones repetidos y con la ✕ de categorías), el editor de texto visual, la
+  hoja de pedido impresa, las pantallas de logística, el filtro de promociones en Clientes, la
+  casilla «Solo vitrina» y los mapas para marcar un punto (Mi tienda, puntos de retiro, checkout y
+  direcciones). Sí se vieron en el navegador, sin sesión: la ficha con stock, el ingreso, el menú
+  desplegable, el mapa del pie y la ficha «solo vitrina».
   Las capturas o el recorrido en vivo son lo primero si el usuario reporta algo raro ahí.
 - **Lo que dijo el usuario al cerrar el 01/12/2026:** «aún no he revisado todo, por ahora forma
   local». Es decir: **no** se sube ni se despliega nada. Lo siguiente es que él revise en local con
@@ -58,6 +88,10 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
   respaldo previo en `C:\Users\<usuario>\respaldos-chapishopy\local-tienda_universal-2026-12-02-antes-de-sembrar.sql`.
   Su correo quedó libre para registrarse de nuevo y repetir el recorrido de inicio. No autorizó push
   ni despliegue.
+- **El 02/12/2026 por la noche** pasó apuntes rápidos (mapa, subcategorías, armería, ropa, tecnología,
+  deseleccionar categorías, menú desplegable) y pidió que se le preguntara lo dudoso; se hizo. Luego
+  pidió armas y municiones: primero para apartar y al final **solo en vitrina** (el apartado se revirtió).
+  Al cerrar: «prepara el traspaso para la próxima sesión». **No autorizó push ni despliegue.**
 - **Respuesta pendiente de su lado (02/12):** se le explicó que el nombre a partir del NIT lo da el
   **certificador FEL** contratado (Infile, Digifact, Grupo CDS…), no una API pública de la SAT, y se
   propuso un «consultor de NIT» con versión simulada (7.1, idea 11). No ha dicho si lo quiere.
@@ -86,7 +120,7 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
-- **Pruebas.** **599 en verde** (02/12/2026, cierre; el apartado y sus 12 pruebas se retiraron). Antes, 593 (02/12, noche), 585 (02/12, tarde), 575 (02/12, mañana), 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 01/12/2026: repítalos antes de la próxima entrega.
+- **Pruebas.** **599 en verde** (02/12/2026, cierre; el apartado y sus 12 pruebas se retiraron). Antes, 593 (02/12, noche), 585 (02/12, tarde), 575 (02/12, mañana), 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 02/12/2026 (con Leaflet 1.9.4): repítalos antes de la próxima entrega.
   `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido` puede fallar si el segundo cambia entre dos peticiones (compara dos enlaces firmados): corre bien sola.
 - **Lo hecho el 01/12/2026:** 23 commits de pulido, todos en local. Tabla completa en 7.1, «Hecho el
   01/12/2026», y detalle técnico en los últimos anexos de `docs/diseno-logico-v2.md`. El usuario los
@@ -104,8 +138,13 @@ Copie y pegue esto como primer mensaje:
     antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción a direcciones `.test`,
     y el arreglo ya está hecho en local (7.1, punto 5). **Se le recordó el 02/12** y no autorizó
     nada todavía: si el chat nuevo es el 3/12 o antes, recuérdeselo de primero; puede autorizar
-    solo ese arreglo. Al desplegar corren tres migraciones nuevas (`2026_12_08_000001`,
-    `2026_12_08_000002` y `2026_12_09_000001`); haga un respaldo antes (`scripts/respaldar.sh`).
+    solo ese arreglo. Al desplegar corren cinco migraciones nuevas (`2026_12_08_000001`,
+    `2026_12_08_000002`, `2026_12_09_000001`, `2026_12_10_000001` y `2026_12_12_000001`) y se
+    instala Leaflet (`npm ci` dentro de la construcción de la imagen); haga un respaldo antes
+    (`scripts/respaldar.sh`). Antes del push, la revisión de secretos de todo el historial (sección 6).
+  - **Ojo al desplegar:** desde el 02/12 **comprar exige cuenta**. En la VM, los compradores
+    invitados que ya existen reclaman su cuenta con el enlace; la prueba del evaluador (7.0) ahora
+    pasa por crear la cuenta en el checkout.
   - La prueba del evaluador, que hace el usuario (7.0).
   - El **pulido** (7.1), con las ideas para seguir del editor.
   - La operación del servidor (7.2), con la mudanza antes del **1/3/2027**.
@@ -388,7 +427,8 @@ Un cambio que toca solo `docs/` no necesita despliegue: basta un `git pull` en l
 Desde un **teléfono**, con datos móviles:
 
 1. Entrar a `https://chapishopy.duckdns.org/tienda/cafe-antigua` y agregar un producto al carrito.
-2. Hacer el checkout con su correo real, un municipio, CF y **pago con tarjeta**.
+2. Pulsar **Finalizar compra**, **crear su cuenta** con su correo real (desde el 02/12 comprar exige
+   cuenta; entra de una vez y vuelve al checkout), y completar con un municipio, CF y **pago con tarjeta**.
 3. En el simulador, elegir **Aprobar pago**.
 4. El pedido debe pasar a **Pagado**. Comprobar que se descarga la factura y que llegan a su Gmail la confirmación y el PDF.
 
