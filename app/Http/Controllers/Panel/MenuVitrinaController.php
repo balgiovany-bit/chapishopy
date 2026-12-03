@@ -5,13 +5,15 @@ namespace App\Http\Controllers\Panel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\GuardarMenuVitrinaRequest;
 use App\Multitienda\ContextoTienda;
-use App\Multitienda\Resolucion\PorSegmentoRuta;
 use App\Servicios\Contenido\ServicioMenuVitrina;
-use App\Servicios\Vitrina\MenuVitrina;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
 
-/** Menú del encabezado de la vitrina. Solo el dueño, como la apariencia (TiendaPolicy). */
+/**
+ * Menú del encabezado de la vitrina. Solo el dueño, como la apariencia (TiendaPolicy).
+ *
+ * Desde el 03/12/2026 se edita en la pestaña Menú del editor de la tienda: esta
+ * dirección lleva allá, y el guardado por formulario se conserva.
+ */
 class MenuVitrinaController extends Controller
 {
     public function __construct(
@@ -19,18 +21,11 @@ class MenuVitrinaController extends Controller
         private readonly ContextoTienda $contexto,
     ) {}
 
-    public function edit(): View
+    public function edit(): RedirectResponse
     {
-        $tienda = $this->contexto->tienda();
-        $this->authorize('update', $tienda);
+        $this->authorize('update', $this->contexto->tienda());
 
-        return view('panel.menu.edit', [
-            'menu' => $this->menus->actual(),
-            'destinos' => $this->menus->destinos(),
-            'estilos' => MenuVitrina::ESTILOS,
-            'maximo' => MenuVitrina::MAXIMO,
-            'urlVitrina' => route('vitrina.portada', [PorSegmentoRuta::PARAMETRO => $tienda->slug]),
-        ]);
+        return redirect()->route('panel.editor.edit', ['pestana' => 'menu']);
     }
 
     public function update(GuardarMenuVitrinaRequest $request): RedirectResponse
@@ -40,6 +35,6 @@ class MenuVitrinaController extends Controller
 
         $this->menus->guardar($tienda, $request->validated());
 
-        return redirect()->route('panel.menu.edit')->with('exito', 'Menú guardado. Ya se ve en su tienda.');
+        return redirect()->route('panel.editor.edit', ['pestana' => 'menu'])->with('exito', 'Menú guardado. Ya se ve en su tienda.');
     }
 }

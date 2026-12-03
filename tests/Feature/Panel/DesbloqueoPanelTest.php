@@ -91,9 +91,12 @@ class DesbloqueoPanelTest extends TestCase
         $this->get(route('panel.apariencia.edit'))->assertRedirect(route('panel.asistente.mostrar', 'entrega'));
 
         $this->crearTarifa($this->nueva, $this->guatemala, null, '35.00');
-        foreach (['panel.editor.edit', 'panel.apariencia.edit', 'panel.menu.edit', 'panel.paginas.index', 'panel.cupones.index', 'panel.usuarios.index'] as $ruta) {
+        foreach (['panel.editor.edit', 'panel.paginas.index', 'panel.cupones.index', 'panel.usuarios.index'] as $ruta) {
             $this->get(route($ruta))->assertOk();
         }
+        // Apariencia y Menú ya no llevan al asistente sino a su pestaña del editor.
+        $this->get(route('panel.apariencia.edit'))->assertRedirect(route('panel.editor.edit', ['pestana' => 'estilo']));
+        $this->get(route('panel.menu.edit'))->assertRedirect(route('panel.editor.edit', ['pestana' => 'menu']));
         $this->get(route('panel.pedidos.index'))->assertRedirect();
 
         $this->post(route('panel.tienda.publicar'))->assertSessionHasNoErrors();
@@ -112,7 +115,7 @@ class DesbloqueoPanelTest extends TestCase
     {
         $this->actingAs($this->duenoDe($this->operando), 'web');
 
-        foreach (['panel.categorias.index', 'panel.productos.index', 'panel.pedidos.index', 'panel.apariencia.edit'] as $ruta) {
+        foreach (['panel.categorias.index', 'panel.productos.index', 'panel.pedidos.index', 'panel.editor.edit'] as $ruta) {
             $this->get(route($ruta))->assertOk();
         }
         $this->get(route('panel.inicio'))->assertDontSee('Se desbloquea al');

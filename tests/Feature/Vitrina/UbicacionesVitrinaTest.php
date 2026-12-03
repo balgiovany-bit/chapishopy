@@ -117,8 +117,8 @@ class UbicacionesVitrinaTest extends TestCase
 
     public function test_la_apariencia_ofrece_el_interruptor(): void
     {
-        $this->actingAs($this->duenoDe($this->cafe))->get(route('panel.apariencia.edit'))->assertOk()
-            ->assertSee('name="vitrina[mostrar_ubicaciones]"', false)
+        $this->actingAs($this->duenoDe($this->cafe))->get(route('panel.editor.edit', ['pestana' => 'pie']))->assertOk()
+            ->assertSee('name="apariencia[vitrina][mostrar_ubicaciones]"', false)
             ->assertSee('Nuestras ubicaciones');
     }
 }

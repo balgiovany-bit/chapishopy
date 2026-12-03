@@ -458,10 +458,14 @@ function iniciarEditor(entrada) {
     window.addEventListener('resize', dibujar);
 }
 
-/** Cambia el tamaño de las muestras según la opción elegida. */
-function aplicarTamano() {
+/**
+ * Cambia el tamaño de las muestras según la opción elegida. El campo se llama
+ * vitrina[logo_tamano] en el asistente y apariencia[vitrina][logo_tamano] en
+ * el editor de la tienda.
+ */
+export function aplicarTamano() {
     const vista = document.querySelector('[data-logo-vista]');
-    const elegido = document.querySelector('input[name="vitrina[logo_tamano]"]:checked')?.value ?? 'mediano';
+    const elegido = document.querySelector('input[name$="vitrina[logo_tamano]"]:checked')?.value ?? 'mediano';
     vista?.querySelectorAll('[data-logo-imagen]').forEach((imagen) => {
         Object.values(CLASES_TAMANO).flat().forEach((clase) => imagen.classList.remove(clase));
         imagen.classList.add(...(CLASES_TAMANO[elegido] ?? CLASES_TAMANO.mediano));
@@ -470,6 +474,6 @@ function aplicarTamano() {
 
 export function iniciarEditorLogo() {
     document.querySelectorAll('[data-editor-logo]').forEach(iniciarEditor);
-    document.querySelectorAll('input[name="vitrina[logo_tamano]"]').forEach((radio) => radio.addEventListener('change', aplicarTamano));
+    document.querySelectorAll('input[name$="vitrina[logo_tamano]"]').forEach((radio) => radio.addEventListener('change', aplicarTamano));
     aplicarTamano();
 }

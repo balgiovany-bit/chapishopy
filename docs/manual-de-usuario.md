@@ -44,7 +44,7 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
    **El menú se desbloquea en orden.** Cada paso cumplido abre una parte del panel: con los datos
    de la tienda, **Categorías**; con la primera categoría, **Productos**, **Marcas** y **Datos de
    productos**; con el primer producto, **Envíos** y **Cobros**; con envíos y cobros, la vitrina
-   (**Editor**, **Apariencia**, **Menú**, **Páginas**), **Cupones** y **Usuarios**; y al abrir la
+   (**Editor de la tienda** y **Páginas**), **Cupones** y **Usuarios**; y al abrir la
    tienda, **Pedidos**, **Facturas**, **Devoluciones**, **Clientes** y **Reseñas**. Lo bloqueado se
    ve con un candado y dice qué lo desbloquea. Una tienda que ya abrió no tiene candados.
 5. **Ponga su tienda en marcha.** El inicio del panel muestra los pasos en orden, con su avance. Cada
@@ -124,8 +124,11 @@ devuelve y la preferencia se recuerda.
 
 ### Vitrina
 
-- **Editor de la tienda** (solo el dueño; menú **Vitrina → Editor de la tienda**). Arma la página
-  de inicio con secciones, como un constructor de páginas:
+- **Editor de la tienda** (solo el dueño; menú **Vitrina → Editor de la tienda**). Todo lo que se ve
+  de la tienda en un solo lugar, con la vista previa al lado y un solo botón **Guardar y aplicar
+  cambios**. Arriba del panel izquierdo hay cinco pestañas: **Secciones**, **Estilo**, **Logo**,
+  **Menú** y **Pie y redes**. Un punto naranja en una pestaña avisa que tiene cambios sin guardar.
+  La pestaña **Secciones** arma la página de inicio, como un constructor de páginas:
   - **Agregar sección** abre la galería: portada con imagen, carrusel, productos (destacados, lo más
     nuevo, ofertas, de una categoría o elegidos uno por uno, en cuadrícula o deslizables), categorías,
     imagen con texto, texto destacado, íconos con texto, reseñas, preguntas frecuentes, galería,
@@ -147,44 +150,48 @@ devuelve y la preferencia se recuerda.
     (2 por fila) y también se nota en el teléfono.
   - **Diseños listos** (Impacto, Catálogo, Artesanal) reemplazan el borrador con un clic. Las
     páginas secundarias tienen los suyos: Sobre nosotros, Cómo comprar, Promoción y Contacto.
-  - **Deshacer** (Ctrl+Z), **Rehacer** (Ctrl+Y) y **Guardar y aplicar cambios** (Ctrl+S). Con las
-    flechas se va y viene entre versiones para elegir la que más guste. Nada cambia para los
-    compradores hasta guardar y aplicar.
+  - **Deshacer** (Ctrl+Z), **Rehacer** (Ctrl+Y) y **Guardar y aplicar cambios** (Ctrl+S) valen para
+    las cinco pestañas: se puede deshacer un color, un enlace del menú o una sección. Nada cambia
+    para los compradores hasta guardar y aplicar; si un dato no es válido (por ejemplo una red social
+    sin `https://`), el editor abre la pestaña, marca el campo y no guarda nada.
   - **Planes**: el plan Gratis incluye las secciones básicas y muestra hasta seis. Emprendedor y
     Comercio tienen todas y sin límite. Lo que el plan no incluye se guarda, pero no se muestra.
-- **Apariencia** (solo el dueño). Lo que vale para todas las páginas de la tienda; todo se ve al
-  momento en la vista previa y los compradores lo ven al pulsar **Guardar apariencia**.
+- **Las demás pestañas del editor** valen para todas las páginas de la tienda. Las direcciones de
+  antes, **Apariencia** y **Menú de la tienda**, llevan a su pestaña.
   - **Estilo**: plantilla (clásica, moderna o minimalista), colores (hay ocho paletas listas que se
-    leen bien todo el día), tipografía, esquinas y color de fondo.
-  - **Página de inicio**: acceso al editor y el **anuncio**, una franja de una línea arriba de todo
-    para promociones u horarios.
-  - **Productos**: forma de las fotos, tres o cuatro productos por fila y si se ve la descripción corta.
-  - **Logo, pie y redes**: logo, color del pie, enlaces a Facebook, Instagram, TikTok y YouTube, y un
-    botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi tienda**).
+    leen bien todo el día), tipografía, esquinas, color de fondo y cómo se ven los productos (forma
+    de las fotos, tres o cuatro por fila y si se ve la descripción corta).
+  - **Logo**: el logo, su tamaño en el encabezado y el **anuncio**, una franja de una línea arriba de
+    todo para promociones u horarios.
+  - **Menú**: ver más abajo, «Menú de la tienda».
+  - **Pie y redes**: color del pie, «Tienda creada con Chapishopy», enlaces a Facebook, Instagram,
+    TikTok y YouTube, el botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi
+    tienda**) y la página «Nuestras ubicaciones».
   - **Página «Nuestras ubicaciones»** (se muestra u oculta en **Mi tienda → Sus tiendas físicas**, y
-    también con la casilla de «Logo, pie y redes»; visible de entrada): un mapa con la ubicación de
-    **Mi tienda** y todas sus **tiendas físicas** (se agregan en **Mi tienda** o en **Envíos**; cada una con su punto en el mapa, que se marca tocando el mapa o con «Usar mi
-    ubicación»), su horario, «Cómo llegar» y si se puede recoger ahí. El enlace «Ubicaciones» sale al
-    final del menú de arriba y en el checkout al elegir recoger. Quien vende solo en línea la desmarca.
-  - **Ajustar el logo**: al elegir el archivo (JPG, PNG o WebP) se abre una ventana para dejarlo
-    listo antes de guardar. **Quitar márgenes** recorta el espacio vacío o blanco de alrededor; la
+    también con la casilla de **Pie y redes**; visible de entrada): un mapa con la ubicación de
+    **Mi tienda** y todas sus **tiendas físicas** (se agregan en **Mi tienda** o en **Envíos**; cada
+    una con su punto en el mapa, que se marca tocando el mapa o con «Usar mi ubicación»), su horario,
+    «Cómo llegar» y si se puede recoger ahí. El enlace «Ubicaciones» sale al final del menú de arriba
+    y en el checkout al elegir recoger. Quien vende solo en línea la desmarca.
+  - **Ajustar el logo** (pestaña **Logo**): al elegir el archivo (JPG, PNG o WebP) se abre una
+    ventana para dejarlo listo. **Quitar márgenes** recorta el espacio vacío o blanco de alrededor; la
     barra **Acercar** (o la rueda del mouse, o pellizcar en el teléfono) lo agranda; se mueve
     arrastrándolo o con las flechas; **Girar** lo voltea de a cuarto de vuelta y **Centrar** vuelve al
     principio. Los cuadritos grises son fondo transparente: ahí se verá el color de la tienda. Al
-    pulsar **Usar este logo** se ve cómo queda sobre fondo claro y oscuro; **Ajustar el logo actual**
-    vuelve a abrir el que ya está guardado. **Tamaño en el encabezado**: chico, mediano (el de
-    siempre) o grande. Nada cambia en la vitrina hasta pulsar **Guardar apariencia**. El mismo editor
-    aparece en el paso «Su estilo» del recorrido de inicio, y el **Editor de la tienda** tiene el
-    acceso «Logo y encabezado» arriba de las secciones.
+    pulsar **Usar este logo** se sube y se ve cómo queda sobre fondo claro y oscuro y en la vista
+    previa; **Ajustar el logo** vuelve a abrir el que está puesto y **Quitar el logo** lo quita.
+    **Tamaño en el encabezado**: chico, mediano (el de siempre) o grande. Nada cambia en la vitrina
+    hasta pulsar **Guardar y aplicar cambios**. El mismo editor de logo aparece en el paso «Su estilo»
+    del recorrido de inicio.
   - Ningún texto admite HTML: se muestra tal cual.
 - **Todos los productos**: la vitrina tiene la página `/productos`, con orden por novedad, precio o
   nombre y un filtro de ofertas. Las tarjetas muestran el porcentaje de descuento, «Nuevo» en los
   productos de las últimas tres semanas y la segunda foto al pasar el puntero.
-- **Menú de la tienda** (solo el dueño; **Vitrina → Menú de la tienda**). El menú de arriba muestra
+- **Menú de la tienda** (pestaña **Menú** del editor de la tienda). El menú de arriba muestra
   sus categorías, o los enlaces que usted elija (hasta 8: inicio, todos los productos, ofertas,
   WhatsApp, una categoría, una página u otro sitio `https://`), en el orden que quiera. Puede poner
   un **botón destacado** junto al carrito y elegir el **estilo**: el de su plantilla, botones
-  redondeados, subrayado o mayúsculas.
+  redondeados, subrayado o mayúsculas. Los cambios se ven en la vista previa antes de guardar.
 - **Páginas.** La **principal** es la de inicio (se arma en el editor de la tienda). Las
   **secundarias** («Quiénes somos», «Galería», «Envíos», «Devoluciones»…) se crean en **Páginas**:
   - **Con secciones** (recomendado): se arman en el mismo editor visual que la de inicio, con

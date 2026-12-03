@@ -87,7 +87,8 @@ class MenuVitrinaTest extends TestCase
         $categoria = $this->crearCategoria($tienda, 'Cafés especiales');
         $ajena = $this->crearCategoria($otra, 'Categoría ajena');
 
-        $this->actingAs($this->duenoDe($tienda))->get(route('panel.menu.edit'))->assertOk()->assertSee('Cafés especiales');
+        $this->actingAs($this->duenoDe($tienda))->get(route('panel.editor.edit', ['pestana' => 'menu']))->assertOk()
+            ->assertSee('Cafés especiales')->assertDontSee('Categoría ajena');
 
         $this->put(route('panel.menu.update'), [
             'modo' => 'propio',
@@ -101,7 +102,7 @@ class MenuVitrinaTest extends TestCase
             ],
             'boton_texto' => 'Compre aquí',
             'boton_destino' => 'catalogo',
-        ])->assertSessionHasNoErrors()->assertRedirect(route('panel.menu.edit'));
+        ])->assertSessionHasNoErrors()->assertRedirect(route('panel.editor.edit', ['pestana' => 'menu']));
 
         $this->get(route('vitrina.portada', ['tienda' => 'cafe-antigua']))->assertOk()
             ->assertSeeInOrder(['Nuestro café', 'Promociones', 'Blog'])

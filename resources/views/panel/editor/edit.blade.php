@@ -6,8 +6,20 @@
         array_keys(App\Servicios\Vitrina\Bloques\EsquemaBloques::ICONOS),
         ['ojo', 'ojo-tachado', 'copiar', 'basura', 'arriba', 'abajo', 'mas', 'chevron-izquierda', 'chevron-derecha', 'arrastrar', 'candado', 'foto', 'cerrar', 'check', 'alerta'],
     ));
+    // Solo la página de inicio trae las pestañas de la tienda: el estilo y el menú son de toda la tienda.
+    $ajustesTienda ??= null;
+    $pestanaInicial = $ajustesTienda ? ($pestanaInicial ?? 'secciones') : 'secciones';
+    $pestanas = [
+        'secciones' => ['Secciones', 'capas'],
+        'estilo' => ['Estilo', 'paleta'],
+        'logo' => ['Logo', 'foto'],
+        'menu' => ['Menú', 'menu'],
+        'pie' => ['Pie y redes', 'mundo'],
+    ];
+    // Opción elegible de las pestañas (radio dentro de un label con la clase «group»).
+    $claseOpcion = 'flex items-center gap-2.5 rounded-lg bg-white px-3 py-2 text-sm text-stone-800 ring-1 ring-stone-200 transition peer-checked:bg-marca-50/60 peer-checked:ring-2 peer-checked:ring-marca-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-marca-500 group-hover:ring-stone-300';
 @endphp
-<x-layouts.base titulo="Editor de la tienda" modulo="editor" class="h-full overflow-hidden bg-stone-100 text-stone-900">
+<x-layouts.base titulo="Editor de la tienda" modulo="editor" class="h-full overflow-hidden bg-stone-100 text-stone-900" :fuentes="['instrument-sans', 'lora', 'nunito']">
     <div class="flex h-full flex-col">
         @if ($soporte)
             <x-barra-impersonacion :soporte="$soporte" />
@@ -48,22 +60,40 @@
 
         <div class="flex min-h-0 flex-1">
             {{-- Panel lateral: lista de secciones o ajustes de la elegida --}}
-            <aside class="flex w-full shrink-0 flex-col border-r border-stone-200 bg-white md:w-[360px]" data-panel-lateral>
+            <aside class="flex w-full shrink-0 flex-col border-r border-stone-200 bg-white md:w-[360px]" data-panel-lateral data-pestana-inicial="{{ $pestanaInicial }}">
+                @if ($ajustesTienda)
+                    <div role="tablist" aria-label="Partes del editor" class="grid shrink-0 grid-cols-5 border-b border-stone-200 bg-stone-50/70" data-pestanas>
+                        @foreach ($pestanas as $clave => [$etiqueta, $icono])
+                            <button type="button" role="tab" id="pestana-{{ $clave }}" aria-controls="panel-{{ $clave }}" data-pestana="{{ $clave }}"
+                                aria-selected="{{ $clave === $pestanaInicial ? 'true' : 'false' }}" tabindex="{{ $clave === $pestanaInicial ? '0' : '-1' }}"
+                                class="relative flex flex-col items-center gap-1 px-1 pt-2.5 pb-2 text-[11px] leading-tight font-semibold text-stone-500 transition hover:bg-white hover:text-stone-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marca-500 aria-selected:bg-white aria-selected:text-marca-800 aria-selected:after:absolute aria-selected:after:inset-x-2 aria-selected:after:bottom-0 aria-selected:after:h-0.5 aria-selected:after:rounded-full aria-selected:after:bg-marca-600">
+                                <x-icono :nombre="$icono" clase="size-5" />
+                                <span class="text-center">{{ $etiqueta }}</span>
+                                <span data-marca-cambio hidden class="absolute top-1.5 right-2 size-1.5 rounded-full bg-acento-500" title="Con cambios sin guardar"></span>
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div role="{{ $ajustesTienda ? 'tabpanel' : 'presentation' }}" id="panel-secciones" aria-labelledby="pestana-secciones" data-panel-pestana="secciones"
+                    class="flex min-h-0 flex-1 flex-col" @if ($pestanaInicial !== 'secciones') hidden @endif>
                 <div data-vista-lista class="flex min-h-0 flex-1 flex-col">
                     <div class="flex items-center justify-between gap-2 border-b border-stone-100 px-4 py-3">
                         <h1 class="text-sm font-semibold">Secciones</h1>
                         <button type="button" data-abrir-disenos class="text-xs font-semibold text-marca-700 hover:underline">Diseños listos</button>
                     </div>
-                    {{-- El logo y el encabezado no son secciones de la página: se ajustan en Apariencia. --}}
-                    <a href="{{ route('panel.apariencia.edit') }}#contacto"
-                        class="mx-3 mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ring-1 ring-stone-200 transition hover:bg-stone-50 hover:ring-marca-300">
-                        <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-600"><x-icono nombre="foto" clase="size-4" /></span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block font-semibold text-stone-900">Logo y encabezado</span>
-                            <span class="block text-xs text-stone-500">Ajustar el logo y su tamaño</span>
-                        </span>
-                        <x-icono nombre="chevron-derecha" clase="size-4 text-stone-400" />
-                    </a>
+                    {{-- En una página secundaria, el logo y el estilo se ajustan en el editor de la página de inicio. --}}
+                    @unless ($ajustesTienda)
+                        <a href="{{ route('panel.editor.edit', ['pestana' => 'estilo']) }}"
+                            class="mx-3 mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ring-1 ring-stone-200 transition hover:bg-stone-50 hover:ring-marca-300">
+                            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-600"><x-icono nombre="paleta" clase="size-4" /></span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block font-semibold text-stone-900">Estilo, logo y menú</span>
+                                <span class="block text-xs text-stone-500">Son de toda la tienda: se cambian en el editor de la tienda</span>
+                            </span>
+                            <x-icono nombre="chevron-derecha" clase="size-4 text-stone-400" />
+                        </a>
+                    @endunless
                     <div data-aviso-plan class="mx-4 mt-3 hidden rounded-lg bg-acento-50 px-3 py-2 text-xs text-stone-700 ring-1 ring-acento-200"></div>
                     <ol data-lista-secciones class="min-h-0 flex-1 space-y-1 overflow-y-auto p-3" aria-label="Secciones de la página"></ol>
                     <div class="border-t border-stone-100 p-3">
@@ -86,6 +116,19 @@
                         <button type="button" data-eliminar-actual class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700"><x-icono nombre="basura" clase="size-4" /> Eliminar sección</button>
                     </div>
                 </div>
+                </div>
+
+                @if ($ajustesTienda)
+                    {{-- Estilo, logo, menú y pie: un borrador más, que se guarda con las secciones. Sin action: lo envía el editor. --}}
+                    <form class="contents" data-ajustes-tienda novalidate>
+                        @foreach (['estilo', 'logo', 'menu', 'pie'] as $clave)
+                            <div role="tabpanel" id="panel-{{ $clave }}" aria-labelledby="pestana-{{ $clave }}" data-panel-pestana="{{ $clave }}"
+                                class="min-h-0 flex-1 overflow-y-auto" @if ($pestanaInicial !== $clave) hidden @endif>
+                                @include('panel.editor.pestanas.'.$clave)
+                            </div>
+                        @endforeach
+                    </form>
+                @endif
             </aside>
 
             {{-- Vista previa: la vitrina real con el borrador, sin guardar --}}
@@ -136,4 +179,7 @@
         @endforeach
     </template>
     <script type="application/json" data-datos-editor>@json($datosEditor)</script>
+    @if ($ajustesTienda)
+        <x-editor-logo />
+    @endif
 </x-layouts.base>

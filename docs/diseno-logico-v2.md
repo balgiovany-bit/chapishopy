@@ -1336,3 +1336,33 @@ vistosas; menú lateral que se oculte sin chocar con la barra de soporte.
     `pasos` y `llamada` (banda de llamada a la acción).
   - `Disenos::paginas()`: «Sobre nosotros», «Cómo comprar», «Promoción» y «Contacto». Los ofrece
     el editor de una página secundaria; el de inicio y el asistente siguen con `Disenos::todos()`.
+
+## Anexo: un solo editor de la tienda (03/12/2026, noche)
+
+Pedido del usuario: «que ya no vayan separadas las cosas» (eligió «Un solo editor»; la primera etapa,
+«Guardar y aplicar cambios» con Rehacer, ya estaba). **Sin tablas ni columnas nuevas.**
+
+- **Pestañas Secciones, Estilo, Logo, Menú y Pie y redes** en el editor de la página de inicio
+  (`panel.editor.edit?pestana=…`). Las de una página secundaria siguen solo con secciones: el estilo
+  y el menú son de toda la tienda. `GET panel/apariencia` y `GET panel/menu` redirigen a su pestaña
+  (mismo middleware y misma policy); sus `PUT` se conservan con las mismas validaciones.
+- **Un solo guardado.** `PUT panel/editor` recibe `bloques` y, si vienen, `apariencia[...]` y
+  `menu[...]` (`GuardarEditorTiendaRequest`). Cada parte se valida con las reglas de siempre
+  (`ActualizarAparienciaRequest::reglasDeEstilo('apariencia.')` y
+  `GuardarMenuVitrinaRequest::reglasMenu('menu.')`, con las referencias entre campos prefijadas). Si
+  una parte falla, no se guarda ninguna. `ServicioEditorTienda::guardarTodo` lo hace en una
+  transacción: apariencia (bloqueo de su fila), página y menú, en ese orden.
+- **El logo se sube al elegirlo** (`POST panel/editor/logo`, límite `imagenes`) a
+  `tiendas/{id}/apariencia/` y no se aplica: el guardado trae su `public_id` en `apariencia[logo]`.
+  Solo se acepta un id de la apariencia de la misma tienda con el formato del almacén, y nunca el
+  banner. Vacío quita el logo; el reemplazado se borra después de confirmar, y volver a mandar el
+  mismo no lo borra. Un logo subido y nunca guardado queda en el almacén, igual que las imágenes de
+  secciones sin guardar.
+- **Vista previa con el borrador completo.** `POST panel/editor/vista-previa` acepta también
+  `apariencia` y `menu` sin rechazar valores a medio escribir: `ServicioApariencia::borrador()` y
+  `ServicioMenuVitrina::desdeFormulario()` aplican las mismas listas blancas que la vitrina, y lo que
+  no pasa queda como está guardado. El menú y «Ubicaciones» del borrador llegan al compositor por el
+  atributo de la petición `CompositorVitrina::BORRADOR`, que la vitrina pública nunca tiene. Nada se
+  guarda.
+- **Deshacer y Rehacer** guardan el estado completo (secciones y pestañas). En el navegador, el
+  borrador de las pestañas es el formulario mismo (`resources/js/editor/ajustes-tienda.js`).

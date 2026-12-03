@@ -81,7 +81,7 @@ class AparienciaVitrinaTest extends TestCase
                 'logo' => UploadedFile::fake()->image('logo.png', 300, 300),
                 'banner' => UploadedFile::fake()->image('banner.jpg', 1600, 500),
             ])
-            ->assertRedirect(route('panel.apariencia.edit'))
+            ->assertRedirect(route('panel.editor.edit', ['pestana' => 'estilo']))
             ->assertSessionHasNoErrors();
 
         $apariencia = $this->apariencia($tienda);

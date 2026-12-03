@@ -1,12 +1,17 @@
 // El editor vive dentro del panel: hereda sus comportamientos (cuenta regresiva de soporte, avisos).
 import '../panel/panel.js';
 import { confirmar } from '../comun/dialogos.js';
+import { iniciarAjustesTienda } from './ajustes-tienda.js';
 
 /**
  * Editor de la página de inicio de la tienda, al estilo de un editor de temas:
  * lista de secciones que se agregan, ordenan, ocultan y duplican; ajustes de
  * cada una generados desde el esquema del servidor; vista previa en vivo de
  * la vitrina real con el borrador; y guardar y aplicar los cambios.
+ *
+ * En la página de inicio, Estilo, Logo, Menú y Pie son pestañas del mismo
+ * editor (ajustes-tienda.js): su borrador viaja con las secciones a la vista
+ * previa y al guardado, y Deshacer y Rehacer valen para todo.
  *
  * Todo el DOM se arma con createElement y textContent: nada de lo que escribe
  * el comercio pasa por innerHTML. El servidor vuelve a normalizar todo al
@@ -23,6 +28,9 @@ function iniciarEditor(datos) {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
     let bloques = datos.bloques;
+    /** Borrador de las pestañas de la tienda ({ nombre: valor }); null en una página secundaria. */
+    let ajustes = null;
+    let ajustesTienda = null;
     let imagenes = { ...datos.imagenes };
     let seleccion = null;
     let sucio = false;
@@ -51,6 +59,8 @@ function iniciarEditor(datos) {
     const avisoPlan = q('[data-aviso-plan]');
     const dialogoAgregar = q('[data-dialogo-agregar]');
     const dialogoDisenos = q('[data-dialogo-disenos]');
+    const formularioAjustes = q('[data-ajustes-tienda]');
+    const botonesPestana = [...document.querySelectorAll('[data-pestana]')];
 
     // ---------- Utilidades ----------
     function el(etiqueta, atributos = {}, ...hijos) {
@@ -114,7 +124,7 @@ function iniciarEditor(datos) {
     function cambiar(mutar, { agrupar = false, repintarLista = true } = {}) {
         const ahora = Date.now();
         if (!agrupar || ahora - ultimoHistorial > 1200) {
-            historial.push(JSON.stringify(bloques));
+            historial.push(instantanea());
             if (historial.length > 60) historial.shift();
         }
         ultimoHistorial = ahora;
@@ -136,13 +146,22 @@ function iniciarEditor(datos) {
         botonPublicar.disabled = false;
         actualizarHistorial();
         estado('Cambios sin guardar');
+        marcarPestanas();
     }
+
+    /** Todo lo que se puede deshacer: las secciones y las pestañas de la tienda. */
+    const instantanea = () => JSON.stringify({ bloques, ajustes });
 
     /** Pasa un estado de una pila a la otra: deshacer y rehacer son el mismo movimiento al revés. */
     function moverEnHistorial(desde, hacia) {
         if (desde.length === 0) return;
-        hacia.push(JSON.stringify(bloques));
-        bloques = JSON.parse(desde.pop());
+        hacia.push(instantanea());
+        const anterior = JSON.parse(desde.pop());
+        bloques = anterior.bloques;
+        if (ajustesTienda && anterior.ajustes) {
+            ajustes = anterior.ajustes;
+            ajustesTienda.escribir(ajustes);
+        }
         ultimoHistorial = 0;
         if (!actual()) volverALista();
         else pintarAjustes();
@@ -153,6 +172,60 @@ function iniciarEditor(datos) {
 
     const deshacer = () => moverEnHistorial(historial, porRehacer);
     const rehacer = () => moverEnHistorial(porRehacer, historial);
+
+    // ---------- Pestañas ----------
+    /** Lo último que se guardó, para marcar las pestañas con cambios pendientes. */
+    let guardado = { bloques: JSON.stringify(bloques), ajustes: null };
+
+    function mostrarPestana(clave, enfocar = false) {
+        if (botonesPestana.length === 0) return;
+        botonesPestana.forEach((boton) => {
+            const elegida = boton.dataset.pestana === clave;
+            boton.setAttribute('aria-selected', elegida ? 'true' : 'false');
+            boton.tabIndex = elegida ? 0 : -1;
+            if (elegida && enfocar) boton.focus();
+        });
+        document.querySelectorAll('[data-panel-pestana]').forEach((panel) => (panel.hidden = panel.dataset.panelPestana !== clave));
+        const direccion = new URL(window.location.href);
+        if (clave === 'secciones') direccion.searchParams.delete('pestana');
+        else direccion.searchParams.set('pestana', clave);
+        window.history.replaceState(null, '', direccion);
+    }
+
+    function marcarPestanas() {
+        if (botonesPestana.length === 0) return;
+        const conCambios = new Set();
+        if (JSON.stringify(bloques) !== guardado.bloques) conCambios.add('secciones');
+        if (ajustes && guardado.ajustes) {
+            for (const nombre of new Set([...Object.keys(ajustes), ...Object.keys(guardado.ajustes)])) {
+                if (ajustes[nombre] !== guardado.ajustes[nombre]) conCambios.add(ajustesTienda.pestanaDe[nombre]);
+            }
+        }
+        botonesPestana.forEach((boton) => (boton.querySelector('[data-marca-cambio]').hidden = !conCambios.has(boton.dataset.pestana)));
+    }
+
+    botonesPestana.forEach((boton, i) => {
+        boton.addEventListener('click', () => mostrarPestana(boton.dataset.pestana));
+        // Flechas, Inicio y Fin recorren las pestañas, como en cualquier lista de pestañas.
+        boton.addEventListener('keydown', (evento) => {
+            const destino = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: botonesPestana.length - 1 }[evento.key];
+            if (destino === undefined) return;
+            evento.preventDefault();
+            mostrarPestana(botonesPestana[(destino + botonesPestana.length) % botonesPestana.length].dataset.pestana, true);
+        });
+    });
+
+    if (formularioAjustes) {
+        ajustesTienda = iniciarAjustesTienda({
+            formulario: formularioAjustes,
+            csrf,
+            urlLogo: datos.urls.logo,
+            avisar: mostrarAviso,
+            alCambiar: (nuevos, { agrupar }) => cambiar(() => (ajustes = nuevos), { agrupar, repintarLista: false }),
+        });
+        ajustes = ajustesTienda.leer();
+        guardado.ajustes = { ...ajustes };
+    }
 
     // ---------- Lista de secciones ----------
     function resumen(bloque) {
@@ -796,6 +869,10 @@ function iniciarEditor(datos) {
             scrollPrevio = 0;
         }
         formularioVistaPrevia.querySelector('[name="bloques"]').value = JSON.stringify(bloques);
+        formularioVistaPrevia.querySelectorAll('[data-borrador-ajuste]').forEach((campo) => campo.remove());
+        for (const [nombre, valor] of Object.entries(ajustes ?? {})) {
+            formularioVistaPrevia.append(el('input', { type: 'hidden', name: nombre, value: valor, 'data-borrador-ajuste': true }));
+        }
         cargando.classList.replace('hidden', 'flex');
         formularioVistaPrevia.submit();
     }
@@ -817,7 +894,10 @@ function iniciarEditor(datos) {
             (evento) => {
                 if (evento.target.closest('a, button[type="submit"], input[type="submit"]')) evento.preventDefault();
                 const seccion = evento.target.closest('[data-bloque]');
-                if (seccion) abrirAjustes(seccion.dataset.bloque, false);
+                if (seccion) {
+                    mostrarPestana('secciones');
+                    abrirAjustes(seccion.dataset.bloque, false);
+                }
             },
             true,
         );
@@ -868,14 +948,17 @@ function iniciarEditor(datos) {
             const respuesta = await fetch(datos.urls.guardar, {
                 method: 'PUT',
                 headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-                body: new URLSearchParams({ bloques: JSON.stringify(bloques) }),
+                body: new URLSearchParams([['bloques', JSON.stringify(bloques)], ...Object.entries(ajustes ?? {})]),
                 credentials: 'same-origin',
             });
             const cuerpo = await respuesta.json().catch(() => ({}));
             if (!respuesta.ok) {
+                if (respuesta.status === 422) senalarError(cuerpo);
                 throw new Error(respuesta.status === 419 ? 'Su sesión expiró. Recargue la página para seguir.' : (primerError(cuerpo) ?? 'No pudimos guardar los cambios. Intente de nuevo.'));
             }
             bloques = cuerpo.bloques;
+            guardado = { bloques: JSON.stringify(bloques), ajustes: ajustes ? { ...ajustes } : null };
+            marcarPestanas();
             imagenes = { ...imagenes, ...cuerpo.imagenes };
             sucio = false;
             estado('Cambios aplicados');
@@ -887,6 +970,16 @@ function iniciarEditor(datos) {
             estado('Cambios sin guardar');
             mostrarAviso(error.message, true);
         }
+    }
+
+    /** Un error de una pestaña de la tienda: la abre y marca el campo. */
+    function senalarError(cuerpo) {
+        const [clave, mensajes] = Object.entries(cuerpo?.errors ?? {})[0] ?? [];
+        if (!clave || !ajustesTienda) return;
+        const encontrado = ajustesTienda.mostrarError(clave, mensajes[0]);
+        if (!encontrado) return;
+        if (encontrado.pestana) mostrarPestana(encontrado.pestana);
+        encontrado.campo.focus();
     }
 
     function primerError(cuerpo) {

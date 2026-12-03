@@ -35,36 +35,60 @@ class ActualizarAparienciaRequest extends Solicitud
     {
         parent::prepareForValidation();
 
-        $this->merge([
-            'mostrar_marca_plataforma' => $this->boolean('mostrar_marca_plataforma'),
+        $this->merge(self::normalizar($this->all()) + [
             'quitar_logo' => $this->boolean('quitar_logo'),
             'quitar_banner' => $this->boolean('quitar_banner'),
         ]);
+    }
 
-        $vitrina = $this->input('vitrina');
+    /**
+     * Normalización de los campos de estilo, también para el editor de la
+     * tienda, que los manda dentro de apariencia[...].
+     *
+     * @return array<string, mixed>
+     */
+    public static function normalizar(array $datos): array
+    {
+        $normalizados = ['mostrar_marca_plataforma' => filter_var($datos['mostrar_marca_plataforma'] ?? false, FILTER_VALIDATE_BOOLEAN)];
+
+        $vitrina = $datos['vitrina'] ?? null;
         if (is_array($vitrina)) {
             foreach (self::TEXTOS_DE_UNA_LINEA as $campo) {
                 if (is_string($vitrina[$campo] ?? null)) {
                     $vitrina[$campo] = trim(preg_replace('/\s+/u', ' ', $vitrina[$campo]) ?? '');
                 }
             }
-            $this->merge(['vitrina' => $vitrina]);
+            $normalizados['vitrina'] = $vitrina;
         }
+
+        return $normalizados;
     }
 
     public function rules(): array
     {
         $imagen = ['nullable', 'file', 'max:'.self::KB_POR_IMAGEN, 'mimes:jpg,jpeg,png,webp', new ImagenSegura];
 
+        return self::reglasDeEstilo() + [
+            'logo' => $imagen,
+            'banner' => $imagen,
+            'quitar_logo' => ['boolean'],
+            'quitar_banner' => ['boolean'],
+        ];
+    }
+
+    /**
+     * Reglas de todo lo que no es archivo: colores, plantilla y el bloque
+     * vitrina[...]. El editor de la tienda las usa con el prefijo «apariencia.».
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function reglasDeEstilo(string $prefijo = ''): array
+    {
         $reglas = [
             'color_primario' => ['required', 'string', 'regex:'.TemaVitrina::PATRON_COLOR],
             'color_secundario' => ['required', 'string', 'regex:'.TemaVitrina::PATRON_COLOR],
             'plantilla' => ['required', 'string', Rule::enum(PlantillaVitrina::class)],
             'mostrar_marca_plataforma' => ['boolean'],
-            'logo' => $imagen,
-            'banner' => $imagen,
-            'quitar_logo' => ['boolean'],
-            'quitar_banner' => ['boolean'],
 
             'vitrina' => ['sometimes', 'array'],
             'vitrina.mostrar_descripcion' => ['sometimes', 'boolean'],
@@ -93,7 +117,7 @@ class ActualizarAparienciaRequest extends Solicitud
             $reglas["vitrina.redes.{$red}"] = ['nullable', 'string', new EnlaceRedSocial($red)];
         }
 
-        return $reglas;
+        return self::conPrefijo($reglas, $prefijo);
     }
 
     /**
@@ -108,8 +132,16 @@ class ActualizarAparienciaRequest extends Solicitud
             return null;
         }
 
-        $datos = $this->validated('vitrina') ?? [];
+        return self::personalizacionDe($this->validated('vitrina') ?? []);
+    }
 
+    /**
+     * El bloque vitrina[...] ya validado, listo para PersonalizacionVitrina.
+     *
+     * @return array<string, mixed>
+     */
+    public static function personalizacionDe(array $datos): array
+    {
         foreach (['mostrar_descripcion', 'whatsapp_flotante', 'mostrar_ubicaciones'] as $bandera) {
             if (array_key_exists($bandera, $datos)) {
                 $datos[$bandera] = filter_var($datos[$bandera], FILTER_VALIDATE_BOOLEAN);
@@ -137,7 +169,13 @@ class ActualizarAparienciaRequest extends Solicitud
 
     public function messages(): array
     {
-        return [
+        return self::mensajes();
+    }
+
+    /** @return array<string, string> */
+    public static function mensajes(string $prefijo = ''): array
+    {
+        return self::conPrefijo([
             'color_primario.regex' => 'Escriba el color como #RRGGBB, por ejemplo #17644E.',
             'color_secundario.regex' => 'Escriba el color como #RRGGBB, por ejemplo #FBB324.',
             'logo.mimes' => 'El logo debe ser JPG, PNG o WebP.',
@@ -146,12 +184,18 @@ class ActualizarAparienciaRequest extends Solicitud
             'banner.max' => 'La portada debe pesar como máximo 5 MB.',
             'vitrina.ventajas.max' => 'Puede mostrar hasta '.P::MAXIMO_VENTAJAS.' ventajas.',
             'vitrina.*.in' => 'Elija una de las opciones de la lista.',
-        ];
+        ], $prefijo);
     }
 
     public function attributes(): array
     {
-        return [
+        return self::atributos();
+    }
+
+    /** @return array<string, string> */
+    public static function atributos(string $prefijo = ''): array
+    {
+        return self::conPrefijo([
             'color_primario' => 'el color principal',
             'color_secundario' => 'el color de acento',
             'plantilla' => 'la plantilla',
@@ -165,6 +209,17 @@ class ActualizarAparienciaRequest extends Solicitud
             'vitrina.nosotros_titulo' => 'el título de «Sobre nosotros»',
             'vitrina.nosotros_texto' => 'el texto de «Sobre nosotros»',
             'vitrina.ventajas.*.texto' => 'el texto de la ventaja',
-        ];
+        ], $prefijo);
+    }
+
+    /**
+     * @template T
+     *
+     * @param  array<string, T>  $arreglo
+     * @return array<string, T>
+     */
+    private static function conPrefijo(array $arreglo, string $prefijo): array
+    {
+        return $prefijo === '' ? $arreglo : array_combine(array_map(fn (string $clave) => $prefijo.$clave, array_keys($arreglo)), $arreglo);
     }
 }

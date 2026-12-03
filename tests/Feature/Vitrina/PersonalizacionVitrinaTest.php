@@ -61,7 +61,7 @@ class PersonalizacionVitrinaTest extends TestCase
             'portada_titulo' => 'El café de Antigua, a su puerta',
             'portada_subtitulo' => 'Cosecha 2026, tostado cada semana.',
             'portada_boton' => 'Comprar café',
-        ])->assertRedirect(route('panel.apariencia.edit'))->assertSessionHasNoErrors();
+        ])->assertRedirect(route('panel.editor.edit', ['pestana' => 'estilo']))->assertSessionHasNoErrors();
 
         $this->portada('cafe-antigua')
             ->assertSee('data-tipografia="elegante"', false)
@@ -299,14 +299,13 @@ class PersonalizacionVitrinaTest extends TestCase
         $this->crearTiendaPublica(['slug' => 'otra']);
 
         $this->actingAs($this->duenoDe($tienda))
-            ->get(route('panel.apariencia.edit'))
+            ->get(route('panel.editor.edit', ['pestana' => 'estilo']))
             ->assertOk()
-            ->assertSee('name="vitrina[tipografia]"', false)
-            // La portada y las secciones se editan ahora en el editor de la tienda.
-            ->assertDontSee('name="vitrina[portada_titulo]"', false)
-            ->assertSee(route('panel.editor.edit'), false)
-            ->assertSee('name="vitrina[anuncio]"', false)
-            ->assertSee('name="vitrina[redes][instagram]"', false)
+            ->assertSee('name="apariencia[vitrina][tipografia]"', false)
+            // La portada y las secciones se arman con secciones, no con estos textos de antes.
+            ->assertDontSee('name="apariencia[vitrina][portada_titulo]"', false)
+            ->assertSee('name="apariencia[vitrina][anuncio]"', false)
+            ->assertSee('name="apariencia[vitrina][redes][instagram]"', false)
             ->assertSee('data-paleta', false);
     }
 }

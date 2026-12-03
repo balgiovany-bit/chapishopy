@@ -31,6 +31,7 @@ class ServicioEditorTienda
         private readonly CacheVitrina $cache,
         private readonly ServicioAuditoria $auditoria,
         private readonly ServicioLimitesPlan $limites,
+        private readonly ServicioMenuVitrina $menus,
     ) {}
 
     /** Lo que ven los compradores: solo lo que incluye el plan vigente. */
@@ -85,6 +86,29 @@ class ServicioEditorTienda
         });
 
         return $nueva;
+    }
+
+    /**
+     * El guardado único del editor: secciones y, si vinieron, estilo y menú,
+     * todo o nada. El orden de los bloqueos es siempre apariencia y después
+     * página, el mismo que en cualquier otro camino que los tome a los dos.
+     *
+     * @param  array{datos: array<string, mixed>, cambiarLogo: bool, logo: ?string, personalizacion: array<string, mixed>}|null  $apariencia
+     * @param  array<string, mixed>|null  $menu  ya validado
+     */
+    public function guardarTodo(array $bloques, ?array $apariencia, ?array $menu): PaginaInicio
+    {
+        return DB::transaction(function () use ($bloques, $apariencia, $menu) {
+            if ($apariencia !== null) {
+                $this->apariencia->aplicarDesdeEditor($apariencia['datos'], $apariencia['cambiarLogo'], $apariencia['logo'], $apariencia['personalizacion']);
+            }
+            $pagina = $this->guardar($bloques);
+            if ($menu !== null) {
+                $this->menus->guardar($this->contexto->tienda(), $menu);
+            }
+
+            return $pagina;
+        });
     }
 
     public function subirImagen(UploadedFile $archivo): string

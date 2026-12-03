@@ -59,10 +59,13 @@ class UbicacionesVitrina
         return $lista;
     }
 
-    /** Para el enlace del menú: si hay algo que mostrar, sin armar la lista. */
-    public function hay(Tienda $tienda): bool
+    /**
+     * Para el enlace del menú: si hay algo que mostrar, sin armar la lista.
+     * $mostrar reemplaza lo guardado (vista previa del editor).
+     */
+    public function hay(Tienda $tienda, ?bool $mostrar = null): bool
     {
-        return $this->apariencia->personalizacion()->mostrarUbicaciones
+        return ($mostrar ?? $this->apariencia->personalizacion()->mostrarUbicaciones)
             && (($tienda->latitud !== null && $tienda->longitud !== null) || PuntoRetiro::where('activo', true)->exists());
     }
 

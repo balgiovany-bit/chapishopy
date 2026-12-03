@@ -46,7 +46,7 @@
     <p class="text-sm font-semibold text-stone-900">Para seguir mejorando su tienda</p>
     <ul class="mt-2 grid gap-2 text-sm sm:grid-cols-2">
         <li><a href="{{ route('panel.editor.edit') }}" class="text-marca-700 hover:underline">Editor de la tienda</a>: secciones, galerías y reseñas.</li>
-        <li><a href="{{ route('panel.menu.edit') }}" class="text-marca-700 hover:underline">Menú de la tienda</a>: enlaces y botón destacado.</li>
+        <li><a href="{{ route('panel.editor.edit', ['pestana' => 'menu']) }}" class="text-marca-700 hover:underline">Menú de la tienda</a>: enlaces y botón destacado, en el mismo editor.</li>
         <li><a href="{{ route('panel.paginas.index') }}" class="text-marca-700 hover:underline">Páginas</a>: quiénes son, envíos y devoluciones.</li>
         <li><a href="{{ route('panel.productos.index') }}" class="text-marca-700 hover:underline">Productos</a>: tallas, colores y más fotos.</li>
     </ul>

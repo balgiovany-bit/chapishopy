@@ -9,7 +9,7 @@
 </style>
 
 <h1 class="text-2xl font-bold tracking-tight">Elija el estilo de su tienda</h1>
-<p class="mt-2 text-stone-600">La forma, los colores y su logo. Todo se puede cambiar después en «Apariencia».</p>
+<p class="mt-2 text-stone-600">La forma, los colores y su logo. Todo se puede cambiar después en el «Editor de la tienda».</p>
 
 <form method="POST" action="{{ route('panel.asistente.estilo') }}" enctype="multipart/form-data" class="mt-6 space-y-8" data-envio-unico>
     @csrf

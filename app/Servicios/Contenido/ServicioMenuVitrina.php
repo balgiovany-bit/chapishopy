@@ -28,18 +28,7 @@ class ServicioMenuVitrina
      */
     public function guardar(Tienda $tienda, array $datos): void
     {
-        $menu = MenuVitrina::desdeArreglo([
-            'modo' => $datos['modo'],
-            'estilo' => $datos['estilo'],
-            'elementos' => array_map(fn (array $fila) => [
-                'texto' => $fila['texto'] ?? '',
-                'enlace' => $this->enlaceDe($fila['destino'] ?? null, $fila['url'] ?? null),
-            ], $datos['elementos'] ?? []),
-            'boton' => [
-                'texto' => $datos['boton_texto'] ?? '',
-                'enlace' => $this->enlaceDe($datos['boton_destino'] ?? null, $datos['boton_url'] ?? null),
-            ],
-        ]);
+        $menu = $this->desdeFormulario($datos);
 
         TiendaConfiguracion::updateOrCreate(
             ['clave' => MenuVitrina::CLAVE],
@@ -50,15 +39,41 @@ class ServicioMenuVitrina
     }
 
     /**
+     * El menú tal como lo llena el formulario (renglones con destino o «otro»
+     * y su enlace). Tolera datos sin validar, como los del borrador de la
+     * vista previa: lo que no es texto se descarta y MenuVitrina normaliza el
+     * resto contra sus listas.
+     */
+    public function desdeFormulario(array $datos): MenuVitrina
+    {
+        $texto = fn (mixed $valor): string => is_string($valor) ? $valor : '';
+        $filas = is_array($datos['elementos'] ?? null) ? array_values($datos['elementos']) : [];
+
+        return MenuVitrina::desdeArreglo([
+            'modo' => $texto($datos['modo'] ?? null),
+            'estilo' => $texto($datos['estilo'] ?? null),
+            'elementos' => array_map(fn (mixed $fila) => is_array($fila) ? [
+                'texto' => $texto($fila['texto'] ?? null),
+                'enlace' => $this->enlaceDe($texto($fila['destino'] ?? null), $texto($fila['url'] ?? null)),
+            ] : [], array_slice($filas, 0, MenuVitrina::MAXIMO * 2)),
+            'boton' => [
+                'texto' => $texto($datos['boton_texto'] ?? null),
+                'enlace' => $this->enlaceDe($texto($datos['boton_destino'] ?? null), $texto($datos['boton_url'] ?? null)),
+            ],
+        ]);
+    }
+
+    /**
      * Lo que muestra la vitrina. Los destinos se resuelven con el ámbito de la
      * tienda: una categoría borrada, apagada o de otra tienda no da enlace y
-     * su renglón no aparece.
+     * su renglón no aparece. Con $borrador (vista previa del editor) se
+     * muestra ese en vez del guardado.
      *
      * @return array{propio: bool, estilo: string, elementos: list<array{texto: string, url: string, externo: bool}>, boton: array{texto: string, url: string, externo: bool}|null}
      */
-    public function paraVitrina(Tienda $tienda): array
+    public function paraVitrina(Tienda $tienda, ?MenuVitrina $borrador = null): array
     {
-        $menu = $this->actual();
+        $menu = $borrador ?? $this->actual();
         $todos = [...$menu->elementos, ...($menu->boton ? [$menu->boton] : [])];
         $resolutor = new ResolutorEnlaces(array_column($todos, 'enlace'), $tienda);
 

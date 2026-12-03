@@ -39,7 +39,9 @@ class PantallasVitrinaPanelTest extends TestCase
         $this->actingAs($dueno)->get(route('panel.apariencia.edit'))->assertRedirect();
         $this->enTienda($tienda, fn () => TiendaConfiguracion::create(['clave' => ServicioAsistenteInicio::CLAVE, 'valor' => ServicioAsistenteInicio::TERMINADO]));
 
-        $this->actingAs($dueno)->get(route('panel.apariencia.edit'))
+        // La apariencia se edita en la pestaña Estilo del editor de la tienda.
+        $this->actingAs($dueno)->get(route('panel.apariencia.edit'))->assertRedirect(route('panel.editor.edit', ['pestana' => 'estilo']));
+        $this->actingAs($dueno)->get(route('panel.editor.edit', ['pestana' => 'estilo']))
             ->assertOk()
             ->assertSee('Minimalista')
             ->assertSee('#17644E');
@@ -58,7 +60,7 @@ class PantallasVitrinaPanelTest extends TestCase
 
         $this->actingAs($empleado)->get(route('panel.inicio'))
             ->assertOk()
-            ->assertDontSee(route('panel.apariencia.edit'))
+            ->assertDontSee(route('panel.editor.edit'))
             ->assertSee(route('panel.paginas.index'))
             ->assertDontSee('Abrir mi tienda al público')
             ->assertDontSee(route('panel.tienda.ocultar'));

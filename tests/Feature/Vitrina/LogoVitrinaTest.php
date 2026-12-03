@@ -69,7 +69,7 @@ class LogoVitrinaTest extends TestCase
         $textiles = $this->crearTiendaPublica(['slug' => 'textiles-xela']);
         $this->conLogo($textiles);
 
-        $this->conLogo($cafe, ['logo_tamano' => 'grande'])->assertRedirect(route('panel.apariencia.edit'))->assertSessionHasNoErrors();
+        $this->conLogo($cafe, ['logo_tamano' => 'grande'])->assertRedirect(route('panel.editor.edit', ['pestana' => 'estilo']))->assertSessionHasNoErrors();
 
         $this->portada('cafe-antigua')->assertSee('data-logo-tamano="grande"', false);
         $this->portada('textiles-xela')->assertSee('data-logo-tamano="mediano"', false);
@@ -86,19 +86,22 @@ class LogoVitrinaTest extends TestCase
     {
         $tienda = $this->crearTiendaPublica();
 
-        $this->actingAs($this->duenoDe($tienda))->get(route('panel.apariencia.edit'))->assertOk()
+        $this->actingAs($this->duenoDe($tienda))->get(route('panel.editor.edit', ['pestana' => 'logo']))->assertOk()
             ->assertSee('data-editor-logo', false)
             ->assertSee('data-dialogo-logo', false)
             ->assertSee('data-logo-vista', false)
-            ->assertSee('name="vitrina[logo_tamano]"', false)
+            ->assertSee('name="apariencia[vitrina][logo_tamano]"', false)
             ->assertSee('Quitar márgenes');
     }
 
-    public function test_el_editor_de_la_tienda_lleva_al_logo(): void
+    /** Desde el 03/12/2026 el logo es una pestaña del editor de la tienda, no otra pantalla. */
+    public function test_el_editor_de_la_tienda_trae_la_pestana_del_logo(): void
     {
         $tienda = $this->crearTiendaPublica();
 
         $this->actingAs($this->duenoDe($tienda))->get(route('panel.editor.edit'))->assertOk()
-            ->assertSee(route('panel.apariencia.edit').'#contacto', false);
+            ->assertSee('data-pestana="logo"', false)
+            ->assertSee('name="apariencia[logo]"', false)
+            ->assertDontSee(route('panel.apariencia.edit').'#contacto', false);
     }
 }

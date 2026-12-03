@@ -156,7 +156,7 @@ class PlanesPlataformaTest extends TestCase
         $this->crearTiendaPublica(['slug' => 'otra']);
         $this->planDe($tienda)->forceFill(['funciones' => [FuncionPlan::RedesYWhatsApp->value]])->save();
 
-        $this->actingAs($this->duenoDe($tienda))->get(route('panel.apariencia.edit'))->assertOk()
+        $this->actingAs($this->duenoDe($tienda))->get(route('panel.editor.edit'))->assertOk()
             ->assertSee('data-funcion-bloqueada="'.FuncionPlan::TipografiasExtra->value.'"', false)
             ->assertSee('data-funcion-bloqueada="'.FuncionPlan::QuitarMarca->value.'"', false)
             ->assertDontSee('data-funcion-bloqueada="'.FuncionPlan::RedesYWhatsApp->value.'"', false);

@@ -18,6 +18,13 @@ use Illuminate\View\View;
  */
 class CompositorVitrina
 {
+    /**
+     * Atributo de la petición con el borrador del editor de la tienda
+     * (['menu' => MenuVitrina, 'mostrarUbicaciones' => bool]). Solo lo pone la
+     * vista previa del panel; la vitrina pública nunca lo tiene.
+     */
+    public const BORRADOR = 'vitrina.borrador_editor';
+
     public function __construct(
         private readonly CatalogoVitrina $catalogo,
         private readonly ServicioCarrito $carritos,
@@ -31,10 +38,13 @@ class CompositorVitrina
     public function compose(View $vista): void
     {
         $token = $this->request->cookie($this->carritos->nombreCookie());
-        $menu = $this->cache->recordar($this->contexto->id(), 'menu', fn () => $this->menus->paraVitrina($this->contexto->tienda()));
+        $borrador = $this->request->attributes->get(self::BORRADOR);
+        $menu = is_array($borrador)
+            ? $this->menus->paraVitrina($this->contexto->tienda(), $borrador['menu'] ?? null)
+            : $this->cache->recordar($this->contexto->id(), 'menu', fn () => $this->menus->paraVitrina($this->contexto->tienda()));
         // «Nuestras ubicaciones» va al final del menú de arriba, no solo en el pie. Sin caché: la
         // ubicación y las tiendas físicas se editan fuera de lo que invalida el caché de la vitrina.
-        $menu['extras'] = $this->ubicaciones->hay($this->contexto->tienda())
+        $menu['extras'] = $this->ubicaciones->hay($this->contexto->tienda(), is_array($borrador) ? ($borrador['mostrarUbicaciones'] ?? null) : null)
             ? [['texto' => 'Ubicaciones', 'url' => route('vitrina.ubicaciones'), 'externo' => false]]
             : [];
 

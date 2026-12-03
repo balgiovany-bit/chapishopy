@@ -17,36 +17,60 @@ class GuardarMenuVitrinaRequest extends Solicitud
 
     public function rules(): array
     {
+        return self::reglasMenu();
+    }
+
+    /**
+     * Las reglas del menú. El editor de la tienda las usa con el prefijo
+     * «menu.»; las referencias entre campos llevan el mismo prefijo.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function reglasMenu(string $prefijo = ''): array
+    {
         $destino = ['nullable', 'string', 'max:40', 'regex:'.self::DESTINO];
         $url = ['nullable', 'string', 'max:255', 'url:https', 'starts_with:https://'];
 
         return [
-            'modo' => ['required', Rule::in(['automatico', 'propio'])],
-            'estilo' => ['required', Rule::in(array_keys(MenuVitrina::ESTILOS))],
-            'elementos' => ['nullable', 'array', 'max:'.MenuVitrina::MAXIMO],
-            'elementos.*.texto' => ['nullable', 'string', 'max:'.MenuVitrina::MAXIMO_TEXTO],
-            'elementos.*.destino' => $destino,
-            'elementos.*.url' => [...$url, 'required_if:elementos.*.destino,otro'],
-            'boton_texto' => ['nullable', 'string', 'max:'.MenuVitrina::MAXIMO_TEXTO_BOTON],
-            'boton_destino' => [...$destino, 'required_with:boton_texto'],
-            'boton_url' => [...$url, 'required_if:boton_destino,otro'],
+            "{$prefijo}modo" => ['required', Rule::in(['automatico', 'propio'])],
+            "{$prefijo}estilo" => ['required', Rule::in(array_keys(MenuVitrina::ESTILOS))],
+            "{$prefijo}elementos" => ['nullable', 'array', 'max:'.MenuVitrina::MAXIMO],
+            "{$prefijo}elementos.*" => ['array:texto,destino,url'],
+            "{$prefijo}elementos.*.texto" => ['nullable', 'string', 'max:'.MenuVitrina::MAXIMO_TEXTO],
+            "{$prefijo}elementos.*.destino" => $destino,
+            "{$prefijo}elementos.*.url" => [...$url, "required_if:{$prefijo}elementos.*.destino,otro"],
+            "{$prefijo}boton_texto" => ['nullable', 'string', 'max:'.MenuVitrina::MAXIMO_TEXTO_BOTON],
+            "{$prefijo}boton_destino" => [...$destino, "required_with:{$prefijo}boton_texto"],
+            "{$prefijo}boton_url" => [...$url, "required_if:{$prefijo}boton_destino,otro"],
         ];
     }
 
     public function messages(): array
     {
+        return self::mensajes();
+    }
+
+    /** @return array<string, string> */
+    public static function mensajes(string $prefijo = ''): array
+    {
         return [
-            'elementos.*.url.required_if' => 'Pegue el enlace del otro sitio.',
-            'elementos.*.url.url' => 'El enlace debe empezar con https://',
-            'elementos.*.url.starts_with' => 'El enlace debe empezar con https://',
-            'boton_url.url' => 'El enlace debe empezar con https://',
-            'boton_url.starts_with' => 'El enlace debe empezar con https://',
-            'boton_destino.required_with' => 'Elija a dónde lleva el botón.',
+            "{$prefijo}elementos.*.url.required_if" => 'Pegue el enlace del otro sitio.',
+            "{$prefijo}elementos.*.url.url" => 'El enlace debe empezar con https://',
+            "{$prefijo}elementos.*.url.starts_with" => 'El enlace debe empezar con https://',
+            "{$prefijo}boton_url.url" => 'El enlace debe empezar con https://',
+            "{$prefijo}boton_url.starts_with" => 'El enlace debe empezar con https://',
+            "{$prefijo}boton_destino.required_with" => 'Elija a dónde lleva el botón.',
         ];
     }
 
     public function attributes(): array
     {
-        return ['estilo' => 'el estilo', 'modo' => 'el tipo de menú', 'boton_texto' => 'el texto del botón'];
+        return self::atributos();
+    }
+
+    /** @return array<string, string> */
+    public static function atributos(string $prefijo = ''): array
+    {
+        return ["{$prefijo}estilo" => 'el estilo', "{$prefijo}modo" => 'el tipo de menú', "{$prefijo}boton_texto" => 'el texto del botón'];
     }
 }

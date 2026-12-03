@@ -10,6 +10,7 @@ use App\Multitienda\ContextoTienda;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
 use App\Servicios\Vitrina\PersonalizacionVitrina;
+use App\Servicios\Vitrina\TemaVitrina;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -59,40 +60,7 @@ class ServicioApariencia
                 $subidas['banner_public_id'] = $this->almacen->subir($banner, $carpeta);
             }
 
-            DB::transaction(function () use ($datos, $subidas, $quitarLogo, $quitarBanner, $personalizacion) {
-                $apariencia = TiendaApariencia::lockForUpdate()->firstOrCreate([]);
-                $anteriores = [];
-
-                foreach (['logo_public_id' => $quitarLogo, 'banner_public_id' => $quitarBanner] as $columna => $quitar) {
-                    if (isset($subidas[$columna]) || $quitar) {
-                        $anteriores[] = $apariencia->{$columna};
-                        $apariencia->{$columna} = $subidas[$columna] ?? null;
-                    }
-                }
-
-                $apariencia->fill([
-                    'color_primario' => strtoupper($datos['color_primario']),
-                    'color_secundario' => strtoupper($datos['color_secundario']),
-                    'plantilla' => PlantillaVitrina::from($datos['plantilla']),
-                    'mostrar_marca_plataforma' => (bool) ($datos['mostrar_marca_plataforma'] ?? false),
-                ]);
-
-                $cambios = array_keys($apariencia->getDirty());
-                $apariencia->save();
-
-                // El bloqueo de la fila de apariencia también serializa esta escritura.
-                if ($personalizacion !== null && $this->guardarPersonalizacion($personalizacion)) {
-                    $cambios[] = 'personalizacion';
-                }
-
-                if ($cambios !== []) {
-                    $this->auditoria->registrar(EventoAuditoria::TiendaActualizada, $apariencia, ['seccion' => 'apariencia', 'campos' => $cambios]);
-                }
-
-                foreach (array_filter($anteriores) as $publicId) {
-                    DB::afterCommit(fn () => $this->almacen->eliminar($publicId));
-                }
-            });
+            $this->guardar($datos, $subidas, $quitarLogo, $quitarBanner, $personalizacion);
         } catch (Throwable $error) {
             foreach ($subidas as $publicId) {
                 $this->almacen->eliminar($publicId);
@@ -100,6 +68,80 @@ class ServicioApariencia
 
             throw $error;
         }
+    }
+
+    /**
+     * Lo que manda la pestaña de estilo del editor de la tienda. El logo ya se
+     * subió al elegirlo (subirLogo) y aquí llega su public_id validado; con
+     * $cambiarLogo y sin logo, se quita. Va dentro de la transacción del
+     * guardado único del editor.
+     *
+     * @param  array{color_primario: string, color_secundario: string, plantilla: string, mostrar_marca_plataforma?: bool}  $datos
+     */
+    public function aplicarDesdeEditor(array $datos, bool $cambiarLogo, ?string $logo, array $personalizacion): void
+    {
+        $this->guardar($datos, $cambiarLogo && $logo !== null ? ['logo_public_id' => $logo] : [], $cambiarLogo && $logo === null, false, $personalizacion);
+    }
+
+    /** Un logo solo puede ser una imagen de la apariencia de esta tienda, con el formato del almacén. */
+    public function patronLogo(): string
+    {
+        return '#^tiendas/'.(int) $this->contexto->id().'/apariencia/[0-9a-z]{26}\z#';
+    }
+
+    /** Sube un logo nuevo sin aplicarlo: la tienda lo usa al guardar el editor. */
+    public function subirLogo(UploadedFile $archivo): string
+    {
+        return $this->almacen->subir($archivo, 'tiendas/'.$this->contexto->id().'/apariencia');
+    }
+
+    /**
+     * La apariencia y la personalización del borrador del editor, sin
+     * guardarlas, para la vista previa. Lo que no pasa las listas blancas se
+     * queda como está guardado: un color a medio escribir no rompe la vista.
+     *
+     * @return array{0: TiendaApariencia, 1: PersonalizacionVitrina}
+     */
+    public function borrador(array $entrada): array
+    {
+        $guardada = $this->actual();
+        $borrador = $guardada->replicate();
+
+        foreach (['color_primario', 'color_secundario'] as $color) {
+            if (is_string($entrada[$color] ?? null) && preg_match(TemaVitrina::PATRON_COLOR, $entrada[$color]) === 1) {
+                $borrador->{$color} = strtoupper($entrada[$color]);
+            }
+        }
+        if (is_string($entrada['plantilla'] ?? null) && ($plantilla = PlantillaVitrina::tryFrom($entrada['plantilla'])) !== null) {
+            $borrador->plantilla = $plantilla;
+        }
+        if (array_key_exists('mostrar_marca_plataforma', $entrada)) {
+            $borrador->mostrar_marca_plataforma = filter_var($entrada['mostrar_marca_plataforma'], FILTER_VALIDATE_BOOLEAN);
+        }
+        if (array_key_exists('logo', $entrada)) {
+            $logo = $entrada['logo'];
+            if ($logo === null || $logo === '') {
+                $borrador->logo_public_id = null;
+            } elseif (is_string($logo) && preg_match($this->patronLogo(), $logo) === 1 && $logo !== $guardada->banner_public_id) {
+                $borrador->logo_public_id = $logo;
+            }
+        }
+
+        $vitrina = is_array($entrada['vitrina'] ?? null) ? $entrada['vitrina'] : [];
+        foreach (['mostrar_descripcion', 'whatsapp_flotante', 'mostrar_ubicaciones'] as $bandera) {
+            if (array_key_exists($bandera, $vitrina)) {
+                $vitrina[$bandera] = filter_var($vitrina[$bandera], FILTER_VALIDATE_BOOLEAN);
+            }
+        }
+        $actual = $this->personalizacion()->aArreglo();
+        if (is_array($vitrina['redes'] ?? null)) {
+            $vitrina['redes'] = array_replace($actual['redes'], $vitrina['redes']);
+        }
+
+        // Las secciones y ventajas de antes no se editan aquí: siguen como están.
+        unset($vitrina['secciones'], $vitrina['ventajas']);
+
+        return [$borrador, PersonalizacionVitrina::desdeArreglo(array_replace($actual, $vitrina))];
     }
 
     /**
@@ -116,6 +158,55 @@ class ServicioApariencia
                 // Guardar la apariencia invalida la caché de la vitrina, como al editarla.
                 $apariencia->touch();
                 $this->auditoria->registrar(EventoAuditoria::TiendaActualizada, $apariencia, ['seccion' => 'apariencia', 'campos' => ['personalizacion']]);
+            }
+        });
+    }
+
+    /**
+     * Escribe la apariencia y la personalización con la fila bloqueada. Las
+     * imágenes nuevas ya están en el almacén; las reemplazadas se borran solo
+     * si la transacción se confirma.
+     *
+     * @param  array<string, string>  $subidas  columna => public_id nuevo
+     */
+    private function guardar(array $datos, array $subidas, bool $quitarLogo, bool $quitarBanner, ?array $personalizacion): void
+    {
+        DB::transaction(function () use ($datos, $subidas, $quitarLogo, $quitarBanner, $personalizacion) {
+            $apariencia = TiendaApariencia::lockForUpdate()->firstOrCreate([]);
+            $anteriores = [];
+
+            foreach (['logo_public_id' => $quitarLogo, 'banner_public_id' => $quitarBanner] as $columna => $quitar) {
+                if (isset($subidas[$columna]) || $quitar) {
+                    $nuevo = $subidas[$columna] ?? null;
+                    // Solo se borra lo que de verdad se reemplaza: volver a mandar el mismo logo no lo pierde.
+                    if ($apariencia->{$columna} !== $nuevo) {
+                        $anteriores[] = $apariencia->{$columna};
+                    }
+                    $apariencia->{$columna} = $nuevo;
+                }
+            }
+
+            $apariencia->fill([
+                'color_primario' => strtoupper($datos['color_primario']),
+                'color_secundario' => strtoupper($datos['color_secundario']),
+                'plantilla' => PlantillaVitrina::from($datos['plantilla']),
+                'mostrar_marca_plataforma' => (bool) ($datos['mostrar_marca_plataforma'] ?? false),
+            ]);
+
+            $cambios = array_keys($apariencia->getDirty());
+            $apariencia->save();
+
+            // El bloqueo de la fila de apariencia también serializa esta escritura.
+            if ($personalizacion !== null && $this->guardarPersonalizacion($personalizacion)) {
+                $cambios[] = 'personalizacion';
+            }
+
+            if ($cambios !== []) {
+                $this->auditoria->registrar(EventoAuditoria::TiendaActualizada, $apariencia, ['seccion' => 'apariencia', 'campos' => $cambios]);
+            }
+
+            foreach (array_filter($anteriores) as $publicId) {
+                DB::afterCommit(fn () => $this->almacen->eliminar($publicId));
             }
         });
     }

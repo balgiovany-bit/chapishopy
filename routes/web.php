@@ -326,6 +326,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::put('/', 'update')->name('update');
                 Route::post('vista-previa', 'vistaPrevia')->middleware('throttle:editor-vista-previa')->name('vista-previa');
                 Route::post('imagenes', 'subirImagen')->middleware('throttle:imagenes')->name('imagenes');
+                Route::post('logo', 'subirLogo')->middleware('throttle:imagenes')->name('logo');
             });
 
             Route::prefix('paginas')->middleware('panel.desbloqueo:vitrina')->name('paginas.')->controller(Panel\PaginaController::class)->group(function () {

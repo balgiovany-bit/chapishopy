@@ -79,9 +79,8 @@
                     <div class="space-y-1">
                         @if ($tienda)
                             @can('update', $tienda)
-                                <x-enlace-nav :href="route('panel.editor.edit')" :bloqueado="$candado('vitrina')" icono="capas" :activo="request()->routeIs('panel.editor.*')">Editor de la tienda</x-enlace-nav>
-                                <x-enlace-nav :href="route('panel.apariencia.edit')" :bloqueado="$candado('vitrina')" icono="pincel" :activo="request()->routeIs('panel.apariencia.*')">Apariencia</x-enlace-nav>
-                                <x-enlace-nav :href="route('panel.menu.edit')" :bloqueado="$candado('vitrina')" icono="menu" :activo="request()->routeIs('panel.menu.*')">Menú de la tienda</x-enlace-nav>
+                                {{-- Secciones, estilo, logo, menú y pie: todo en un solo editor (03/12/2026). --}}
+                                <x-enlace-nav :href="route('panel.editor.edit')" :bloqueado="$candado('vitrina')" icono="capas" :activo="request()->routeIs('panel.editor.*', 'panel.apariencia.*', 'panel.menu.*')">Editor de la tienda</x-enlace-nav>
                             @endcan
                         @endif
                         <x-enlace-nav :href="route('panel.resenas.index')" :bloqueado="$candado('ventas')" icono="destellos" :activo="request()->routeIs('panel.resenas.*')">Reseñas</x-enlace-nav>
