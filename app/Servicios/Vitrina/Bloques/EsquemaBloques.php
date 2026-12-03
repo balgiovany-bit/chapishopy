@@ -55,6 +55,16 @@ final class EsquemaBloques
     // En medio por defecto: abajo dejaba media portada vacía en pantallas grandes.
     private const VERTICAL = ['centro' => 'En medio', 'abajo' => 'Abajo', 'arriba' => 'Arriba'];
 
+    // «fondo» es la portada de siempre: una guardada antes del 03/12/2026 no cambia.
+    private const ESTILO_PORTADA = [
+        'fondo' => 'Imagen de fondo',
+        'dividida' => 'Dividida: texto a un lado, imagen al otro',
+        'tarjeta' => 'Texto en una tarjeta sobre la imagen',
+        'degradado' => 'Degradado de sus colores con la imagen flotando',
+        'enmarcada' => 'Imagen enmarcada con título grande',
+        'revista' => 'Revista: título enorme y la imagen en franja',
+    ];
+
     // La portada nace mediana: una alta empuja los productos fuera de la pantalla del teléfono.
     private const ALTURA = ['baja' => 'Baja', 'media' => 'Mediana', 'alta' => 'Alta', 'completa' => 'Pantalla completa'];
 
@@ -68,7 +78,8 @@ final class EsquemaBloques
                 'icono' => 'foto',
                 'avanzado' => false,
                 'campos' => [
-                    'imagen' => ['tipo' => 'imagen', 'etiqueta' => 'Imagen de fondo', 'ayuda' => 'Horizontal, de 1600 px de ancho o más.'],
+                    'estilo' => ['tipo' => 'opcion', 'etiqueta' => 'Estilo de la portada', 'opciones' => self::ESTILO_PORTADA, 'defecto' => 'fondo'],
+                    'imagen' => ['tipo' => 'imagen', 'etiqueta' => 'Imagen', 'ayuda' => 'Horizontal, de 1600 px de ancho o más.'],
                     'mostrar_logo' => ['tipo' => 'bandera', 'etiqueta' => 'Mostrar el logo de la tienda en grande', 'defecto' => true],
                     'antetitulo' => ['tipo' => 'texto', 'etiqueta' => 'Texto pequeño arriba', 'max' => 40, 'defecto' => 'Nueva colección'],
                     'titulo' => ['tipo' => 'texto', 'etiqueta' => 'Título', 'max' => 90, 'defecto' => 'Bienvenido a nuestra tienda'],
