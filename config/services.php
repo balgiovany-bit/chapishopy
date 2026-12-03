@@ -46,6 +46,10 @@ return [
      * Fotos libres de las tiendas de demostración. Solo la usa demo:fotos, una
      * vez y en desarrollo; las fotos quedan en el repositorio. Nunca en producción.
      */
+    'pixabay' => [
+        'llave' => env('PIXABAY_API_KEY'),
+    ],
+
     'pexels' => [
         'llave' => env('PEXELS_API_KEY'),
     ],

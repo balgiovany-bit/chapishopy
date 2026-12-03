@@ -117,21 +117,21 @@ final class DatosDemostracion
     ];
 
     /**
-     * Búsqueda en Pexels (en inglés, que es como mejor responde) para la foto
+     * Búsqueda en el banco de fotos (en inglés, que es como mejor responde) para la foto
      * de cada producto. La usa solo demo:fotos, una vez, en desarrollo.
      */
     public const FOTOS = [
         'Funda de polímero para Glock 17/19' => 'pistol holster',
-        'Funda de cuero para llevar por dentro' => 'leather holster',
+        'Funda de cuero para llevar por dentro' => 'leather gun holster',
         'Portacargador doble' => 'tactical belt magazine pouch',
-        'Mira réflex de punto rojo' => 'red dot sight rifle scope',
+        'Mira réflex de punto rojo' => 'rifle scope',
         'Linterna táctica de 1000 lúmenes' => 'tactical flashlight',
-        'Kit de limpieza universal' => 'gun cleaning kit',
-        'Baqueta de limpieza 9 mm' => 'gun cleaning rod brush',
+        'Kit de limpieza universal' => 'pistol disassembled',
+        'Baqueta de limpieza 9 mm' => 'cleaning brushes',
         'Aceite lubricante 120 ml' => 'oil bottle lubricant',
-        'Orejeras electrónicas de tiro' => 'shooting ear muffs',
-        'Tapones auditivos (5 pares)' => 'foam ear plugs',
-        'Lentes de tiro con tres micas' => 'shooting glasses',
+        'Orejeras electrónicas de tiro' => 'hearing protection earmuffs',
+        'Tapones auditivos (5 pares)' => 'earplugs',
+        'Lentes de tiro con tres micas' => 'safety glasses',
         'Pistola 9 mm compacta' => 'handgun pistol',
         'Pistola 9 mm de servicio' => 'semi automatic pistol',
         'Revólver .38 Special' => 'revolver',
@@ -139,10 +139,10 @@ final class DatosDemostracion
         'Munición 9 mm (caja de 50)' => 'pistol ammunition bullets',
         'Munición .38 Special (caja de 50)' => 'revolver bullets',
         'Cartuchos calibre 12 (caja de 25)' => 'shotgun shells',
-        'Cinturón táctico reforzado' => 'tactical belt',
+        'Cinturón táctico reforzado' => 'tactical belt buckle',
         'Vestido floral midi' => 'floral midi dress',
         'Vestido de mezclilla' => 'denim dress',
-        'Camisa guayabera' => 'white linen shirt man',
+        'Camisa guayabera' => 'white linen shirt',
         'Playera básica de algodón' => 'plain white t-shirt',
         'Playera polo' => 'polo shirt',
         'Sandalias de cuero' => 'leather sandals',
@@ -155,15 +155,15 @@ final class DatosDemostracion
         'Teléfono Android 64 GB' => 'android smartphone',
         'Funda antigolpes transparente' => 'clear phone case',
         'Protector de pantalla de vidrio' => 'phone screen protector',
-        'Laptop 15.6" con 16 GB y 512 GB' => 'laptop on desk',
-        'Mouse inalámbrico' => 'wireless mouse',
-        'Teclado mecánico' => 'mechanical keyboard',
+        'Laptop 15.6" con 16 GB y 512 GB' => 'laptop computer',
+        'Mouse inalámbrico' => 'computer mouse',
+        'Teclado mecánico' => 'computer keyboard',
         'Audífonos con cancelación de ruido' => 'over ear headphones',
         'Audífonos de cable' => 'wired earphones',
         'Bocina Bluetooth resistente al agua' => 'bluetooth speaker',
-        'Cargador rápido USB-C 30 W' => 'usb c charger',
-        'Batería portátil 20,000 mAh' => 'power bank',
-        'Teléfono Android 128 GB' => 'smartphone in hand',
+        'Cargador rápido USB-C 30 W' => 'usb charger cable',
+        'Batería portátil 20,000 mAh' => 'power bank charger',
+        'Teléfono Android 128 GB' => 'smartphone',
     ];
 
     /** [título, contenido en Markdown] */
