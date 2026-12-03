@@ -2,37 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Enums\PlantillaVitrina;
-use App\Models\Pagina;
-use App\Models\Producto;
 use App\Models\Tienda;
-use App\Models\TiendaApariencia;
 use App\Multitienda\ContextoTienda;
-use App\Servicios\Catalogo\ServicioProductos;
-use App\Servicios\Contenido\ServicioPaginas;
+use App\Servicios\Plataforma\Demostracion\PreparadorTiendaDemostracion;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
 /**
  * Vitrinas de ejemplo: cada tienda con su plantilla, sus colores, un producto
- * destacado y sus páginas de envíos y devoluciones. Idempotente: se puede
- * correr sobre una base ya sembrada sin duplicar nada. Solo desarrollo.
+ * destacado y sus páginas de envíos y devoluciones. Idempotente. Solo desarrollo.
  */
 class VitrinaSeeder extends Seeder
 {
-    /** [primario, secundario] por tienda, en el orden de DatabaseSeeder. */
-    private const PALETAS = [
-        ['#3F4A2B', '#C9A227'], // armería
-        ['#9F1239', '#F59E0B'], // ropa
-        ['#1D4ED8', '#06B6D4'], // tecnología
-    ];
-
-    private const PAGINAS = [
-        ['Envíos y entregas', "Enviamos a los **22 departamentos** de Guatemala.\n\n## Tiempos de entrega\n\n- Ciudad capital: 1 a 2 días hábiles.\n- Interior: 2 a 5 días hábiles.\n\nEl costo del envío se calcula al finalizar la compra según su municipio."],
-        ['Cambios y devoluciones', "Si su producto llegó dañado o no es lo que pidió, escríbanos dentro de los **8 días** siguientes a la entrega.\n\n- El producto debe estar sin uso y en su empaque.\n- Le devolvemos el dinero por el mismo medio de pago."],
-        ['Quiénes somos', "Somos un comercio guatemalteco que vende en línea con *Chapishopy*.\n\n> Cada pedido sale con su factura electrónica."],
-    ];
-
     public function run(): void
     {
         if (app()->isProduction()) {
@@ -40,29 +21,10 @@ class VitrinaSeeder extends Seeder
         }
 
         $contexto = app(ContextoTienda::class);
+        $preparador = app(PreparadorTiendaDemostracion::class);
 
-        Tienda::orderBy('id')->get()->each(function (Tienda $tienda, int $indice) use ($contexto) {
-            [$primario, $secundario] = self::PALETAS[$indice % count(self::PALETAS)];
-            $plantilla = PlantillaVitrina::cases()[$indice % count(PlantillaVitrina::cases())];
-
-            $contexto->ejecutarEn($tienda, function () use ($primario, $secundario, $plantilla) {
-                TiendaApariencia::firstOrCreate([])->fill([
-                    'color_primario' => $primario,
-                    'color_secundario' => $secundario,
-                    'plantilla' => $plantilla,
-                ])->save();
-
-                $primero = Producto::where('activo', true)->orderBy('id')->first();
-                if ($primero !== null && ! $primero->destacado) {
-                    app(ServicioProductos::class)->actualizar($primero, ['nombre' => $primero->nombre, 'destacado' => true]);
-                }
-
-                foreach (self::PAGINAS as $orden => [$titulo, $contenido]) {
-                    if (! Pagina::where('titulo', $titulo)->exists()) {
-                        app(ServicioPaginas::class)->crear(['titulo' => $titulo, 'contenido' => $contenido, 'publicada' => true, 'orden' => $orden]);
-                    }
-                }
-            });
-        });
+        Tienda::orderBy('id')->get()->each(
+            fn (Tienda $tienda, int $indice) => $contexto->ejecutarEn($tienda, fn () => $preparador->vitrina($tienda, $indice))
+        );
     }
 }

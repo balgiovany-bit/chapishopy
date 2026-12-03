@@ -42,6 +42,14 @@ return [
         'almacen' => env('IMAGENES_ALMACEN'),
     ],
 
+    /*
+     * Fotos libres de las tiendas de demostración. Solo la usa demo:fotos, una
+     * vez y en desarrollo; las fotos quedan en el repositorio. Nunca en producción.
+     */
+    'pexels' => [
+        'llave' => env('PEXELS_API_KEY'),
+    ],
+
     'cloudinary' => [
         'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
         'api_key' => env('CLOUDINARY_API_KEY'),

@@ -33,6 +33,7 @@ use App\Servicios\Fiscal\Certificacion\CertificadorSimulado;
 use App\Servicios\Fiscal\Nit\ConsultaNit;
 use App\Servicios\Fiscal\Nit\ConsultaNitSimulada;
 use App\Servicios\Panel\ServicioDesbloqueo;
+use App\Servicios\Plataforma\Demostracion\ServicioDemostracion;
 use App\Servicios\Plataforma\ServicioComunicados;
 use App\Servicios\Vitrina\CacheVitrina;
 use App\View\Composers\CompositorVitrina;
@@ -109,6 +110,10 @@ class AppServiceProvider extends ServiceProvider
         // Número de la campanita: avisos sin leer del usuario de cada área.
         View::composer('components.layouts.panel', fn ($vista) => $vista->with('notificacionesSinLeer', auth('web')->user()?->unreadNotifications()->count() ?? 0));
         View::composer('components.layouts.plataforma', fn ($vista) => $vista->with('notificacionesSinLeer', auth('plataforma')->user()?->unreadNotifications()->count() ?? 0));
+        // Botón de la demostración: solo lo ve quien puede administrar tiendas.
+        View::composer('components.layouts.plataforma', fn ($vista) => $vista->with('demostracion', auth('plataforma')->user()?->can(RolPlataforma::TIENDAS)
+            ? app(ServicioDemostracion::class)->tiendas()
+            : null));
         View::composer('components.layouts.panel', function ($vista) {
             $contexto = app(ContextoTienda::class);
             $vista->with('bloqueosPanel', $contexto->tieneTienda() ? app(ServicioDesbloqueo::class)->bloqueos($contexto->tienda()) : []);

@@ -75,4 +75,8 @@
             </main>
         </div>
     </div>
+
+    @if ($demostracion ?? null)
+        <x-plataforma.boton-demostracion :tiendas="$demostracion" />
+    @endif
 </x-layouts.base>

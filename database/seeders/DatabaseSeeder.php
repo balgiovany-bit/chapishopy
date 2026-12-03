@@ -4,9 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\EstadoSuscripcion;
 use App\Enums\EstadoTienda;
-use App\Enums\RegimenFiscal;
 use App\Enums\RolUsuario;
-use App\Enums\RubroTienda;
 use App\Models\AdministradorPlataforma;
 use App\Models\Cliente;
 use App\Models\DireccionCliente;
@@ -17,6 +15,7 @@ use App\Models\Tienda;
 use App\Models\User;
 use App\Multitienda\ContextoTienda;
 use App\Rules\NitGuatemala;
+use App\Servicios\Plataforma\Demostracion\DatosDemostracion;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -65,15 +64,10 @@ class DatabaseSeeder extends Seeder
         $planes = Plan::orderBy('orden')->get();
         $contexto = app(ContextoTienda::class);
 
-        // [nombre, slug, municipio, tipo de tienda, latitud, longitud]. Una por plan, en
-        // el orden de PlanesSeeder: Gratis, Emprendedor y Comercio (decisión del usuario, 02/12/2026).
-        $comercios = [
-            ['Armería El Quetzal', 'armeria-el-quetzal', 'Guatemala', RubroTienda::Armeria, '14.634915', '-90.506882'],
-            ['Moda La Ceiba', 'moda-la-ceiba', 'Quetzaltenango', RubroTienda::Ropa, '14.834722', '-91.518056'],
-            ['Tecno Kukulcán', 'tecno-kukulcan', 'Mixco', RubroTienda::Tecnologia, '14.630600', '-90.606400'],
-        ];
-
-        foreach ($comercios as $indice => [$nombre, $slug, $municipioNombre, $rubro, $latitud, $longitud]) {
+        // Las mismas tres tiendas de la demostración, una por plan, en el orden de
+        // PlanesSeeder: Gratis, Emprendedor y Comercio (decisión del usuario, 02/12/2026).
+        $indice = 0;
+        foreach (DatosDemostracion::TIENDAS as $slug => [$nombre, $municipioNombre, $rubro, $latitud, $longitud, $regimen]) {
             $municipio = Municipio::where('nombre', $municipioNombre)->firstOrFail();
 
             $tienda = Tienda::factory()->create([
@@ -82,15 +76,15 @@ class DatabaseSeeder extends Seeder
                 'rubro' => $rubro,
                 'latitud' => $latitud,
                 'longitud' => $longitud,
-                'nit' => ($base = (string) (1000000 + $indice * 7919)).NitGuatemala::verificadorDe($base),
-                'regimen_fiscal' => $indice % 2 === 0 ? RegimenFiscal::General : RegimenFiscal::PequenoContribuyente,
+                'nit' => DatosDemostracion::TIENDAS[$slug][9].NitGuatemala::verificadorDe(DatosDemostracion::TIENDAS[$slug][9]),
+                'regimen_fiscal' => $regimen,
                 'departamento_id' => $municipio->departamento_id,
                 'municipio_id' => $municipio->id,
                 'direccion' => ($indice + 1).'a. calle '.($indice + 3).'-'.($indice + 10),
                 'estado' => EstadoTienda::Activa,
             ]);
 
-            $plan = $planes[$indice % $planes->count()];
+            $plan = $planes[$indice++ % $planes->count()];
             Suscripcion::factory()->for($tienda)->for($plan)->create([
                 'estado' => $plan->esGratuito() ? EstadoSuscripcion::Activa : EstadoSuscripcion::Prueba,
                 'inicia_at' => now()->subDays(3),

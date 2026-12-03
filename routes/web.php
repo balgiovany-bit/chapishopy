@@ -437,6 +437,13 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
             Route::post('{notificacion}/abrir', 'abrir')->whereUuid('notificacion')->name('abrir');
         });
 
+        // Botón flotante de la demostración: solo el superadministrador.
+        Route::prefix('demostracion')->name('demostracion.')->controller(Plataforma\DemostracionController::class)
+            ->middleware('can:'.RolPlataforma::TIENDAS)->group(function () {
+                Route::post('cargar', 'cargar')->middleware('throttle:6,1')->name('cargar');
+                Route::patch('visibilidad', 'visibilidad')->name('visibilidad');
+            });
+
         Route::prefix('tiendas')->name('tiendas.')->controller(Plataforma\TiendaController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::middleware('can:'.RolPlataforma::TIENDAS)->group(function () {
