@@ -1,6 +1,12 @@
 <x-dynamic-component :component="'layouts.'.$area" titulo="Seguridad">
     <x-encabezado-pagina antetitulo="Mi cuenta" titulo="Seguridad" descripcion="Contraseña y verificación en dos pasos de su cuenta." />
 
+    @if ($usuario instanceof App\Models\User && $usuario->tieneContrasenaTemporal())
+        <x-alerta tipo="aviso" class="mt-6">
+            Entró con la contraseña temporal que le dio soporte. Escríbala como «contraseña actual» y elija una suya para seguir usando el panel.
+        </x-alerta>
+    @endif
+
     <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <section class="tarjeta p-6">
             <div class="flex items-start gap-4">

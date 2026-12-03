@@ -5,6 +5,7 @@ namespace App\Servicios\Correos;
 use App\Enums\AvisoSuscripcion as AvisoSuscripcionEnum;
 use App\Enums\TipoCorreo;
 use App\Jobs\EnviarCorreoDeTienda;
+use App\Mail\AvisoContrasenaRestablecida;
 use App\Mail\AvisoNuevoPedido;
 use App\Mail\AvisoPagoTardio;
 use App\Mail\AvisoSuscripcion;
@@ -62,6 +63,7 @@ class ServicioCorreos
             TipoCorreo::RecordatorioCarrito => $this->recordatorio($tienda, $id),
             TipoCorreo::CuentaVerificar, TipoCorreo::CuentaReclamar, TipoCorreo::CuentaRecuperar => $this->enlaceCuenta($tienda, $tipo, $id),
             TipoCorreo::AvisoSuscripcion => $this->avisoSuscripcion($tienda, $id),
+            TipoCorreo::ContrasenaRestablecida => $this->avisoContrasena($tienda, $id),
         };
 
         if (filled($destinatario) && $correo !== null) {
@@ -85,6 +87,23 @@ class ServicioCorreos
         }
 
         return [$tienda->dueno?->email, new AvisoSuscripcion($tienda, $suscripcion, $aviso, route('panel.inicio'))];
+    }
+
+    /**
+     * Al dueño o empleado cuya contraseña restableció soporte. Solo avisa: la
+     * contraseña temporal se la entrega el superadministrador por otro medio.
+     *
+     * @return array{0: ?string, 1: ?Mailable}
+     */
+    private function avisoContrasena(Tienda $tienda, int $usuarioId): array
+    {
+        $usuario = $tienda->usuarios()->find($usuarioId);
+
+        if ($usuario === null || ! $usuario->tieneContrasenaTemporal()) {
+            return [null, null];
+        }
+
+        return [$usuario->email, new AvisoContrasenaRestablecida($tienda, $usuario, route('panel.ingresar'))];
     }
 
     /** @return array{0: ?string, 1: ?Mailable} */

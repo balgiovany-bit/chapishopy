@@ -183,7 +183,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
         Route::post('salir', [Panel\SesionController::class, 'destroy'])->name('salir');
         Route::post('impersonacion/finalizar', [Panel\ImpersonacionController::class, 'destroy'])->name('impersonacion.finalizar');
 
-        Route::middleware(['tienda.activa', 'dos.factores:panel'])->group(function () {
+        Route::middleware(['tienda.activa', 'dos.factores:panel', 'contrasena.propia'])->group(function () {
             Route::get('/', Panel\TableroController::class)->name('inicio');
 
             Route::prefix('usuarios')->middleware('panel.desbloqueo:vitrina')->name('usuarios.')->controller(Panel\UsuarioController::class)->group(function () {
@@ -432,6 +432,9 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
                 Route::post('/', 'store')->name('store');
                 Route::patch('{tienda}/estado', 'cambiarEstado')->name('estado');
                 Route::post('{tienda}/suscripcion', 'cambiarSuscripcion')->name('suscripcion');
+                // Solo usuarios de esa tienda: otro da 404 (scopeBindings).
+                Route::put('{tienda}/usuarios/{usuario}/contrasena', 'restablecerContrasena')
+                    ->whereNumber('usuario')->scopeBindings()->name('usuarios.contrasena');
             });
             Route::get('{tienda}', 'show')->name('show');
         });

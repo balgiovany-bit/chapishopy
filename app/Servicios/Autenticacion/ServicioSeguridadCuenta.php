@@ -3,11 +3,14 @@
 namespace App\Servicios\Autenticacion;
 
 use App\Enums\EventoAuditoria;
+use App\Enums\TipoCorreo;
 use App\Models\AdministradorPlataforma;
 use App\Models\User;
 use App\Servicios\Auditoria\ServicioAuditoria;
+use App\Servicios\Correos\ServicioCorreos;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -27,7 +30,11 @@ class ServicioSeguridadCuenta
         $usuario->forceFill([
             'password' => $nueva,
             'remember_token' => Str::random(60),
-        ])->save();
+        ]);
+        if ($usuario instanceof User) {
+            $usuario->contrasena_temporal_at = null;
+        }
+        $usuario->save();
 
         // Rotación de sesión. Las demás sesiones de la cuenta quedan inválidas
         // en su siguiente petición por el middleware auth.session.
@@ -48,6 +55,8 @@ class ServicioSeguridadCuenta
                 'remember_token' => Str::random(60),
                 // El enlace de invitación es el mismo que el de restablecimiento.
                 'invitacion_aceptada_at' => $usuario->invitacion_aceptada_at ?? now(),
+                // Si soporte le había puesto una temporal, ya eligió la suya.
+                'contrasena_temporal_at' => null,
             ])->save();
 
             event(new PasswordReset($usuario));
@@ -152,6 +161,39 @@ class ServicioSeguridadCuenta
             actor: $administrador,
             guard: 'plataforma',
         );
+    }
+
+    /**
+     * Rescate de un dueño o empleado que no puede recuperar su contraseña por
+     * correo. Lo hace el superadministrador tras verificar su identidad: pone
+     * una contraseña temporal (que el usuario debe cambiar al entrar), reinicia
+     * su doble factor y cierra sus sesiones abiertas. El motivo queda en la
+     * bitácora; la contraseña, en ningún lado más que en la columna con hash.
+     */
+    public function restablecerPorSoporte(User $usuario, AdministradorPlataforma $administrador, string $motivo, string $temporal): void
+    {
+        DB::transaction(function () use ($usuario, $administrador, $motivo, $temporal) {
+            $usuario->forceFill([
+                'password' => $temporal,
+                'remember_token' => Str::random(60),
+                'contrasena_temporal_at' => now(),
+                'dos_factores_secreto' => null,
+                'dos_factores_confirmado_at' => null,
+                'dos_factores_codigos_recuperacion' => null,
+                'dos_factores_ultimo_paso' => null,
+            ])->save();
+
+            $this->auditoria->registrar(
+                EventoAuditoria::ContrasenaRestablecida,
+                $usuario,
+                ['motivo' => $motivo, 'por_soporte' => true, 'dos_factores_reiniciado' => true],
+                tiendaId: $usuario->tienda_id,
+                actor: $administrador,
+                guard: 'plataforma',
+            );
+
+            ServicioCorreos::encolar(TipoCorreo::ContrasenaRestablecida, $usuario->tienda_id, $usuario->id);
+        });
     }
 
     /**

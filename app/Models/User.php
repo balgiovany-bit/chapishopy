@@ -43,6 +43,7 @@ class User extends Authenticatable
             'activo' => 'boolean',
             'ultimo_acceso_at' => 'datetime',
             'invitacion_aceptada_at' => 'datetime',
+            'contrasena_temporal_at' => 'datetime',
         ];
     }
 
@@ -74,6 +75,12 @@ class User extends Authenticatable
     public function gestionaCatalogo(): bool
     {
         return in_array($this->rol, [RolUsuario::Dueno, RolUsuario::Administrador], true);
+    }
+
+    /** Tiene la contraseña que le puso soporte y aún no la cambia. */
+    public function tieneContrasenaTemporal(): bool
+    {
+        return $this->contrasena_temporal_at !== null;
     }
 
     public function exigeDosFactores(): bool

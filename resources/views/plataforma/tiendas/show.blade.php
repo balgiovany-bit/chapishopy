@@ -154,6 +154,64 @@
             @endcan
 
             @can(App\Enums\RolPlataforma::TIENDAS)
+                @php($erroresContrasena = $errors->getBag('contrasena'))
+                <section class="tarjeta p-6">
+                    <h2 class="flex items-center gap-2 text-sm font-semibold text-stone-900"><x-icono nombre="candado" clase="size-5 text-stone-500" /> Rescatar una cuenta</h2>
+                    <p class="mt-1 text-xs leading-relaxed text-stone-500">
+                        Solo si el usuario ya no puede recuperar su contraseña por correo. Verifique su identidad (videollamada, DPI) y póngale una
+                        <strong>contraseña temporal</strong> que le dará por teléfono: al entrar deberá cambiarla y configurar de nuevo su doble factor. Le avisaremos por correo, sin la contraseña.
+                    </p>
+                    <ul class="mt-4 divide-y divide-stone-100 border-y border-stone-100">
+                        @foreach ($tienda->usuarios as $usuario)
+                            <li>
+                                <details class="group py-3" @if ($erroresContrasena->any() && (int) old('usuario_id') === $usuario->id) open @endif>
+                                    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm">
+                                        <span class="min-w-0">
+                                            <span class="block truncate font-medium text-stone-900">{{ $usuario->name }}</span>
+                                            <span class="block truncate text-xs text-stone-500">{{ $usuario->email }} · {{ $usuario->rol->etiqueta() }}{{ $usuario->activo ? '' : ' · inactivo' }}</span>
+                                        </span>
+                                        @if ($usuario->tieneContrasenaTemporal())
+                                            <x-insignia tono="aviso">Temporal pendiente</x-insignia>
+                                        @else
+                                            <x-icono nombre="chevron-abajo" clase="size-4 shrink-0 text-stone-400 transition group-open:rotate-180" />
+                                        @endif
+                                    </summary>
+                                    <form method="POST" action="{{ route('plataforma.tiendas.usuarios.contrasena', [$tienda, $usuario]) }}" class="mt-3 space-y-3"
+                                        data-confirmar="¿Poner una contraseña temporal a {{ $usuario->email }}?" data-confirmar-texto="Se cerrarán sus sesiones abiertas y se reiniciará su doble factor." data-confirmar-tipo="peligro" data-confirmar-boton="Sí, restablecer">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="usuario_id" value="{{ $usuario->id }}">
+                                        <div>
+                                            <label for="motivo-contrasena-{{ $usuario->id }}" class="etiqueta">Cómo verificó su identidad</label>
+                                            <textarea id="motivo-contrasena-{{ $usuario->id }}" name="motivo" rows="2" maxlength="500" minlength="20" required class="entrada"
+                                                placeholder="Ej.: Ticket 91, perdió su correo; videollamada con DPI a la vista.">{{ (int) old('usuario_id') === $usuario->id ? old('motivo') : '' }}</textarea>
+                                        </div>
+                                        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+                                            <div>
+                                                <label for="temporal-{{ $usuario->id }}" class="etiqueta">Contraseña temporal</label>
+                                                <input id="temporal-{{ $usuario->id }}" type="password" name="password" minlength="12" required autocomplete="new-password" class="entrada">
+                                            </div>
+                                            <div>
+                                                <label for="temporal-confirmacion-{{ $usuario->id }}" class="etiqueta">Confírmela</label>
+                                                <input id="temporal-confirmacion-{{ $usuario->id }}" type="password" name="password_confirmation" minlength="12" required autocomplete="new-password" class="entrada">
+                                            </div>
+                                        </div>
+                                        <p class="ayuda mt-0">Al menos 12 caracteres, con mayúsculas, minúsculas y números.</p>
+                                        @if ((int) old('usuario_id') === $usuario->id)
+                                            @foreach ($erroresContrasena->all() as $mensaje)
+                                                <p class="error-campo">{{ $mensaje }}</p>
+                                            @endforeach
+                                        @endif
+                                        <x-boton variante="secundario" class="w-full" icono="llave">Poner contraseña temporal</x-boton>
+                                    </form>
+                                </details>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endcan
+
+            @can(App\Enums\RolPlataforma::TIENDAS)
             <section class="tarjeta p-6">
                 <h2 class="text-sm font-semibold text-stone-900">Cambiar suscripción</h2>
                 <p class="mt-1 text-xs text-stone-500">El cobro está simulado: el cambio de plan o de estado se hace aquí a mano y queda en el historial.</p>

@@ -6,6 +6,7 @@ use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\ControlarImpersonacion;
 use App\Http\Middleware\EvitarCache;
 use App\Http\Middleware\ExigirAdministradorActivo;
+use App\Http\Middleware\ExigirContrasenaPropia;
 use App\Http\Middleware\ExigirCuentaCliente;
 use App\Http\Middleware\ExigirDosFactores;
 use App\Http\Middleware\ExigirGrupoDesbloqueado;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tienda.activa' => ResolverTiendaActiva::class,
             'tienda.publica' => ResolverTiendaPublica::class,
             'dos.factores' => ExigirDosFactores::class,
+            'contrasena.propia' => ExigirContrasenaPropia::class,
             'sin.impersonacion' => BloquearDuranteImpersonacion::class,
             'sin.cache' => EvitarCache::class,
             'cliente.cuenta' => ExigirCuentaCliente::class,

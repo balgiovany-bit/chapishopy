@@ -10,8 +10,10 @@ use App\Http\Requests\Plataforma\CambiarSuscripcionRequest;
 use App\Http\Requests\Plataforma\CrearTiendaRequest;
 use App\Http\Requests\Plataforma\FiltrarListadoRequest;
 use App\Http\Requests\Plataforma\ReiniciarDosFactoresRequest;
+use App\Http\Requests\Plataforma\RestablecerContrasenaUsuarioRequest;
 use App\Models\Plan;
 use App\Models\Tienda;
+use App\Models\User;
 use App\Servicios\Autenticacion\ServicioSeguridadCuenta;
 use App\Servicios\Plataforma\ServicioTiendas;
 use App\Servicios\ServicioLimitesPlan;
@@ -71,6 +73,8 @@ class TiendaController extends Controller
         $tienda->load([
             'suscripcionVigente.plan',
             'dueno:id,tienda_id,name,email,rol,ultimo_acceso_at,dos_factores_confirmado_at,invitacion_aceptada_at',
+            // Solo datos de la cuenta, para el rescate de contraseña.
+            'usuarios' => fn ($q) => $q->select(['id', 'tienda_id', 'name', 'email', 'rol', 'activo', 'contrasena_temporal_at'])->orderBy('id'),
             'departamento:id,nombre',
             'municipio:id,nombre',
             'suscripciones' => fn ($q) => $q->with('plan:id,nombre')->latest('id')->limit(6),
@@ -114,6 +118,15 @@ class TiendaController extends Controller
 
         return redirect()->route('plataforma.tiendas.show', $tienda)
             ->with('exito', "Doble factor de {$dueno->email} reiniciado. Al ingresar con su contraseña lo configurará de nuevo.");
+    }
+
+    /** Para el dueño o empleado que tampoco puede recuperar su contraseña por correo. */
+    public function restablecerContrasena(RestablecerContrasenaUsuarioRequest $request, Tienda $tienda, User $usuario, ServicioSeguridadCuenta $seguridad): RedirectResponse
+    {
+        $seguridad->restablecerPorSoporte($usuario, $request->user('plataforma'), $request->validated('motivo'), $request->validated('password'));
+
+        return redirect()->route('plataforma.tiendas.show', $tienda)
+            ->with('exito', "Contraseña temporal puesta a {$usuario->email}. Désela por teléfono: al entrar deberá cambiarla.");
     }
 
     private function planesDisponibles()
