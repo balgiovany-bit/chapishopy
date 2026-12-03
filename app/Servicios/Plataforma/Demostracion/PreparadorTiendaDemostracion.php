@@ -245,6 +245,32 @@ class PreparadorTiendaDemostracion
         $imagen->save();
     }
 
+    /**
+     * Cambia el relleno por la foto del repositorio en los productos de una
+     * tienda de ejemplo ya cargada (demo:aplicar-fotos). Solo donde todas las
+     * fotos del producto son relleno: una foto real que puso el dueño no se
+     * toca. Corre dentro del contexto de la tienda. Devuelve cuántos cambió.
+     *
+     * @param  callable(string): bool  $guardada  Si un public_id tiene archivo.
+     */
+    public function reemplazarRelleno(Tienda $tienda, callable $guardada): int
+    {
+        $cambiados = 0;
+
+        foreach (Producto::with('imagenes')->orderBy('id')->get() as $producto) {
+            $ruta = self::rutaFoto($tienda->slug, $producto->nombre);
+            if (! is_file($ruta) || $producto->imagenes->contains(fn (ImagenProducto $imagen) => $guardada($imagen->public_id))) {
+                continue;
+            }
+
+            $producto->imagenes->each(fn (ImagenProducto $imagen) => $this->imagenes->eliminar($imagen));
+            $this->imagenes->subir($producto, [new UploadedFile($ruta, basename($ruta), 'image/webp', null, true)], $producto->nombre);
+            $cambiados++;
+        }
+
+        return $cambiados;
+    }
+
     private function descripcion(string $corta, string $tienda): string
     {
         return $corta."\n\nPreparado y empacado por {$tienda}. Enviamos a toda Guatemala y cada pedido sale con su factura electrónica.";
