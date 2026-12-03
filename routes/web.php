@@ -428,6 +428,11 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
         Route::post('ingresar', [Plataforma\SesionController::class, 'store'])->middleware('throttle:inicio-sesion')->name('ingresar.store');
         Route::get('ingresar/verificacion', [Plataforma\DesafioDosFactoresController::class, 'create'])->name('desafio');
         Route::post('ingresar/verificacion', [Plataforma\DesafioDosFactoresController::class, 'store'])->middleware('throttle:dos-factores')->name('desafio.store');
+
+        Route::get('contrasena/olvido', [Plataforma\ContrasenaController::class, 'solicitar'])->name('contrasena.solicitar');
+        Route::post('contrasena/olvido', [Plataforma\ContrasenaController::class, 'enviar'])->middleware('throttle:contrasena')->name('contrasena.enviar');
+        Route::get('contrasena/restablecer/{token}', [Plataforma\ContrasenaController::class, 'restablecer'])->name('contrasena.restablecer');
+        Route::post('contrasena/restablecer', [Plataforma\ContrasenaController::class, 'actualizar'])->middleware('throttle:contrasena')->name('contrasena.actualizar');
     });
 
     // Ver es común a todo el equipo; cada acción que cambia algo exige el permiso de su rol (RolPlataforma).

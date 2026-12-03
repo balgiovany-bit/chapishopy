@@ -6,6 +6,7 @@ use App\Enums\EventoAuditoria;
 use App\Enums\TipoCorreo;
 use App\Models\AdministradorPlataforma;
 use App\Models\User;
+use App\Notifications\ContrasenaPlataformaCambiada;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Correos\ServicioCorreos;
 use Illuminate\Auth\Events\PasswordReset;
@@ -62,6 +63,36 @@ class ServicioSeguridadCuenta
             event(new PasswordReset($usuario));
 
             $this->auditoria->registrar(EventoAuditoria::ContrasenaRestablecida, $usuario, actor: $usuario);
+        });
+    }
+
+    /**
+     * Envía el enlace de «¿Olvidó su contraseña?» a una cuenta de plataforma
+     * activa. Sin cuenta, o desactivada, no pasa nada: quien pregunta recibe la
+     * misma respuesta en los dos casos.
+     */
+    public function enviarEnlacePlataforma(string $email): void
+    {
+        Password::broker('plataforma')->sendResetLink(['email' => $email, 'activo' => true]);
+    }
+
+    /**
+     * Cambia la contraseña de una cuenta de plataforma con el enlace del correo.
+     * El doble factor no se toca: para entrar se sigue pidiendo.
+     *
+     * @param  array{email: string, password: string, token: string}  $credenciales
+     * @return string Estado del broker de contraseñas.
+     */
+    public function restablecerContrasenaPlataforma(array $credenciales): string
+    {
+        return Password::broker('plataforma')->reset($credenciales + ['activo' => true], function (AdministradorPlataforma $admin, string $password) {
+            // El remember_token nuevo y la contraseña nueva cierran sus otras sesiones (auth.session).
+            $admin->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+
+            event(new PasswordReset($admin));
+
+            $this->auditoria->registrar(EventoAuditoria::ContrasenaRestablecida, $admin, actor: $admin, guard: 'plataforma');
+            $admin->notify(new ContrasenaPlataformaCambiada);
         });
     }
 

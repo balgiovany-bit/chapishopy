@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\RolPlataforma;
 use App\Models\Concerns\TieneDosFactores;
+use App\Notifications\EnlaceContrasenaPlataforma;
 use Database\Factories\AdministradorPlataformaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -60,5 +61,19 @@ class AdministradorPlataforma extends Authenticatable
     public function exigeDosFactores(): bool
     {
         return true;
+    }
+
+    /**
+     * Llave del enlace de restablecimiento en password_reset_tokens. Lleva un
+     * prefijo para no chocar con la cuenta del panel que use el mismo correo.
+     */
+    public function getEmailForPasswordReset(): string
+    {
+        return 'plataforma:'.$this->email;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new EnlaceContrasenaPlataforma($token));
     }
 }

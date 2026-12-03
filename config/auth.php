@@ -71,6 +71,16 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+
+        // Equipo de plataforma: misma tabla, pero la llave lleva el prefijo «plataforma:»
+        // (AdministradorPlataforma::getEmailForPasswordReset), así que un enlace del panel
+        // y uno de plataforma con el mismo correo no se pisan ni se sirven entre sí.
+        'plataforma' => [
+            'provider' => 'administradores_plataforma',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
     ],
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),

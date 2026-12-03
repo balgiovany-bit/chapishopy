@@ -1,5 +1,6 @@
-<x-layouts.invitado titulo="Elija su contraseña" subtitulo="Al menos 10 caracteres, con mayúsculas, minúsculas y números.">
-    <form method="POST" action="{{ route('panel.contrasena.actualizar') }}" class="space-y-5" data-envio-unico>
+@php($area ??= 'panel')
+<x-layouts.invitado :area="$area" titulo="Elija su contraseña" subtitulo="Al menos 10 caracteres, con mayúsculas, minúsculas y números.">
+    <form method="POST" action="{{ route($area.'.contrasena.actualizar') }}" class="space-y-5" data-envio-unico>
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
         <x-campo nombre="email" etiqueta="Correo electrónico" tipo="email" :valor="$email" requerido autocomplete="username" />
