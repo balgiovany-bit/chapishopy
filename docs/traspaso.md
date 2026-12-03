@@ -16,7 +16,7 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    registro por pasos, diálogos, rescate de contraseña, campanita, demostración y finanzas). Él dice
    qué falla y se corrige en local.
 4. **Cuatro pedidos del usuario al cierre** (7.1, «Pedidos al cierre de la segunda sesión»): **el editor
-   de logo no funciona**, **los botones de redes sociales no aparecen; deben ser un botón flotante** y
+   de logo no funciona** (diagnosticado: no existe un editor, solo un campo de archivo), **los botones de redes sociales no aparecen; deben ser un botón flotante** y
    **las imágenes no están cargadas** (los tres van primero), y **estadísticas del dueño de cada tienda** (inventario en unidades y en
    dinero, ventas y todo lo contable de su tienda). Son lo siguiente después de su revisión.
 5. **Un paso suyo pendiente:** escribir él mismo `PEXELS_API_KEY` en `.env` (llave gratuita de
@@ -696,12 +696,27 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
 
 **Pedidos al cierre de la segunda sesión (02/12/2026), pendientes:**
 
-1. **El editor de logo no funciona** (lo reportó el usuario; no dijo qué falla). Es un error, va
-   primero. Antes de tocar código, reproducirlo: subir un logo a una tienda desde **Mi tienda** y desde
-   el editor de la tienda (`AparienciaController`, `EditorTiendaController`, paso del recorrido de
-   inicio), en escritorio y en el teléfono, y mirar la consola del navegador y
-   `storage/logs/laravel.log`. Si no se reproduce, preguntarle con opciones dónde y qué pasa (no
-   aparece el botón, no recorta, no guarda, no se ve en la vitrina). Prueba primero, un commit.
+1. **El editor de logo no funciona** (lo reportó el usuario: «el logo no se puede editar como debe
+   ser»). **Diagnóstico al cierre, sin cambios de código:**
+   - **No existe un editor de logo.** En Apariencia → «Logo, pie y redes»
+     (`panel/apariencia/edit.blade.php`) y en el paso «Su estilo» del recorrido
+     (`panel/asistente/pasos/estilo.blade.php`) solo hay un `<input type="file">`. Las fotos de producto
+     sí tienen editor en el navegador (`resources/js/catalogo/ajuste-fotos.js`: forma, acercamiento,
+     posición y giro); el logo no: no se recorta, no se acerca, no se gira y no se ve antes de guardar.
+   - **El tamaño en la vitrina es fijo:** `components/vitrina/logo.blade.php` lo pinta a `h-10` (40 px;
+     `h-14` en grande) y como máximo 192 px de ancho. Un logo con márgenes blancos o muy ancho se ve
+     diminuto, y el comercio no puede agrandarlo ni centrarlo.
+   - **El editor visual de la tienda no incluye el logo** (`panel/editor/edit.blade.php`): está en otra
+     pantalla, así que quien lo busca en el editor no lo encuentra. Es la idea 2 de abajo («Editor del
+     encabezado y del pie: logo centrado»).
+   - La transparencia **sí** se conserva al guardar (`AlmacenLocal` pasa a color verdadero con alfa y
+     guarda WebP), así que el PNG transparente no es el problema.
+   - **Propuesta para llevarle** (preguntar antes de empezar): un editor de logo reutilizando
+     `ajuste-fotos.js` (recortar, acercar, girar, quitar márgenes), pero que **suba PNG o WebP y no
+     JPEG**, porque el JPEG pierde la transparencia; vista previa de cómo queda en el encabezado; tamaño
+     del logo (chico, mediano, grande) y posición (izquierda o centro) guardados en la personalización
+     de la vitrina, sin tabla nueva; y un acceso al logo desde el editor de la tienda. Prueba primero,
+     un commit.
 2. **Los botones de redes sociales no aparecen; debería ser un botón flotante** (pedido del usuario).
    Hoy las redes solo se muestran en el **pie** de la vitrina (`components/vitrina/pie.blade.php`) y
    dependen de la función de plan `redes_whatsapp` (`FuncionPlan::RedesYWhatsApp`), que el plan
