@@ -65,11 +65,48 @@ final class EsquemaBloques
         'revista' => 'Revista: título enorme y la imagen en franja',
     ];
 
+    // Estilos comunes de sección (03/12/2026). Lo guardado antes queda «liso» y «recta».
+    private const TEXTURA = [
+        'liso' => 'Liso',
+        'degradado' => 'Degradado suave de sus colores',
+        'resplandor' => 'Resplandor de luz en las esquinas',
+        'puntos' => 'Puntos finos',
+        'rayas' => 'Rayas diagonales',
+    ];
+
+    private const FORMA = [
+        'recta' => 'Recta',
+        'onda' => 'Onda',
+        'curva' => 'Curva',
+        'diagonal' => 'Diagonal',
+        'recuadro' => 'Recuadro redondeado',
+    ];
+
+    /** La portada tiene sus propios estilos y la cinta es demasiado delgada para una forma. */
+    private const SIN_ESTILOS_COMUNES = ['portada', 'cinta'];
+
     // La portada nace mediana: una alta empuja los productos fuera de la pantalla del teléfono.
     private const ALTURA = ['baja' => 'Baja', 'media' => 'Mediana', 'alta' => 'Alta', 'completa' => 'Pantalla completa'];
 
     /** @return array<string, array<string, mixed>> */
     public static function tipos(): array
+    {
+        $tipos = self::definiciones();
+
+        foreach ($tipos as $clave => $tipo) {
+            if (isset($tipo['campos']['esquema']) && ! in_array($clave, self::SIN_ESTILOS_COMUNES, true)) {
+                $tipos[$clave]['campos'] += [
+                    'textura' => ['tipo' => 'opcion', 'etiqueta' => 'Textura del fondo', 'opciones' => self::TEXTURA, 'defecto' => 'liso'],
+                    'forma' => ['tipo' => 'opcion', 'etiqueta' => 'Borde de abajo', 'opciones' => self::FORMA, 'defecto' => 'recta'],
+                ];
+            }
+        }
+
+        return $tipos;
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    private static function definiciones(): array
     {
         return [
             'portada' => [
@@ -357,6 +394,75 @@ final class EsquemaBloques
                     'boton_texto' => ['tipo' => 'texto', 'etiqueta' => 'Texto del botón', 'max' => 30, 'defecto' => 'Escribir por WhatsApp'],
                     'mensaje' => ['tipo' => 'texto', 'etiqueta' => 'Mensaje que llega escrito', 'max' => 160, 'defecto' => 'Hola, tengo una consulta.'],
                     'esquema' => ['tipo' => 'esquema', 'etiqueta' => 'Colores', 'defecto' => 'color'],
+                ],
+            ],
+            // Secciones nuevas del 03/12/2026: cifras, pasos y banda de llamada a la acción.
+            'cifras' => [
+                'nombre' => 'Cifras destacadas',
+                'descripcion' => 'Números grandes que dan confianza: clientes, años, envíos.',
+                'icono' => 'estrella',
+                'avanzado' => true,
+                'campos' => [
+                    'antetitulo' => ['tipo' => 'texto', 'etiqueta' => 'Texto pequeño arriba', 'max' => 40],
+                    'titulo' => ['tipo' => 'texto', 'etiqueta' => 'Título (opcional)', 'max' => 80],
+                    'elementos' => [
+                        'tipo' => 'lista', 'etiqueta' => 'Cifras', 'elemento' => 'Cifra', 'min' => 1, 'max' => 4,
+                        'campos' => [
+                            'numero' => ['tipo' => 'texto', 'etiqueta' => 'Cifra', 'max' => 14, 'defecto' => '+1,000'],
+                            'texto' => ['tipo' => 'texto', 'etiqueta' => 'Qué cuenta', 'max' => 60, 'defecto' => 'Clientes felices'],
+                        ],
+                        'defecto' => [
+                            ['numero' => '+1,000', 'texto' => 'Clientes felices'],
+                            ['numero' => '22', 'texto' => 'Departamentos con envío'],
+                            ['numero' => '4.9 ★', 'texto' => 'Calificación promedio'],
+                        ],
+                    ],
+                    'estilo' => ['tipo' => 'opcion', 'etiqueta' => 'Estilo', 'opciones' => ['grandes' => 'Números grandes', 'tarjetas' => 'En tarjetas', 'divididas' => 'Separadas por líneas']],
+                    'esquema' => ['tipo' => 'esquema', 'etiqueta' => 'Colores', 'defecto' => 'color'],
+                ],
+            ],
+            'pasos' => [
+                'nombre' => 'Pasos',
+                'descripcion' => 'Cómo comprar, cómo funciona un servicio o cómo se hace un producto, paso a paso.',
+                'icono' => 'check-circulo',
+                'avanzado' => true,
+                'campos' => [
+                    'antetitulo' => ['tipo' => 'texto', 'etiqueta' => 'Texto pequeño arriba', 'max' => 40],
+                    'titulo' => ['tipo' => 'texto', 'etiqueta' => 'Título', 'max' => 80, 'defecto' => 'Comprar es muy fácil'],
+                    'subtitulo' => ['tipo' => 'texto', 'etiqueta' => 'Descripción', 'max' => 160],
+                    'elementos' => [
+                        'tipo' => 'lista', 'etiqueta' => 'Pasos', 'elemento' => 'Paso', 'min' => 2, 'max' => 5,
+                        'campos' => [
+                            'icono' => ['tipo' => 'icono', 'etiqueta' => 'Ícono'],
+                            'titulo' => ['tipo' => 'texto', 'etiqueta' => 'Título', 'max' => 50, 'defecto' => 'Elija'],
+                            'texto' => ['tipo' => 'texto', 'etiqueta' => 'Detalle', 'max' => 160],
+                        ],
+                        'defecto' => [
+                            ['icono' => 'bolsa', 'titulo' => 'Elija sus productos', 'texto' => 'Agréguelos al carrito con la talla o el color que quiera.'],
+                            ['icono' => 'tarjeta', 'titulo' => 'Pague como prefiera', 'texto' => 'Tarjeta, transferencia o contra entrega.'],
+                            ['icono' => 'camion', 'titulo' => 'Reciba en su casa', 'texto' => 'Le avisamos por correo cuando va en camino.'],
+                        ],
+                    ],
+                    'estilo' => ['tipo' => 'opcion', 'etiqueta' => 'Estilo', 'opciones' => ['linea' => 'Unidos por una línea', 'tarjetas' => 'En tarjetas numeradas']],
+                    'esquema' => ['tipo' => 'esquema', 'etiqueta' => 'Colores'],
+                ],
+            ],
+            'llamada' => [
+                'nombre' => 'Banda de llamada a la acción',
+                'descripcion' => 'Una invitación fuerte con uno o dos botones: suscribirse, ver ofertas, escribir.',
+                'icono' => 'megafono',
+                'avanzado' => true,
+                'campos' => [
+                    'estilo' => ['tipo' => 'opcion', 'etiqueta' => 'Estilo', 'opciones' => ['banda' => 'Banda de borde a borde', 'tarjeta' => 'Tarjeta con degradado', 'imagen' => 'Con imagen al lado']],
+                    'imagen' => ['tipo' => 'imagen', 'etiqueta' => 'Imagen (para el estilo «Con imagen al lado»)'],
+                    'antetitulo' => ['tipo' => 'texto', 'etiqueta' => 'Texto pequeño arriba', 'max' => 40],
+                    'titulo' => ['tipo' => 'texto', 'etiqueta' => 'Título', 'max' => 90, 'defecto' => '¿Listo para estrenar?'],
+                    'texto' => ['tipo' => 'parrafo', 'etiqueta' => 'Texto', 'max' => 300, 'defecto' => 'Descubra lo nuevo de la temporada antes de que se agote.'],
+                    'boton_texto' => ['tipo' => 'texto', 'etiqueta' => 'Texto del botón', 'max' => 30, 'defecto' => 'Ver productos'],
+                    'boton_enlace' => ['tipo' => 'enlace', 'etiqueta' => 'El botón lleva a', 'defecto' => 'catalogo'],
+                    'boton2_texto' => ['tipo' => 'texto', 'etiqueta' => 'Segundo botón (opcional)', 'max' => 30],
+                    'boton2_enlace' => ['tipo' => 'enlace', 'etiqueta' => 'El segundo botón lleva a'],
+                    'esquema' => ['tipo' => 'esquema', 'etiqueta' => 'Colores (la «Tarjeta» usa siempre los de su marca)', 'defecto' => 'acento'],
                 ],
             ],
             'espacio' => [
