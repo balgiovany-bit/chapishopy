@@ -7,14 +7,19 @@ use App\Enums\RegimenFiscal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\ActualizarTiendaRequest;
 use App\Http\Requests\Panel\CambiarEnlaceTiendaRequest;
+use App\Http\Requests\Panel\CambiarPaginaUbicacionesRequest;
 use App\Models\Departamento;
 use App\Models\Municipio;
+use App\Models\PuntoRetiro;
 use App\Multitienda\ContextoTienda;
+use App\Servicios\Contenido\ServicioApariencia;
 use App\Servicios\Excepciones\ReglaContenido;
 use App\Servicios\Fiscal\FrasesFel;
 use App\Servicios\Fiscal\ServicioDatosFiscales;
+use App\Servicios\Panel\ServicioDesbloqueo;
 use App\Servicios\Plataforma\ServicioTiendas;
 use App\Servicios\ServicioLimitesPlan;
+use App\Servicios\Vitrina\UbicacionesVitrina;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -27,7 +32,7 @@ class TiendaController extends Controller
         private readonly ServicioDatosFiscales $datosFiscales,
     ) {}
 
-    public function edit(ServicioLimitesPlan $limites): View
+    public function edit(ServicioLimitesPlan $limites, ServicioApariencia $apariencia, ServicioDesbloqueo $desbloqueo, UbicacionesVitrina $ubicaciones): View
     {
         $tienda = $this->contexto->tienda();
         $this->authorize('update', $tienda);
@@ -40,6 +45,12 @@ class TiendaController extends Controller
             'departamentos' => Departamento::orderBy('codigo')->get(['id', 'nombre']),
             'municipios' => Municipio::orderBy('nombre')->get(['id', 'departamento_id', 'nombre']),
             'puedeCambiarEnlace' => in_array(FuncionPlan::EnlacePropio, $limites->funcionesDe($tienda), true),
+            // Sus otros locales y la página «Nuestras ubicaciones», junto a la ubicación principal.
+            'puntos' => PuntoRetiro::with('municipio:id,nombre')->orderByDesc('activo')->orderBy('nombre')
+                ->get(['id', 'tienda_id', 'municipio_id', 'nombre', 'direccion', 'horario', 'latitud', 'longitud', 'activo']),
+            'mostrarUbicaciones' => $apariencia->personalizacion()->mostrarUbicaciones,
+            'hayUbicaciones' => $ubicaciones->hay($tienda),
+            'bloqueoPuntos' => $desbloqueo->motivo($tienda, 'entregas'),
         ]);
     }
 
@@ -52,6 +63,16 @@ class TiendaController extends Controller
         }
 
         return redirect()->route('panel.tienda.edit')->with('exito', 'Listo: su tienda ya usa el enlace nuevo.');
+    }
+
+    public function ubicaciones(CambiarPaginaUbicacionesRequest $request, ServicioApariencia $apariencia): RedirectResponse
+    {
+        $mostrar = $request->boolean('mostrar_ubicaciones');
+        $apariencia->mostrarUbicaciones($mostrar);
+
+        return redirect()->to(route('panel.tienda.edit').'#tiendas-fisicas')->with('exito', $mostrar
+            ? 'Listo: su tienda muestra la página «Nuestras ubicaciones».'
+            : 'Listo: la página «Nuestras ubicaciones» quedó oculta.');
     }
 
     public function update(ActualizarTiendaRequest $request): RedirectResponse

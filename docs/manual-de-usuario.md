@@ -26,6 +26,9 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
    el código de establecimiento de su RTU y su régimen de ISR. Sin NIT y dirección no se pueden
    emitir facturas. En **Su tienda en el mapa** toque el mapa donde está su negocio (o pulse **Usar mi
    ubicación** si está ahí): sus compradores lo verán en la página **Nuestras ubicaciones**, con «Cómo llegar».
+   Más abajo, en **Sus tiendas físicas**, están sus otros locales (con **Editar**), el botón **Agregar
+   otra tienda física** y el interruptor de la página **Nuestras ubicaciones** (**Ocultar la página** /
+   **Mostrar la página**), por si vende solo en línea.
 4. **Recorrido de inicio (obligatorio).** Mientras la tienda no abre, el inicio del panel lleva al
    recorrido (menú **Recorrido de inicio**): nueve pantallas con una tarea cada una, en este orden:
    bienvenida, su tienda (qué vende, teléfono, NIT, cómo factura y dónde está), categorías (con
@@ -135,9 +138,9 @@ En **Usuarios**, el dueño invita a su equipo:
   - **Productos**: forma de las fotos, tres o cuatro productos por fila y si se ve la descripción corta.
   - **Logo, pie y redes**: logo, color del pie, enlaces a Facebook, Instagram, TikTok y YouTube, y un
     botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi tienda**).
-  - **Página «Nuestras ubicaciones»** (casilla en «Logo, pie y redes», marcada de entrada): un mapa con
-    la ubicación de **Datos de la tienda** y todas las **tiendas físicas** de **Envíos → Tiendas físicas
-    y puntos de retiro** (cada una con su punto en el mapa, que se marca tocando el mapa o con «Usar mi
+  - **Página «Nuestras ubicaciones»** (se muestra u oculta en **Mi tienda → Sus tiendas físicas**, y
+    también con la casilla de «Logo, pie y redes»; visible de entrada): un mapa con la ubicación de
+    **Mi tienda** y todas sus **tiendas físicas** (se agregan en **Mi tienda** o en **Envíos**; cada una con su punto en el mapa, que se marca tocando el mapa o con «Usar mi
     ubicación»), su horario, «Cómo llegar» y si se puede recoger ahí. El enlace «Ubicaciones» sale al
     final del menú de arriba y en el checkout al elegir recoger. Quien vende solo en línea la desmarca.
   - **Ajustar el logo**: al elegir el archivo (JPG, PNG o WebP) se abre una ventana para dejarlo

@@ -103,6 +103,24 @@ class ServicioApariencia
     }
 
     /**
+     * Muestra u oculta la página «Nuestras ubicaciones» sin tocar el resto de
+     * la apariencia (se cambia desde «Mi tienda»). Mismo bloqueo y misma
+     * auditoría que actualizar().
+     */
+    public function mostrarUbicaciones(bool $mostrar): void
+    {
+        DB::transaction(function () use ($mostrar) {
+            $apariencia = TiendaApariencia::lockForUpdate()->firstOrCreate([]);
+
+            if ($this->guardarPersonalizacion(['mostrar_ubicaciones' => $mostrar])) {
+                // Guardar la apariencia invalida la caché de la vitrina, como al editarla.
+                $apariencia->touch();
+                $this->auditoria->registrar(EventoAuditoria::TiendaActualizada, $apariencia, ['seccion' => 'apariencia', 'campos' => ['personalizacion']]);
+            }
+        });
+    }
+
+    /**
      * Combina lo recibido con lo guardado y vuelve a pasar todo por
      * PersonalizacionVitrina: lo que se escribe en la base ya está normalizado.
      * Devuelve si hubo cambio.

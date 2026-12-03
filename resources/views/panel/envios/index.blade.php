@@ -58,7 +58,7 @@
         <section class="space-y-4">
             <div>
                 <h2 class="text-base font-semibold text-stone-900">Tiendas físicas y puntos de retiro</h2>
-                <p class="mt-1 text-sm text-stone-500">Agregue cada local con su punto en el mapa: los compradores pueden recoger ahí sin pagar envío, y todos aparecen en la página «Nuestras ubicaciones» de su tienda.</p>
+                <p class="mt-1 text-sm text-stone-500">Cada local con su punto en el mapa: los compradores pueden recoger ahí sin pagar envío, y todos aparecen en «Nuestras ubicaciones». También se administran en <a href="{{ route('panel.tienda.edit') }}#tiendas-fisicas" class="font-medium text-marca-700 hover:underline">Mi tienda</a>.</p>
             </div>
             <div class="tarjeta overflow-hidden">
                 @if ($puntos->isEmpty())
@@ -80,17 +80,7 @@
             </div>
 
             @can('create', App\Models\PuntoRetiro::class)
-                <form method="POST" action="{{ route('panel.puntos-retiro.store') }}" class="tarjeta space-y-4 p-6" data-envio-unico>
-                    @csrf
-                    <h3 class="text-sm font-semibold text-stone-900">Nuevo punto de retiro</h3>
-                    <x-campo nombre="nombre" etiqueta="Nombre" requerido maxlength="120" placeholder="Tienda zona 10" />
-                    <x-campos-ubicacion :departamentos="$departamentos" :municipios="$municipios" prefijo="punto" />
-                    <x-campo nombre="direccion" etiqueta="Dirección" requerido maxlength="255" />
-                    <x-campo nombre="horario" etiqueta="Horario" maxlength="160" placeholder="Lunes a viernes de 9:00 a 17:00" />
-                    <x-mapa-elegir etiqueta="Dónde está, en el mapa" ayuda="Los compradores lo ven en «Dónde conseguirlo» de los productos que solo están en vitrina." />
-                    <input type="hidden" name="activo" value="1">
-                    <x-boton icono="mas" data-texto-enviando="Guardando…">Agregar punto</x-boton>
-                </form>
+                <x-boton variante="secundario" icono="mas" :href="route('panel.puntos-retiro.create')">Agregar tienda física</x-boton>
             @endcan
         </section>
     </div>

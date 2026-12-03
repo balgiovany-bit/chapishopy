@@ -110,7 +110,8 @@
                     <x-campo nombre="direccion" etiqueta="Dirección física del negocio" :valor="$tienda->direccion" maxlength="255" placeholder="4a. avenida 5-10, zona 1"
                         ayuda="La factura electrónica (FEL) exige la dirección del establecimiento que vende. También se muestra al pie de su tienda y sirve como punto de origen de sus envíos." />
                     <x-mapa-elegir etiqueta="Su tienda en el mapa" :latitud="$tienda->latitud" :longitud="$tienda->longitud"
-                        ayuda="Toque el mapa donde está su negocio, o use su ubicación si está ahí. Sus compradores la verán al pie de la tienda." />
+                        ayuda="Toque el mapa donde está su negocio, o use su ubicación si está ahí. Sus compradores la ven en la página «Nuestras ubicaciones», con «Cómo llegar»." />
+                    <p class="text-sm text-stone-600">¿Tiene más de un local? <a href="#tiendas-fisicas" class="font-medium text-marca-700 hover:underline">Vea y agregue sus otras tiendas físicas</a>, y decida si su tienda muestra la página «Nuestras ubicaciones».</p>
                 </div>
             </section>
 
@@ -148,6 +149,79 @@
             </section>
         </aside>
     </form>
+
+    {{-- Fuera del formulario principal: cada acción tiene el suyo y no se mezcla con los datos de la tienda. --}}
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <section id="tiendas-fisicas" class="tarjeta scroll-mt-24">
+            <div class="border-b border-stone-100 px-6 py-4">
+                <h2 class="text-sm font-semibold text-stone-900">Sus tiendas físicas</h2>
+                <p class="mt-1 text-xs leading-relaxed text-stone-500">La principal es la de «Ubicación», arriba. Agregue aquí sus otros locales: aparecen en «Nuestras ubicaciones» y sus compradores pueden recoger ahí sin pagar envío.</p>
+            </div>
+
+            <form method="POST" action="{{ route('panel.tienda.ubicaciones') }}" class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 bg-stone-50/60 px-6 py-4" data-envio-unico>
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="mostrar_ubicaciones" value="{{ $mostrarUbicaciones ? '0' : '1' }}">
+                <div class="min-w-0 text-sm">
+                    <p class="flex items-center gap-2 font-medium text-stone-900">
+                        Página «Nuestras ubicaciones»
+                        <x-insignia :tono="$mostrarUbicaciones ? 'exito' : 'neutro'">{{ $mostrarUbicaciones ? 'Visible' : 'Oculta' }}</x-insignia>
+                    </p>
+                    <p class="mt-0.5 text-xs text-stone-500">
+                        @if (! $mostrarUbicaciones)
+                            Si vende solo en línea, déjela oculta.
+                        @elseif ($hayUbicaciones)
+                            Un mapa con todas sus tiendas, enlazado desde el menú de su tienda.
+                        @else
+                            Aparecerá cuando marque su tienda en el mapa o agregue una tienda física.
+                        @endif
+                    </p>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    @if ($mostrarUbicaciones && $hayUbicaciones)
+                        <x-boton variante="fantasma" chico :href="route('vitrina.ubicaciones', ['tienda' => $tienda->slug])" target="_blank" rel="noopener">Verla</x-boton>
+                    @endif
+                    <x-boton variante="secundario" chico data-texto-enviando="Guardando…">{{ $mostrarUbicaciones ? 'Ocultar la página' : 'Mostrar la página' }}</x-boton>
+                </div>
+            </form>
+
+            @if ($puntos->isEmpty())
+                <p class="px-6 py-5 text-sm text-stone-500">Todavía no tiene otras tiendas físicas.</p>
+            @else
+                <ul class="divide-y divide-stone-100">
+                    @foreach ($puntos as $punto)
+                        <li class="flex items-start justify-between gap-4 px-6 py-4 {{ $punto->activo ? '' : 'opacity-60' }}">
+                            <div class="min-w-0 text-sm">
+                                <p class="flex flex-wrap items-center gap-2 font-medium text-stone-900">
+                                    {{ $punto->nombre }}
+                                    @unless ($punto->activo)<x-insignia tono="neutro" :punto="false">Inactiva</x-insignia>@endunless
+                                    @if ($punto->latitud === null)<x-insignia tono="aviso" :punto="false">Sin punto en el mapa</x-insignia>@endif
+                                </p>
+                                <p class="text-stone-600">{{ $punto->direccion }}@if ($punto->municipio), {{ $punto->municipio->nombre }}@endif</p>
+                                @if ($punto->horario)<p class="text-xs text-stone-500">{{ $punto->horario }}</p>@endif
+                            </div>
+                            @if ($bloqueoPuntos === null)
+                                @can('update', $punto)<x-boton variante="fantasma" chico :href="route('panel.puntos-retiro.edit', $punto)">Editar</x-boton>@endcan
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            <div class="border-t border-stone-100 px-6 py-4">
+                @if ($bloqueoPuntos !== null)
+                    <p class="flex items-start gap-2 text-xs leading-relaxed text-stone-500">
+                        <x-icono nombre="candado" clase="mt-0.5 size-3.5 shrink-0" /> <span>Para agregar tiendas físicas: {{ $bloqueoPuntos }}</span>
+                    </p>
+                @else
+                    @can('create', App\Models\PuntoRetiro::class)
+                        <x-boton variante="secundario" chico icono="mas" :href="route('panel.puntos-retiro.create')">Agregar otra tienda física</x-boton>
+                    @endcan
+                @endif
+            </div>
+        </section>
+    </div>
+
     @if ($puedeCambiarEnlace)
         <form id="form-enlace" method="POST" action="{{ route('panel.tienda.enlace') }}" hidden>
             @csrf

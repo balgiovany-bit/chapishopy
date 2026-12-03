@@ -44,9 +44,14 @@ class EnvioController extends Controller
         return $this->guardar(fn () => $this->envios->guardarTarifa($tarifa, $request->validated()), 'Tarifa actualizada.');
     }
 
+    public function crearPunto(): View
+    {
+        return view('panel.envios.punto', ['punto' => new PuntoRetiro(['activo' => true])] + $this->ubicaciones());
+    }
+
     public function guardarPunto(GuardarPuntoRetiroRequest $request): RedirectResponse
     {
-        return $this->guardar(fn () => $this->envios->guardarPunto(null, $request->validated()), 'Punto de retiro creado.');
+        return $this->guardar(fn () => $this->envios->guardarPunto(null, $request->validated()), 'Tienda física agregada.', aMiTienda: true);
     }
 
     public function editarPunto(PuntoRetiro $punto): View
@@ -56,10 +61,10 @@ class EnvioController extends Controller
 
     public function actualizarPunto(GuardarPuntoRetiroRequest $request, PuntoRetiro $punto): RedirectResponse
     {
-        return $this->guardar(fn () => $this->envios->guardarPunto($punto, $request->validated()), 'Punto de retiro actualizado.');
+        return $this->guardar(fn () => $this->envios->guardarPunto($punto, $request->validated()), 'Tienda física actualizada.', aMiTienda: true);
     }
 
-    private function guardar(callable $operacion, string $exito): RedirectResponse
+    private function guardar(callable $operacion, string $exito, bool $aMiTienda = false): RedirectResponse
     {
         try {
             $operacion();
@@ -67,7 +72,9 @@ class EnvioController extends Controller
             return back()->withInput()->withErrors([$e->campo => $e->getMessage()]);
         }
 
-        return redirect()->route('panel.envios.index')->with('exito', $exito);
+        // Las tiendas físicas se administran en «Mi tienda», junto a la ubicación principal.
+        return ($aMiTienda ? redirect()->to(route('panel.tienda.edit').'#tiendas-fisicas') : redirect()->route('panel.envios.index'))
+            ->with('exito', $exito);
     }
 
     /** @return array{departamentos: Collection, municipios: Collection} */

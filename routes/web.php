@@ -204,6 +204,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
             Route::get('tienda', [Panel\TiendaController::class, 'edit'])->name('tienda.edit');
             Route::put('tienda', [Panel\TiendaController::class, 'update'])->name('tienda.update');
             Route::put('tienda/enlace', [Panel\TiendaController::class, 'enlace'])->name('tienda.enlace');
+            Route::put('tienda/ubicaciones', [Panel\TiendaController::class, 'ubicaciones'])->name('tienda.ubicaciones');
             Route::post('tienda/publicar', [Panel\TiendaController::class, 'publicar'])->name('tienda.publicar');
             Route::post('tienda/ocultar', [Panel\TiendaController::class, 'ocultar'])->name('tienda.ocultar');
 
@@ -298,6 +299,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::post('tarifas', 'guardarTarifa')->middleware('can:create,'.TarifaEnvio::class)->name('tarifas.store');
                 Route::get('tarifas/{tarifa}/editar', 'editarTarifa')->middleware('can:update,tarifa')->name('tarifas.edit');
                 Route::put('tarifas/{tarifa}', 'actualizarTarifa')->middleware('can:update,tarifa')->name('tarifas.update');
+                Route::get('puntos/crear', 'crearPunto')->middleware('can:create,'.PuntoRetiro::class)->name('puntos-retiro.create');
                 Route::post('puntos', 'guardarPunto')->middleware('can:create,'.PuntoRetiro::class)->name('puntos-retiro.store');
                 Route::get('puntos/{punto}/editar', 'editarPunto')->middleware('can:update,punto')->name('puntos-retiro.edit');
                 Route::put('puntos/{punto}', 'actualizarPunto')->middleware('can:update,punto')->name('puntos-retiro.update');
