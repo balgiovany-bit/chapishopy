@@ -69,6 +69,16 @@ En **Usuarios**, el dueño invita a su equipo:
 | Administrador | Catálogo, páginas, pedidos, devoluciones y reseñas |
 | Empleado | Consultar |
 
+### Seguridad de su cuenta
+
+En **Seguridad** (menú de su cuenta) cambia su contraseña, administra la verificación en dos pasos y
+ve **dónde y cuándo entró**: navegador, IP y última actividad de cada inicio de sesión. Puede
+**cerrar** una sesión que no reconozca o **cerrar todas las demás**; en ese dispositivo tendrán que
+ingresar de nuevo. Cambiar la contraseña también cierra las demás.
+
+En la computadora, el botón **Ocultar menú** deja más espacio a la pantalla; **Mostrar menú** lo
+devuelve y la preferencia se recuerda.
+
 ### Catálogo
 
 - **Categorías y subcategorías**, con imagen opcional: en «Comprar por categoría» de la portada, una
@@ -126,10 +136,17 @@ En **Usuarios**, el dueño invita a su equipo:
     y sus colores.
   - La **vista previa** de la derecha es la vitrina real con el borrador, en computadora o teléfono.
     Un clic en una sección de la vista previa abre sus ajustes.
-  - La **portada** tiene cuatro alturas (baja, mediana, alta o pantalla completa) y nace mediana.
+  - La **portada** tiene cuatro alturas (baja, mediana, alta o pantalla completa) y nace mediana,
+    y seis estilos: imagen de fondo, dividida, texto en tarjeta, degradado de sus colores,
+    enmarcada y revista. Muestra el logo de la tienda en grande (se puede quitar).
+  - Cada sección con colores tiene además **Textura del fondo** (degradado, resplandor, puntos o
+    rayas) y **Borde de abajo** (onda, curva, diagonal o recuadro redondeado).
+  - Secciones para dar confianza: **Cifras destacadas** («+1,000 clientes»), **Pasos** (cómo
+    comprar) y **Banda de llamada a la acción** con uno o dos botones.
     En **Productos**, el **tamaño de las tarjetas** va de muy pequeñas (6 por fila) a muy grandes
     (2 por fila) y también se nota en el teléfono.
-  - **Diseños listos** (Impacto, Catálogo, Artesanal) reemplazan el borrador con un clic.
+  - **Diseños listos** (Impacto, Catálogo, Artesanal) reemplazan el borrador con un clic. Las
+    páginas secundarias tienen los suyos: Sobre nosotros, Cómo comprar, Promoción y Contacto.
   - **Deshacer** (Ctrl+Z), **Rehacer** (Ctrl+Y) y **Guardar y aplicar cambios** (Ctrl+S). Con las
     flechas se va y viene entre versiones para elegir la que más guste. Nada cambia para los
     compradores hasta guardar y aplicar.
@@ -317,8 +334,10 @@ La campana del menú (en el teléfono, arriba a la derecha) muestra cuántos avi
 - Stock bajo de un producto y factura rechazada por el certificador (a quien maneja el catálogo).
 - Respuesta de la plataforma a su solicitud de soporte.
 
-Al abrir un aviso, lo lleva a la pantalla que corresponde y queda leído. **Marcar todas como leídas**
-limpia la lista.
+Al tocar la campana se despliegan los últimos avisos sin salir de la pantalla. Cuando llega uno nuevo,
+aparece un aviso emergente y la campana se sacude; el número se actualiza solo mientras la pestaña
+está abierta. Al abrir un aviso, lo lleva a la pantalla que corresponde y queda leído. **Marcar
+todas como leídas** limpia la lista.
 
 ### Soporte, quejas y directorio
 
@@ -383,7 +402,9 @@ limpia la lista.
 
 ## 3. Para el administrador de la plataforma
 
-- **Ingreso.** Entra en `/plataforma`, siempre con doble factor.
+- **Ingreso.** Entra en `/plataforma`, siempre con doble factor. Si olvidó la contraseña,
+  **¿Olvidó su contraseña?** le manda un enlace a su correo (vale 60 minutos); después de elegir la
+  nueva, entra con el doble factor de siempre. En **Seguridad** ve y cierra sus sesiones abiertas.
 - **Equipo y roles** (Plataforma → Equipo, solo superadministrador): **Superadministrador** hace todo;
   **Soporte** atiende solicitudes y entra a tiendas como soporte; **Monitoreo** solo consulta. Se
   agregan con una contraseña temporal; cada uno activa su doble factor al entrar. Siempre debe

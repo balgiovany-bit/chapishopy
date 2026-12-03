@@ -1326,3 +1326,13 @@ vistosas; menú lateral que se oculte sin chocar con la barra de soporte.
   activa). Los tamaños del logo del encabezado subieron un escalón.
 - **Menú lateral:** la preferencia de ocultarlo va en la cookie `menu_lateral` (sin cifrar, solo se
   acepta el valor `oculto`). La barra de soporte publica su altura en `--alto-soporte`.
+- **Personalización de páginas, sin tablas nuevas** (pedido: «que no se vean básicas»; el usuario
+  eligió más estilos por sección, secciones nuevas y diseños listos). Todo vive en el JSON de
+  secciones que ya existía:
+  - Toda sección con colores, salvo Portada y Cinta, suma `textura` (liso, degradado, resplandor,
+    puntos, rayas) y `forma` (recta, onda, curva, diagonal, recuadro). Por defecto liso y recta, así
+    que lo guardado antes no cambia. La forma la recorta con una máscara la sección **siguiente**.
+  - Tres tipos nuevos, avanzados (el plan sin «secciones avanzadas» no los muestra): `cifras`,
+    `pasos` y `llamada` (banda de llamada a la acción).
+  - `Disenos::paginas()`: «Sobre nosotros», «Cómo comprar», «Promoción» y «Contacto». Los ofrece
+    el editor de una página secundaria; el de inicio y el asistente siguen con `Disenos::todos()`.

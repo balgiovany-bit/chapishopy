@@ -1,15 +1,22 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **03/12/2026**
-(tiendas de ejemplo con la apariencia de local, cuenta nueva de plataforma y credenciales de internet).
+(tiendas de ejemplo con la apariencia de local, cuenta nueva de plataforma y credenciales de internet;
+por la tarde, siete pedidos de pulido en local: ver «Hecho el 03/12/2026 (tarde)»).
+
+**Regla vigente desde el 03/12/2026:** todo se trabaja **en local** (commits locales) hasta que el
+usuario dé la aplicación por pulida. Nada de push ni despliegue mientras tanto, y cuando llegue el
+momento, cada push pide su propia frase de autorización.
 
 **Para retomar (03/12/2026):**
 
 0. **Lo primero en la sesión siguiente** (el usuario: «déjalo para la próxima sesión»):
    - **Cuenta vieja de superadministrador (#1, la del correo del usuario).** El usuario perdió su
      contraseña; dice que **sí tiene sus códigos de recuperación**, pero «no le da opción de
-     ingresar». Es lo esperado: los códigos reemplazan al **doble factor**, no a la contraseña, y la
-     plataforma no tiene «olvidé mi contraseña» para superadministradores (a propósito). Hoy quedó
+     ingresar». Es lo esperado: los códigos reemplazan al **doble factor**, no a la contraseña.
+     **Desde el 03/12/2026 (tarde, `1acfa22`, solo en local)** la plataforma sí tiene «¿Olvidó su
+     contraseña?» por correo, a pedido del usuario: cuando se despliegue, la cuenta #1 se recupera
+     reactivándola y pidiendo el enlace a su correo (después pide el doble factor de siempre). Hoy quedó
      **desactivada** (`activo=0`, con `ServicioEquipoPlataforma::cambiarEstado`, hecho por #2). No se
      puede borrar: `impersonaciones.administrador_id` es `restrictOnDelete` y la bitácora la cita.
      **Para recuperarla:** el usuario entra con la cuenta nueva, va a **Equipo**, la **reactiva** y
@@ -860,6 +867,40 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
   damero, el zoom y los botones; «Usar este logo» cierra el diálogo, deja en el campo un PNG nuevo
   (25 KB el original, 15 KB recortado), dispara `logo-ajustado` y repinta la vista previa al tamaño
   elegido. **No se probó en un teléfono real** (pellizcar y arrastrar con el dedo).
+
+**Hecho el 03/12/2026 (tarde)**, en local y sin subir, un commit por cambio. Pedido del usuario:
+«que haya un historial de inicio de sesiones y que se puedan cerrar las que no se están utilizando, el
+logo al principio que sea más notable de Chapishopy y los de las tiendas deben ser más vistos… otros
+estilos de portada más vistosos, el sidebar debe ocultarse pero sin incongruencias (en soporte no se
+ocultaba bajo el cronómetro de 30 minutos), la recuperación de contraseña también, aumentar la
+personalización de las páginas para que no se vean básicas, y que las notificaciones se vean». Detalle
+técnico en el último anexo del diseño.
+
+| Commit | Qué |
+| --- | --- |
+| `2dfc727` | Menú lateral: botón «Ocultar menú» en la computadora (se recuerda en la cookie `menu_lateral`) y empieza debajo de la barra de soporte, que publica su altura en `--alto-soporte`. `MenuLateralTest` (5) |
+| `a704142` | Logos: la canasta de Chapishopy en grande en la portada del sitio, en el ingreso y en el encabezado (`public/img/marca/`); el logo de cada tienda un escalón más grande y, en la portada de la tienda, en grande (casilla «Mostrar el logo», activa por defecto) |
+| `c623c68` | Portada: estilos dividida, tarjeta, degradado, enmarcada y revista, además de la de siempre. `EstilosPortadaTest` (3) |
+| `8f5ad68` | Campanita: desplegable con los últimos seis avisos, aviso emergente al llegar uno nuevo y número que se actualiza solo (cada 30 s, solo con la pestaña visible y actividad reciente) |
+| `1acfa22` | Plataforma: «¿Olvidó su contraseña?» por correo y luego el doble factor (broker `plataforma`, enlaces que no se cruzan con los del panel). `RecuperarContrasenaPlataformaTest` (4) |
+| `6b331d4` | Historial de inicios de sesión en «Seguridad» (panel y plataforma), cerrar una o todas las demás. **Tabla nueva `sesiones_acceso`, autorizada por el usuario** (migración `2026_12_16_000001`, ya corrida en la base local; en la VM se corre al desplegar). `SesionesAccesoTest` (6) |
+| `dee0ab5` | Secciones: textura del fondo y forma del borde de abajo en todas las que tienen colores; secciones nuevas Cifras, Pasos y Banda de llamada a la acción (avanzadas). `EstilosSeccionTest` (4), `SeccionesNuevasTest` (3) |
+| `8da3182` | Diseños listos para páginas secundarias: Sobre nosotros, Cómo comprar, Promoción y Contacto. `DisenosPaginaTest` (3) |
+
+- **Respuestas del usuario a las preguntas:** sesiones → **panel y plataforma**, sin compradores;
+  contraseña → **enlace por correo y después el doble factor**; avisos → **emergente al llegar y
+  campanita más visible**; páginas → **más estilos por sección, diseños listos y secciones nuevas**.
+- **Pruebas:** la suite completa pasó con **731** con el historial de sesiones; después se sumaron 10
+  (secciones y diseños). Las 288 de vitrina y unitarias pasan con todo.
+- **Visto en el navegador** (capturas con Edge): menú oculto con y sin barra de soporte, logos, los
+  seis estilos de portada, la campanita con su desplegable y el aviso emergente, la página «olvido»
+  de plataforma, y una página de prueba con todas las texturas, formas y secciones nuevas en
+  computadora y teléfono. **Solo con pruebas:** el correo real de restablecimiento y la lista de
+  sesiones en la pantalla de Seguridad.
+- **Para revisar:** el ícono de pestaña sigue siendo el quetzal solo (no la canasta). La portada de
+  Moda La Ceiba repite el logo porque su foto ya lo trae: el dueño puede desmarcar «Mostrar el logo».
+- **Trampa encontrada:** una variable CSS definida en una sección no llega a su hermana; por eso
+  `--forma-alto` se define en la que tiene la forma **y** en la siguiente.
 
 **Pedidos al cierre de la segunda sesión (02/12/2026):**
 
