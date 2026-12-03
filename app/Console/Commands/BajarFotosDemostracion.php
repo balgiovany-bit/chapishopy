@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Servicios\Plataforma\Demostracion\DatosDemostracion;
 use App\Servicios\Plataforma\Demostracion\PreparadorTiendaDemostracion;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -43,8 +45,6 @@ class BajarFotosDemostracion extends Command
         $fallas = 0;
 
         foreach (DatosDemostracion::CATALOGOS as $slug => $catalogo) {
-            @mkdir($carpeta.'/'.$slug, 0775, true);
-
             foreach (array_merge($catalogo['productos'], $catalogo['combinados']) as $fila) {
                 $nombre = $fila[0];
                 $ruta = PreparadorTiendaDemostracion::rutaFoto($slug, $nombre);
@@ -55,9 +55,26 @@ class BajarFotosDemostracion extends Command
 
                 try {
                     $foto = $this->buscar($llave, DatosDemostracion::FOTOS[$nombre] ?? $nombre);
-                    $this->guardar((string) Http::timeout(30)->get($foto['src']['large'])->throw()->body(), $ruta);
+                    $bytes = (string) Http::timeout(30)->get($foto['src']['large'])->throw()->body();
+                    @mkdir(dirname($ruta), 0775, true);
+                    $this->guardar($bytes, $ruta);
                     $creditos[$slug.'/'.basename($ruta)] = ['fotografo' => $foto['photographer'], 'pagina' => $foto['url']];
                     $this->line("  {$slug}: {$nombre}");
+                } catch (ConnectionException) {
+                    // Falla de entorno: seguir solo repetiría el mismo error con cada foto.
+                    $this->error('No hay conexión segura con Pexels. Si el PHP de esta máquina no tiene certificados raíz, '
+                        .'apunte curl.cainfo y openssl.cafile de php.ini a un archivo cacert.pem y vuelva a intentar.');
+
+                    return self::FAILURE;
+                } catch (RequestException $e) {
+                    if (in_array($e->response->status(), [401, 403], true)) {
+                        $this->error('Pexels rechazó la llave (HTTP '.$e->response->status().'). Revise PEXELS_API_KEY en .env: '
+                            .'debe ser la llave completa de https://www.pexels.com/api/, sin espacios ni comillas.');
+
+                        return self::FAILURE;
+                    }
+                    $fallas++;
+                    $this->warn("  {$slug}: {$nombre} — no se pudo bajar (HTTP {$e->response->status()}).");
                 } catch (Throwable $e) {
                     $fallas++;
                     // Sin el mensaje crudo: podría traer la petición con su cabecera.
