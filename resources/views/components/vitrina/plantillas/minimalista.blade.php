@@ -1,7 +1,7 @@
 @props(['tienda', 'tema', 'categorias', 'paginas', 'unidades', 'menu'])
 {{-- Plantilla minimalista: logo centrado, menú en versalitas y mucho espacio en blanco. --}}
 <div class="flex min-h-screen flex-col">
-    @php($hayMenu = $menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty())
+    @php($hayMenu = ($menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty()) || ($menu['extras'] ?? []) !== [])
     <header class="border-b border-stone-200/80">
         <div class="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 pt-6 pb-4 sm:px-8">
             <div class="flex items-center">

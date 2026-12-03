@@ -56,10 +56,13 @@
 
         {{-- Puntos de retiro --}}
         <section class="space-y-4">
-            <h2 class="text-base font-semibold text-stone-900">Puntos de retiro</h2>
+            <div>
+                <h2 class="text-base font-semibold text-stone-900">Tiendas físicas y puntos de retiro</h2>
+                <p class="mt-1 text-sm text-stone-500">Agregue cada local con su punto en el mapa: los compradores pueden recoger ahí sin pagar envío, y todos aparecen en la página «Nuestras ubicaciones» de su tienda.</p>
+            </div>
             <div class="tarjeta overflow-hidden">
                 @if ($puntos->isEmpty())
-                    <x-estado-vacio icono="tienda" titulo="Sin puntos de retiro" descripcion="Si sus clientes pueden recoger en su local, agréguelo: el retiro no cobra envío." />
+                    <x-estado-vacio icono="tienda" titulo="Sin tiendas físicas" descripcion="Si sus clientes pueden recoger en su local, agréguelo: el retiro no cobra envío." />
                 @else
                     <ul class="divide-y divide-stone-100">
                         @foreach ($puntos as $punto)

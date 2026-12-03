@@ -21,6 +21,8 @@
     if ($limite !== null) {
         $enlaces = $enlaces->take($limite);
     }
+    // Enlaces que agrega la vitrina (Ubicaciones): siempre al final y fuera del límite.
+    $enlaces = $enlaces->concat($menu['extras'] ?? []);
     $estilo = $variante === 'desplegable' ? 'simple' : ($menu['estilo'] ?? 'simple');
     $base = match ($estilo) {
         'pildora' => 'inline-block rounded-full px-4 py-1.5 whitespace-nowrap ring-1 ring-current/25 transition hover:bg-current/10',

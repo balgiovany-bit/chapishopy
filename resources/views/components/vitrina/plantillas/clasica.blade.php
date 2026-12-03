@@ -1,7 +1,7 @@
 @props(['tienda', 'tema', 'categorias', 'paginas', 'unidades', 'menu'])
 {{-- Plantilla clásica: encabezado blanco con buscador y menú de categorías. El anuncio lo pone el layout. --}}
 <div class="flex min-h-screen flex-col">
-    @php($hayMenu = $menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty())
+    @php($hayMenu = ($menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty()) || ($menu['extras'] ?? []) !== [])
 
     <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
         <div class="mx-auto flex h-18 max-w-7xl items-center gap-4 px-5 sm:px-8">

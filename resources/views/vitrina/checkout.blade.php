@@ -90,7 +90,12 @@
                     </div>
 
                     <div class="mt-6" data-seccion-retiro @if ($metodoActual !== 'retiro') hidden @endif>
-                        <p class="etiqueta">¿Dónde lo recoge?</p>
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <p class="etiqueta">¿Dónde lo recoge?</p>
+                            @if ($hayUbicaciones ?? false)
+                                <a href="{{ route('vitrina.ubicaciones') }}" target="_blank" rel="noopener" data-enlace-ubicaciones class="text-sm font-medium text-tienda-tinta underline-offset-2 hover:underline">Verlas en el mapa</a>
+                            @endif
+                        </div>
                         <div class="mt-2 space-y-2">
                             @foreach ($puntos as $punto)
                                 <label class="flex cursor-pointer gap-3 rounded-xl p-4 ring-1 ring-stone-200 has-checked:ring-2 has-checked:ring-tienda">

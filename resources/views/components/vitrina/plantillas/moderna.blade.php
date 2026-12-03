@@ -5,7 +5,7 @@
         <div class="mx-auto flex h-18 max-w-7xl items-center gap-3 px-5 sm:px-8">
             <x-vitrina.logo :tienda="$tienda" :tema="$tema" claro class="mr-auto lg:mr-6" />
 
-            @php($hayMenu = $menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty())
+            @php($hayMenu = ($menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty()) || ($menu['extras'] ?? []) !== [])
             @if ($hayMenu)
                 <nav class="hidden items-center gap-1 text-sm font-semibold lg:flex" aria-label="Menú" data-menu-estilo="{{ $menu['estilo'] }}">
                     <x-vitrina.menu :menu="$menu" :categorias="$categorias" variante="moderna" :limite="$menu['propio'] ? null : 5" />

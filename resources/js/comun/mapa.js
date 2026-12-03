@@ -117,17 +117,49 @@ function iniciarVer(contenedor) {
     punto(latitud, longitud).addTo(mapa);
 }
 
+/**
+ * Varios puntos en un mapa (data-puntos: [{nombre, latitud, longitud}]), con
+ * el encuadre justo para verlos todos. El nombre va como texto, nunca como HTML.
+ */
+function iniciarVarios(contenedor) {
+    let puntos;
+    try {
+        puntos = JSON.parse(contenedor.dataset.puntos ?? '[]')
+            .filter((p) => Number.isFinite(p.latitud) && Number.isFinite(p.longitud));
+    } catch {
+        return;
+    }
+    if (puntos.length === 0) {
+        return;
+    }
+    const mapa = crearMapa(contenedor, { dragging: !L.Browser.mobile, tap: false });
+    const capas = puntos.map((p) => {
+        const etiqueta = document.createElement('span');
+        etiqueta.textContent = p.nombre;
+        return punto(p.latitud, p.longitud).bindTooltip(etiqueta, { direction: 'top', offset: [0, -8] }).addTo(mapa);
+    });
+    if (capas.length === 1) {
+        mapa.setView(capas[0].getLatLng(), 16);
+    } else {
+        mapa.fitBounds(L.featureGroup(capas).getBounds(), { padding: [40, 40], maxZoom: 16 });
+    }
+}
+
 export function iniciarMapas() {
     document.querySelectorAll('[data-mapa-elegir]').forEach(iniciarElegir);
 
-    const porVer = document.querySelectorAll('[data-mapa-ver]');
+    const porVer = document.querySelectorAll('[data-mapa-ver], [data-mapa-varios]');
     if (porVer.length === 0) {
         return;
     }
     const observador = new IntersectionObserver((entradas) => {
         entradas.filter((entrada) => entrada.isIntersecting).forEach((entrada) => {
             observador.unobserve(entrada.target);
-            iniciarVer(entrada.target);
+            if (entrada.target.hasAttribute('data-mapa-varios')) {
+                iniciarVarios(entrada.target);
+            } else {
+                iniciarVer(entrada.target);
+            }
         });
     }, { rootMargin: '200px' });
     porVer.forEach((contenedor) => observador.observe(contenedor));

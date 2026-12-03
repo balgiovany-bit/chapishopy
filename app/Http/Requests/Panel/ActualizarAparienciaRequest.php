@@ -69,6 +69,7 @@ class ActualizarAparienciaRequest extends Solicitud
             'vitrina' => ['sometimes', 'array'],
             'vitrina.mostrar_descripcion' => ['sometimes', 'boolean'],
             'vitrina.whatsapp_flotante' => ['sometimes', 'boolean'],
+            'vitrina.mostrar_ubicaciones' => ['sometimes', 'boolean'],
             'vitrina.secciones' => ['sometimes', 'array:'.implode(',', array_keys(P::SECCIONES))],
             'vitrina.secciones.*' => ['array:visible,orden'],
             'vitrina.secciones.*.visible' => ['sometimes', 'boolean'],
@@ -109,7 +110,7 @@ class ActualizarAparienciaRequest extends Solicitud
 
         $datos = $this->validated('vitrina') ?? [];
 
-        foreach (['mostrar_descripcion', 'whatsapp_flotante'] as $bandera) {
+        foreach (['mostrar_descripcion', 'whatsapp_flotante', 'mostrar_ubicaciones'] as $bandera) {
             if (array_key_exists($bandera, $datos)) {
                 $datos[$bandera] = filter_var($datos[$bandera], FILTER_VALIDATE_BOOLEAN);
             }

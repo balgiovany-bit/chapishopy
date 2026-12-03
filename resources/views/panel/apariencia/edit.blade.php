@@ -385,6 +385,18 @@
                             @endif
                         </span>
                     </label>
+                    <label class="mt-4 flex items-start gap-3 text-sm text-stone-700">
+                        <input type="hidden" name="vitrina[mostrar_ubicaciones]" value="0">
+                        <input type="checkbox" name="vitrina[mostrar_ubicaciones]" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked($v('mostrar_ubicaciones', $p->mostrarUbicaciones))>
+                        <span>
+                            <span class="font-medium text-stone-900">Página «Nuestras ubicaciones»</span>
+                            <span class="block text-xs text-stone-500">
+                                Un mapa con su ubicación de <a href="{{ route('panel.tienda.edit') }}" class="font-medium underline">Datos de la tienda</a>
+                                y sus tiendas físicas de <a href="{{ route('panel.envios.index') }}" class="font-medium underline">Envíos → Puntos de retiro</a>, con enlace en el menú.
+                                Desmárquelo si vende solo en línea y no tiene local.
+                            </span>
+                        </span>
+                    </label>
                 </section>
             </div>
         </div>

@@ -36,6 +36,7 @@ use App\Servicios\Panel\ServicioDesbloqueo;
 use App\Servicios\Plataforma\Demostracion\ServicioDemostracion;
 use App\Servicios\Plataforma\ServicioComunicados;
 use App\Servicios\Vitrina\CacheVitrina;
+use App\Servicios\Vitrina\UbicacionesVitrina;
 use App\View\Composers\CompositorVitrina;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -104,6 +105,8 @@ class AppServiceProvider extends ServiceProvider
         $this->invalidarVitrinaAlEditarCatalogo();
 
         View::composer('components.layouts.vitrina', CompositorVitrina::class);
+        // En el checkout, al elegir recoger: el enlace al mapa solo si la página existe.
+        View::composer('vitrina.checkout', fn ($vista) => $vista->with('hayUbicaciones', app(UbicacionesVitrina::class)->hay(app(ContextoTienda::class)->tienda())));
         // Comunicados de la plataforma, arriba de cada pantalla del panel de las tiendas.
         View::composer('components.layouts.panel', fn ($vista) => $vista->with('comunicadosPlataforma', app(ServicioComunicados::class)->vigentes()));
         // Candados del menú mientras la tienda se pone en marcha (el servidor los hace cumplir con panel.desbloqueo).

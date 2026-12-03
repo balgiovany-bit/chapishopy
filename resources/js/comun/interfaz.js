@@ -427,10 +427,10 @@ export function iniciarImprimir() {
 
 /**
  * Carga el módulo del mapa (Leaflet, unos 40 KB) solo en las páginas que
- * tienen uno: [data-mapa-elegir] o [data-mapa-ver].
+ * tienen uno: [data-mapa-elegir], [data-mapa-ver] o [data-mapa-varios].
  */
 export function iniciarMapasSiHay() {
-    if (document.querySelector('[data-mapa-elegir], [data-mapa-ver]')) {
+    if (document.querySelector('[data-mapa-elegir], [data-mapa-ver], [data-mapa-varios]')) {
         import('./mapa.js').then(({ iniciarMapas }) => iniciarMapas());
     }
 }

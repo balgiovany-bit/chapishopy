@@ -60,6 +60,7 @@ $rutasVitrina = function () {
     Route::get('producto/{producto}', [Vitrina\CatalogoController::class, 'producto'])->name('producto');
     Route::get('buscar', [Vitrina\CatalogoController::class, 'buscar'])->middleware('throttle:busqueda')->name('buscar');
     Route::get('paginas/{pagina}', [Vitrina\CatalogoController::class, 'pagina'])->name('pagina');
+    Route::get('ubicaciones', Vitrina\UbicacionController::class)->name('ubicaciones');
     Route::get('feed.xml', Vitrina\FeedController::class)->middleware('throttle:busqueda')->name('feed');
 
     // Lo que muestra datos de un comprador no se guarda en caché.
