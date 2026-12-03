@@ -4,15 +4,10 @@
 @php
     $a = $ajustesTienda['apariencia'];
     $p = $ajustesTienda['personalizacion'];
-    $opcion = fn (string $campo) => (string) match ($campo) {
-        'tipografia' => $p->tipografia,
-        'esquinas' => $p->esquinas,
-        'fondo' => $p->fondo,
-        'foto_producto' => $p->fotoProducto,
-        'columnas' => $p->columnas,
-    };
+    $opcion = fn (string $campo) => (string) ($p->aArreglo()[$campo] ?? '');
 @endphp
-<div class="space-y-7 p-4">
+{{-- data-colores-tienda: el editor le pone los colores elegidos, así las muestras usan los de la tienda. --}}
+<div class="space-y-7 p-4" data-colores-tienda>
     <fieldset>
         <legend class="text-sm font-semibold text-stone-900">Plantilla</legend>
         <p class="mt-0.5 text-xs text-stone-500">La forma general de su tienda. Sus productos no se tocan.</p>
@@ -139,6 +134,55 @@
         </div>
         <p class="ayuda">En el teléfono siempre se ven dos.</p>
     </fieldset>
+
+    <section class="space-y-5 border-t border-stone-200 pt-6">
+        <div>
+            <h3 class="text-sm font-semibold text-stone-900">Botones y tarjetas</h3>
+            <p class="mt-0.5 text-xs text-stone-500">«Comprar», «Agregar al carrito» y los botones de la portada, y el marco de cada producto.</p>
+        </div>
+        <fieldset>
+            <legend class="text-xs font-semibold text-stone-700">Botones</legend>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                @foreach (P::OPCIONES['botones'] as $valor => $etiqueta)
+                    <label class="group cursor-pointer">
+                        <input type="radio" name="apariencia[vitrina][botones]" value="{{ $valor }}" class="peer sr-only" @checked($opcion('botones') === $valor)>
+                        <span class="{{ $claseOpcion }} h-full flex-col justify-center gap-2 text-center text-xs">
+                            <span data-botones="{{ $valor }}" class="[--radius-control:0.25rem]" aria-hidden="true"><span class="boton-tienda pointer-events-none inline-flex px-3 py-1.5 text-[11px] font-semibold">Comprar</span></span>
+                            {{ $etiqueta }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend class="text-xs font-semibold text-stone-700">Tarjeta de producto</legend>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                @foreach (P::OPCIONES['tarjeta'] as $valor => $etiqueta)
+                    <label class="group cursor-pointer">
+                        <input type="radio" name="apariencia[vitrina][tarjeta]" value="{{ $valor }}" class="peer sr-only" @checked($opcion('tarjeta') === $valor)>
+                        <span class="{{ $claseOpcion }} text-xs">
+                            <span class="h-6 w-5 shrink-0 rounded {{ match ($valor) { 'borde' => 'bg-white ring-1 ring-stone-300', 'sombra' => 'bg-white shadow-md ring-1 ring-stone-900/5', 'plana' => 'bg-stone-200', default => 'border border-dashed border-stone-400' } }}" aria-hidden="true"></span>
+                            {{ $etiqueta }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend class="text-xs font-semibold text-stone-700">Etiqueta de oferta</legend>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                @foreach (P::OPCIONES['etiqueta_oferta'] as $valor => $etiqueta)
+                    <label class="group cursor-pointer">
+                        <input type="radio" name="apariencia[vitrina][etiqueta_oferta]" value="{{ $valor }}" class="peer sr-only" @checked($opcion('etiqueta_oferta') === $valor)>
+                        <span class="{{ $claseOpcion }} text-xs">
+                            <span class="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ P::desdeArreglo(['etiqueta_oferta' => $valor])->claseEtiquetaOferta() }}" aria-hidden="true">−20 %</span>
+                            {{ $etiqueta }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+    </section>
 
     <label class="flex items-start gap-3 text-sm text-stone-700">
         <input type="hidden" name="apariencia[vitrina][mostrar_descripcion]" value="0">

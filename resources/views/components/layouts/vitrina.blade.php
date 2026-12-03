@@ -24,7 +24,7 @@
     :data-vista-previa="$vistaPrevia ? 'si' : null"
     data-plantilla="{{ $atributos['data-plantilla'] }}" data-tipografia="{{ $atributos['data-tipografia'] }}"
     data-esquinas="{{ $atributos['data-esquinas'] }}" data-fondo="{{ $atributos['data-fondo'] }}"
-    data-portada="{{ $atributos['data-portada'] }}" data-pie="{{ $atributos['data-pie'] }}"
+    data-portada="{{ $atributos['data-portada'] }}" data-pie="{{ $atributos['data-pie'] }}" data-botones="{{ $atributos['data-botones'] }}"
     class="bg-fondo-tienda text-stone-900">
     <x-slot:cabeza>
         @if ($canonica)<link rel="canonical" href="{{ $canonica }}">@endif

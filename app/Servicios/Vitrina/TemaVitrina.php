@@ -95,6 +95,7 @@ final class TemaVitrina
             'data-fondo' => $p->fondo,
             'data-portada' => $p->portadaEstilo,
             'data-pie' => $p->pie,
+            'data-botones' => $p->botones,
         ];
     }
 

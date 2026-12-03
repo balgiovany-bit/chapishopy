@@ -160,7 +160,10 @@ devuelve y la preferencia se recuerda.
   antes, **Apariencia** y **Menú de la tienda**, llevan a su pestaña.
   - **Estilo**: plantilla (clásica, moderna o minimalista), colores (hay ocho paletas listas que se
     leen bien todo el día), tipografía, esquinas, color de fondo y cómo se ven los productos (forma
-    de las fotos, tres o cuatro por fila y si se ve la descripción corta).
+    de las fotos, tres o cuatro por fila y si se ve la descripción corta). En **Botones y tarjetas**:
+    botones rellenos, solo con contorno, en forma de píldora o en mayúsculas; tarjetas de producto
+    con borde, con sombra o sin marco; y el color de la etiqueta de oferta (secundario, principal,
+    rojo u oscuro).
   - **Logo**: el logo, su tamaño y su presentación, el **encabezado** y el **anuncio**, una franja de
     una línea arriba de todo para promociones u horarios. El encabezado puede ser claro con buscador,
     de su color o con el logo al centro, con cualquier plantilla; se elige si se queda arriba al

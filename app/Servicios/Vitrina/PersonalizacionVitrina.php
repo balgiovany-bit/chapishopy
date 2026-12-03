@@ -101,6 +101,25 @@ final class PersonalizacionVitrina
             'fijo' => 'Se queda arriba',
             'normal' => 'Se va con la página',
         ],
+        // Botones y tarjetas (03/12/2026). Las primeras opciones son las de siempre.
+        'botones' => [
+            'relleno' => 'Relleno',
+            'contorno' => 'Solo contorno',
+            'pildora' => 'Píldora',
+            'mayusculas' => 'Mayúsculas',
+        ],
+        'tarjeta' => [
+            'plantilla' => 'Según la plantilla',
+            'borde' => 'Con borde',
+            'sombra' => 'Con sombra',
+            'plana' => 'Sin marco',
+        ],
+        'etiqueta_oferta' => [
+            'secundario' => 'Secundario',
+            'tienda' => 'Principal',
+            'rojo' => 'Rojo',
+            'oscuro' => 'Oscuro',
+        ],
     ];
 
     /** Casillas (sí o no) y su valor por defecto. */
@@ -237,6 +256,9 @@ final class PersonalizacionVitrina
         public readonly string $encabezado,
         public readonly string $encabezadoAlBajar,
         public readonly bool $nombreConLogo,
+        public readonly string $botones,
+        public readonly string $tarjeta,
+        public readonly string $etiquetaOferta,
         public readonly ?string $anuncio,
         public readonly ?string $portadaAntetitulo,
         public readonly ?string $portadaTitulo,
@@ -283,6 +305,9 @@ final class PersonalizacionVitrina
             self::opcion($datos, 'encabezado'),
             self::opcion($datos, 'encabezado_al_bajar'),
             self::bandera($datos, 'nombre_con_logo'),
+            self::opcion($datos, 'botones'),
+            self::opcion($datos, 'tarjeta'),
+            self::opcion($datos, 'etiqueta_oferta'),
             self::texto($datos, 'anuncio'),
             self::texto($datos, 'portada_antetitulo'),
             self::texto($datos, 'portada_titulo'),
@@ -318,6 +343,9 @@ final class PersonalizacionVitrina
             'encabezado' => $this->encabezado,
             'encabezado_al_bajar' => $this->encabezadoAlBajar,
             'nombre_con_logo' => $this->nombreConLogo,
+            'botones' => $this->botones,
+            'tarjeta' => $this->tarjeta,
+            'etiqueta_oferta' => $this->etiquetaOferta,
             'anuncio' => $this->anuncio,
             'portada_antetitulo' => $this->portadaAntetitulo,
             'portada_titulo' => $this->portadaTitulo,
@@ -461,6 +489,31 @@ final class PersonalizacionVitrina
             'fijo' => true,
             'normal' => false,
             default => $plantilla !== PlantillaVitrina::Minimalista,
+        };
+    }
+
+    /** Marco real de la tarjeta de producto según el estilo de la rejilla. */
+    public function tarjetaEfectiva(string $estilo): string
+    {
+        if ($this->tarjeta !== 'plantilla') {
+            return $this->tarjeta;
+        }
+
+        return match ($estilo) {
+            'moderna' => 'sombra',
+            'minimalista' => 'plana',
+            default => 'borde',
+        };
+    }
+
+    /** Clases de la etiqueta de oferta. Salen de un match, no de la base. */
+    public function claseEtiquetaOferta(): string
+    {
+        return match ($this->etiquetaOferta) {
+            'tienda' => 'bg-tienda text-tienda-texto',
+            'rojo' => 'bg-red-600 text-white',
+            'oscuro' => 'bg-stone-900 text-white',
+            default => 'bg-tienda-secundario text-tienda-secundario-texto',
         };
     }
 

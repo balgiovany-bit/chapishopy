@@ -13,24 +13,26 @@
     $personalizacion = $tema->personalizacion;
 
     // Las clases salen de match sobre valores de lista blanca, nunca de la base.
-    $caja = match ($estilo) {
-        'moderna' => 'rounded-caja bg-white shadow-suave ring-1 ring-stone-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-elevada',
-        'minimalista' => '',
+    // El marco lo elige el comercio (o la plantilla); la letra del nombre sigue a la plantilla.
+    $tarjeta = $personalizacion->tarjetaEfectiva($estilo);
+    $caja = match ($tarjeta) {
+        'sombra' => 'rounded-caja bg-white shadow-suave ring-1 ring-stone-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-elevada',
+        'plana' => '',
         default => 'overflow-hidden rounded-caja bg-white ring-1 ring-stone-200/70 transition hover:shadow-suave hover:ring-stone-300',
     };
-    $marco = $personalizacion->claseFoto($tema->plantilla).($estilo === 'moderna' ? ' rounded-t-caja' : ($estilo === 'minimalista' ? ' rounded-caja' : ''));
-    $cuerpo = match ($estilo) {
-        'moderna' => 'p-5',
-        'minimalista' => 'pt-4 text-center',
+    $marco = $personalizacion->claseFoto($tema->plantilla).match ($tarjeta) { 'sombra' => ' rounded-t-caja', 'plana' => ' rounded-caja', default => '' };
+    $cuerpo = match ($tarjeta) {
+        'sombra' => 'p-5',
+        'plana' => 'pt-4',
         default => 'p-4',
-    };
+    }.($estilo === 'minimalista' ? ' text-center' : '');
     $nombre = match ($estilo) {
         'moderna' => 'text-base font-semibold text-stone-900',
         'minimalista' => 'text-xs font-medium tracking-[0.18em] text-stone-800 uppercase',
         default => 'text-sm font-semibold text-stone-900',
     };
 @endphp
-<article {{ $attributes->merge(['class' => 'group relative flex flex-col '.$caja]) }}>
+<article data-tarjeta="{{ $tarjeta }}" {{ $attributes->merge(['class' => 'group relative flex flex-col '.$caja]) }}>
     <a href="{{ $url }}" class="flex flex-1 flex-col focus-visible:outline-offset-4">
         <div class="relative overflow-hidden bg-stone-100 {{ $marco }}">
             <x-imagen :public-id="$imagen?->public_id" :ancho="600" :alt="$imagen?->texto_alternativo ?? $producto->nombre"
@@ -43,7 +45,7 @@
                 @if ($agotado)
                     <span class="rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-stone-700 shadow-suave">Agotado</span>
                 @elseif ($comparacion)
-                    <span class="rounded-full bg-tienda-secundario px-2.5 py-1 text-xs font-bold text-tienda-secundario-texto shadow-suave">{{ $descuento > 0 ? '−'.$descuento.' %' : 'Oferta' }}</span>
+                    <span class="rounded-full {{ $personalizacion->claseEtiquetaOferta() }} px-2.5 py-1 text-xs font-bold shadow-suave">{{ $descuento > 0 ? '−'.$descuento.' %' : 'Oferta' }}</span>
                 @endif
                 @if ($nuevo && ! $agotado)
                     <span class="rounded-full bg-stone-900/85 px-2.5 py-1 text-xs font-semibold text-white shadow-suave backdrop-blur">Nuevo</span>
