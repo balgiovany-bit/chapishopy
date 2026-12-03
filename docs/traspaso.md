@@ -15,13 +15,17 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    sesión anterior y los **24 a 35** de esta (logo, menú del teléfono, NIT, campañas, rol propio,
    registro por pasos, diálogos, rescate de contraseña, campanita, demostración y finanzas). Él dice
    qué falla y se corrige en local.
-4. **Un paso suyo pendiente:** escribir él mismo `PEXELS_API_KEY` en `.env` (llave gratuita de
+4. **Dos pedidos del usuario al cierre** (7.1, «Pedidos al cierre de la segunda sesión»): **el editor
+   de logo no funciona** (error a corregir primero) y **estadísticas del dueño de cada tienda**
+   (inventario en unidades y en dinero, ventas y todo lo contable de su tienda). Son lo siguiente
+   después de su revisión.
+5. **Un paso suyo pendiente:** escribir él mismo `PEXELS_API_KEY` en `.env` (llave gratuita de
    Pexels; nunca por el chat) y correr `php artisan demo:fotos`. Sin eso, la demostración usa el
    relleno neutro. Las fotos quedan en `database/demo/fotos` y se revisan antes de hacer commit.
-5. **Decisiones que esperan al usuario:** cuándo subir y desplegar los 72 commits, y si se vuelve
+6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los 72 commits, y si se vuelve
    a sembrar la VM (allá siguen Café y las otras nueve). Las de la sesión anterior (campañas, menú del
    teléfono, consultor de NIT) ya se resolvieron y están hechas.
-6. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
+7. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
    Kukulcán (Comercio), con `dueno@{slug}.test`, `empleado@{slug}.test` y `comprador@{slug}.test`
    (contraseña de la sección 3). Son las mismas tres que carga el botón de demostración, así que en
    local **Finanzas → Balance** muestra la proyección en cero: excluye las tiendas de demostración a
@@ -689,6 +693,35 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
 - **Visto en el navegador** (capturas con Edge): el botón de demostración, el balance con su gráfica,
   el diagnóstico de ofertas, los gastos y el PDF mensual. **Solo con pruebas:** la campanita, el
   rescate de contraseña, las campañas, el registro por pasos y los diálogos.
+
+**Pedidos al cierre de la segunda sesión (02/12/2026), pendientes:**
+
+1. **El editor de logo no funciona** (lo reportó el usuario; no dijo qué falla). Es un error, va
+   primero. Antes de tocar código, reproducirlo: subir un logo a una tienda desde **Mi tienda** y desde
+   el editor de la tienda (`AparienciaController`, `EditorTiendaController`, paso del recorrido de
+   inicio), en escritorio y en el teléfono, y mirar la consola del navegador y
+   `storage/logs/laravel.log`. Si no se reproduce, preguntarle con opciones dónde y qué pasa (no
+   aparece el botón, no recorta, no guarda, no se ve en la vitrina). Prueba primero, un commit.
+2. **Estadísticas del dueño de cada tienda.** Palabras del usuario: «el dueño de cada tienda tiene
+   que ver las estadísticas que tiene en productos, todo su inventario ya en número, ventas y todo lo
+   que se relaciona en la estadística contable de cada tienda; eso facilita lo que queremos lograr».
+   Es el equivalente, para el comercio, de las finanzas de la plataforma (decisión 45). Propuesta para
+   llevarle, **preguntando antes de empezar**:
+   - **Inventario:** unidades por producto y variante, valor del inventario a precio de venta,
+     agotados y con stock bajo (`config('plataforma.stock_bajo')`), movimientos del periodo
+     (`movimientos_inventario`).
+   - **Ventas:** pedidos cobrados, monto vendido, ticket promedio, más vendidos, por método de pago y
+     por día o mes, con la misma gráfica de columnas (`x-plataforma.grafica-balance` como modelo) y
+     su tabla de respaldo.
+   - **Contable:** IVA de las facturas certificadas (débito fiscal), notas de crédito y devoluciones,
+     comisión que generó para la plataforma, descuentos por cupones; exportación del mes en PDF como el
+     reporte de finanzas.
+   - **Ojo, decisión del usuario:** hoy **no existe el costo del producto** (ni en `productos` ni en
+     `variantes`). Sin él no hay ganancia ni valor del inventario a costo. Agregarlo es **cambiar el
+     modelo de datos**: se pregunta antes (regla de `CLAUDE.md`, sección 10).
+   - Reglas que aplican: todo dentro del ámbito de la tienda (nada de SQL crudo ni
+     `withoutGlobalScopes`), dinero con bcmath, qué roles lo ven (¿solo el dueño, o también el
+     administrador?) y prueba de acceso cruzado con dos tiendas.
 
 **Qué revisar en local, segunda sesión del 02/12** (sigue a los puntos 1 a 23 de abajo):
 
