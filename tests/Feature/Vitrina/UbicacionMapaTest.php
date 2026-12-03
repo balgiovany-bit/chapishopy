@@ -56,11 +56,12 @@ class UbicacionMapaTest extends TestCase
         $this->assertSame('-90.506882', $this->tienda->longitud);
         $this->assertNull($this->otra->refresh()->latitud);
 
-        $this->get(route('vitrina.portada', ['tienda' => 'armeria-xela']))->assertOk()
-            ->assertSee('data-mapa-ver', false)
-            ->assertSee('data-latitud="14.634915"', false)
-            ->assertSee('openstreetmap.org/?mlat=14.634915', false);
-        $this->get(route('vitrina.portada', ['tienda' => 'otra']))->assertOk()->assertDontSee('data-mapa-ver', false);
+        // El mapa va solo en «Nuestras ubicaciones», no en el pie (pedido del usuario, 03/12/2026).
+        $this->get(route('vitrina.portada', ['tienda' => 'armeria-xela']))->assertOk()->assertDontSee('data-mapa-ver', false);
+        $this->get(route('vitrina.ubicaciones', ['tienda' => 'armeria-xela']))->assertOk()
+            ->assertSee('data-mapa-varios', false)
+            ->assertSee('destination=14.634915,-90.506882', false);
+        $this->get(route('vitrina.ubicaciones', ['tienda' => 'otra']))->assertNotFound();
 
         // Quitarla deja la tienda sin mapa.
         $this->actingAs($dueno)->put(route('panel.tienda.update'), $this->datosTienda(['latitud' => '', 'longitud' => '']))->assertSessionHasNoErrors();

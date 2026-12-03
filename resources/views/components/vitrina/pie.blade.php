@@ -28,10 +28,6 @@
                 @endif
             </ul>
 
-            @if ($tienda->latitud !== null && $tienda->longitud !== null)
-                <x-mapa-ver class="mt-5 max-w-sm" :latitud="$tienda->latitud" :longitud="$tienda->longitud" alto="h-40" />
-            @endif
-
             @if ($personalizacion->redes !== [])
                 <ul class="mt-6 flex flex-wrap gap-2" aria-label="Redes sociales">
                     @foreach ($personalizacion->redes as $red => $enlace)
