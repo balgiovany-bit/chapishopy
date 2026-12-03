@@ -125,5 +125,24 @@
         <p class="mt-0.5 text-xs text-stone-500">Una franja delgada arriba de todo, en todas las páginas: promociones u horarios. Vacía, no se muestra.</p>
         <x-campo nombre="apariencia[vitrina][anuncio]" id="editor-anuncio" etiqueta="Texto del anuncio" :valor="$p->anuncio" class="mt-3"
             :maxlength="P::LARGOS['anuncio']" placeholder="Envío gratis en compras desde Q300" />
+        <x-campo nombre="apariencia[vitrina][anuncio_2]" id="editor-anuncio-2" etiqueta="Segundo mensaje" :valor="$p->anuncio2" class="mt-3"
+            :maxlength="P::LARGOS['anuncio_2']" placeholder="Pague con tarjeta o transferencia" />
+        <x-campo nombre="apariencia[vitrina][anuncio_3]" id="editor-anuncio-3" etiqueta="Tercer mensaje" :valor="$p->anuncio3" class="mt-3"
+            :maxlength="P::LARGOS['anuncio_3']" placeholder="Abierto de lunes a sábado" />
+        <p class="ayuda">Con más de un mensaje se turnan cada cinco segundos.</p>
+        <fieldset class="mt-4">
+            <legend class="text-xs font-semibold text-stone-700">Color de la franja</legend>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                @foreach (P::OPCIONES['anuncio_color'] as $valor => $etiqueta)
+                    <label class="group cursor-pointer">
+                        <input type="radio" name="apariencia[vitrina][anuncio_color]" value="{{ $valor }}" class="peer sr-only" @checked($p->anuncioColor === $valor)>
+                        <span class="{{ $claseOpcion }} text-xs">
+                            <span class="h-3 w-6 shrink-0 rounded-sm ring-1 ring-stone-300 {{ P::desdeArreglo(['anuncio_color' => $valor])->claseAnuncio() }}" aria-hidden="true"></span>
+                            {{ $etiqueta }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
     </section>
 </div>

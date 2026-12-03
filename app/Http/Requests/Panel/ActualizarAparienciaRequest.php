@@ -23,7 +23,7 @@ class ActualizarAparienciaRequest extends Solicitud
     public const KB_POR_IMAGEN = 5120;
 
     /** Textos de una sola línea: un salto de línea en un título no es contenido. */
-    private const TEXTOS_DE_UNA_LINEA = ['anuncio', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo'];
+    private const TEXTOS_DE_UNA_LINEA = ['anuncio', 'anuncio_2', 'anuncio_3', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo'];
 
     /** Se autoriza antes de validar: un empleado recibe 403, no errores de formulario. */
     public function authorize(): bool
@@ -110,7 +110,7 @@ class ActualizarAparienciaRequest extends Solicitud
             $reglas["vitrina.{$campo}"] = ['sometimes', 'string', Rule::in(array_map('strval', array_keys($opciones)))];
         }
 
-        foreach (['anuncio', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo', 'nosotros_texto'] as $campo) {
+        foreach (['anuncio', 'anuncio_2', 'anuncio_3', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo', 'nosotros_texto'] as $campo) {
             $reglas["vitrina.{$campo}"] = ['nullable', 'string', 'max:'.P::LARGOS[$campo]];
         }
 
@@ -203,6 +203,8 @@ class ActualizarAparienciaRequest extends Solicitud
             'logo' => 'el logo',
             'banner' => 'la imagen de portada',
             'vitrina.anuncio' => 'el anuncio',
+            'vitrina.anuncio_2' => 'el segundo mensaje del anuncio',
+            'vitrina.anuncio_3' => 'el tercer mensaje del anuncio',
             'vitrina.portada_antetitulo' => 'el texto pequeño de la portada',
             'vitrina.portada_titulo' => 'el título de la portada',
             'vitrina.portada_subtitulo' => 'el texto de la portada',

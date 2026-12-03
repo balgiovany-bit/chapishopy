@@ -435,6 +435,25 @@ function iniciarConsultaNit() {
  * Desplegables de subcategorías del menú ([data-submenu], un <details>): uno
  * abierto a la vez, y se cierran al pulsar fuera o con Escape.
  */
+/** Anuncio con varios mensajes: uno a la vez, cada cinco segundos, en pausa bajo el puntero. */
+function iniciarAnuncios() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('[data-anuncios-rotan]').forEach((franja) => {
+        const textos = [...franja.querySelectorAll('[data-anuncio-texto]')];
+        let actual = 0;
+        let pausa = false;
+        franja.addEventListener('pointerenter', () => (pausa = true));
+        franja.addEventListener('pointerleave', () => (pausa = false));
+        window.setInterval(() => {
+            if (pausa || document.hidden) return;
+            textos[actual].hidden = true;
+            actual = (actual + 1) % textos.length;
+            textos[actual].hidden = false;
+            textos[actual].animate?.([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+        }, 5000);
+    });
+}
+
 function iniciarSubmenus() {
     const submenus = [...document.querySelectorAll('details[data-submenu]')];
     if (submenus.length === 0) {
@@ -466,6 +485,7 @@ iniciarAgregarAlCarrito();
 iniciarCheckout();
 iniciarConsultaNit();
 iniciarSubmenus();
+iniciarAnuncios();
 iniciarMapasSiHay();
 iniciarMunicipiosPorDepartamento();
 iniciarDesplegables();

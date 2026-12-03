@@ -39,9 +39,15 @@
         @endunless
     </x-slot:cabeza>
 
-    @if ($personalizacion->anuncio)
-        <div class="bg-tienda text-tienda-texto">
-            <p class="mx-auto max-w-7xl px-5 py-2 text-center text-xs font-medium sm:px-8">{{ $personalizacion->anuncio }}</p>
+    @php($anuncios = $personalizacion->anuncios())
+    @if ($anuncios !== [])
+        {{-- Con varios mensajes, vitrina.js los turna; sin JavaScript se ve el primero. --}}
+        <div data-anuncio class="{{ $personalizacion->claseAnuncio() }}">
+            <div class="mx-auto max-w-7xl px-5 py-2 text-center text-xs font-medium sm:px-8" @if (count($anuncios) > 1) data-anuncios-rotan @endif>
+                @foreach ($anuncios as $i => $texto)
+                    <p data-anuncio-texto @if ($i > 0) hidden @endif>{{ $texto }}</p>
+                @endforeach
+            </div>
         </div>
     @endif
 

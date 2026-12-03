@@ -92,6 +92,12 @@ final class PersonalizacionVitrina
             'blanco' => 'Blanco',
             'oscuro' => 'Oscuro',
         ],
+        'anuncio_color' => [
+            'tienda' => 'Principal',
+            'secundario' => 'Secundario',
+            'oscuro' => 'Oscuro',
+            'claro' => 'Claro',
+        ],
         // Títulos e íconos (03/12/2026). Las primeras opciones son las de siempre.
         'color_titulos' => [
             'oscuro' => 'Oscuros',
@@ -230,6 +236,8 @@ final class PersonalizacionVitrina
     /** Largo máximo de cada texto libre (caracteres). */
     public const LARGOS = [
         'anuncio' => 120,
+        'anuncio_2' => 120,
+        'anuncio_3' => 120,
         'portada_antetitulo' => 40,
         'portada_titulo' => 80,
         'portada_subtitulo' => 200,
@@ -288,6 +296,9 @@ final class PersonalizacionVitrina
         public readonly string $iconos,
         public readonly string $iconosFondo,
         public readonly ?string $anuncio,
+        public readonly ?string $anuncio2,
+        public readonly ?string $anuncio3,
+        public readonly string $anuncioColor,
         public readonly ?string $portadaAntetitulo,
         public readonly ?string $portadaTitulo,
         public readonly ?string $portadaSubtitulo,
@@ -340,6 +351,9 @@ final class PersonalizacionVitrina
             self::opcion($datos, 'iconos'),
             self::opcion($datos, 'iconos_fondo'),
             self::texto($datos, 'anuncio'),
+            self::texto($datos, 'anuncio_2'),
+            self::texto($datos, 'anuncio_3'),
+            self::opcion($datos, 'anuncio_color'),
             self::texto($datos, 'portada_antetitulo'),
             self::texto($datos, 'portada_titulo'),
             self::texto($datos, 'portada_subtitulo'),
@@ -381,6 +395,9 @@ final class PersonalizacionVitrina
             'iconos' => $this->iconos,
             'iconos_fondo' => $this->iconosFondo,
             'anuncio' => $this->anuncio,
+            'anuncio_2' => $this->anuncio2,
+            'anuncio_3' => $this->anuncio3,
+            'anuncio_color' => $this->anuncioColor,
             'portada_antetitulo' => $this->portadaAntetitulo,
             'portada_titulo' => $this->portadaTitulo,
             'portada_subtitulo' => $this->portadaSubtitulo,
@@ -548,6 +565,23 @@ final class PersonalizacionVitrina
             'rojo' => 'bg-red-600 text-white',
             'oscuro' => 'bg-stone-900 text-white',
             default => 'bg-tienda-secundario text-tienda-secundario-texto',
+        };
+    }
+
+    /** @return list<string> los mensajes del anuncio que tienen texto, en orden */
+    public function anuncios(): array
+    {
+        return array_values(array_filter([$this->anuncio, $this->anuncio2, $this->anuncio3], fn (?string $texto) => $texto !== null));
+    }
+
+    /** Clases de la franja del anuncio. Salen de un match, no de la base. */
+    public function claseAnuncio(): string
+    {
+        return match ($this->anuncioColor) {
+            'secundario' => 'bg-tienda-secundario text-tienda-secundario-texto',
+            'oscuro' => 'bg-stone-900 text-white',
+            'claro' => 'bg-white text-stone-800 border-b border-stone-200',
+            default => 'bg-tienda text-tienda-texto',
         };
     }
 
