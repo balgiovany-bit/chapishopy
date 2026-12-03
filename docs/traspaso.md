@@ -15,10 +15,10 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    sesión anterior y los **24 a 35** de esta (logo, menú del teléfono, NIT, campañas, rol propio,
    registro por pasos, diálogos, rescate de contraseña, campanita, demostración y finanzas). Él dice
    qué falla y se corrige en local.
-4. **Dos pedidos del usuario al cierre** (7.1, «Pedidos al cierre de la segunda sesión»): **el editor
-   de logo no funciona** (error a corregir primero) y **estadísticas del dueño de cada tienda**
-   (inventario en unidades y en dinero, ventas y todo lo contable de su tienda). Son lo siguiente
-   después de su revisión.
+4. **Tres pedidos del usuario al cierre** (7.1, «Pedidos al cierre de la segunda sesión»): **el editor
+   de logo no funciona** y **los botones de redes sociales no aparecen; deben ser un botón flotante**
+   (los dos van primero), y **estadísticas del dueño de cada tienda** (inventario en unidades y en
+   dinero, ventas y todo lo contable de su tienda). Son lo siguiente después de su revisión.
 5. **Un paso suyo pendiente:** escribir él mismo `PEXELS_API_KEY` en `.env` (llave gratuita de
    Pexels; nunca por el chat) y correr `php artisan demo:fotos`. Sin eso, la demostración usa el
    relleno neutro. Las fotos quedan en `database/demo/fotos` y se revisan antes de hacer commit.
@@ -702,7 +702,16 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
    inicio), en escritorio y en el teléfono, y mirar la consola del navegador y
    `storage/logs/laravel.log`. Si no se reproduce, preguntarle con opciones dónde y qué pasa (no
    aparece el botón, no recorta, no guarda, no se ve en la vitrina). Prueba primero, un commit.
-2. **Estadísticas del dueño de cada tienda.** Palabras del usuario: «el dueño de cada tienda tiene
+2. **Los botones de redes sociales no aparecen; debería ser un botón flotante** (pedido del usuario).
+   Hoy las redes solo se muestran en el **pie** de la vitrina (`components/vitrina/pie.blade.php`) y
+   dependen de la función de plan `redes_whatsapp` (`FuncionPlan::RedesYWhatsApp`), que el plan
+   **Gratis no incluye**: en Armería El Quetzal nunca salen. Revisar primero si en una tienda de pago
+   con redes guardadas tampoco aparecen (entonces es un error). Lo que pide: un **botón flotante** en
+   la vitrina, abajo a un lado, que abra las redes de la tienda (y WhatsApp), visible en el teléfono y
+   en la computadora y que no tape el carrito ni el botón de comprar. Preguntar con opciones si se
+   respeta la función de plan o si las redes pasan a todos los planes (eso cambia lo que vende cada
+   plan). Enlaces con `rel="noopener"`, solo URL https de la red que corresponde, sin `{!! !!}`.
+3. **Estadísticas del dueño de cada tienda.** Palabras del usuario: «el dueño de cada tienda tiene
    que ver las estadísticas que tiene en productos, todo su inventario ya en número, ventas y todo lo
    que se relaciona en la estadística contable de cada tienda; eso facilita lo que queremos lograr».
    Es el equivalente, para el comercio, de las finanzas de la plataforma (decisión 45). Propuesta para
