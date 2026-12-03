@@ -4,6 +4,7 @@
     $tienda = $tiendaActiva ?? null;
     $soporte = $impersonacion ?? null;
     $candado = fn (string $grupo) => ($bloqueosPanel ?? [])[$grupo] ?? null;
+    $menuLateral = request()->cookie('menu_lateral') === 'oculto' ? 'oculto' : 'visible';
 @endphp
 <x-layouts.base :titulo="$titulo" :modulo="$modulo" :fuentes="$fuentes" class="bg-stone-50">
     <x-slot:cabeza>{{ $cabeza ?? '' }}</x-slot:cabeza>
@@ -11,17 +12,20 @@
         <x-barra-impersonacion :soporte="$soporte" />
     @endif
 
-    <div class="lg:flex">
+    <div class="lg:flex" data-menu-lateral="{{ $menuLateral }}">
         {{-- Fondo del menú en móvil --}}
         <div data-menu-fondo hidden class="fixed inset-0 z-30 bg-stone-950/40 backdrop-blur-sm lg:hidden"></div>
 
-        {{-- Menú lateral --}}
+        {{-- Menú lateral: empieza debajo de la barra de soporte, si la hay --}}
         <aside data-menu data-abierto="no"
-            class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-stone-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">
+            class="fixed top-(--alto-soporte) bottom-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-stone-200 bg-white transition-transform duration-200 lg:sticky lg:top-(--alto-soporte) lg:h-[calc(100dvh-var(--alto-soporte))] lg:translate-x-0">
             <div class="flex h-16 items-center justify-between px-5">
                 <a href="{{ route('panel.inicio') }}"><x-marca /></a>
                 <button type="button" data-menu-cerrar class="boton-fantasma rounded-lg p-2 lg:hidden" aria-label="Cerrar menú">
                     <x-icono nombre="cerrar" />
+                </button>
+                <button type="button" data-menu-ocultar class="boton-fantasma hidden rounded-lg p-2 lg:inline-flex" title="Ocultar menú" aria-label="Ocultar menú">
+                    <x-icono nombre="chevron-izquierda" />
                 </button>
             </div>
 
@@ -133,8 +137,8 @@
 
         {{-- Contenido --}}
         <div class="min-w-0 flex-1">
-            <header class="sticky {{ $soporte ? 'top-[52px] sm:top-[44px]' : 'top-0' }} z-20 flex h-16 items-center gap-3 border-b border-stone-200 bg-white/85 px-4 backdrop-blur sm:px-6 lg:hidden">
-                <button type="button" data-menu-abrir class="boton-fantasma rounded-lg p-2" aria-label="Abrir menú">
+            <header data-encabezado-movil class="sticky top-(--alto-soporte) z-20 flex h-16 items-center gap-3 border-b border-stone-200 bg-white/85 px-4 backdrop-blur sm:px-6 lg:hidden">
+                <button type="button" data-menu-abrir class="boton-fantasma rounded-lg p-2" title="Mostrar menú" aria-label="Mostrar menú">
                     <x-icono nombre="menu" />
                 </button>
                 <span class="truncate text-sm font-semibold">{{ $tienda?->nombre }}</span>

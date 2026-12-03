@@ -41,6 +41,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(CabecerasSeguridad::class);
         $middleware->append(ExigirUtf8Valido::class);
 
+        // Preferencia de interfaz que escribe el navegador (menú lateral oculto o no).
+        // No es un secreto y la vista solo acepta el valor 'oculto'.
+        $middleware->encryptCookies(except: ['menu_lateral']);
+
         $middleware->alias([
             'impersonacion' => ControlarImpersonacion::class,
             'tienda.activa' => ResolverTiendaActiva::class,

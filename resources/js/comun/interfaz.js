@@ -20,7 +20,30 @@ export function iniciarMenuMovil() {
         document.body.classList.toggle('overflow-hidden', abierto);
     };
 
-    document.querySelectorAll('[data-menu-abrir]').forEach((boton) => boton.addEventListener('click', () => alternar(true)));
+    // En la computadora el menú no se abre encima: se oculta o se muestra, y se recuerda
+    // con una cookie (menu_lateral) para que la página siguiente nazca igual, sin parpadeo.
+    const contenedor = menu.closest('[data-menu-lateral]');
+    const escritorio = window.matchMedia('(min-width: 64rem)');
+    const ocultarEnEscritorio = (oculto) => {
+        contenedor.dataset.menuLateral = oculto ? 'oculto' : 'visible';
+        const segura = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `menu_lateral=${oculto ? 'oculto' : 'visible'}; path=/; max-age=31536000; SameSite=Lax${segura}`;
+        const destino = oculto ? document.querySelector('[data-encabezado-movil] [data-menu-abrir]') : menu.querySelector('[data-menu-ocultar]');
+        destino?.focus();
+    };
+
+    document.querySelectorAll('[data-menu-abrir]').forEach((boton) => boton.addEventListener('click', () => {
+        if (contenedor && escritorio.matches) {
+            ocultarEnEscritorio(false);
+            return;
+        }
+        alternar(true);
+    }));
+    document.querySelectorAll('[data-menu-ocultar]').forEach((boton) => boton.addEventListener('click', () => {
+        if (contenedor) {
+            ocultarEnEscritorio(true);
+        }
+    }));
     document.querySelectorAll('[data-menu-cerrar]').forEach((boton) => boton.addEventListener('click', () => alternar(false)));
     fondo?.addEventListener('click', () => alternar(false));
     document.addEventListener('keydown', (evento) => {
@@ -28,6 +51,21 @@ export function iniciarMenuMovil() {
             alternar(false);
         }
     });
+}
+
+/**
+ * Barra de soporte ([data-barra-soporte]): publica su altura real en --alto-soporte
+ * para que el menú lateral y el encabezado empiecen debajo de ella. El CSS trae un
+ * valor aproximado; esto lo corrige si el texto ocupa más de una línea.
+ */
+export function iniciarBarraSoporte() {
+    const barra = document.querySelector('[data-barra-soporte]');
+    if (!barra || !('ResizeObserver' in window)) {
+        return;
+    }
+    const medir = () => document.body.style.setProperty('--alto-soporte', `${barra.offsetHeight}px`);
+    new ResizeObserver(medir).observe(barra);
+    medir();
 }
 
 /** Menús desplegables: [data-desplegable] con un [data-desplegable-boton] y un [data-desplegable-contenido]. */
@@ -439,6 +477,7 @@ export function iniciarInterfazComun() {
     iniciarMapasSiHay();
     iniciarMemoriaNavegacion();
     iniciarImprimir();
+    iniciarBarraSoporte();
     iniciarMenuMovil();
     iniciarDesplegables();
     iniciarAlertas();

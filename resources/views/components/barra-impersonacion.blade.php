@@ -1,6 +1,6 @@
 @props(['soporte'])
 {{-- Barra visible de impersonación: obligatoria mientras dure, en el panel y en el editor. --}}
-<div class="sticky top-0 z-40 bg-acento-400 text-stone-950">
+<div data-barra-soporte class="sticky top-0 z-50 bg-acento-400 text-stone-950">
     <div class="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 text-sm sm:px-6">
         <p class="flex items-center gap-2 font-medium">
             <x-icono nombre="soporte" clase="size-5 shrink-0" />

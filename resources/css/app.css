@@ -573,3 +573,33 @@
         transform: translate3d(-30px, 20px, 0) scale(1.1);
     }
 }
+
+/*
+ * Menú lateral del panel y de la plataforma. Fuera de las capas a propósito: debe
+ * ganarle a las utilidades (lg:sticky, lg:hidden) sin depender del orden de clases.
+ * --alto-soporte es la altura de la barra de soporte (0 si no hay); el JS la corrige
+ * con la medida real cuando el texto ocupa dos líneas.
+ */
+body {
+    --alto-soporte: 0px;
+}
+
+body:has([data-barra-soporte]) {
+    --alto-soporte: 3.25rem;
+}
+
+@media (min-width: 40rem) {
+    body:has([data-barra-soporte]) {
+        --alto-soporte: 2.75rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    [data-menu-lateral='oculto'] > [data-menu] {
+        display: none;
+    }
+
+    [data-menu-lateral='oculto'] [data-encabezado-movil] {
+        display: flex;
+    }
+}
