@@ -53,4 +53,62 @@
             </form>
         </section>
     </div>
+
+    {{-- Historial de inicios de sesión: solo los de esta cuenta, en esta área. --}}
+    @php($otrasAbiertas = $sesionesAcceso->filter(fn ($s) => $s->id !== $sesionActual && $s->estaAbierta())->count())
+    <section id="sesiones" class="tarjeta mt-6 scroll-mt-24 overflow-hidden">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 p-6">
+            <div>
+                <h2 class="text-base font-semibold text-stone-900">Sesiones e inicios de sesión</h2>
+                <p class="mt-1 text-sm text-stone-500">Dónde y cuándo entró a su cuenta. Si ve un dispositivo que no reconoce, ciérrelo y cambie su contraseña.</p>
+            </div>
+            @if ($otrasAbiertas > 0)
+                <form method="POST" action="{{ route($area.'.perfil.sesiones.destroy-otras') }}" data-envio-unico
+                    data-confirmar="¿Cerrar las demás sesiones?" data-confirmar-texto="En esos dispositivos tendrán que ingresar de nuevo. Esta sesión sigue abierta.">
+                    @csrf
+                    @method('DELETE')
+                    <x-boton variante="secundario" icono="salir">Cerrar todas las demás ({{ $otrasAbiertas }})</x-boton>
+                </form>
+            @endif
+        </div>
+
+        <ul class="divide-y divide-stone-100">
+            @forelse ($sesionesAcceso as $sesion)
+                @php($esActual = $sesion->id === $sesionActual)
+                @php($abierta = $sesion->estaAbierta())
+                <li data-sesion="{{ $sesion->id }}" class="flex flex-wrap items-center gap-4 px-6 py-4 {{ $esActual ? 'bg-marca-50/40' : '' }}">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-full {{ $abierta ? 'bg-marca-50 text-marca-700' : 'bg-stone-100 text-stone-400' }}">
+                        <x-icono :nombre="$sesion->esTelefono() ? 'movil' : 'escritorio'" clase="size-5" />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-900">
+                            {{ $sesion->dispositivo() }}
+                            @if ($esActual)
+                                <x-insignia tono="exito">Esta sesión</x-insignia>
+                            @elseif ($abierta)
+                                <x-insignia tono="info">Abierta</x-insignia>
+                            @elseif ($sesion->motivo_cierre)
+                                <x-insignia tono="neutro">{{ $sesion->motivo_cierre->etiqueta() }}</x-insignia>
+                            @else
+                                <x-insignia tono="neutro">Caducó por inactividad</x-insignia>
+                            @endif
+                        </p>
+                        <p class="mt-0.5 text-xs text-stone-500">
+                            IP {{ $sesion->ip ?? 'desconocida' }} · Entró el <x-fecha :valor="$sesion->iniciada_at" />
+                            · Última actividad <x-fecha :valor="$sesion->ultima_actividad_at" relativa />
+                        </p>
+                    </div>
+                    @if ($abierta && ! $esActual)
+                        <form method="POST" action="{{ route($area.'.perfil.sesiones.destroy', $sesion->id) }}" data-envio-unico>
+                            @csrf
+                            @method('DELETE')
+                            <x-boton variante="secundario" class="boton-chico">Cerrar</x-boton>
+                        </form>
+                    @endif
+                </li>
+            @empty
+                <li class="px-6 py-8 text-center text-sm text-stone-500">Todavía no hay inicios de sesión registrados. Aparecen desde el próximo ingreso.</li>
+            @endforelse
+        </ul>
+    </section>
 </x-dynamic-component>

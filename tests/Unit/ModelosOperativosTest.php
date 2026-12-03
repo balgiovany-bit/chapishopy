@@ -34,6 +34,7 @@ class ModelosOperativosTest extends TestCase
         'App\Models\CobroSuscripcion' => 'Registro de finanzas de la plataforma (aprobado el 02/12/2026): lo que la plataforma cobra a la tienda; solo el superadministrador.',
         'App\Models\GastoPlataforma' => 'Gasto de la plataforma (aprobado el 02/12/2026); no pertenece a ninguna tienda.',
         'App\Models\Notificacion' => 'Aviso de la campanita (aprobado el 02/12/2026): pertenece a su destinatario (User o AdministradorPlataforma) y solo se consulta por esa relación.',
+        'App\Models\SesionAcceso' => 'Historial de inicios de sesión (aprobado el 03/12/2026, panel y plataforma): pertenece a su usuario por guard y usuario_id, y solo se consulta por sesionesAcceso() del usuario autenticado.',
     ];
 
     public function test_todo_modelo_operativo_lleva_el_trait_de_ambito(): void

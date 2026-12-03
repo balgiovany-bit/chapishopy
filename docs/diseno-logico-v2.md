@@ -1295,3 +1295,34 @@ naciera en vitrina).
   el pedido, que es lo último antes del cobro y de la factura.
 - **Demostración:** en la armería, «Armas» y «Municiones» vienen marcadas.
 - **Pruebas:** `CategoriaSoloVitrinaTest` (6) y una comprobación en `DemostracionTest`.
+
+## Anexo: pulido del 03/12/2026 (tarde): sesiones, contraseña de plataforma, campanita y vitrina
+
+Pedidos del usuario: historial de inicios de sesión y cerrar las que no se usan; recuperar la
+contraseña del superadministrador; que las notificaciones se vean; logos más visibles; portadas más
+vistosas; menú lateral que se oculte sin chocar con la barra de soporte.
+
+- **Tabla nueva `sesiones_acceso`** (migración `2026_12_16_000001`, autorizada por el usuario para el
+  panel y la plataforma, sin compradores). Una fila por inicio de sesión: `guard` (`web` o
+  `plataforma`), `usuario_id`, `ip`, `user_agent` (250), `iniciada_at`, `ultima_actividad_at`,
+  `cerrada_at` y `motivo_cierre` (`MotivoCierreSesion`: salida, cerrada a distancia, cambio de
+  contraseña). **No guarda el identificador de la sesión**: la sesión guarda el id de su fila en
+  `sesion_acceso.{guard}` y el middleware `sesion.acceso:{guard}` la saca si su fila está cerrada.
+  Por qué una tabla: en el servidor las sesiones viven en Redis y no se pueden listar ni cerrar una
+  por una. Sin ámbito de tienda, como `notificaciones`: pertenece a su usuario y solo se consulta por
+  `User::sesionesAcceso()` o `AdministradorPlataforma::sesionesAcceso()`, que filtran por guard. Se
+  conserva 90 días (`model:prune`, 04:15). «Última actividad» se escribe a lo sumo cada 5 minutos.
+- **Contraseña del equipo de plataforma por correo** (decisión del usuario: enlace y después el
+  doble factor de siempre). Broker `plataforma` en la misma tabla `password_reset_tokens`, con la
+  llave prefijada `plataforma:{correo}` (`getEmailForPasswordReset`): el enlace del panel y el de
+  plataforma no se pisan aunque el correo sea el mismo. Solo cuentas activas. Al restablecer:
+  `remember_token` nuevo, sesiones del historial cerradas, auditoría y correo de aviso.
+- **Campanita:** `GET {área}.notificaciones.recientes` (límite `campanita`, 20 por minuto) devuelve
+  cuántos sin leer y los seis últimos, sin la ruta interna. El navegador pregunta cada 30 s solo con
+  la pestaña visible y con actividad en los últimos 10 minutos, para no mantener viva una sesión
+  olvidada. Sin tablas nuevas.
+- **Vitrina, sin tablas nuevas:** la sección Portada suma `estilo` (fondo, dividida, tarjeta,
+  degradado, enmarcada, revista; por defecto «fondo», la de siempre) y `mostrar_logo` (bandera,
+  activa). Los tamaños del logo del encabezado subieron un escalón.
+- **Menú lateral:** la preferencia de ocultarlo va en la cookie `menu_lateral` (sin cifrar, solo se
+  acepta el valor `oculto`). La barra de soporte publica su altura en `--alto-soporte`.

@@ -32,6 +32,7 @@ class ServicioInicioSesion
     public function __construct(
         private readonly ServicioAuditoria $auditoria,
         private readonly ServicioDosFactores $dosFactores,
+        private readonly ServicioSesionesAcceso $sesionesAcceso,
     ) {}
 
     /**
@@ -140,6 +141,7 @@ class ServicioInicioSesion
 
         if ($usuario) {
             $this->auditoria->registrar(EventoAuditoria::CierreSesion, actor: $usuario, guard: $guard);
+            $this->sesionesAcceso->cerrarActual($guard, $usuario, $request);
         }
 
         Auth::guard($guard)->logout();
@@ -154,6 +156,8 @@ class ServicioInicioSesion
         $request->session()->regenerate();
 
         $usuario->forceFill(['ultimo_acceso_at' => now()])->save();
+        // Después de regenerar: el registro se ata a la sesión nueva.
+        $this->sesionesAcceso->registrar($guard, $usuario, $request);
 
         $this->auditoria->registrar(EventoAuditoria::InicioSesionExitoso, actor: $usuario, guard: $guard);
     }

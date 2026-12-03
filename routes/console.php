@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SesionAcceso;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -20,3 +21,6 @@ Schedule::command('suscripciones:avisar')->hourly()->withoutOverlapping();
 
 // Si el webhook de la pasarela no llega, se concilia preguntando a su API.
 Schedule::command('pagos:conciliar')->everyFiveMinutes()->withoutOverlapping();
+
+// Historial de inicios de sesión: se conserva 90 días (SesionAcceso::prunable).
+Schedule::command('model:prune', ['--model' => [SesionAcceso::class]])->dailyAt('04:15')->withoutOverlapping();

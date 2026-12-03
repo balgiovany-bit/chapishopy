@@ -53,6 +53,12 @@ class AdministradorPlataforma extends Authenticatable
         return $this->morphMany(Notificacion::class, 'notifiable')->latest();
     }
 
+    /** Historial de inicios de sesión de la plataforma (sesiones_acceso, guard plataforma). */
+    public function sesionesAcceso(): HasMany
+    {
+        return $this->hasMany(SesionAcceso::class, 'usuario_id')->where('guard', 'plataforma');
+    }
+
     public function puede(string $permiso): bool
     {
         return $this->activo && $this->rol instanceof RolPlataforma && $this->rol->puede($permiso);

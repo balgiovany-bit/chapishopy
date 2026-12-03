@@ -15,6 +15,7 @@ use App\Http\Middleware\ForzarHttps;
 use App\Http\Middleware\RedirigirClienteConSesion;
 use App\Http\Middleware\ResolverTiendaActiva;
 use App\Http\Middleware\ResolverTiendaPublica;
+use App\Http\Middleware\VerificarSesionAcceso;
 use App\Multitienda\PerteneceATienda;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -57,6 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'cliente.invitado' => RedirigirClienteConSesion::class,
             'plataforma.activa' => ExigirAdministradorActivo::class,
             'panel.desbloqueo' => ExigirGrupoDesbloqueado::class,
+            'sesion.acceso' => VerificarSesionAcceso::class,
         ]);
 
         // La tenencia se resuelve ANTES de vincular modelos de la ruta: si no,

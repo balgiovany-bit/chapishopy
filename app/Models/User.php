@@ -9,6 +9,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -66,6 +67,12 @@ class User extends Authenticatable
     public function notifications(): MorphMany
     {
         return $this->morphMany(Notificacion::class, 'notifiable')->latest();
+    }
+
+    /** Historial de inicios de sesión del panel (sesiones_acceso, guard web). */
+    public function sesionesAcceso(): HasMany
+    {
+        return $this->hasMany(SesionAcceso::class, 'usuario_id')->where('guard', 'web');
     }
 
     public function invitadoPor(): BelongsTo

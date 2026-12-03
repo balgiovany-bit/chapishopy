@@ -3,6 +3,7 @@
 namespace App\Servicios\Autenticacion;
 
 use App\Enums\EventoAuditoria;
+use App\Enums\MotivoCierreSesion;
 use App\Enums\TipoCorreo;
 use App\Models\AdministradorPlataforma;
 use App\Models\User;
@@ -24,6 +25,7 @@ class ServicioSeguridadCuenta
     public function __construct(
         private readonly ServicioAuditoria $auditoria,
         private readonly ServicioDosFactores $dosFactores,
+        private readonly ServicioSesionesAcceso $sesionesAcceso,
     ) {}
 
     public function cambiarContrasena(User|AdministradorPlataforma $usuario, string $nueva, Request $request): void
@@ -40,6 +42,7 @@ class ServicioSeguridadCuenta
         // Rotación de sesión. Las demás sesiones de la cuenta quedan inválidas
         // en su siguiente petición por el middleware auth.session.
         $request->session()->regenerate();
+        $this->sesionesAcceso->cerrarLasDemas($usuario instanceof User ? 'web' : 'plataforma', $usuario, $request, MotivoCierreSesion::CambioContrasena);
 
         $this->auditoria->registrar(EventoAuditoria::ContrasenaCambiada, $usuario, actor: $usuario);
     }
@@ -61,6 +64,7 @@ class ServicioSeguridadCuenta
             ])->save();
 
             event(new PasswordReset($usuario));
+            $this->sesionesAcceso->cerrarLasDemas('web', $usuario, request(), MotivoCierreSesion::CambioContrasena);
 
             $this->auditoria->registrar(EventoAuditoria::ContrasenaRestablecida, $usuario, actor: $usuario);
         });
@@ -90,6 +94,7 @@ class ServicioSeguridadCuenta
             $admin->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
 
             event(new PasswordReset($admin));
+            $this->sesionesAcceso->cerrarLasDemas('plataforma', $admin, request(), MotivoCierreSesion::CambioContrasena);
 
             $this->auditoria->registrar(EventoAuditoria::ContrasenaRestablecida, $admin, actor: $admin, guard: 'plataforma');
             $admin->notify(new ContrasenaPlataformaCambiada);

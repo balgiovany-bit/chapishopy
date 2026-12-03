@@ -180,7 +180,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
         Route::post('contrasena/restablecer', [Panel\ContrasenaController::class, 'actualizar'])->middleware('throttle:contrasena')->name('contrasena.actualizar');
     });
 
-    Route::middleware(['auth:web', 'auth.session', 'impersonacion', 'sin.cache'])->group(function () {
+    Route::middleware(['auth:web', 'auth.session', 'sesion.acceso:web', 'impersonacion', 'sin.cache'])->group(function () {
         Route::post('salir', [Panel\SesionController::class, 'destroy'])->name('salir');
         Route::post('impersonacion/finalizar', [Panel\ImpersonacionController::class, 'destroy'])->name('impersonacion.finalizar');
 
@@ -401,6 +401,8 @@ Route::prefix('panel')->name('panel.')->group(function () {
             Route::middleware('sin.impersonacion')->group(function () {
                 Route::get('perfil', [Panel\PerfilController::class, 'edit'])->name('perfil.edit');
                 Route::put('perfil/contrasena', [Panel\PerfilController::class, 'actualizarContrasena'])->name('perfil.contrasena');
+                Route::delete('perfil/sesiones', [Panel\PerfilController::class, 'cerrarOtrasSesiones'])->name('perfil.sesiones.destroy-otras');
+                Route::delete('perfil/sesiones/{sesion}', [Panel\PerfilController::class, 'cerrarSesion'])->whereNumber('sesion')->name('perfil.sesiones.destroy');
 
                 Route::prefix('seguridad/dos-factores')->name('dos-factores.')->controller(Panel\DosFactoresController::class)->group(function () {
                     Route::get('/', 'edit')->name('edit');
@@ -436,7 +438,7 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
     });
 
     // Ver es común a todo el equipo; cada acción que cambia algo exige el permiso de su rol (RolPlataforma).
-    Route::middleware(['auth:plataforma', 'plataforma.activa', 'auth.session', 'dos.factores:plataforma', 'sin.cache'])->group(function () {
+    Route::middleware(['auth:plataforma', 'plataforma.activa', 'auth.session', 'sesion.acceso:plataforma', 'dos.factores:plataforma', 'sin.cache'])->group(function () {
         Route::post('salir', [Plataforma\SesionController::class, 'destroy'])->name('salir');
         Route::get('/', Plataforma\TableroController::class)->name('inicio');
 
@@ -535,6 +537,8 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
 
         Route::get('perfil', [Plataforma\PerfilController::class, 'edit'])->name('perfil.edit');
         Route::put('perfil/contrasena', [Plataforma\PerfilController::class, 'actualizarContrasena'])->name('perfil.contrasena');
+        Route::delete('perfil/sesiones', [Plataforma\PerfilController::class, 'cerrarOtrasSesiones'])->name('perfil.sesiones.destroy-otras');
+        Route::delete('perfil/sesiones/{sesion}', [Plataforma\PerfilController::class, 'cerrarSesion'])->whereNumber('sesion')->name('perfil.sesiones.destroy');
 
         Route::prefix('seguridad/dos-factores')->name('dos-factores.')->controller(Plataforma\DosFactoresController::class)->group(function () {
             Route::get('/', 'edit')->name('edit');
