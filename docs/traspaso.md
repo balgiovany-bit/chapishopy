@@ -690,11 +690,11 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
 
 | Commit | Qué |
 | --- | --- |
-| Apartados (luego revertidos) | Se hizo y se deshizo con `git revert` (`c6d7f60`, `062ae7c`) |
+| Apartados (luego revertidos) | Se hizo y se deshizo con `git revert` (`2fba3e6`, `332bddb`) |
 | Solo vitrina | `productos.solo_vitrina` y ubicación de `puntos_retiro`; fuera del carrito y del checkout; ficha con precio, «Consulte existencias», «Dónde conseguirlo» en el mapa, llamar y WhatsApp; insignia «Se compra en tienda» |
 | Armería de ejemplo | Siete armas y municiones solo en vitrina y una segunda sucursal |
 
-- Si el usuario vuelve a querer el apartado, está en el historial: `git revert c6d7f60 062ae7c`
+- Si el usuario vuelve a querer el apartado, está en el historial: `git revert 2fba3e6 332bddb`
   lo restituye, con ajustes para convivir con `solo_vitrina`.
 - **Pruebas nuevas:** `SoloVitrinaTest` (6). La base local se volvió a sembrar con respaldo previo
   (`local-tienda_universal-2026-12-02-antes-de-vitrina.sql`).
@@ -704,17 +704,17 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
 
 | Commit | Qué |
 | --- | --- |
-| `a7d11e9` | El quetzal de Chapishopy como logotipo, favicon e ícono de pantalla de inicio |
-| `4a99ceb` | Menú de teléfono con subcategorías en las tres plantillas (componente `menu-movil`) |
-| `f9754b5` | Consultor de NIT en el checkout: dígito verificador y nombre, con `ConsultaNitSimulada` |
-| `71ed18d` | Campañas por correo (tablas `campanas` y `campana_envios`, función de los planes de pago) |
-| `f050f56` | Nadie del equipo de plataforma cambia su propio rol |
-| `f63a6a0` | Registro de tienda en cuatro pasos con línea de progreso |
-| `ac21dae` | Diálogos de confirmación y avisos flotantes propios (`dialogos.js`), sin dependencia |
-| `4a392ad` | El superadministrador rescata la cuenta de un dueño o empleado (contraseña temporal) |
-| `ff17d0e` | Campanita de avisos en el panel y en la plataforma (tabla `notificaciones`) |
-| `b82ee9a` | Botón de demostración: tres tiendas con historial, ocultas hasta mostrarlas |
-| `644cce5` | Finanzas de la plataforma: balance, proyección, cobros, gastos, diagnóstico de ofertas y PDF |
+| `2a65517` | El quetzal de Chapishopy como logotipo, favicon e ícono de pantalla de inicio |
+| `deaba70` | Menú de teléfono con subcategorías en las tres plantillas (componente `menu-movil`) |
+| `e16755b` | Consultor de NIT en el checkout: dígito verificador y nombre, con `ConsultaNitSimulada` |
+| `7e32ceb` | Campañas por correo (tablas `campanas` y `campana_envios`, función de los planes de pago) |
+| `e17b204` | Nadie del equipo de plataforma cambia su propio rol |
+| `43f7b77` | Registro de tienda en cuatro pasos con línea de progreso |
+| `91f4492` | Diálogos de confirmación y avisos flotantes propios (`dialogos.js`), sin dependencia |
+| `39a5b28` | El superadministrador rescata la cuenta de un dueño o empleado (contraseña temporal) |
+| `d0bfdf5` | Campanita de avisos en el panel y en la plataforma (tabla `notificaciones`) |
+| `435a7ad` | Botón de demostración: tres tiendas con historial, ocultas hasta mostrarlas |
+| `e60b263` | Finanzas de la plataforma: balance, proyección, cobros, gastos, diagnóstico de ofertas y PDF |
 
 - **Decisiones del usuario en esta sesión:** las tablas de campañas, notificaciones y finanzas; la
   demostración con **datos fijos** (sin Faker); las fotos con **su llave de Pexels en `.env`**; el
@@ -728,21 +728,21 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
 
 | Commit | Qué |
 | --- | --- |
-| `06e20bc` | Editor de logo: recortar, acercar, mover, girar y elegir el tamaño |
-| `916f2ce` | `demo:fotos` se detiene y explica la causa cuando falla el entorno |
-| `9f7269d` | `demo:fotos` baja de Pixabay, elige la foto que coincide y no la repite |
-| `0b8e843` | Fotos de los productos de demostración (43, Pixabay, con `creditos.json`) |
-| `1caa7d2` | `demo:aplicar-fotos` pone las fotos en las tiendas de ejemplo ya cargadas |
-| `b0bbe68` | Nuestras ubicaciones: todas las tiendas físicas en un solo mapa |
-| `1ad50ec` | Editor: «Guardar y aplicar cambios» en lugar de «Publicar», y Rehacer |
-| `e7a3edf` | El mapa de la tienda sale solo en Nuestras ubicaciones, no en el pie (pedido del usuario con captura: «quiero que ya no aparezca eso, solo en el apartado»). La ficha de un producto «solo en vitrina» conserva sus mapas de sucursales |
-| `6d2479c` | Traspaso y manual al 03/12 |
-| `980dd01` | Categorías sin imagen muestran la foto de su primer producto (opción **a** del pedido 8, elegida por el usuario: «la recomendación»). `CatalogoVitrina::fotosDeCategorias()`: imagen propia o, si no, la primera foto del primer producto visible con foto de la categoría o sus subcategorías, en el orden de la página de la categoría. Una consulta con límite por grupo, en la caché de la vitrina. `FotoCategoriaTest` (3) |
-| `300f12b` | Fotos para las categorías principales de las tiendas de ejemplo (opción **c**): `demo:fotos` también baja una por categoría principal a `database/demo/fotos/{tienda}/categorias/`, el cargador la pone al crear la categoría y `demo:aplicar-fotos` la pone donde falta, sin tocar la del dueño |
-| `265208a` | Las 14 fotos de categoría, revisadas a mano (tres búsquedas ajustadas). Ya aplicadas en las tres tiendas locales |
-| `c5812d7` | Mi tienda: «Sus tiendas físicas» con las que ya existen (Editar), «Agregar otra tienda física» (página propia, `panel.puntos-retiro.create`, también desde Envíos) y el interruptor de «Nuestras ubicaciones» (`panel.tienda.ubicaciones`, `ServicioApariencia::mostrarUbicaciones`). Al guardar un local se vuelve a Mi tienda. `TiendasFisicasMiTiendaTest` (4) |
-| `dde5de0` | Armas y municiones: **categoría «solo vitrina»** (columna nueva `categorias.solo_vitrina`, migración `2026_12_15_000001`, autorizada por el usuario al elegir la regla por categoría). Ver decisión 50 y el anexo del diseño. Aplicada en la base local y en la armería de ejemplo. `CategoriaSoloVitrinaTest` (6) |
-| `1efebdd` | Productos del panel: el filtro por categoría principal incluye sus subcategorías (antes no traía nada, porque los productos viven en subcategorías), el selector las agrupa, categoría y estado filtran al elegirlos (`data-enviar-al-cambiar` en `panel.js`) y sin resultados ofrece «Quitar filtros». `FiltroProductosPanelTest` (5) |
+| `e1a46c4` | Editor de logo: recortar, acercar, mover, girar y elegir el tamaño |
+| `c52aced` | `demo:fotos` se detiene y explica la causa cuando falla el entorno |
+| `bc154a0` | `demo:fotos` baja de Pixabay, elige la foto que coincide y no la repite |
+| `4f8bbe6` | Fotos de los productos de demostración (43, Pixabay, con `creditos.json`) |
+| `5a7a057` | `demo:aplicar-fotos` pone las fotos en las tiendas de ejemplo ya cargadas |
+| `48fc952` | Nuestras ubicaciones: todas las tiendas físicas en un solo mapa |
+| `1e3d64b` | Editor: «Guardar y aplicar cambios» en lugar de «Publicar», y Rehacer |
+| `260fa07` | El mapa de la tienda sale solo en Nuestras ubicaciones, no en el pie (pedido del usuario con captura: «quiero que ya no aparezca eso, solo en el apartado»). La ficha de un producto «solo en vitrina» conserva sus mapas de sucursales |
+| `8c80862` | Traspaso y manual al 03/12 |
+| `f02d724` | Categorías sin imagen muestran la foto de su primer producto (opción **a** del pedido 8, elegida por el usuario: «la recomendación»). `CatalogoVitrina::fotosDeCategorias()`: imagen propia o, si no, la primera foto del primer producto visible con foto de la categoría o sus subcategorías, en el orden de la página de la categoría. Una consulta con límite por grupo, en la caché de la vitrina. `FotoCategoriaTest` (3) |
+| `0613053` | Fotos para las categorías principales de las tiendas de ejemplo (opción **c**): `demo:fotos` también baja una por categoría principal a `database/demo/fotos/{tienda}/categorias/`, el cargador la pone al crear la categoría y `demo:aplicar-fotos` la pone donde falta, sin tocar la del dueño |
+| `708b227` | Las 14 fotos de categoría, revisadas a mano (tres búsquedas ajustadas). Ya aplicadas en las tres tiendas locales |
+| `1073fd5` | Mi tienda: «Sus tiendas físicas» con las que ya existen (Editar), «Agregar otra tienda física» (página propia, `panel.puntos-retiro.create`, también desde Envíos) y el interruptor de «Nuestras ubicaciones» (`panel.tienda.ubicaciones`, `ServicioApariencia::mostrarUbicaciones`). Al guardar un local se vuelve a Mi tienda. `TiendasFisicasMiTiendaTest` (4) |
+| `1128009` | Armas y municiones: **categoría «solo vitrina»** (columna nueva `categorias.solo_vitrina`, migración `2026_12_15_000001`, autorizada por el usuario al elegir la regla por categoría). Ver decisión 50 y el anexo del diseño. Aplicada en la base local y en la armería de ejemplo. `CategoriaSoloVitrinaTest` (6) |
+| `0341a7a` | Productos del panel: el filtro por categoría principal incluye sus subcategorías (antes no traía nada, porque los productos viven en subcategorías), el selector las agrupa, categoría y estado filtran al elegirlos (`data-enviar-al-cambiar` en `panel.js`) y sin resultados ofrece «Quitar filtros». `FiltroProductosPanelTest` (5) |
 
 - **Pruebas:** la suite completa pasó con **681** antes del último commit; después se sumó 1 de
   `EditorTiendaTest` (pasan las 33 del editor, páginas, logo y desbloqueo): **682 en total**.
@@ -797,7 +797,7 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
 
 **Pedidos al cierre de la segunda sesión (02/12/2026):**
 
-1. ~~**El editor de logo no funciona**~~ **Hecho el 03/12/2026 (`06e20bc`)**, como se propuso, salvo la
+1. ~~**El editor de logo no funciona**~~ **Hecho el 03/12/2026 (`e1a46c4`)**, como se propuso, salvo la
    **posición (izquierda o centro)**, que sigue en la idea 2 del editor. Cómo quedó:
    - `resources/js/comun/editor-logo.js` (nuevo, sin dependencias; lo carga `panel.js`) y el diálogo
      `components/editor-logo.blade.php` (uno por página). Se activa en todo `<input data-editor-logo>`.
@@ -867,7 +867,7 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
      Los dos arreglos los hace el usuario (ver «Para retomar», punto 5). Ojo: lo mismo le pasaría a la
      **IA de Gemini** si se prueba desde `php artisan serve` en esta máquina; en la VM los contenedores
      sí traen certificados.
-   - **`916f2ce`:** ante un error de conexión o un 401/403, `demo:fotos` se detiene en la primera
+   - **`c52aced`:** ante un error de conexión o un 401/403, `demo:fotos` se detiene en la primera
      petición, dice qué revisar (sin mostrar la llave) y no crea carpetas vacías. Antes repetía el error
      con los 45 productos y solo decía «ConnectionException».
    - **Pixabay** (pedido del usuario: «ve la posibilidad de cambiar a pixabay.com»). Se evaluó con su
@@ -900,11 +900,11 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
      `withoutGlobalScopes`), dinero con bcmath, qué roles lo ven (¿solo el dueño, o también el
      administrador?) y prueba de acceso cruzado con dos tiendas.
 5. ~~**Fotos reales en la demostración**~~ **Hecho el 03/12/2026** (ver «Hecho el 03/12/2026»).
-6. ~~**Nuestras ubicaciones**~~ **Hecho el 03/12/2026** (`b0bbe68`). Si el usuario pide más: una
+6. ~~**Nuestras ubicaciones**~~ **Hecho el 03/12/2026** (`48fc952`). Si el usuario pide más: una
    sección movible «Nuestras ubicaciones» en el editor para la portada (se le ofreció y eligió la
    página), o separar «tienda física» de «punto de retiro» (cambia el modelo de datos: preguntar).
 7. **Un solo editor** (elegido por el usuario el 03/12: «que ya no vayan separadas las cosas…»).
-   **Primera etapa hecha** (`1ad50ec`): «Guardar y aplicar cambios» y Rehacer. **Segunda etapa, lo
+   **Primera etapa hecha** (`1e3d64b`): «Guardar y aplicar cambios» y Rehacer. **Segunda etapa, lo
    que sigue:**
    - Hoy hay tres pantallas: **Editor de la tienda** (`panel/editor/edit.blade.php` +
      `resources/js/editor/editor.js`, borrador de bloques en `PaginaInicio`, guarda por `PUT` JSON),
@@ -923,7 +923,7 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
      Menú siguen existiendo como rutas que redirigen a la pestaña, para no romper enlaces (asistente,
      recorrido, avisos de plan). Pruebas primero; una por pestaña y una del guardado único con dos
      tiendas.
-8. **Imágenes de categoría — decidido y hecho el 03/12: (a) + (c)** (`980dd01`, `300f12b`, `265208a`).
+8. **Imágenes de categoría — decidido y hecho el 03/12: (a) + (c)** (`f02d724`, `0613053`, `708b227`).
    Quedan sin hacer (b) y (d), por si el usuario las pide después. Texto original: Lo que ya existe:
    la columna `categorias.imagen_public_id`, subir y quitar la imagen **al editar** una categoría
    (`panel/catalogo/categorias/edit.blade.php`) y la sección «Comprar por categoría» de la portada,
