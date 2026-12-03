@@ -5,9 +5,16 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 
 **Para retomar (03/12/2026):**
 
-1. **Lo primero:** recordarle al usuario que el arreglo de correos a dominios `.test` debe llegar a la
-   VM **antes del 4/12** (7.1, pendiente 5). **El 3/12 es el último día.** Está en los commits
-   locales, que **no se han subido**. Sin su autorización no se hace push ni despliegue.
+1. **Lo primero: el arreglo de correos a dominios `.test`** debe llegar a la VM **antes del 4/12**
+   (7.1, pendiente 5). El 03/12 el usuario dijo «vamos con los de correo» y se preparó **solo ese
+   arreglo**: rama local `arreglo-correos` = `fd586bf` (lo que corre la VM) + `cb6d668` (el
+   cherry-pick de `4723cf9`: un listener y su prueba, 4 pruebas en verde sobre esa base, sin
+   migraciones ni secretos). **El push lo bloqueó el control de permisos** y quedó pendiente de que el
+   usuario lo autorice de forma expresa o lo corra él: `git push espejo arreglo-correos:main`.
+   Después: `scripts/respaldar.sh` y `./scripts/desplegar.sh` en la VM, y revisar `/up` y registros.
+   Cuando luego se suba todo lo demás, `git merge espejo/main` en el `main` local (sin forzar nada).
+   Al 03/12 la VM seguía en `fd586bf`, sin `app/Listeners`. El `worker` se reinicia cada hora por
+   «Maximum run time exceeded» (salida 0): es lo esperado, no una falla.
 2. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan migrate:status`
    sin pendientes (las cuatro migraciones de esta sesión ya están aplicadas en la base de desarrollo),
    y luego `php artisan serve`, `npm run dev` y `php artisan queue:work`.
@@ -31,7 +38,7 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    leerla ni mostrarla), se configuraron los certificados en el `php.ini` del host (con copia
    `php.ini.antes-certificados-2026-12-03` al lado), `demo:fotos` bajó 43 fotos revisadas una por una
    y `demo:aplicar-fotos` las puso en las tres tiendas locales sin volver a sembrar.
-6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **90 commits**, y si se vuelve
+6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **93 commits**, y si se vuelve
    a sembrar la VM (allá siguen Café y las otras nueve; o correr allá `demo:aplicar-fotos` si se
    cargan las tiendas de ejemplo). Las de la sesión anterior ya se resolvieron.
 7. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
@@ -54,8 +61,8 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **90 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 14 del 03/12 (contando este traspaso).
+- **Pulido en curso, todo en local y sin subir.** Hay **93 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 17 del 03/12 (contando este traspaso).
   Nada está desplegado.
   - 03/12: **editor de logo** (recortar márgenes, acercar, mover, girar, PNG con transparencia,
     vista previa y tamaño chico, mediano o grande), **fotos reales de Pixabay** en las tiendas de
@@ -163,9 +170,10 @@ Copie y pegue esto como primer mensaje:
     antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción a direcciones `.test`,
     y el arreglo ya está hecho en local (7.1, punto 5). **Se le recordó el 02/12** y no autorizó
     nada todavía: si el chat nuevo es el 3/12 o antes, recuérdeselo de primero; puede autorizar
-    solo ese arreglo. Al desplegar corren nueve migraciones nuevas (`2026_12_08_000001`,
+    solo ese arreglo. Al desplegar todo corren diez migraciones nuevas (`2026_12_08_000001`,
     `2026_12_08_000002`, `2026_12_09_000001`, `2026_12_10_000001`, `2026_12_12_000001`,
-    `2026_12_13_000001`, `2026_12_14_000001`, `2026_12_14_000002` y `2026_12_14_000003`) y se
+    `2026_12_13_000001`, `2026_12_14_000001`, `2026_12_14_000002`, `2026_12_14_000003` y
+    `2026_12_15_000001`) y se
     instala Leaflet (`npm ci` dentro de la construcción de la imagen); haga un respaldo antes
     (`scripts/respaldar.sh`). Antes del push, la revisión de secretos de todo el historial (sección 6).
   - **Ojo al desplegar:** desde el 02/12 **comprar exige cuenta**. En la VM, los compradores
@@ -727,6 +735,8 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
 | `980dd01` | Categorías sin imagen muestran la foto de su primer producto (opción **a** del pedido 8, elegida por el usuario: «la recomendación»). `CatalogoVitrina::fotosDeCategorias()`: imagen propia o, si no, la primera foto del primer producto visible con foto de la categoría o sus subcategorías, en el orden de la página de la categoría. Una consulta con límite por grupo, en la caché de la vitrina. `FotoCategoriaTest` (3) |
 | `300f12b` | Fotos para las categorías principales de las tiendas de ejemplo (opción **c**): `demo:fotos` también baja una por categoría principal a `database/demo/fotos/{tienda}/categorias/`, el cargador la pone al crear la categoría y `demo:aplicar-fotos` la pone donde falta, sin tocar la del dueño |
 | `265208a` | Las 14 fotos de categoría, revisadas a mano (tres búsquedas ajustadas). Ya aplicadas en las tres tiendas locales |
+| `c5812d7` | Mi tienda: «Sus tiendas físicas» con las que ya existen (Editar), «Agregar otra tienda física» (página propia, `panel.puntos-retiro.create`, también desde Envíos) y el interruptor de «Nuestras ubicaciones» (`panel.tienda.ubicaciones`, `ServicioApariencia::mostrarUbicaciones`). Al guardar un local se vuelve a Mi tienda. `TiendasFisicasMiTiendaTest` (4) |
+| `dde5de0` | Armas y municiones: **categoría «solo vitrina»** (columna nueva `categorias.solo_vitrina`, migración `2026_12_15_000001`, autorizada por el usuario al elegir la regla por categoría). Ver decisión 50 y el anexo del diseño. Aplicada en la base local y en la armería de ejemplo. `CategoriaSoloVitrinaTest` (6) |
 
 - **Pruebas:** la suite completa pasó con **681** antes del último commit; después se sumó 1 de
   `EditorTiendaTest` (pasan las 33 del editor, páginas, logo y desbloqueo): **682 en total**.
@@ -968,6 +978,12 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
 40. **Imágenes de categoría:** en la portada de las tres tiendas de ejemplo, «Comprar por categoría»
     con foto en cada tarjeta. Quitar la imagen de una categoría (panel → Categorías → editar →
     quitar imagen) y ver que la tarjeta pasa a la foto de su primer producto, no a la inicial.
+41. **Mi tienda → Sus tiendas físicas:** la lista con Editar, «Agregar otra tienda física» (con su
+    mapa) y «Ocultar la página» / «Mostrar la página»; comprobar en la vitrina que «Ubicaciones»
+    desaparece y vuelve.
+42. **Armas y municiones:** en la armería, Categorías muestra «Armas» y «Municiones» con candado;
+    editar una pistola y ver la casilla fija «Lo exige su categoría»; en la vitrina no hay botón de
+    compra. Mover un accesorio a «Armas» y ver que queda solo en vitrina.
 
 **Ideas para seguir con el editor**, de más a menos valor.
 
@@ -1152,6 +1168,10 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 48. **Nuestras ubicaciones** (03/12/2026): una página por tienda, activa por defecto y desactivable,
     con la ubicación de Mi tienda y las tiendas físicas (`puntos_retiro`, sin tabla nueva). Enlace en
     el menú de arriba, no solo en el pie (pedido del usuario).
+50. **Armas y municiones, regla por categoría** (03/12/2026, elegida por el usuario entre: por
+    categoría, toda armería nace en vitrina, o las dos). La categoría marcada «solo vitrina» manda
+    sobre sus productos y subcategorías; desmarcarla no libera nada. El pedido revisa también la
+    categoría. Cambio al modelo de datos autorizado con esa elección (`categorias.solo_vitrina`).
 49. **Un solo editor** (03/12/2026, elegido por el usuario): Secciones, Estilo, Logo y Menú en una
     pantalla con un solo «Guardar y aplicar cambios» y Deshacer/Rehacer para todo. Hecha la primera
     etapa; la segunda está planeada en 7.1, pedido 7.
