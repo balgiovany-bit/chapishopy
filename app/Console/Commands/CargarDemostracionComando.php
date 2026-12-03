@@ -8,11 +8,12 @@ use Illuminate\Console\Command;
 
 /**
  * Lo mismo que el botón «Cargar tiendas de demostración», desde la consola.
- * Funciona también en producción: no usa Faker y las tiendas quedan ocultas.
+ * Funciona también en producción: no usa Faker y las tiendas quedan ocultas,
+ * salvo con --mostrar, que hace lo del botón «Mostrar tiendas».
  */
 class CargarDemostracionComando extends Command
 {
-    protected $signature = 'demo:cargar';
+    protected $signature = 'demo:cargar {--mostrar : Además las deja activas y en el directorio}';
 
     protected $description = 'Carga las tres tiendas de demostración (ocultas) si no existen';
 
@@ -20,13 +21,18 @@ class CargarDemostracionComando extends Command
     {
         if ($demostracion->cargada()) {
             $this->info('Las tiendas de demostración ya estaban cargadas.');
-
-            return self::SUCCESS;
+        } else {
+            $this->info('Cargando '.implode(', ', DatosDemostracion::slugs()).'…');
+            $demostracion->cargar();
+            $this->info('Cargadas.');
         }
 
-        $this->info('Cargando '.implode(', ', DatosDemostracion::slugs()).'…');
-        $demostracion->cargar();
-        $this->info('Listo. Quedaron ocultas: muéstrelas desde el botón de demostración de la plataforma.');
+        if ($this->option('mostrar')) {
+            $demostracion->mostrar(true);
+            $this->info('Quedaron a la vista, en el directorio.');
+        } elseif (! $demostracion->visible()) {
+            $this->info('Están ocultas: muéstrelas con --mostrar o desde el botón de demostración de la plataforma.');
+        }
 
         return self::SUCCESS;
     }

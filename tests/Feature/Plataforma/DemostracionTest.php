@@ -94,6 +94,20 @@ class DemostracionTest extends TestCase
         $this->assertSame(count(DatosDemostracion::PEDIDOS), $this->en('tecno-kukulcan', fn () => Pedido::count()));
     }
 
+    /** Para el servidor: cargarlas y mostrarlas sin entrar a la plataforma (pedido del usuario, 03/12/2026). */
+    public function test_desde_la_consola_se_cargan_y_con_mostrar_quedan_a_la_vista(): void
+    {
+        $this->artisan('demo:cargar')->assertSuccessful();
+        $this->assertTrue($this->servicio()->cargada());
+        $this->assertFalse($this->servicio()->visible());
+
+        // Ya cargadas: no se duplican y --mostrar las pone en el directorio.
+        $this->artisan('demo:cargar', ['--mostrar' => true])->assertSuccessful();
+        $this->assertSame(3, Tienda::whereIn('slug', DatosDemostracion::slugs())->count());
+        $this->assertTrue($this->servicio()->visible());
+        $this->get(route('directorio'))->assertSee('Armería El Quetzal')->assertSee('Moda La Ceiba')->assertSee('Tecno Kukulcán');
+    }
+
     public function test_el_superadministrador_las_muestra_y_las_oculta_desde_su_boton(): void
     {
         $this->servicio()->cargar();

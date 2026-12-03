@@ -454,6 +454,11 @@ Hay **dos remotos**:
 
 Un cambio que toca solo `docs/` no necesita despliegue: basta un `git pull` en la VM.
 
+**Tiendas de ejemplo en el servidor, sin entrar a la plataforma:** `$C exec -T app1 php artisan
+demo:cargar --mostrar` carga Armería El Quetzal, Moda La Ceiba y Tecno Kukulcán con sus fotos (vienen
+en la imagen, en `database/demo/fotos`) y las deja en el directorio. Correrlo otra vez no duplica nada.
+Sin `--mostrar` quedan ocultas, como con el botón.
+
 ## 7. Lo que falta, en orden
 
 ### 7.0 Cerrar la fase 10: la prueba del evaluador (la hace el usuario)
