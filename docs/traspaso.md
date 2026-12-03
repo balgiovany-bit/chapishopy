@@ -25,6 +25,26 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
      máquina. Si lo perdido es la cuenta de superadministrador, se crea otra con
      `plataforma:crear-administrador` en la VM; la contraseña la escribe él en la terminal.
    El `worker` se reinicia cada hora por «Maximum run time exceeded» (salida 0): es lo esperado.
+1b. **Segundo pedido del 03/12 (tarde): «que se vean como las tengo acá»** (logo, portada, estilo),
+   **el logo como favicon**, **bajar las demás tiendas** y **«no deja cambiar el logo, vuelve el
+   anterior»**. Hecho en local, con 709 pruebas en verde:
+   - **Editor de logo** (`4718014`): con «Ajustar el logo actual» el botón Guardar quedaba apagado, y
+     tras «Cancelar» quedaba encendido sin logo que subir. Comprobado en Edge sin ventana por CDP, sin
+     guardar nada. En local, el logo de Tecno Kukulcán es todavía el de Chapishopy (su portada es el
+     dragón): es probable que sea el que no pudo cambiar.
+   - **Favicon** (`9537d9a`): la vitrina usa el logo de la tienda como ícono (64 px transparente y
+     180 px sobre blanco, cuadrado para no deformarlo), generado la primera vez y guardado junto al logo.
+   - **Apariencia en el repositorio**: `demo:guardar-apariencia` (local) escribe
+     `database/demo/apariencia/{slug}/` (JSON, `logo.webp`, `bloque-N.webp`) y
+     `demo:aplicar-apariencia` (servidor) lo aplica. Categorías, productos y páginas van por nombre. La
+     carga de demostración también la aplica. Ya se guardó la de las tres tiendas.
+   - **En el servidor ya se hizo:** las 8 tiendas antiguas activas quedaron **suspendidas** con motivo
+     (no se borró nada). Activas: solo las tres de ejemplo.
+   - **Falta, con autorización expresa del usuario** (el control de permisos bloqueó el push):
+     `git push espejo main`, `scripts/respaldar.sh` y `./scripts/desplegar.sh` en la VM, y después
+     `$C exec -T app1 php artisan demo:aplicar-apariencia`. Revisar `/up`, registros y las tres vitrinas.
+   - Diferencias que **no** se llevan (no son de apariencia): en local «Teléfono Android 128 GB» de
+     Tecno está sin publicar y la armería tiene la marca «CZ CHECO» sin productos.
 2. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan migrate:status`
    sin pendientes (las cuatro migraciones de esta sesión ya están aplicadas en la base de desarrollo),
    y luego `php artisan serve`, `npm run dev` y `php artisan queue:work`.
