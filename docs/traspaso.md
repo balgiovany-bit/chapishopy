@@ -8,7 +8,52 @@ por la tarde, siete pedidos de pulido en local: ver «Hecho el 03/12/2026 (tarde
 usuario dé la aplicación por pulida. Nada de push ni despliegue mientras tanto, y cuando llegue el
 momento, cada push pide su propia frase de autorización.
 
-**Para retomar (03/12/2026):**
+**Para retomar (cierre del 03/12/2026, tarde). Empiece aquí:**
+
+1. **Estado del código.** `main` local está **13 commits por delante** del espejo (`espejo/main` =
+   `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
+   bloqueado), cuatro de traspaso (este incluido) y los ocho del pulido de la tarde (`2dfc727` a `8da3182`, tabla
+   en 7.1, «Hecho el 03/12/2026 (tarde)»). Árbol de trabajo limpio. **No se sube nada** hasta que el
+   usuario dé la aplicación por pulida (regla de arriba).
+2. **Cuando el usuario autorice subir** (con su frase, que nombre qué se sube): suite completa,
+   `composer audit`, `npm audit`, `scripts/respaldar.sh` en la VM, `git push espejo main`,
+   `./scripts/desplegar.sh` (corre la migración nueva `2026_12_16_000001_create_sesiones_acceso_table`)
+   y `$C restart web` por la configuración de nginx de `bfc58ce`. Comprobar `/up`, que
+   `icono-64.png` responda 200 en las tres vitrinas y que el programador de tareas siga vivo (poda de
+   `sesiones_acceso` a las 04:15). A `origin` (GitLab) **nunca** se sube nada.
+3. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan serve`,
+   `npm run dev` y `php artisan queue:work`. `migrate:status` no tiene pendientes: `sesiones_acceso`
+   ya está aplicada en la base de desarrollo.
+4. **Lo que el usuario va a revisar en local** (se le entregó esta lista):
+   - **Seguridad**: entrar desde dos navegadores y cerrar uno desde el otro.
+   - **Editor de la tienda**: texturas, bordes, Cifras, Pasos y Banda de llamada a la acción; los
+     seis estilos de portada; en una página con secciones, **Diseños listos** (Sobre nosotros, Cómo
+     comprar, Promoción, Contacto).
+   - **`/plataforma/ingresar` → ¿Olvidó su contraseña?** (en local el correo va al registro).
+   - **Ocultar menú**, también entrando como soporte a una tienda.
+   - La campanita con un aviso nuevo (desplegable y aviso emergente).
+   Él dice qué falla y se corrige en local.
+5. **Avisos que se le dieron y pueden volver como pedido:** las secciones nuevas son avanzadas (el
+   plan Gratis no las muestra); el ícono de pestaña de Chapishopy sigue siendo el quetzal solo, no la
+   canasta; la portada de Moda La Ceiba repite el logo porque su foto ya lo trae (se desmarca «Mostrar
+   el logo»).
+6. **Lo siguiente, si el usuario no trae otra cosa** (preguntar con opciones antes de empezar):
+   - **Editor único, segunda etapa**: Estilo, Logo y encabezado y Menú como pestañas del editor, con un
+     solo «Guardar y aplicar cambios» (plan en 7.1, pedido 7).
+   - **Botón flotante de redes** y **estadísticas del dueño** (inventario en unidades y en dinero,
+     ventas, contable).
+   - **Cuenta #1 de superadministrador** (desactivada): con el despliegue se recupera por «¿Olvidó su
+     contraseña?». Preguntar si la quiere de vuelta.
+   - **Las tiendas antiguas de la VM** (suspendidas) y el **logo de Tecno Kukulcán** en local.
+7. **Cómo se trabaja** (memorias del usuario y CLAUDE.md): preguntar lo ambiguo con opciones; la
+   prueba primero y fallando; un commit por cambio con Pint; tablas, dependencias y cambios de
+   seguridad se preguntan antes; las credenciales (`credenciales-desarrollo.txt`,
+   `credenciales-internet.txt`) no se leen ni se copian al chat; el usuario escribe las contraseñas
+   él mismo; cada push y despliegue pide su propia autorización. La suite completa tarda más de seis
+   minutos: correrla en segundo plano y no usar la base de pruebas a la vez.
+
+**Antecedentes del 03/12/2026 (mañana y mediodía).** Lo que sigue se escribió antes del pulido de la
+tarde; donde choque con los puntos de arriba, mandan los de arriba.
 
 0. **Lo primero en la sesión siguiente** (el usuario: «déjalo para la próxima sesión»):
    - **Cuenta vieja de superadministrador (#1, la del correo del usuario).** El usuario perdió su
@@ -22,8 +67,7 @@ momento, cada push pide su propia frase de autorización.
      **Para recuperarla:** el usuario entra con la cuenta nueva, va a **Equipo**, la **reactiva** y
      usa **Restablecer contraseña** (elige él la contraseña; eso también reinicia el doble factor, así
      que los códigos viejos ya no hacen falta). Preguntarle antes si la quiere de vuelta o si basta
-     con la nueva. Ver si conviene ofrecer, en el inicio de sesión de plataforma, un texto que diga que
-     la recuperación la hace otro superadministrador.
+     con la nueva.
    - **Ícono de pestaña en internet: falta el push** de `bfc58ce` (nginx servía solo `.webp`; el
      ícono PNG da 404). El control de permisos bloqueó dos veces el push con una autorización
      genérica: pedir al usuario la frase exacta «autorizo hacer push al espejo y desplegar el arreglo
@@ -91,7 +135,7 @@ momento, cada push pide su propia frase de autorización.
    - Diferencias que **no** se llevan (no son de apariencia): en local «Teléfono Android 128 GB» de
      Tecno está sin publicar y la armería tiene la marca «CZ CHECO» sin productos.
 2. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan migrate:status`
-   sin pendientes (las cuatro migraciones de esta sesión ya están aplicadas en la base de desarrollo),
+   sin pendientes (todas las migraciones, incluida `sesiones_acceso` del 03/12, están aplicadas en la base de desarrollo),
    y luego `php artisan serve`, `npm run dev` y `php artisan queue:work`.
 3. **Lo que el usuario va a probar** está en 7.1, «Qué revisar en local»: los puntos 15 a 23 de la
    sesión anterior y los **24 a 35** de esta (logo, menú del teléfono, NIT, campañas, rol propio,
@@ -102,8 +146,7 @@ momento, cada push pide su propia frase de autorización.
      llevar **Estilo** (Apariencia), **Logo y encabezado** y **Menú de la tienda** como pestañas dentro
      del editor de la tienda, con la vista previa al lado y **un solo botón «Guardar y aplicar
      cambios»**; Deshacer y Rehacer valen para todo. Plan en 7.1, pedido 7.
-   - **Imágenes de categoría** (idea del usuario al cierre, sin decidir: «poner alguna imagen a las
-     categorías para que se note qué es»). Ya existen a medias; opciones en 7.1, pedido 8. Preguntar.
+   - ~~**Imágenes de categoría**~~ **Hecho el 03/12** (`f02d724`, `0613053`, `708b227`).
    - Pendientes de antes: **botón flotante de redes**, **estadísticas del dueño de cada tienda**
      (inventario en unidades y en dinero, ventas, contable). Empiezan preguntando con opciones. **«Las
      imágenes no están cargadas»** quedó resuelto para las tiendas de ejemplo (fotos reales); falta
@@ -135,7 +178,8 @@ momento, cada push pide su propia frase de autorización.
 - **Credenciales:** `credenciales-desarrollo.txt` (local y lo antiguo del servidor) y
   `credenciales-internet.txt` (lo vigente del servidor, desde el 03/12), ambos en la raíz y fuera de
   Git. **No los lea en voz alta ni los copie en el chat.**
-- **Pulido subido y desplegado el 03/12/2026** (punto 1): el espejo y la VM están en `d103161`. Lo
+- **Pulido subido y desplegado el 03/12/2026** (punto 1): el espejo y la VM quedaron en `d103161` y
+  después en `09cbcf0` (apariencia de las tiendas de ejemplo). Lo de la tarde está solo en local. Lo
   que trae, por día:
   - 03/12: **editor de logo** (recortar márgenes, acercar, mover, girar, PNG con transparencia,
     vista previa y tamaño chico, mediano o grande), **fotos reales de Pixabay** en las tiendas de
