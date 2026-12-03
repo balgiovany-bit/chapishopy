@@ -57,6 +57,18 @@ class EditorTiendaTest extends TestCase
         $this->actingAs($empleado, 'web')->putJson(route('panel.editor.update'), ['bloques' => '[]'])->assertForbidden();
     }
 
+    /** Pedido del usuario (03/12/2026): «Guardar y aplicar cambios» se entiende mejor que «Publicar», y se puede rehacer. */
+    public function test_el_editor_guarda_y_aplica_y_ofrece_deshacer_y_rehacer(): void
+    {
+        $this->actingAs($this->duenoDe($this->alfa), 'web')->get(route('panel.editor.edit'))->assertOk()
+            ->assertSee('Guardar y aplicar cambios')
+            ->assertDontSee('>Publicar<', false)
+            ->assertSee('data-deshacer', false)
+            ->assertSee('data-rehacer', false);
+
+        $this->guardar($this->alfa, [])->assertOk()->assertJsonPath('mensaje', 'Cambios guardados. Sus compradores ya los ven.');
+    }
+
     public function test_sin_guardar_la_portada_sale_de_la_personalizacion_de_siempre(): void
     {
         $this->get(route('vitrina.portada', ['tienda' => 'alfa']))

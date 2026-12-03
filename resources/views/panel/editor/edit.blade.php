@@ -35,11 +35,14 @@
 
             <div class="ml-auto flex items-center gap-2 md:ml-0">
                 <span data-estado class="hidden text-xs font-medium text-stone-500 lg:inline" role="status" aria-live="polite">Sin cambios</span>
-                <button type="button" data-deshacer disabled class="boton boton-secundario boton-chico hidden disabled:opacity-40 sm:inline-flex" title="Deshacer (Ctrl+Z)">Deshacer</button>
-                <a href="{{ $urlVitrina }}" target="_blank" rel="noopener" class="boton boton-secundario boton-chico hidden sm:inline-flex">
+                <button type="button" data-deshacer disabled class="boton boton-secundario boton-chico disabled:opacity-40" title="Deshacer (Ctrl+Z)">Deshacer</button>
+                <button type="button" data-rehacer disabled class="boton boton-secundario boton-chico disabled:opacity-40" title="Rehacer (Ctrl+Y)">Rehacer</button>
+                <a href="{{ $urlVitrina }}" target="_blank" rel="noopener" class="boton boton-secundario boton-chico hidden lg:inline-flex">
                     Ver tienda <x-icono nombre="flecha-externa" clase="size-3.5" />
                 </a>
-                <button type="button" data-publicar disabled class="boton boton-primario boton-chico disabled:opacity-50">Publicar</button>
+                <button type="button" data-publicar disabled class="boton boton-primario boton-chico disabled:opacity-50">
+                    <span class="hidden sm:inline">Guardar y aplicar cambios</span><span class="sm:hidden">Guardar</span>
+                </button>
             </div>
         </header>
 
@@ -117,7 +120,7 @@
         <div class="flex items-center justify-between border-b border-stone-100 px-5 py-4">
             <div>
                 <h2 id="titulo-disenos" class="text-base font-semibold">Diseños listos</h2>
-                <p class="mt-0.5 text-xs text-stone-500">Reemplaza las secciones del borrador. Nada cambia en su tienda hasta que publique.</p>
+                <p class="mt-0.5 text-xs text-stone-500">Reemplaza las secciones del borrador. Nada cambia en su tienda hasta que pulse «Guardar y aplicar cambios».</p>
             </div>
             <button type="button" data-cerrar-dialogo class="grid size-8 place-items-center rounded-lg text-stone-500 hover:bg-stone-100" aria-label="Cerrar"><x-icono nombre="cerrar" clase="size-5" /></button>
         </div>

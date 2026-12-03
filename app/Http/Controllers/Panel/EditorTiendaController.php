@@ -52,7 +52,7 @@ class EditorTiendaController extends Controller
         $pagina = $this->editor->guardar($request->bloques());
 
         return response()->json([
-            'mensaje' => 'Cambios publicados. Sus compradores ya ven la nueva página.',
+            'mensaje' => 'Cambios guardados. Sus compradores ya los ven.',
             'bloques' => $pagina->aArreglo()['bloques'],
             'imagenes' => $this->datosEditor->miniaturas($pagina),
         ]);

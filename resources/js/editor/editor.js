@@ -6,7 +6,7 @@ import { confirmar } from '../comun/dialogos.js';
  * Editor de la página de inicio de la tienda, al estilo de un editor de temas:
  * lista de secciones que se agregan, ordenan, ocultan y duplican; ajustes de
  * cada una generados desde el esquema del servidor; vista previa en vivo de
- * la vitrina real con el borrador; y publicar.
+ * la vitrina real con el borrador; y guardar y aplicar los cambios.
  *
  * Todo el DOM se arma con createElement y textContent: nada de lo que escribe
  * el comercio pasa por innerHTML. El servidor vuelve a normalizar todo al
@@ -29,6 +29,7 @@ function iniciarEditor(datos) {
     let desplazarA = null;
     let scrollPrevio = 0;
     const historial = [];
+    const porRehacer = [];
     let ultimoHistorial = 0;
 
     // ---------- Referencias ----------
@@ -43,6 +44,7 @@ function iniciarEditor(datos) {
     const cargando = q('[data-cargando]');
     const botonPublicar = q('[data-publicar]');
     const botonDeshacer = q('[data-deshacer]');
+    const botonRehacer = q('[data-rehacer]');
     const textoEstado = q('[data-estado]');
     const marco = q('[data-marco]');
     const aviso = q('[data-aviso]');
@@ -116,29 +118,41 @@ function iniciarEditor(datos) {
             if (historial.length > 60) historial.shift();
         }
         ultimoHistorial = ahora;
+        // Un cambio nuevo abre otro camino: lo deshecho ya no se puede rehacer.
+        porRehacer.length = 0;
         mutar();
         marcarSucio();
         if (repintarLista) pintarLista();
         programarVistaPrevia();
     }
 
+    function actualizarHistorial() {
+        botonDeshacer.disabled = historial.length === 0;
+        botonRehacer.disabled = porRehacer.length === 0;
+    }
+
     function marcarSucio() {
         sucio = true;
         botonPublicar.disabled = false;
-        botonDeshacer.disabled = historial.length === 0;
-        estado('Cambios sin publicar');
+        actualizarHistorial();
+        estado('Cambios sin guardar');
     }
 
-    function deshacer() {
-        if (historial.length === 0) return;
-        bloques = JSON.parse(historial.pop());
+    /** Pasa un estado de una pila a la otra: deshacer y rehacer son el mismo movimiento al revés. */
+    function moverEnHistorial(desde, hacia) {
+        if (desde.length === 0) return;
+        hacia.push(JSON.stringify(bloques));
+        bloques = JSON.parse(desde.pop());
+        ultimoHistorial = 0;
         if (!actual()) volverALista();
         else pintarAjustes();
         marcarSucio();
         pintarLista();
         programarVistaPrevia(true);
-        botonDeshacer.disabled = historial.length === 0;
     }
+
+    const deshacer = () => moverEnHistorial(historial, porRehacer);
+    const rehacer = () => moverEnHistorial(porRehacer, historial);
 
     // ---------- Lista de secciones ----------
     function resumen(bloque) {
@@ -694,7 +708,7 @@ function iniciarEditor(datos) {
         if (!bloque) return;
         const seguro = await confirmar({
             titulo: `¿Eliminar la sección «${esquema[bloque.tipo].nombre}»?`,
-            texto: 'Puede deshacerlo antes de publicar.',
+            texto: 'Puede deshacerlo antes de guardar.',
             tipo: 'peligro',
             aceptar: 'Sí, eliminar',
         });
@@ -846,10 +860,10 @@ function iniciarEditor(datos) {
         });
     });
 
-    // ---------- Publicar ----------
+    // ---------- Guardar y aplicar cambios ----------
     async function publicar() {
         botonPublicar.disabled = true;
-        estado('Publicando…');
+        estado('Guardando…');
         try {
             const respuesta = await fetch(datos.urls.guardar, {
                 method: 'PUT',
@@ -859,18 +873,18 @@ function iniciarEditor(datos) {
             });
             const cuerpo = await respuesta.json().catch(() => ({}));
             if (!respuesta.ok) {
-                throw new Error(respuesta.status === 419 ? 'Su sesión expiró. Recargue la página para seguir.' : (primerError(cuerpo) ?? 'No pudimos publicar. Intente de nuevo.'));
+                throw new Error(respuesta.status === 419 ? 'Su sesión expiró. Recargue la página para seguir.' : (primerError(cuerpo) ?? 'No pudimos guardar los cambios. Intente de nuevo.'));
             }
             bloques = cuerpo.bloques;
             imagenes = { ...imagenes, ...cuerpo.imagenes };
             sucio = false;
-            estado('Publicado');
-            mostrarAviso(cuerpo.mensaje ?? 'Cambios publicados.');
+            estado('Cambios aplicados');
+            mostrarAviso(cuerpo.mensaje ?? 'Cambios guardados.');
             if (!actual()) volverALista();
             pintarLista();
         } catch (error) {
             botonPublicar.disabled = false;
-            estado('Cambios sin publicar');
+            estado('Cambios sin guardar');
             mostrarAviso(error.message, true);
         }
     }
@@ -883,6 +897,7 @@ function iniciarEditor(datos) {
     // ---------- Eventos generales ----------
     botonPublicar.addEventListener('click', publicar);
     botonDeshacer.addEventListener('click', deshacer);
+    botonRehacer.addEventListener('click', rehacer);
     q('[data-volver-lista]').addEventListener('click', volverALista);
     q('[data-duplicar-actual]').addEventListener('click', duplicar);
     q('[data-eliminar-actual]').addEventListener('click', eliminar);
@@ -897,7 +912,11 @@ function iniciarEditor(datos) {
 
     document.addEventListener('keydown', (evento) => {
         const escribiendo = evento.target.closest('input, textarea, select');
-        if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'z' && !escribiendo) {
+        const tecla = evento.key.toLowerCase();
+        if ((evento.ctrlKey || evento.metaKey) && !escribiendo && (tecla === 'y' || (tecla === 'z' && evento.shiftKey))) {
+            evento.preventDefault();
+            rehacer();
+        } else if ((evento.ctrlKey || evento.metaKey) && tecla === 'z' && !escribiendo) {
             evento.preventDefault();
             deshacer();
         }
