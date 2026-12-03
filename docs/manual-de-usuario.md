@@ -159,7 +159,10 @@ devuelve y la preferencia se recuerda.
 - **Las demás pestañas del editor** valen para todas las páginas de la tienda. Las direcciones de
   antes, **Apariencia** y **Menú de la tienda**, llevan a su pestaña.
   - **Estilo**: plantilla (clásica, moderna o minimalista), colores (hay ocho paletas listas que se
-    leen bien todo el día), tipografía, esquinas, color de fondo y cómo se ven los productos (forma
+    leen bien todo el día), tipografía (ocho; las adicionales según el plan: elegante, amable, ligera,
+    clásica, fuerte y geométrica), **títulos e íconos** (títulos de sección oscuros o del color de la
+    tienda; íconos finos, normales o gruesos; fondo de los íconos de «Ventajas»: suave, círculo, de su
+    color o sin fondo), esquinas, color de fondo y cómo se ven los productos (forma
     de las fotos, tres o cuatro por fila y si se ve la descripción corta). En **Botones y tarjetas**:
     botones rellenos, solo con contorno, en forma de píldora o en mayúsculas; tarjetas de producto
     con borde, con sombra o sin marco; y el color de la etiqueta de oferta (secundario, principal,

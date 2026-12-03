@@ -29,7 +29,7 @@
                         'rounded-caja bg-white/70 p-6 text-stone-900 ring-1 ring-stone-900/5 shadow-suave' => $estiloVentajas === 'tarjetas',
                         'flex-col items-center text-center' => $estiloVentajas === 'sencillo',
                     ])>
-                        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-tienda/10 text-tienda-tinta">
+                        <span class="marco-icono grid size-12 shrink-0 place-items-center">
                             <x-icono :nombre="$v['icono']" clase="size-6" />
                         </span>
                         <div>

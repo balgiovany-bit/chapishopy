@@ -25,6 +25,7 @@
     data-plantilla="{{ $atributos['data-plantilla'] }}" data-tipografia="{{ $atributos['data-tipografia'] }}"
     data-esquinas="{{ $atributos['data-esquinas'] }}" data-fondo="{{ $atributos['data-fondo'] }}"
     data-portada="{{ $atributos['data-portada'] }}" data-pie="{{ $atributos['data-pie'] }}" data-botones="{{ $atributos['data-botones'] }}"
+    data-titulos="{{ $atributos['data-titulos'] }}" data-iconos="{{ $atributos['data-iconos'] }}" data-iconos-fondo="{{ $atributos['data-iconos-fondo'] }}"
     class="bg-fondo-tienda text-stone-900">
     <x-slot:cabeza>
         @if ($canonica)<link rel="canonical" href="{{ $canonica }}">@endif

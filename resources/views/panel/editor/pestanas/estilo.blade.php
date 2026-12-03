@@ -137,6 +137,59 @@
 
     <section class="space-y-5 border-t border-stone-200 pt-6">
         <div>
+            <h3 class="text-sm font-semibold text-stone-900">Títulos e íconos</h3>
+            <p class="mt-0.5 text-xs text-stone-500">El color de los títulos de las secciones claras y cómo se dibujan los íconos de la tienda.</p>
+        </div>
+        <fieldset>
+            <legend class="text-xs font-semibold text-stone-700">Títulos</legend>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                @foreach (P::OPCIONES['color_titulos'] as $valor => $etiqueta)
+                    <label class="group cursor-pointer">
+                        <input type="radio" name="apariencia[vitrina][color_titulos]" value="{{ $valor }}" class="peer sr-only" @checked($opcion('color_titulos') === $valor)>
+                        <span class="{{ $claseOpcion }} text-xs">
+                            <span class="font-titulos shrink-0 text-base font-semibold {{ $valor === 'tienda' ? 'text-tienda-tinta' : 'text-stone-900' }}" aria-hidden="true">Aa</span>
+                            {{ $etiqueta }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend class="text-xs font-semibold text-stone-700">Grosor de los íconos</legend>
+            <div class="mt-2 grid grid-cols-3 gap-2">
+                @foreach (P::OPCIONES['iconos'] as $valor => $etiqueta)
+                    <label class="group cursor-pointer">
+                        <input type="radio" name="apariencia[vitrina][iconos]" value="{{ $valor }}" class="peer sr-only" @checked($opcion('iconos') === $valor)>
+                        <span class="{{ $claseOpcion }} h-full flex-col justify-center gap-1.5 text-center text-xs">
+                            <span data-iconos="{{ $valor }}" class="flex gap-1 text-stone-800" aria-hidden="true">
+                                <x-icono nombre="bolsa" clase="size-5" /><x-icono nombre="lupa" clase="size-5" />
+                            </span>
+                            {{ $etiqueta }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend class="text-xs font-semibold text-stone-700">Fondo de los íconos de «Ventajas»</legend>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                @foreach (P::OPCIONES['iconos_fondo'] as $valor => $etiqueta)
+                    <label class="group cursor-pointer">
+                        <input type="radio" name="apariencia[vitrina][iconos_fondo]" value="{{ $valor }}" class="peer sr-only" @checked($opcion('iconos_fondo') === $valor)>
+                        <span class="{{ $claseOpcion }} text-xs">
+                            <span data-iconos-fondo="{{ $valor }}" aria-hidden="true">
+                                <span class="marco-icono grid size-8 place-items-center"><x-icono nombre="camion" clase="size-4.5" /></span>
+                            </span>
+                            {{ $etiqueta }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+    </section>
+
+    <section class="space-y-5 border-t border-stone-200 pt-6">
+        <div>
             <h3 class="text-sm font-semibold text-stone-900">Botones y tarjetas</h3>
             <p class="mt-0.5 text-xs text-stone-500">«Comprar», «Agregar al carrito» y los botones de la portada, y el marco de cada producto.</p>
         </div>

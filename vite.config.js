@@ -32,6 +32,15 @@ export default defineConfig({
                 bunny('Nunito', {
                     weights: [400, 600, 700],
                 }),
+                bunny('Playfair Display', {
+                    weights: [500, 600, 700],
+                }),
+                bunny('Oswald', {
+                    weights: [400, 500, 600],
+                }),
+                bunny('Montserrat', {
+                    weights: [400, 500, 600, 700],
+                }),
             ],
         }),
         tailwindcss(),

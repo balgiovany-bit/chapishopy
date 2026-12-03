@@ -19,7 +19,7 @@
     // Opción elegible de las pestañas (radio dentro de un label con la clase «group»).
     $claseOpcion = 'flex items-center gap-2.5 rounded-lg bg-white px-3 py-2 text-sm text-stone-800 ring-1 ring-stone-200 transition peer-checked:bg-marca-50/60 peer-checked:ring-2 peer-checked:ring-marca-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-marca-500 group-hover:ring-stone-300';
 @endphp
-<x-layouts.base titulo="Editor de la tienda" modulo="editor" class="h-full overflow-hidden bg-stone-100 text-stone-900" :fuentes="['instrument-sans', 'lora', 'nunito']">
+<x-layouts.base titulo="Editor de la tienda" modulo="editor" class="h-full overflow-hidden bg-stone-100 text-stone-900" :fuentes="['instrument-sans', 'lora', 'nunito', 'playfair-display', 'oswald', 'montserrat']">
     <div class="flex h-full flex-col">
         @if ($soporte)
             <x-barra-impersonacion :soporte="$soporte" />

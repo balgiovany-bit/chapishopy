@@ -152,6 +152,18 @@
         --fuente-cuerpo: 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif;
         --fuente-titulos: var(--fuente-cuerpo);
     }
+    [data-tipografia='clasica'] {
+        --fuente-cuerpo: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+        --fuente-titulos: 'Playfair Display', ui-serif, Georgia, serif;
+    }
+    [data-tipografia='fuerte'] {
+        --fuente-cuerpo: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+        --fuente-titulos: 'Oswald', 'Arial Narrow', ui-sans-serif, sans-serif;
+    }
+    [data-tipografia='geometrica'] {
+        --fuente-cuerpo: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+        --fuente-titulos: var(--fuente-cuerpo);
+    }
     [data-tipografia='sistema'] {
         --fuente-cuerpo: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
         --fuente-titulos: var(--fuente-cuerpo);
@@ -256,11 +268,37 @@
     [data-botones='contorno'] .boton-tienda-secundario {
         @apply bg-transparent text-stone-900 shadow-none ring-2 ring-tienda-secundario ring-inset hover:bg-tienda-secundario hover:text-tienda-secundario-texto;
     }
-    [data-botones='pildora'] :is(.boton-tienda, .boton-tienda-secundario, .boton-tienda-contorno) {
+    [data-botones='pildora'] :is(.boton-tienda, .boton-tienda-secundario, .boton-tienda-contorno, .boton-seccion, .boton-seccion-contorno) {
         @apply rounded-full;
     }
-    [data-botones='mayusculas'] :is(.boton-tienda, .boton-tienda-secundario, .boton-tienda-contorno) {
+    [data-botones='mayusculas'] :is(.boton-tienda, .boton-tienda-secundario, .boton-tienda-contorno, .boton-seccion, .boton-seccion-contorno) {
         @apply text-xs tracking-[0.14em] uppercase;
+    }
+
+    /* Títulos de sección del color de la tienda, solo sobre fondos claros: en los de color se leen como estaban. */
+    [data-titulos='tienda'] :is([data-esquema]:not([data-esquema='color'], [data-esquema='acento'], [data-esquema='oscuro']) :is(h1, h2).font-titulos, .titulo-seccion) {
+        color: var(--color-tienda-tinta);
+    }
+
+    /* Íconos: el grosor del trazo lo pone el comercio (data-iconos); CSS gana al atributo del SVG. */
+    [data-iconos='fino'] svg[stroke-width] {
+        stroke-width: 1.15;
+    }
+    [data-iconos='grueso'] svg[stroke-width] {
+        stroke-width: 2.2;
+    }
+    /* Fondo de los íconos de «Ventajas». */
+    .marco-icono {
+        @apply rounded-2xl bg-tienda/10 text-tienda-tinta;
+    }
+    [data-iconos-fondo='circulo'] .marco-icono {
+        @apply rounded-full;
+    }
+    [data-iconos-fondo='relleno'] .marco-icono {
+        @apply bg-tienda text-tienda-texto;
+    }
+    [data-iconos-fondo='sin'] .marco-icono {
+        @apply bg-transparent;
     }
     .entrada-tienda {
         @apply block w-full rounded-control border-0 bg-white px-3.5 py-2.5 text-sm text-stone-900 ring-1 ring-stone-300 ring-inset
@@ -378,6 +416,10 @@
     }
     .antetitulo-seccion {
         color: var(--s-antetitulo);
+    }
+    /* Botones de las secciones con el estilo «solo contorno» (data-botones): toman el color del texto de la sección. */
+    [data-botones='contorno'] .boton-seccion {
+        @apply bg-transparent text-current shadow-none ring-2 ring-current ring-inset hover:bg-current/10;
     }
 
     /* Carrusel de portadas y filas deslizables: desplazamiento nativo con imán, sin barra. */

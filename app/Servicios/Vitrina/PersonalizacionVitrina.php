@@ -28,6 +28,9 @@ final class PersonalizacionVitrina
             'elegante' => 'Elegante',
             'amable' => 'Amable',
             'sistema' => 'Ligera',
+            'clasica' => 'Clásica',
+            'fuerte' => 'Fuerte',
+            'geometrica' => 'Geométrica',
         ],
         'esquinas' => [
             'plantilla' => 'Según la plantilla',
@@ -88,6 +91,22 @@ final class PersonalizacionVitrina
             'secundario' => 'Secundario',
             'blanco' => 'Blanco',
             'oscuro' => 'Oscuro',
+        ],
+        // Títulos e íconos (03/12/2026). Las primeras opciones son las de siempre.
+        'color_titulos' => [
+            'oscuro' => 'Oscuros',
+            'tienda' => 'De su color',
+        ],
+        'iconos' => [
+            'normal' => 'Normales',
+            'fino' => 'Finos',
+            'grueso' => 'Gruesos',
+        ],
+        'iconos_fondo' => [
+            'suave' => 'Fondo suave',
+            'circulo' => 'Círculo',
+            'relleno' => 'De su color',
+            'sin' => 'Sin fondo',
         ],
         // Encabezado (03/12/2026): cualquiera de los tres, con cualquier plantilla.
         'encabezado' => [
@@ -167,6 +186,9 @@ final class PersonalizacionVitrina
         'elegante' => 'Títulos con serifa (Lora), texto limpio.',
         'amable' => 'Nunito: redondeada y cercana.',
         'sistema' => 'La del teléfono del comprador: la más rápida.',
+        'clasica' => 'Títulos de revista (Playfair Display), texto limpio.',
+        'fuerte' => 'Títulos altos y firmes (Oswald), texto limpio.',
+        'geometrica' => 'Montserrat: redonda y moderna.',
     ];
 
     /** Secciones de la portada, en su orden por defecto. */
@@ -224,6 +246,9 @@ final class PersonalizacionVitrina
         'elegante' => ['instrument-sans', 'lora'],
         'amable' => ['nunito'],
         'sistema' => [],
+        'clasica' => ['instrument-sans', 'playfair-display'],
+        'fuerte' => ['instrument-sans', 'oswald'],
+        'geometrica' => ['montserrat'],
     ];
 
     private const VENTAJAS_POR_DEFECTO = [
@@ -259,6 +284,9 @@ final class PersonalizacionVitrina
         public readonly string $botones,
         public readonly string $tarjeta,
         public readonly string $etiquetaOferta,
+        public readonly string $colorTitulos,
+        public readonly string $iconos,
+        public readonly string $iconosFondo,
         public readonly ?string $anuncio,
         public readonly ?string $portadaAntetitulo,
         public readonly ?string $portadaTitulo,
@@ -308,6 +336,9 @@ final class PersonalizacionVitrina
             self::opcion($datos, 'botones'),
             self::opcion($datos, 'tarjeta'),
             self::opcion($datos, 'etiqueta_oferta'),
+            self::opcion($datos, 'color_titulos'),
+            self::opcion($datos, 'iconos'),
+            self::opcion($datos, 'iconos_fondo'),
             self::texto($datos, 'anuncio'),
             self::texto($datos, 'portada_antetitulo'),
             self::texto($datos, 'portada_titulo'),
@@ -346,6 +377,9 @@ final class PersonalizacionVitrina
             'botones' => $this->botones,
             'tarjeta' => $this->tarjeta,
             'etiqueta_oferta' => $this->etiquetaOferta,
+            'color_titulos' => $this->colorTitulos,
+            'iconos' => $this->iconos,
+            'iconos_fondo' => $this->iconosFondo,
             'anuncio' => $this->anuncio,
             'portada_antetitulo' => $this->portadaAntetitulo,
             'portada_titulo' => $this->portadaTitulo,
