@@ -189,6 +189,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
 
             Route::prefix('notificaciones')->name('notificaciones.')->controller(Panel\NotificacionController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
+                Route::get('recientes', 'recientes')->middleware('throttle:campanita')->name('recientes');
                 Route::post('leer-todas', 'leerTodas')->name('leer-todas');
                 Route::post('{notificacion}/abrir', 'abrir')->whereUuid('notificacion')->name('abrir');
             });
@@ -436,6 +437,7 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
 
         Route::prefix('notificaciones')->name('notificaciones.')->controller(Plataforma\NotificacionController::class)->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::get('recientes', 'recientes')->middleware('throttle:campanita')->name('recientes');
             Route::post('leer-todas', 'leerTodas')->name('leer-todas');
             Route::post('{notificacion}/abrir', 'abrir')->whereUuid('notificacion')->name('abrir');
         });

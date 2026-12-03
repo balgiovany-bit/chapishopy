@@ -90,6 +90,47 @@ class NotificacionesTest extends TestCase
         $this->assertSame(0, $this->pendientes($dueno));
     }
 
+    public function test_la_campanita_consulta_sus_avisos_recientes_sin_ver_los_de_otra_tienda(): void
+    {
+        $cafe = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $otra = $this->crearTiendaPublica(['slug' => 'otra']);
+        $this->comprar($cafe);
+        $aviso = $this->duenoDe($cafe)->notifications()->sole();
+
+        $this->actingAs($this->duenoDe($cafe))->getJson(route('panel.notificaciones.recientes'))
+            ->assertOk()
+            ->assertJsonPath('sin_leer', 1)
+            ->assertJsonPath('avisos.0.id', $aviso->id)
+            ->assertJsonPath('avisos.0.titulo', 'Pedido nuevo')
+            ->assertJsonPath('avisos.0.leido', false)
+            ->assertJsonPath('avisos.0.abrir', route('panel.notificaciones.abrir', $aviso->id))
+            // Solo lo que pinta la campanita: ni la ruta interna ni sus parámetros.
+            ->assertJsonMissingPath('avisos.0.data')
+            ->assertJsonMissingPath('avisos.0.ruta');
+
+        $this->actingAs($this->duenoDe($otra))->getJson(route('panel.notificaciones.recientes'))
+            ->assertOk()->assertJsonPath('sin_leer', 0)->assertJsonCount(0, 'avisos');
+
+        // La plataforma tiene la suya y no ve los avisos del panel.
+        $this->actingAs($this->crearAdministrador(), 'plataforma')->getJson(route('plataforma.notificaciones.recientes'))
+            ->assertOk()->assertJsonPath('sin_leer', 0);
+    }
+
+    public function test_sin_sesion_la_campanita_no_responde(): void
+    {
+        $this->getJson(route('panel.notificaciones.recientes'))->assertUnauthorized();
+        $this->getJson(route('plataforma.notificaciones.recientes'))->assertUnauthorized();
+    }
+
+    public function test_la_campanita_trae_su_desplegable_y_su_direccion_de_consulta(): void
+    {
+        $cafe = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+
+        $this->actingAs($this->duenoDe($cafe))->get(route('panel.inicio'))->assertOk()
+            ->assertSee('data-campanita-recientes="'.route('panel.notificaciones.recientes').'"', false)
+            ->assertSee('data-campanita-lista', false);
+    }
+
     public function test_nadie_abre_ni_ve_el_aviso_de_otro(): void
     {
         $cafe = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);

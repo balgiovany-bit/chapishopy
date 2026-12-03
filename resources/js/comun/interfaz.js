@@ -3,6 +3,7 @@
  * Se activan con atributos data-*; ninguna función queda global y nunca se
  * inserta HTML: solo textContent y atributos.
  */
+import { iniciarCampanita } from './campanita.js';
 import { confirmar, notificar } from './dialogos.js';
 
 /** Menú lateral en pantallas chicas: [data-menu-abrir], [data-menu-cerrar], [data-menu]. */
@@ -479,6 +480,7 @@ export function iniciarInterfazComun() {
     iniciarImprimir();
     iniciarBarraSoporte();
     iniciarMenuMovil();
+    iniciarCampanita();
     iniciarDesplegables();
     iniciarAlertas();
     iniciarConfirmaciones();

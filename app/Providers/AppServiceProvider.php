@@ -165,6 +165,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('imagenes', fn (Request $request) => Limit::perMinute(20)->by('tienda:'.$request->user()?->tienda_id));
         // La vista previa al lado del editor de páginas se refresca sola (con espera de 1.5 s).
         RateLimiter::for('vista-previa', fn (Request $request) => Limit::perMinute(60)->by('vista-previa:'.$request->user()?->getAuthIdentifier()));
+        // La campanita pregunta cada 30 s mientras la pestaña está a la vista: holgura para varias pestañas.
+        RateLimiter::for('campanita', fn (Request $request) => Limit::perMinute(20)->by('campanita:'.$request->user()?->getMorphClass().':'.$request->user()?->getAuthIdentifier()));
         // El editor de la tienda refresca su vista previa con cada cambio (con espera de por medio).
         RateLimiter::for('editor-vista-previa', fn (Request $request) => Limit::perMinute(90)->by('editor:'.$request->user()?->getAuthIdentifier()));
         // Vitrina: por visitante y por tienda. El límite por tienda evita que una degrade a las demás.

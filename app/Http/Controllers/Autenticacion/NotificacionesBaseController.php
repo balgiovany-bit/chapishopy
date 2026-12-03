@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Autenticacion;
 
+use App\Enums\TipoNotificacion;
 use App\Http\Controllers\Controller;
 use App\Models\Notificacion;
 use App\Multitienda\ContextoImpersonacion;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
@@ -25,6 +27,34 @@ abstract class NotificacionesBaseController extends Controller
     {
         return view('notificaciones.index', $this->datosArea() + [
             'avisos' => $request->user($this->guard())->notifications()->paginate(20),
+        ]);
+    }
+
+    /**
+     * Lo que pinta la campanita: cuántos sin leer y los últimos avisos. Solo
+     * los campos que se muestran; la ruta interna del aviso no sale de aquí.
+     */
+    public function recientes(Request $request): JsonResponse
+    {
+        $usuario = $request->user($this->guard());
+        $avisos = $usuario->notifications()->limit(6)->get(['id', 'data', 'read_at', 'created_at']);
+
+        return response()->json([
+            'sin_leer' => $usuario->unreadNotifications()->count(),
+            'avisos' => $avisos->map(function (Notificacion $aviso) {
+                $tipo = TipoNotificacion::tryFrom((string) ($aviso->data['tipo'] ?? ''));
+
+                return [
+                    'id' => $aviso->id,
+                    'titulo' => (string) ($aviso->data['titulo'] ?? 'Aviso'),
+                    'texto' => (string) ($aviso->data['texto'] ?? ''),
+                    'tono' => $tipo?->tono() ?? 'info',
+                    'leido' => $aviso->read_at !== null,
+                    'creado' => $aviso->created_at->toIso8601String(),
+                    'hace' => $aviso->created_at->diffForHumans(),
+                    'abrir' => $this->ruta('notificaciones.abrir', $aviso->id),
+                ];
+            })->values(),
         ]);
     }
 

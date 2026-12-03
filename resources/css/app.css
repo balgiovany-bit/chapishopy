@@ -603,3 +603,37 @@ body:has([data-barra-soporte]) {
         display: flex;
     }
 }
+
+/* Campanita: se sacude una vez al cargar con avisos sin leer y cuando llega uno nuevo. */
+@keyframes campana-sacudir {
+    0%,
+    100% {
+        transform: rotate(0);
+    }
+    15% {
+        transform: rotate(14deg);
+    }
+    30% {
+        transform: rotate(-12deg);
+    }
+    45% {
+        transform: rotate(9deg);
+    }
+    60% {
+        transform: rotate(-6deg);
+    }
+    75% {
+        transform: rotate(3deg);
+    }
+}
+
+.campana-sacudir {
+    transform-origin: 50% 10%;
+    animation: campana-sacudir 1s ease-in-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .campana-sacudir {
+        animation: none;
+    }
+}
