@@ -65,7 +65,7 @@ class PreparadorTiendaDemostracion
         // Los productos van en la categoría más específica.
         $categorias = [];
         foreach ($catalogo['categorias'] as $padre => $hijas) {
-            $principal = $this->categorias->crear(['nombre' => $padre]);
+            $principal = $this->categorias->crear(['nombre' => $padre, 'solo_vitrina' => in_array($padre, $catalogo['solo_vitrina'] ?? [], true)]);
             $this->fotoDeCategoria($tienda, $principal);
             $categorias[$padre] = $principal->id;
             foreach ($hijas as $hija) {

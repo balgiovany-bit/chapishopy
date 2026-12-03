@@ -92,7 +92,8 @@ class ProductoController extends Controller
     {
         $this->campos->asegurarBasicos($this->contexto->tienda());
         $producto->load([
-            'categoria:id,nombre',
+            'categoria:id,tienda_id,nombre,parent_id,solo_vitrina',
+            'categoria.padre:id,tienda_id,solo_vitrina',
             'imagenes',
             'opciones.valores',
             'variantes' => fn ($q) => $q->with('valores')->orderBy('huella'),
@@ -100,6 +101,8 @@ class ProductoController extends Controller
 
         return view('panel.catalogo.productos.edit', [
             'producto' => $producto,
+            // Armas, municiones: la categoría manda y la casilla no se puede desmarcar.
+            'vitrinaPorCategoria' => $producto->categoria?->exigeSoloVitrina() ?? false,
             'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre', 'parent_id']),
             'marcas' => Marca::orderBy('nombre')->get(['id', 'nombre']),
             'combinaciones' => $this->variantes->combinacionesFaltantes($producto),

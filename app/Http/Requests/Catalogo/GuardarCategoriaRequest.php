@@ -14,7 +14,7 @@ class GuardarCategoriaRequest extends Solicitud
     protected function prepareForValidation(): void
     {
         parent::prepareForValidation();
-        $this->merge(['activa' => $this->boolean('activa'), 'quitar_imagen' => $this->boolean('quitar_imagen')]);
+        $this->merge(['activa' => $this->boolean('activa'), 'solo_vitrina' => $this->boolean('solo_vitrina'), 'quitar_imagen' => $this->boolean('quitar_imagen')]);
     }
 
     public function rules(): array
@@ -25,6 +25,7 @@ class GuardarCategoriaRequest extends Solicitud
             'parent_id' => ['nullable', 'integer', $this->categoriaDeLaTienda()],
             'orden' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'activa' => ['boolean'],
+            'solo_vitrina' => ['boolean'],
             // Misma validación por contenido que las fotos de producto; SVG no.
             'imagen' => ['nullable', 'file', 'max:'.SubirImagenesRequest::KB_POR_ARCHIVO, 'mimes:jpg,jpeg,png,webp', new ImagenSegura],
             'quitar_imagen' => ['boolean'],

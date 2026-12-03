@@ -1275,3 +1275,23 @@ Pedidos del usuario en una misma sesión. Cada tabla nueva la aprobó él antes 
   (WebP con canal alfa). El navegador no decide nada que el servidor no vuelva a comprobar.
 - **Fotos de la demostración:** siguen saliendo de Pexels (`demo:fotos`). Se evaluó Pixabay y no se
   cambió: pide lo mismo (llave y descargar las fotos) y no resolvía la falla, que era del entorno.
+
+## Anexo: categorías solo en vitrina (03/12/2026)
+
+Pedido del usuario: que armas y municiones nunca se puedan comprar ni facturar en línea aunque al
+dueño se le olvide marcar un producto. Eligió la regla por categoría (en lugar de que toda armería
+naciera en vitrina).
+
+- **Migración `2026_12_15_000001`:** `categorias.solo_vitrina` (bool, falso por defecto).
+- **La categoría manda:** `ServicioCategorias::actualizar` deja `solo_vitrina` en todos los productos
+  de la categoría y de sus subcategorías cuando ella o su superior está marcada; también cuando una
+  subcategoría entra a una marcada. Desmarcarla no libera nada: volver a vender en línea se decide
+  producto por producto.
+- **El producto no puede salir:** `ServicioProductos::crear` y `actualizar` fuerzan `solo_vitrina`
+  si la categoría lo exige, aunque se desmarque la casilla o se mueva el producto. En el panel, la
+  casilla sale fija con «Lo exige su categoría».
+- **Segunda defensa:** `Producto::seVendeSoloEnTienda()` (producto marcado o categoría que lo exige)
+  se revisa al agregar al carrito, en el resumen del carrito y en `ServicioPedidos` antes de crear
+  el pedido, que es lo último antes del cobro y de la factura.
+- **Demostración:** en la armería, «Armas» y «Municiones» vienen marcadas.
+- **Pruebas:** `CategoriaSoloVitrinaTest` (6) y una comprobación en `DemostracionTest`.

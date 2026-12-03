@@ -86,6 +86,12 @@ En **Usuarios**, el dueño invita a su equipo:
   «Dónde conseguirlo» (sus puntos de retiro en el mapa, llamar y WhatsApp), pero no tiene botón de
   compra, no entra al carrito y no dice cuántas hay: «Consulte existencias en la tienda». Sirve para
   armas, municiones o lo que solo vende en persona.
+- **Categoría solo vitrina** (armas y municiones). En **Categorías → Editar**, la casilla **Solo vitrina**
+  hace que todo lo de esa categoría y sus subcategorías se compre solo en la tienda: los productos que
+  ya tiene, los nuevos y los que se muevan ahí, aunque se olvide marcar alguno. En esos productos la
+  casilla aparece fija («Lo exige su categoría») y nadie puede comprarlos ni facturarlos en línea. La
+  lista de categorías las muestra con un candado. Si la desmarca, cada producto sigue en vitrina hasta
+  que usted lo cambie uno por uno.
 - **Marcas** (opcional): créelas en **Marcas** y elíjalas en cada producto. En la vitrina cada marca
   tiene su página.
 - El **enlace** de productos, categorías y páginas se crea solo con el nombre; solo se cambia en

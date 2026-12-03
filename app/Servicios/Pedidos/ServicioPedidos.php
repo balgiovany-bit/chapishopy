@@ -218,7 +218,13 @@ class ServicioPedidos
             ->lockForUpdate()
             ->get()
             ->keyBy('id');
-        $variantes->load(['valores', 'producto' => fn ($producto) => $producto->withTrashed()]);
+        $variantes->load([
+            'valores',
+            'producto' => fn ($producto) => $producto->withTrashed(),
+            // Para revisar también la categoría: armas y municiones nunca se cobran en línea.
+            'producto.categoria:id,tienda_id,parent_id,solo_vitrina',
+            'producto.categoria.padre:id,tienda_id,solo_vitrina',
+        ]);
 
         $visibles = Producto::visiblesEnVitrina()->whereIn('id', $variantes->pluck('producto_id')->unique())->pluck('id')->flip();
 
@@ -230,7 +236,7 @@ class ServicioPedidos
                 throw new ReglaCheckout("«{$nombre}» ya no está disponible. Quítelo del carrito para continuar.");
             }
 
-            if ($variante->producto->solo_vitrina) {
+            if ($variante->producto->seVendeSoloEnTienda()) {
                 throw new ReglaCheckout("«{$nombre}» no se vende en línea: se compra en la tienda. Quítelo del carrito para continuar.");
             }
 

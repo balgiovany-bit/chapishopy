@@ -34,6 +34,12 @@
                     <input type="checkbox" name="activa" value="1" class="size-4 rounded accent-marca-700" @checked(old('activa', $categoria->activa))>
                     Visible en la vitrina
                 </label>
+                <label class="flex items-start gap-3 rounded-xl bg-acento-50/60 p-4 text-sm text-stone-700 ring-1 ring-acento-200">
+                    <input type="hidden" name="solo_vitrina" value="0">
+                    <input type="checkbox" name="solo_vitrina" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked(old('solo_vitrina', $categoria->solo_vitrina))>
+                    <span><span class="font-semibold text-stone-900">Solo vitrina: todo lo de esta categoría se compra en la tienda.</span>
+                        Para armas, municiones o lo que exige venta presencial. Sus productos, y los de sus subcategorías, se muestran con su precio y dónde conseguirlos, pero no se pueden comprar ni facturar en línea, aunque se olvide marcar alguno. Al desmarcarla, cada producto sigue en vitrina hasta que usted lo cambie.</span>
+                </label>
 
                 <div class="flex flex-col gap-4 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200 sm:flex-row sm:items-center">
                     <div class="size-20 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-stone-200">

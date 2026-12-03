@@ -24,6 +24,7 @@ class ServicioProductos
         private readonly ServicioOpciones $opciones,
         private readonly ServicioVariantes $variantes,
         private readonly ServicioCamposProducto $campos,
+        private readonly ServicioCategorias $categorias,
     ) {}
 
     /**
@@ -52,7 +53,8 @@ class ServicioProductos
                     'marca_id' => $datos['marca_id'] ?? null,
                     'descripcion_corta' => $datos['descripcion_corta'] ?? null,
                     'descripcion' => $datos['descripcion'] ?? null,
-                    'solo_vitrina' => (bool) ($datos['solo_vitrina'] ?? false),
+                    // Una categoría «solo vitrina» (armas, municiones) no deja elegir.
+                    'solo_vitrina' => (bool) ($datos['solo_vitrina'] ?? false) || $this->categorias->exigeSoloVitrina($datos['categoria_id'] ?? null),
                 ]);
 
                 if ($datos['tiene_opciones']) {
@@ -85,6 +87,11 @@ class ServicioProductos
         unset($datos['slug'], $datos['especificaciones']);
 
         $producto->fill($datos);
+
+        // Ni desmarcándolo ni moviéndolo sale de vitrina mientras su categoría lo exija.
+        if ($this->categorias->exigeSoloVitrina($producto->categoria_id)) {
+            $producto->solo_vitrina = true;
+        }
 
         if ($slugPedido !== null && Str::slug($slugPedido) !== $producto->slug) {
             $producto->slug = $this->slugDisponible($slugPedido, $producto->id);

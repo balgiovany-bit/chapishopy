@@ -16,12 +16,13 @@ class Categoria extends Model
 
     protected $table = 'categorias';
 
-    protected $fillable = ['nombre', 'slug', 'parent_id', 'orden', 'activa'];
+    protected $fillable = ['nombre', 'slug', 'parent_id', 'orden', 'activa', 'solo_vitrina'];
 
     protected function casts(): array
     {
         return [
             'activa' => 'boolean',
+            'solo_vitrina' => 'boolean',
             'orden' => 'integer',
         ];
     }
@@ -39,6 +40,27 @@ class Categoria extends Model
     public function productos(): HasMany
     {
         return $this->hasMany(Producto::class);
+    }
+
+    /**
+     * Si lo de esta categoría se vende solo en la tienda: ella o su categoría
+     * superior está marcada. Requiere padre cargado; no consulta.
+     */
+    public function exigeSoloVitrina(): bool
+    {
+        return $this->solo_vitrina || ($this->padre?->solo_vitrina ?? false);
+    }
+
+    /**
+     * Categorías marcadas «solo vitrina», directamente o por su categoría superior.
+     *
+     * @param  Builder<Categoria>  $consulta
+     */
+    public function scopeExigenSoloVitrina(Builder $consulta): void
+    {
+        $consulta->where(fn (Builder $o) => $o
+            ->where('solo_vitrina', true)
+            ->orWhereHas('padre', fn (Builder $padre) => $padre->where('solo_vitrina', true)));
     }
 
     /**

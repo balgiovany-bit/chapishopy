@@ -104,6 +104,15 @@ class Producto extends Model
         return $this->variantesActivas->pluck('precio')->unique()->count() > 1;
     }
 
+    /**
+     * Se compra solo en la tienda: el producto está marcado o su categoría lo
+     * exige (armas, municiones). Requiere categoria.padre cargada; no consulta.
+     */
+    public function seVendeSoloEnTienda(): bool
+    {
+        return $this->solo_vitrina || ($this->categoria?->exigeSoloVitrina() ?? false);
+    }
+
     /** Ninguna variante activa tiene existencias. No consulta. */
     public function agotado(): bool
     {

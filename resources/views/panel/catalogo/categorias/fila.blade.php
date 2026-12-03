@@ -6,6 +6,11 @@
         <p class="truncate text-sm {{ $nivel ? 'font-medium text-stone-800' : 'font-semibold text-stone-900' }}">{{ $categoria->nombre }}</p>
         <p class="truncate text-xs text-stone-500">/{{ $categoria->slug }} · {{ $categoria->productos_count }} {{ $categoria->productos_count === 1 ? 'producto' : 'productos' }}</p>
     </div>
+    @if ($categoria->solo_vitrina || ($heredaVitrina ?? false))
+        <x-insignia tono="aviso" :punto="false" title="Lo de esta categoría se compra solo en la tienda, nunca en línea.">
+            <x-icono nombre="candado" clase="size-3" /> Solo vitrina · {{ $categoria->solo_vitrina ? 'se compra en la tienda' : 'por su categoría' }}
+        </x-insignia>
+    @endif
     @unless ($categoria->activa)
         <x-insignia tono="neutro">Oculta</x-insignia>
     @endunless

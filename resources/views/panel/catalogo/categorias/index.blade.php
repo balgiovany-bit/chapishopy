@@ -18,7 +18,7 @@
                 <div class="border-b border-stone-100 last:border-b-0">
                     @include('panel.catalogo.categorias.fila', ['categoria' => $categoria, 'nivel' => 0])
                     @foreach ($categoria->hijas as $hija)
-                        @include('panel.catalogo.categorias.fila', ['categoria' => $hija, 'nivel' => 1])
+                        @include('panel.catalogo.categorias.fila', ['categoria' => $hija, 'nivel' => 1, 'heredaVitrina' => $categoria->solo_vitrina])
                     @endforeach
                 </div>
             @empty
@@ -44,6 +44,11 @@
                     </div>
                     <x-campo nombre="orden" etiqueta="Orden" tipo="number" min="0" max="9999" :valor="0" ayuda="Las menores aparecen primero." />
                     <input type="hidden" name="activa" value="1">
+                    <label class="flex items-start gap-3 text-sm text-stone-700">
+                        <input type="hidden" name="solo_vitrina" value="0">
+                        <input type="checkbox" name="solo_vitrina" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked(old('solo_vitrina'))>
+                        <span><span class="font-medium text-stone-900">Solo vitrina</span>: lo de esta categoría se compra solo en la tienda (armas, municiones).</span>
+                    </label>
                     <x-boton class="w-full" icono="mas" data-texto-enviando="Creando…">Crear categoría</x-boton>
                 </form>
             </aside>

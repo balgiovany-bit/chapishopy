@@ -185,10 +185,20 @@
                             </div>
                         </details>
                         <label class="flex items-start gap-3 rounded-xl bg-acento-50/60 p-4 text-sm text-stone-700 ring-1 ring-acento-200">
-                            <input type="hidden" name="solo_vitrina" value="0">
-                            <input type="checkbox" name="solo_vitrina" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked(old('solo_vitrina', $producto->solo_vitrina))>
+                            @if ($vitrinaPorCategoria)
+                                {{-- Deshabilitada solo como aviso: el servidor la fuerza igual. --}}
+                                <input type="hidden" name="solo_vitrina" value="1">
+                                <input type="checkbox" checked disabled class="mt-0.5 size-4 rounded accent-marca-700">
+                            @else
+                                <input type="hidden" name="solo_vitrina" value="0">
+                                <input type="checkbox" name="solo_vitrina" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked(old('solo_vitrina', $producto->solo_vitrina))>
+                            @endif
                             <span><span class="font-semibold text-stone-900">Solo vitrina: se muestra, pero no se vende en línea.</span>
-                                Se ve con su precio y dónde conseguirlo, sin cuántas hay ni botón de compra. Para armas, municiones o lo que se vende solo en la tienda.</span>
+                                Se ve con su precio y dónde conseguirlo, sin cuántas hay ni botón de compra. Para armas, municiones o lo que se vende solo en la tienda.
+                                @if ($vitrinaPorCategoria)
+                                    <span class="mt-1.5 flex items-center gap-1.5 font-medium text-stone-900"><x-icono nombre="candado" clase="size-3.5" /> Lo exige su categoría: se compra solo en la tienda.</span>
+                                @endif
+                            </span>
                         </label>
                         <label class="flex items-center gap-3 text-sm text-stone-700">
                             <input type="checkbox" name="destacado" value="1" class="size-4 rounded accent-marca-700" @checked(old('destacado', $producto->destacado))>

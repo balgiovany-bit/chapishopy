@@ -146,6 +146,8 @@ class ServicioCarrito
             'variante.valores',
             'variante.producto' => fn ($producto) => $producto->withTrashed()->with([
                 'imagenes' => fn ($imagenes) => $imagenes->limit(1),
+                'categoria:id,tienda_id,parent_id,solo_vitrina',
+                'categoria.padre:id,tienda_id,solo_vitrina',
             ]),
         ])->get();
 
@@ -163,7 +165,7 @@ class ServicioCarrito
             $producto = $variante?->producto;
             $aviso = match (true) {
                 $variante === null || $producto === null || $variante->trashed() || ! $variante->activa || ! $visibles->has($producto->id) => 'Ya no está disponible. Quítelo para continuar.',
-                $producto->solo_vitrina => 'Ahora solo está en vitrina: se compra en la tienda. Quítelo para continuar.',
+                $producto->seVendeSoloEnTienda() => 'Ahora solo está en vitrina: se compra en la tienda. Quítelo para continuar.',
                 $variante->stock <= 0 => 'Se agotó. Quítelo o vuelva más tarde.',
                 $variante->stock < $item->cantidad => 'Solo quedan '.$variante->stock.'. Ajuste la cantidad.',
                 default => null,
@@ -206,7 +208,7 @@ class ServicioCarrito
         $variante = Variante::whereKey($varianteId)
             ->where('activa', true)
             ->whereHas('producto', fn ($producto) => $producto->visiblesEnVitrina())
-            ->with('producto:id,tienda_id,solo_vitrina')
+            ->with(['producto:id,tienda_id,categoria_id,solo_vitrina', 'producto.categoria:id,tienda_id,parent_id,solo_vitrina', 'producto.categoria.padre:id,tienda_id,solo_vitrina'])
             ->first(['id', 'tienda_id', 'producto_id', 'stock', 'activa']);
 
         if ($variante === null) {
@@ -214,7 +216,7 @@ class ServicioCarrito
         }
 
         // Lo que solo está en vitrina (armas, municiones…) se compra en la tienda, nunca en línea.
-        if ($variante->producto->solo_vitrina) {
+        if ($variante->producto->seVendeSoloEnTienda()) {
             throw new ReglaCarrito('Este producto no se vende en línea: consulte en la tienda dónde conseguirlo.', $campo);
         }
 

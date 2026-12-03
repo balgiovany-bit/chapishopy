@@ -76,6 +76,10 @@ class DemostracionTest extends TestCase
         // El historial tiene fecha de cuando ocurrió, no de hoy.
         $this->assertTrue($this->en('moda-la-ceiba', fn () => Pedido::where('created_at', '<', now()->subDays(50))->exists()));
 
+        // En la armería, Armas y Municiones son «solo vitrina» como categoría: nada de ahí se vende en línea.
+        $this->assertSame(['Armas', 'Municiones'], $this->en('armeria-el-quetzal', fn () => Categoria::where('solo_vitrina', true)->orderBy('nombre')->pluck('nombre')->all()));
+        $this->assertSame(0, $this->en('armeria-el-quetzal', fn () => Producto::whereHas('categoria', fn ($c) => $c->exigenSoloVitrina())->where('solo_vitrina', false)->count()));
+
         // La tienda real no se tocó.
         $this->assertSame(EstadoTienda::Activa, $real->refresh()->estado);
         $this->assertSame(0, app(ContextoTienda::class)->ejecutarEn($real, fn () => Pedido::count()));

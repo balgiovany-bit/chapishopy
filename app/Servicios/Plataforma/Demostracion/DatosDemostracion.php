@@ -40,6 +40,8 @@ final class DatosDemostracion
                 'Armas' => ['Pistolas', 'Revólveres', 'Escopetas'],
                 'Municiones' => ['Calibre 9 mm', 'Calibre .38', 'Calibre 12'],
             ],
+            // Categorías «solo vitrina»: lo que tienen nunca se vende en línea (decisión del usuario, 03/12).
+            'solo_vitrina' => ['Armas', 'Municiones'],
             'productos' => [
                 ['Funda de polímero para Glock 17/19', 'Fundas', '350.00', 20, 'Retención por clic, para llevar a la cintura.', null, true],
                 ['Funda de cuero para llevar por dentro', 'Fundas', '275.00', 15, 'Cuero curtido con clip de acero.', '320.00', false],

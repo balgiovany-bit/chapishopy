@@ -57,6 +57,7 @@ class ServicioCategorias
             'parent_id' => $datos['parent_id'] ?? null,
             'orden' => $datos['orden'] ?? 0,
             'activa' => $datos['activa'] ?? true,
+            'solo_vitrina' => $datos['solo_vitrina'] ?? false,
         ]));
     }
 
@@ -74,11 +75,42 @@ class ServicioCategorias
             'activa' => $datos['activa'] ?? true,
         ]);
 
+        // Sin el dato (otra pantalla que edita la categoría), la marca se conserva.
+        if (array_key_exists('solo_vitrina', $datos)) {
+            $categoria->solo_vitrina = (bool) $datos['solo_vitrina'];
+        }
+
         if (! empty($datos['slug']) && Str::slug($datos['slug']) !== $categoria->slug) {
             $categoria->slug = $this->slugDisponible($datos['slug'], $categoria->id);
         }
 
-        $this->guardar(fn () => $categoria->save());
+        $this->guardar(fn () => DB::transaction(function () use ($categoria) {
+            $categoria->save();
+            $this->aplicarSoloVitrina($categoria);
+        }));
+    }
+
+    /**
+     * Si la categoría (o su superior) está marcada, todo lo que tiene ella y
+     * sus subcategorías queda solo en vitrina. Desmarcarla no libera nada:
+     * volver a vender en línea se decide producto por producto. Guardar la
+     * categoría ya invalidó la caché de la vitrina.
+     */
+    private function aplicarSoloVitrina(Categoria $categoria): void
+    {
+        $categoria->load('padre:id,tienda_id,solo_vitrina');
+        if (! $categoria->exigeSoloVitrina()) {
+            return;
+        }
+
+        $ids = Categoria::where('parent_id', $categoria->id)->pluck('id')->push($categoria->id);
+        Producto::whereIn('categoria_id', $ids)->where('solo_vitrina', false)->update(['solo_vitrina' => true]);
+    }
+
+    /** Si un producto en esta categoría debe quedar solo en vitrina. */
+    public function exigeSoloVitrina(?int $categoriaId): bool
+    {
+        return $categoriaId !== null && Categoria::whereKey($categoriaId)->exigenSoloVitrina()->exists();
     }
 
     /** Borrado lógico. Sus subcategorías suben de nivel y sus productos quedan sin categoría. */
