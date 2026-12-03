@@ -1,0 +1,149 @@
+{
+    "version": 1,
+    "color_primario": "#2F4B7C",
+    "color_secundario": "#F2A65A",
+    "plantilla": "moderna",
+    "mostrar_marca_plataforma": true,
+    "logo": "logo.webp",
+    "banner": null,
+    "personalizacion": {
+        "tipografia": "moderna",
+        "esquinas": "plantilla",
+        "fondo": "marfil",
+        "portada_estilo": "suave",
+        "foto_producto": "plantilla",
+        "columnas": 4,
+        "pie": "oscuro",
+        "logo_tamano": "mediano",
+        "mostrar_descripcion": true,
+        "whatsapp_flotante": false,
+        "mostrar_ubicaciones": true,
+        "anuncio": null,
+        "portada_antetitulo": null,
+        "portada_titulo": null,
+        "portada_subtitulo": null,
+        "portada_boton": null,
+        "nosotros_titulo": null,
+        "nosotros_texto": null,
+        "secciones": [
+            "ventajas",
+            "categorias",
+            "destacados",
+            "novedades"
+        ],
+        "ventajas": [
+            {
+                "icono": "camion",
+                "texto": "Envíos a todo el país"
+            },
+            {
+                "icono": "escudo",
+                "texto": "Compra segura"
+            },
+            {
+                "icono": "check-circulo",
+                "texto": "Precios con IVA incluido"
+            }
+        ],
+        "redes": []
+    },
+    "bloques": [
+        {
+            "id": "kt5sfisogz",
+            "tipo": "portada",
+            "visible": true,
+            "ajustes": {
+                "imagen": "bloque-1.webp",
+                "antetitulo": "",
+                "titulo": "Moda La Ceiba",
+                "subtitulo": "Encuentre lo que busca y páguelo en quetzales, con IVA incluido.",
+                "boton_texto": "Ver productos",
+                "boton_enlace": "catalogo",
+                "boton2_texto": "",
+                "boton2_enlace": "",
+                "alineacion": "izquierda",
+                "vertical": "centro",
+                "altura": "media",
+                "ancho": "completo",
+                "oscurecer": 10,
+                "esquema": "claro"
+            }
+        },
+        {
+            "id": "ym8d9613nb",
+            "tipo": "ventajas",
+            "visible": true,
+            "ajustes": {
+                "titulo": "",
+                "elementos": [
+                    {
+                        "icono": "camion",
+                        "titulo": "Envíos a todo el país",
+                        "texto": ""
+                    },
+                    {
+                        "icono": "escudo",
+                        "titulo": "Compra segura",
+                        "texto": ""
+                    },
+                    {
+                        "icono": "check-circulo",
+                        "titulo": "Precios con IVA incluido",
+                        "texto": ""
+                    }
+                ],
+                "estilo": "franja",
+                "esquema": "claro"
+            }
+        },
+        {
+            "id": "ahpzyqa8sx",
+            "tipo": "categorias",
+            "visible": true,
+            "ajustes": {
+                "titulo": "Comprar por categoría",
+                "estilo": "tarjetas",
+                "cantidad": 6,
+                "esquema": "claro"
+            }
+        },
+        {
+            "id": "63pjxrcvty",
+            "tipo": "productos",
+            "visible": true,
+            "ajustes": {
+                "titulo": "Destacados",
+                "subtitulo": "",
+                "origen": "destacados",
+                "categoria": null,
+                "productos": [],
+                "cantidad": 8,
+                "columnas": "4",
+                "disposicion": "rejilla",
+                "boton_texto": "Ver todo",
+                "esquema": "claro"
+            }
+        },
+        {
+            "id": "qgvthvfyav",
+            "tipo": "productos",
+            "visible": true,
+            "ajustes": {
+                "titulo": "Lo más nuevo",
+                "subtitulo": "",
+                "origen": "novedades",
+                "categoria": null,
+                "productos": [],
+                "cantidad": 8,
+                "columnas": "4",
+                "disposicion": "rejilla",
+                "boton_texto": "Ver todo",
+                "esquema": "claro"
+            }
+        }
+    ],
+    "ubicacion": {
+        "latitud": "14.834722",
+        "longitud": "-91.518056"
+    }
+}

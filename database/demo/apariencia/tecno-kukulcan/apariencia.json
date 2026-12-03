@@ -1,0 +1,152 @@
+{
+    "version": 1,
+    "color_primario": "#387085",
+    "color_secundario": "#F4C95D",
+    "plantilla": "moderna",
+    "mostrar_marca_plataforma": true,
+    "logo": "logo.webp",
+    "banner": null,
+    "personalizacion": {
+        "tipografia": "elegante",
+        "esquinas": "redondeadas",
+        "fondo": "tenue",
+        "portada_estilo": "suave",
+        "foto_producto": "cuadrada",
+        "columnas": 4,
+        "pie": "oscuro",
+        "logo_tamano": "grande",
+        "mostrar_descripcion": true,
+        "whatsapp_flotante": true,
+        "mostrar_ubicaciones": true,
+        "anuncio": null,
+        "portada_antetitulo": null,
+        "portada_titulo": null,
+        "portada_subtitulo": null,
+        "portada_boton": null,
+        "nosotros_titulo": null,
+        "nosotros_texto": null,
+        "secciones": [
+            "ventajas",
+            "categorias",
+            "destacados",
+            "novedades"
+        ],
+        "ventajas": [
+            {
+                "icono": "camion",
+                "texto": "Envíos a todo el país"
+            },
+            {
+                "icono": "escudo",
+                "texto": "Compra segura"
+            },
+            {
+                "icono": "check-circulo",
+                "texto": "Precios con IVA incluido"
+            }
+        ],
+        "redes": {
+            "facebook": "https://www.facebook.com/?locale=es_LA",
+            "instagram": "https://www.instagram.com/"
+        }
+    },
+    "bloques": [
+        {
+            "id": "wjiovfqsds",
+            "tipo": "portada",
+            "visible": true,
+            "ajustes": {
+                "imagen": "bloque-1.webp",
+                "antetitulo": "",
+                "titulo": "Tecno Kukulcán",
+                "subtitulo": "Encuentre lo que busca y páguelo en quetzales, con IVA incluido.",
+                "boton_texto": "Ver productos",
+                "boton_enlace": "catalogo",
+                "boton2_texto": "",
+                "boton2_enlace": "",
+                "alineacion": "izquierda",
+                "vertical": "centro",
+                "altura": "media",
+                "ancho": "caja",
+                "oscurecer": 40,
+                "esquema": "tenue"
+            }
+        },
+        {
+            "id": "sq8pfyzcug",
+            "tipo": "ventajas",
+            "visible": true,
+            "ajustes": {
+                "titulo": "",
+                "elementos": [
+                    {
+                        "icono": "camion",
+                        "titulo": "Envíos a todo el país",
+                        "texto": ""
+                    },
+                    {
+                        "icono": "escudo",
+                        "titulo": "Compra segura",
+                        "texto": ""
+                    },
+                    {
+                        "icono": "check-circulo",
+                        "titulo": "Precios con IVA incluido",
+                        "texto": ""
+                    }
+                ],
+                "estilo": "franja",
+                "esquema": "claro"
+            }
+        },
+        {
+            "id": "6nb5gsogv6",
+            "tipo": "categorias",
+            "visible": true,
+            "ajustes": {
+                "titulo": "Comprar por categoría",
+                "estilo": "tarjetas",
+                "cantidad": 6,
+                "esquema": "claro"
+            }
+        },
+        {
+            "id": "y3dhk9vjrt",
+            "tipo": "productos",
+            "visible": true,
+            "ajustes": {
+                "titulo": "Destacados",
+                "subtitulo": "",
+                "origen": "destacados",
+                "categoria": null,
+                "productos": [],
+                "cantidad": 8,
+                "columnas": "4",
+                "disposicion": "rejilla",
+                "boton_texto": "Ver todo",
+                "esquema": "claro"
+            }
+        },
+        {
+            "id": "9q38j7awua",
+            "tipo": "productos",
+            "visible": true,
+            "ajustes": {
+                "titulo": "Lo más nuevo",
+                "subtitulo": "",
+                "origen": "novedades",
+                "categoria": null,
+                "productos": [],
+                "cantidad": 8,
+                "columnas": "4",
+                "disposicion": "rejilla",
+                "boton_texto": "Ver todo",
+                "esquema": "claro"
+            }
+        }
+    ],
+    "ubicacion": {
+        "latitud": "14.630600",
+        "longitud": "-90.606400"
+    }
+}
