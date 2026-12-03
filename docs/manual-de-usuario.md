@@ -8,7 +8,7 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
 | Quién | Dónde entra | Qué hace |
 | --- | --- | --- |
 | **Comercio** (dueño, administrador, empleado) | `/panel` | Administra su tienda |
-| **Comprador** | `/tienda/<su-tienda>` | Compra sin crear cuenta |
+| **Comprador** | `/tienda/<su-tienda>` | Mira sin cuenta; compra con su cuenta de esa tienda |
 | **Administrador de la plataforma** | `/plataforma` | Administra los comercios |
 
 ---
@@ -268,6 +268,31 @@ Además:
 - **Catálogo para Google Merchant y otros canales**: `/tienda/<su-tienda>/feed.xml`.
 - **WhatsApp**: si la tienda tiene teléfono, la ficha de producto ofrece "Preguntar por WhatsApp".
 
+### Campañas por correo
+
+En los planes de pago, el dueño y el administrador escriben correos de promoción en **Campañas**
+(menú del panel):
+
+1. **Nueva campaña**: asunto, título, mensaje (texto simple) y, si quiere, un botón que lleva a la
+   portada, a los productos o a una categoría.
+2. **Mandarme una prueba** para ver cómo llega.
+3. **Enviar**. Una campaña se envía una sola vez y después ya no se edita.
+
+Solo la reciben los compradores que **aceptaron promociones y confirmaron su correo**. Cada correo
+lleva un enlace para darse de baja. Sale de a poco por la cola: hay un tope de campañas al mes por
+tienda y otro diario para toda la plataforma, porque todas comparten la misma cuenta de correo.
+
+### Avisos (la campanita)
+
+La campana del menú (en el teléfono, arriba a la derecha) muestra cuántos avisos tiene sin leer:
+
+- Pedido nuevo y comprobante de transferencia por validar (a todo el equipo).
+- Stock bajo de un producto y factura rechazada por el certificador (a quien maneja el catálogo).
+- Respuesta de la plataforma a su solicitud de soporte.
+
+Al abrir un aviso, lo lleva a la pantalla que corresponde y queda leído. **Marcar todas como leídas**
+limpia la lista.
+
 ### Soporte, quejas y directorio
 
 - **Soporte y quejas** (menú del panel): pida ayuda al equipo de la plataforma y responda aquí mismo.
@@ -296,7 +321,8 @@ Además:
    - **Envío**: departamento, municipio y dirección. El costo se calcula al momento. Puede marcar en
      el mapa dónde le entregan (o pulsar **Usar mi ubicación**), para que el repartidor llegue mejor.
    - **Retiro en tienda**.
-4. Datos de factura: NIT, CUI o **CF**. El sistema revisa el dígito verificador del NIT.
+4. Datos de factura: NIT, CUI o **CF**. El sistema revisa el dígito verificador del NIT y, si
+   conoce ese NIT, llena solo el **nombre en la factura** (no cambia uno que usted ya escribió).
 5. Elija cómo pagar:
    - **Tarjeta**: se abre la página de la pasarela. Sus datos de tarjeta nunca pasan por la tienda.
    - **Transferencia**: verá la cuenta de la tienda; luego suba la foto del comprobante en la página
@@ -334,7 +360,9 @@ Además:
 - **Equipo y roles** (Plataforma → Equipo, solo superadministrador): **Superadministrador** hace todo;
   **Soporte** atiende solicitudes y entra a tiendas como soporte; **Monitoreo** solo consulta. Se
   agregan con una contraseña temporal; cada uno activa su doble factor al entrar. Siempre debe
-  quedar un superadministrador activo.
+  quedar un superadministrador activo. Nadie cambia su propio rol: solo otro superadministrador.
+- **Avisos.** La campanita avisa de tiendas nuevas y de solicitudes de soporte (al asignado, o a todo
+  el equipo de soporte si no hay).
 - **Tiendas**:
   - Crearlas e invitar al dueño.
   - Ver su estado.
@@ -346,6 +374,11 @@ Además:
 - **Doble factor perdido.** Si el dueño perdió el teléfono, primero puede entrar con un código de
   recuperación. Si también los perdió, soporte verifica su identidad y usa **Reiniciar doble factor**
   en la ficha de la tienda, con el motivo.
+- **Rescatar una cuenta** (solo superadministrador). Si un dueño o empleado olvidó la contraseña y no
+  le llega el correo de recuperación, en la ficha de la tienda, sección **Rescatar una cuenta**, se le
+  pone una **contraseña temporal** (con un motivo de al menos 20 caracteres). Eso también reinicia su
+  doble factor. Al entrar, la persona debe cambiarla antes de usar el panel. Se le avisa por correo,
+  pero el correo **nunca** lleva la contraseña: se le comunica por otro medio.
 - **Soporte y quejas.** Bandeja con las solicitudes de los comercios y las quejas de los compradores,
   de todas las tiendas: filtros, asignación, prioridad, estado, respuestas y notas internas (que solo
   ve el equipo).
@@ -358,3 +391,28 @@ Además:
     suspenderse.
   - La **Bitácora** registra inicios de sesión, accesos denegados, cambios de estado, emisiones de
     documentos, cambios de credenciales y toda acción bajo impersonación.
+- **Tiendas de demostración** (solo superadministrador). El botón flotante **Demostración**, abajo a la
+  derecha, carga una vez tres tiendas de ejemplo (armería, ropa y tecnología) con catálogo, clientes,
+  pedidos de varias semanas y reseñas. Quedan **ocultas**: el botón las muestra en el directorio o las
+  vuelve a ocultar, y **Entrar como dueño** abre su panel como soporte. No tocan ninguna tienda real ni
+  cuentan en las finanzas.
+- **Finanzas** (solo superadministrador, incluso para ver):
+  - **Balance**: lo cobrado en el mes contra los gastos, en quetzales, con la gráfica de los últimos
+    seis meses (pase el cursor sobre un mes para el detalle, o abra «Ver los datos en tabla»).
+    Muestra también el **ingreso proyectado**: lo que debería entrar cada mes con las suscripciones de
+    pago activas, cuántas tiendas están en prueba y, si se pierde, cuántas tiendas más hacen falta.
+    La comisión por ventas aparece como dato aparte: hoy no se cobra.
+  - **Cobros**: registre cada pago de suscripción cuando entra a la cuenta (tienda, monto, fecha,
+    método, referencia). El plan se toma de la suscripción de la tienda. Un cobro equivocado no se
+    borra: se **anula** con su motivo.
+  - **Gastos**: lo que paga la plataforma (servidor, dominio, correo, certificador FEL…), en
+    quetzales o en dólares. En dólares se pide el **tipo de cambio** con que se pagó y queda fijo, para
+    que los meses pasados no cambien. Mensual cuenta completo cada mes; anual, la doceava parte; «una
+    sola vez», solo en su mes. Si un precio cambia, ponga fecha de fin al gasto y registre uno nuevo.
+  - **Diagnóstico de ofertas**: antes de bajar el precio de un plan o lanzar una promoción, escriba
+    el descuento (o el precio nuevo), los meses y si aplica solo a tiendas nuevas o también a las que
+    ya pagan. Responde **Conviene**, **Conviene solo si llegan N tiendas nuevas** o **No conviene**,
+    con las cuentas: cuánto se deja de cobrar, el margen con la oferta y cuántas tiendas harían falta.
+    No guarda nada ni cambia ningún precio.
+  - **Reporte en PDF** del mes elegido, para la dirección.
+  - Todo cobro, anulación y gasto queda en la bitácora.

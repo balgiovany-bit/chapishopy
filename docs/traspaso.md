@@ -1,32 +1,31 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **cierre del
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **cierre de la segunda sesión del
 02/12/2026**.
 
-**Para retomar (cierre del 02/12/2026):**
+**Para retomar (cierre del 02/12/2026, segunda sesión):**
 
 1. **Lo primero, si el chat nuevo es el 3/12 o antes:** recordarle al usuario que el arreglo de correos
    a dominios `.test` debe llegar a la VM **antes del 4/12** (7.1, pendiente 5). Está en los commits
    locales, que **no se han subido**. Sin su autorización no se hace push ni despliegue.
 2. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan migrate:status`
-   sin pendientes, y luego `php artisan serve` y `php artisan queue:work`. Lo que encendió esta sesión
-   ya está apagado. `public/hot` no existe; `npm run build` se corrió al cierre.
-3. **Lo que el usuario va a probar** está en 7.1, «Qué revisar en local», puntos 15 a 23: comprar con
-   cuenta, stock visible, promociones, recorrido sin botones repetidos, armería, quitar categorías,
-   menú desplegable, mapa y armas «solo vitrina». Él dice qué falla y se corrige en local.
-4. **Decisiones que esperan al usuario** (no empezar sin su respuesta):
-   - **Mandar promociones por correo:** hoy se recoge el permiso y el panel muestra a quién se le
-     puede escribir, pero no hay envío de campañas. Pide tabla nueva, enlace de baja y cuidar el
-     límite de Gmail (7.1, «Hecho el 02/12/2026 (tarde)»).
-   - **Menú desplegable en el teléfono** para las plantillas clásica y minimalista (7.1, «Hecho el
-     02/12/2026 (noche)»).
-   - **Consultor de NIT** (7.1, idea 11), propuesto antes y sin respuesta.
-   - **Cuándo subir y desplegar** los 60 commits, y si se vuelve a sembrar la VM con las tiendas
-     nuevas (allá siguen Café y las otras nueve).
-5. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
+   sin pendientes (las cuatro migraciones de esta sesión ya están aplicadas en la base de desarrollo),
+   y luego `php artisan serve`, `npm run dev` y `php artisan queue:work`.
+3. **Lo que el usuario va a probar** está en 7.1, «Qué revisar en local»: los puntos 15 a 23 de la
+   sesión anterior y los **24 a 35** de esta (logo, menú del teléfono, NIT, campañas, rol propio,
+   registro por pasos, diálogos, rescate de contraseña, campanita, demostración y finanzas). Él dice
+   qué falla y se corrige en local.
+4. **Un paso suyo pendiente:** escribir él mismo `PEXELS_API_KEY` en `.env` (llave gratuita de
+   Pexels; nunca por el chat) y correr `php artisan demo:fotos`. Sin eso, la demostración usa el
+   relleno neutro. Las fotos quedan en `database/demo/fotos` y se revisan antes de hacer commit.
+5. **Decisiones que esperan al usuario:** cuándo subir y desplegar los 72 commits, y si se vuelve
+   a sembrar la VM (allá siguen Café y las otras nueve). Las de la sesión anterior (campañas, menú del
+   teléfono, consultor de NIT) ya se resolvieron y están hechas.
+6. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
    Kukulcán (Comercio), con `dueno@{slug}.test`, `empleado@{slug}.test` y `comprador@{slug}.test`
-   (contraseña de la sección 3). Los dueños configuran el doble factor al entrar. El correo del
-   usuario quedó libre: **no tiene tienda ni cuenta en local**.
+   (contraseña de la sección 3). Son las mismas tres que carga el botón de demostración, así que en
+   local **Finanzas → Balance** muestra la proyección en cero: excluye las tiendas de demostración a
+   propósito. Sin gastos ni cobros registrados.
 
 **Dónde estamos:**
 
@@ -42,8 +41,13 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **60 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12 y 27 del 02/12. Nada está desplegado.
+- **Pulido en curso, todo en local y sin subir.** Hay **72 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12 y el resto del 02/12. Nada está desplegado.
+  - 02/12 (segunda sesión): logo del quetzal, menú de teléfono en las tres plantillas, **consultor de
+    NIT**, **campañas por correo**, nadie cambia su propio rol, **registro por pasos**, **diálogos
+    propios** al estilo SweetAlert, **rescate de contraseña** por el superadministrador,
+    **campanita de avisos**, **botón de demostración** y **finanzas de la plataforma** con
+    diagnóstico de ofertas. Detalle en 7.1, «Hecho el 02/12/2026 (segunda sesión)».
   - 02/12 (cierre): armas y municiones **solo en vitrina**: se muestran con precio y dónde
     conseguirlas, sin venderse en línea ni publicar existencias. Antes se hizo un apartado con reserva
     y el usuario prefirió la vitrina: se deshizo con `git revert`. Detalle en 7.1, «Hecho el
@@ -92,9 +96,10 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
   deseleccionar categorías, menú desplegable) y pidió que se le preguntara lo dudoso; se hizo. Luego
   pidió armas y municiones: primero para apartar y al final **solo en vitrina** (el apartado se revirtió).
   Al cerrar: «prepara el traspaso para la próxima sesión». **No autorizó push ni despliegue.**
-- **Respuesta pendiente de su lado (02/12):** se le explicó que el nombre a partir del NIT lo da el
-  **certificador FEL** contratado (Infile, Digifact, Grupo CDS…), no una API pública de la SAT, y se
-  propuso un «consultor de NIT» con versión simulada (7.1, idea 11). No ha dicho si lo quiere.
+- **Consultor de NIT:** el usuario lo aprobó en la segunda sesión del 02/12 y está hecho, con la
+  versión simulada (7.1, idea 11). El nombre real lo dará el certificador FEL que se contrate.
+- **Al cerrar la segunda sesión dijo:** «estoy revisando todo, entonces me dices cuando vuelva a
+  revisar». Se le entregó la lista de 7.1, puntos 24 a 35. **No autorizó push ni despliegue.**
 - **Pendiente del usuario en su equipo:** subir en su `php.ini` los límites de fotos
   (`upload_max_filesize = 8M`, `post_max_size = 32M`) y reiniciar `php artisan serve`. Sin eso,
   las fotos de más de 2 MB no llegan en local (sección 3).
@@ -120,7 +125,7 @@ Copie y pegue esto como primer mensaje:
 
 - **Qué es.** SaaS multi-tenant de comercio electrónico para Guatemala: un solo Laravel donde cada comercio tiene catálogo, inventario, pedidos, cobros y factura electrónica, aislado de los demás por `tienda_id`.
 - **Marca.** **Chapishopy**, con el lema «Tu tienda en línea, hecha en Guatemala» (30/11/2026). Antes fue TUTI y Tienda Universal: donde el resto del documento diga TUTI, léase Chapishopy. Los nombres técnicos se conservan a propósito: la carpeta `C:\dev\tienda-universal`, el remoto de GitLab y las bases `tienda_universal` y `tienda_universal_pruebas`. Nadie los ve, y renombrarlos obliga a mover datos sin ganar nada. `MarcaPlataformaTest` falla si la marca anterior reaparece en el código.
-- **Pruebas.** **599 en verde** (02/12/2026, cierre; el apartado y sus 12 pruebas se retiraron). Antes, 593 (02/12, noche), 585 (02/12, tarde), 575 (02/12, mañana), 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 02/12/2026 (con Leaflet 1.9.4): repítalos antes de la próxima entrega.
+- **Pruebas.** **657 en verde** (02/12/2026, segunda sesión). Antes, 599 (02/12/2026, cierre; el apartado y sus 12 pruebas se retiraron), 593 (02/12, noche), 585 (02/12, tarde), 575 (02/12, mañana), 562 (01/12/2026) y 505 (30/11/2026, noche). `InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` puede fallar si el segundo cambia a mitad de la prueba (espera «60 segundos» y ve «59»): corre bien sola. Pint limpio. `composer audit` y `npm audit` sin hallazgos el 02/12/2026 (con Leaflet 1.9.4): repítalos antes de la próxima entrega.
   `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido` puede fallar si el segundo cambia entre dos peticiones (compara dos enlaces firmados): corre bien sola.
 - **Lo hecho el 01/12/2026:** 23 commits de pulido, todos en local. Tabla completa en 7.1, «Hecho el
   01/12/2026», y detalle técnico en los últimos anexos de `docs/diseno-logico-v2.md`. El usuario los
@@ -138,8 +143,9 @@ Copie y pegue esto como primer mensaje:
     antes del 4/12**: ese día la VM empezaría a mandar avisos de suscripción a direcciones `.test`,
     y el arreglo ya está hecho en local (7.1, punto 5). **Se le recordó el 02/12** y no autorizó
     nada todavía: si el chat nuevo es el 3/12 o antes, recuérdeselo de primero; puede autorizar
-    solo ese arreglo. Al desplegar corren cinco migraciones nuevas (`2026_12_08_000001`,
-    `2026_12_08_000002`, `2026_12_09_000001`, `2026_12_10_000001` y `2026_12_12_000001`) y se
+    solo ese arreglo. Al desplegar corren nueve migraciones nuevas (`2026_12_08_000001`,
+    `2026_12_08_000002`, `2026_12_09_000001`, `2026_12_10_000001`, `2026_12_12_000001`,
+    `2026_12_13_000001`, `2026_12_14_000001`, `2026_12_14_000002` y `2026_12_14_000003`) y se
     instala Leaflet (`npm ci` dentro de la construcción de la imagen); haga un respaldo antes
     (`scripts/respaldar.sh`). Antes del push, la revisión de secretos de todo el historial (sección 6).
   - **Ojo al desplegar:** desde el 02/12 **comprar exige cuenta**. En la VM, los compradores
@@ -660,6 +666,58 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
 - **Pruebas nuevas:** `SoloVitrinaTest` (6). La base local se volvió a sembrar con respaldo previo
   (`local-tienda_universal-2026-12-02-antes-de-vitrina.sql`).
 
+**Hecho el 02/12/2026 (segunda sesión)**, en local y sin subir, un commit por cambio (detalle en el
+último anexo de `docs/diseno-logico-v2.md`):
+
+| Commit | Qué |
+| --- | --- |
+| `a7d11e9` | El quetzal de Chapishopy como logotipo, favicon e ícono de pantalla de inicio |
+| `4a99ceb` | Menú de teléfono con subcategorías en las tres plantillas (componente `menu-movil`) |
+| `f9754b5` | Consultor de NIT en el checkout: dígito verificador y nombre, con `ConsultaNitSimulada` |
+| `71ed18d` | Campañas por correo (tablas `campanas` y `campana_envios`, función de los planes de pago) |
+| `f050f56` | Nadie del equipo de plataforma cambia su propio rol |
+| `f63a6a0` | Registro de tienda en cuatro pasos con línea de progreso |
+| `ac21dae` | Diálogos de confirmación y avisos flotantes propios (`dialogos.js`), sin dependencia |
+| `4a392ad` | El superadministrador rescata la cuenta de un dueño o empleado (contraseña temporal) |
+| `ff17d0e` | Campanita de avisos en el panel y en la plataforma (tabla `notificaciones`) |
+| `b82ee9a` | Botón de demostración: tres tiendas con historial, ocultas hasta mostrarlas |
+| `644cce5` | Finanzas de la plataforma: balance, proyección, cobros, gastos, diagnóstico de ofertas y PDF |
+
+- **Decisiones del usuario en esta sesión:** las tablas de campañas, notificaciones y finanzas; la
+  demostración con **datos fijos** (sin Faker); las fotos con **su llave de Pexels en `.env`**; el
+  diagnóstico de ofertas por **equilibrio y margen**. Sección 8, decisiones 40 a 45.
+- **Visto en el navegador** (capturas con Edge): el botón de demostración, el balance con su gráfica,
+  el diagnóstico de ofertas, los gastos y el PDF mensual. **Solo con pruebas:** la campanita, el
+  rescate de contraseña, las campañas, el registro por pasos y los diálogos.
+
+**Qué revisar en local, segunda sesión del 02/12** (sigue a los puntos 1 a 23 de abajo):
+
+24. **Logo:** el quetzal en el menú, la pestaña del navegador y al guardar en la pantalla de inicio.
+25. **Menú del teléfono** (375 px) en las plantillas clásica y minimalista: botón de menú con las
+    subcategorías con sangría.
+26. **NIT en el checkout:** escribir `1234567-9` y salir del campo: se llena el nombre (NIT ficticio de
+    `config/fel.php`); un NIT con dígito equivocado lo marca.
+27. **Campañas** (Moda La Ceiba o Tecno Kukulcán, planes de pago): crear una, mandarse la prueba y
+    enviarla; con el plan Gratis (Armería) dice que es de los planes de pago. El correo llega a Mailpit
+    con el enlace de baja.
+28. **Rol propio:** en Plataforma → Equipo, su propia ficha muestra el rol sin opciones.
+29. **Registro por pasos** (`/registro`): cuatro pasos con línea de progreso; Enter pasa al siguiente;
+    un error del servidor abre el paso que lo tiene.
+30. **Diálogos:** cualquier botón con confirmación (retirar un comunicado, anular, ocultar la tienda)
+    abre la ventana propia; los mensajes de éxito salen como aviso flotante.
+31. **Rescatar una cuenta:** Plataforma → Tiendas → una tienda → «Rescatar una cuenta»; poner una
+    contraseña temporal a `empleado@…`, entrar con ella y comprobar que obliga a cambiarla.
+32. **Campanita:** hacer un pedido en una tienda y ver el aviso en el panel; abrirlo lleva al pedido.
+    En la plataforma, registrar una tienda nueva y ver el aviso.
+33. **Demostración:** el botón flotante abajo a la derecha de la plataforma; mostrar y ocultar las
+    tiendas; «Entrar como dueño».
+34. **Fotos de la demostración:** después de `php artisan demo:fotos`, revisar que cada foto
+    corresponda a su producto antes del commit.
+35. **Finanzas** (Plataforma → Finanzas): registrar dos o tres gastos (uno en dólares con tipo de
+    cambio, uno anual), un cobro y anularlo; ver el balance y la gráfica (cursor sobre un mes);
+    descargar el **Reporte en PDF**; en **Diagnóstico de ofertas**, probar un 30 % solo para nuevas y
+    un 50 % para todas. Como Soporte o Monitoreo, Finanzas no aparece.
+
 **Ideas para seguir con el editor**, de más a menos valor.
 
 1. ~~Páginas con secciones~~ **Hecho el 01/12/2026.**
@@ -674,18 +732,18 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
    una limpieza programada.
 7. **IA** para la descripción del producto desde su foto, con la API de Gemini y una llave que crea el
    usuario. Antes se pregunta: es un servicio externo y en el plan gratis Google usa los datos.
-8. **Demostración con fotos reales.** Los datos de ejemplo usan el relleno neutro de
+8. **Demostración con fotos reales** (en curso: falta que el usuario corra `demo:fotos` con su llave de Pexels). Los datos de ejemplo usan el relleno neutro de
    `AlmacenSimulado`. Las fotos las sube el usuario, o se acuerda una fuente con licencia.
 9. **Aviso de contra entrega estancado.** Un pedido contra entrega que nadie atiende retiene su
    stock para siempre: un aviso a la tienda tras unos días (tarea programada y correo).
 10. **Datos de demostración al día.** El 02/12 se sumaron rubro, 12 productos por tienda y un
     comprador conocido. Faltan campos de producto, menú y páginas con secciones. Volver a sembrar la
     base local borra lo que el usuario haya creado; se pregunta antes.
-11. **Consultor de NIT** (propuesto el 02/12, sin respuesta del usuario). Al facturar, escribir el NIT
+11. ~~Consultor de NIT~~ **Hecho el 02/12/2026 (segunda sesión)**, como se propuso: Al facturar, escribir el NIT
     y que se llene el nombre. Lo da el certificador FEL con su contrato (Infile, Digifact, Grupo CDS;
     casi todos solo el nombre, no la dirección), no hay API pública de la SAT. Propuesta: una
     interfaz `ConsultaNit` con implementación simulada, como `CertificadorSimulado`, y la real
-    cuando haya certificador. Sin tablas nuevas. Pregunte antes de empezar: el usuario aún no dijo sí.
+    cuando haya certificador. Sin tablas nuevas.
 12. ~~`PlanesSeeder` no fija `funciones`~~ **Hecho el 02/12/2026**: las fija al crear el plan, sin
     pisar lo editado. (La base local tenía las tres en nulo: Gratis tenía todo hasta que se resembró.)
 
@@ -820,6 +878,22 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
     precio y dónde conseguirlo, pero no se vende en línea ni publica sus existencias. Reemplaza al
     apartado, que el usuario descartó el mismo día. Pensado para armas y municiones (licencia de la
     DIGECAM), pero sirve a cualquier rubro.
+40. **Campañas por correo** (02/12/2026, segunda sesión, aprobado con sus dos tablas): solo a correos
+    confirmados que aceptaron promociones, una sola vez por campaña, con tope diario de la plataforma
+    y mensual por tienda, función de los planes de pago. Reemplaza lo pendiente de la decisión 36.
+41. **Diálogos propios en lugar de SweetAlert** (02/12/2026): el estilo sin la dependencia, que además
+    obligaba a aflojar la CSP.
+42. **Rescate de cuenta por el superadministrador** (02/12/2026): contraseña temporal con motivo, que se
+    comunica por otro medio y se cambia al entrar; reinicia el doble factor. El correo nunca la lleva.
+43. **Avisos en la campanita** (02/12/2026, tabla `notificaciones` aprobada): guardan el nombre de la
+    ruta, nunca una URL.
+44. **Demostración** (02/12/2026): tres tiendas con **datos fijos** (sin Faker), cargadas una vez y
+    ocultas; el botón del superadministrador las muestra. Fotos de Pexels con la llave del usuario en
+    `.env`, guardadas en el repositorio.
+45. **Finanzas de la plataforma** (02/12/2026, tablas `cobros_suscripcion` y `gastos_plataforma`
+    aprobadas): solo el superadministrador, todo en quetzales con el tipo de cambio guardado en cada
+    gasto; la comisión por ventas es informativa y no entra al balance. El **diagnóstico de ofertas**
+    se decide por **equilibrio y margen** (elección del usuario) y no se guarda.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
@@ -841,6 +915,13 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 - **Texto con tildes.** Use `mb_substr`, no `substr`.
 
 ### Código
+
+- **Blade: no mezclar `@php(...)` en línea con bloques `@php … @endphp` en la misma plantilla.** El
+  compilador empareja mal y una variable del bloque queda indefinida («Undefined variable»). Use solo
+  bloques.
+- **`@include` hereda las variables del que lo incluye**, también la del `@foreach`: un formulario de
+  alta incluido después de una lista sale prellenado con el último elemento. Pase la variable explícita
+  (`['gasto' => null]`).
 
 - **Prohibido:** `DB::table`, `DB::raw`, `whereRaw`, `orderByRaw` y `withoutGlobalScopes`. Un `grep` lo verifica antes de cada commit.
 - **Dinero.** Siempre como cadena con `bcmath`; para mostrarlo, `<x-dinero>` o `Dinero::formatear`.

@@ -1202,3 +1202,63 @@ local) y su tabla no existe.
   el mapa, «Llamar a la tienda» y WhatsApp. Tarjeta con la insignia «Se compra en tienda».
 - **Panel:** casilla «Solo vitrina» en el producto; mapa en el formulario de cada punto de retiro.
 - **Pruebas:** `SoloVitrinaTest` (6).
+
+## Anexo: campañas, avisos, rescate de cuentas, demostración y finanzas (02/12/2026, segunda sesión)
+
+Pedidos del usuario en una misma sesión. Cada tabla nueva la aprobó él antes de crearla.
+
+- **Migración `2026_12_13_000001`: `campanas` y `campana_envios`.** Correos de promoción de la tienda
+  (función de plan `campanas_correo`). Texto plano que se imprime escapado; un botón opcional a la
+  portada, los productos o una categoría. Solo a compradores que aceptaron promociones y confirmaron su
+  correo, comprobado otra vez antes de cada envío. La llave única `(campana_id, cliente_id)` y la
+  reserva del renglón antes de enviar impiden repetir un correo aunque el trabajo se reintente. Tope
+  diario de toda la plataforma y máximo mensual por tienda (`config/plataforma.php`, `campanas`). Enlace
+  firmado de baja y cabecera `List-Unsubscribe`. Borrado lógico.
+- **Migración `2026_12_14_000001`: `users.contrasena_temporal_at`.** El superadministrador rescata la
+  cuenta de un dueño o empleado: contraseña temporal, doble factor reiniciado, sesiones invalidadas
+  (`remember_token` nuevo) y bitácora con motivo. El middleware `contrasena.propia` obliga a cambiarla
+  antes de usar el panel (salvo perfil, doble factor e impersonación). El correo de aviso nunca lleva
+  la contraseña.
+- **Migración `2026_12_14_000002`: `notificaciones`.** La campanita del panel y de la plataforma, con
+  el canal `database` de Laravel (uuid, `notifiable` polimórfico, `data`, `read_at`). Cada aviso guarda
+  el **nombre de una ruta** del área y sus parámetros, nunca una URL; al abrirlo se comprueba que la
+  ruta empiece por el área y exista. Durante la impersonación no se marca como leída. Excepción en
+  `ModelosOperativosTest`: pertenece a su destinatario y solo se consulta por esa relación.
+- **Tiendas de demostración.** Sin tablas: `DatosDemostracion` (datos fijos, sin Faker, que no existe
+  con `--no-dev`), `PreparadorTiendaDemostracion` y `ServicioDemostracion`. Se cargan una vez,
+  **suspendidas** (fuera del directorio), y el botón del superadministrador cambia su estado. El
+  historial de pedidos se crea por el flujo real (carrito, pedido, estados) y se le pone la fecha de
+  cuando ocurrió. Fotos en `database/demo/fotos`, bajadas de Pexels una vez con `demo:fotos`.
+- **Migración `2026_12_14_000003`: `cobros_suscripcion` y `gastos_plataforma`.** Finanzas de la
+  plataforma, solo para el superadministrador (permiso nuevo `plataforma.finanzas`).
+  - `cobros_suscripcion`: lo que de verdad entró. `plan_id` y `suscripcion_id` se congelan desde la
+    suscripción vigente, nunca del formulario. No se borra ni se edita: se anula (`anulado_at`,
+    `anulado_por`, `anulado_motivo`).
+  - `gastos_plataforma`: concepto, categoría, proveedor, monto DECIMAL(12,2), moneda `GTQ`/`USD`,
+    `tipo_cambio` DECIMAL(10,4) guardado con el gasto (1 en quetzales), periodicidad mensual, anual o
+    única, vigencia y borrado lógico.
+  - **Balance del mes** (`ServicioFinanzas::resumenMes`): cobros no anulados con fecha en el mes,
+    menos el peso mensual de cada gasto vigente (anual ÷ 12, único solo en su mes), todo en quetzales
+    con bcmath y redondeado una sola vez, al total.
+  - **Proyección**: suma de `precio_mensual` de las suscripciones de pago en estado efectivo activo,
+    sin las tiendas de demostración; las de prueba se cuentan aparte. Gastos recurrentes: mensuales y
+    anuales vigentes hoy.
+  - **Comisiones**: informativas, recorriendo tienda por tienda en su ámbito (patrón de
+    `ServicioMetricasPlataforma`), con caché de 10 minutos. Hoy no se cobran, así que no entran al
+    balance.
+  - **Diagnóstico de ofertas** (`simular`, no se guarda): pérdida mensual (rebaja × tiendas que pagan
+    el plan, si la oferta alcanza a todas), margen con la oferta, tiendas nuevas para recuperar la
+    pérdida y para volver al equilibrio (división redondeada hacia arriba en centavos enteros).
+    Veredicto: *no conviene* si el precio queda en cero para todas o si recuperar exige más del doble
+    de las tiendas que hoy pagan el plan; *conviene* si el margen sigue cubriendo los gastos;
+    *conviene solo si llegan N tiendas* en otro caso.
+  - **Reporte mensual en PDF** con Dompdf y las mismas restricciones que la factura (sin recursos
+    remotos, sin PHP ni JavaScript, `chroot` en las vistas).
+  - Excepciones en `ModelosOperativosTest`: son registros de la plataforma, no datos de una tienda.
+- **Sin tabla:** consultor de NIT (`ConsultaNit`, con `ConsultaNitSimulada` mientras no haya
+  certificador), menú de teléfono con subcategorías en las tres plantillas, registro por pasos,
+  diálogos propios en lugar de `confirm()`/`alert()` y el superadministrador que no cambia su propio
+  rol.
+- **Pruebas nuevas:** `ConsultaNitTest`, `CampanasTest`, `MenuVitrinaTest`, `RegistroPorPasosTest`,
+  `RecuperacionContrasenaTest` (7), `NotificacionesTest` (10), `DemostracionTest` (9) y
+  `FinanzasTest` (10).
