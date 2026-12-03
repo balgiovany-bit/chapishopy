@@ -14,7 +14,8 @@ use Throwable;
 /**
  * Pone las fotos del repositorio (demo:fotos) en las tiendas de ejemplo que se
  * cargaron cuando aún no había fotos, sin volver a sembrar: cambia solo el
- * relleno. Solo con el almacén local, que es el que permite saber si una foto
+ * relleno de los productos y llena la imagen de las categorías principales que
+ * no tienen. Solo con el almacén local, que es el que permite saber si una foto
  * tiene archivo. Correrlo dos veces no cambia nada la segunda.
  */
 class AplicarFotosDemostracion extends Command
@@ -40,8 +41,11 @@ class AplicarFotosDemostracion extends Command
             }
 
             try {
-                $cambiados = $contexto->ejecutarEn($tienda, fn () => $preparador->reemplazarRelleno($tienda, $almacen->guardada(...)));
-                $this->line("  {$slug}: {$cambiados} fotos puestas.");
+                [$productos, $categorias] = $contexto->ejecutarEn($tienda, fn () => [
+                    $preparador->reemplazarRelleno($tienda, $almacen->guardada(...)),
+                    $preparador->ponerFotosDeCategorias($tienda),
+                ]);
+                $this->line("  {$slug}: {$productos} fotos de producto y {$categorias} de categoría puestas.");
             } catch (Throwable $e) {
                 report($e);
                 $this->error("  {$slug}: no se pudo terminar (".class_basename($e).'). Vuelva a correrlo: sigue donde quedó.');

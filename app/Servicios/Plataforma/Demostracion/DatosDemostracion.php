@@ -166,6 +166,27 @@ final class DatosDemostracion
         'Teléfono Android 128 GB' => 'smartphone',
     ];
 
+    /**
+     * Lo mismo para la imagen de cada categoría principal (pedido del usuario,
+     * 03/12/2026: que se note qué es). Sin foto, la vitrina usa la de su primer producto.
+     */
+    public const FOTOS_CATEGORIAS = [
+        'Fundas y portación' => 'gun holster belt',
+        'Ópticas y miras' => 'scope optics',
+        'Limpieza y mantenimiento' => 'gun cleaning',
+        'Protección' => 'shooting range',
+        'Armas' => 'pistol handgun',
+        'Municiones' => 'ammunition bullets',
+        'Mujer' => 'woman fashion clothes',
+        'Hombre' => 'man shirt fashion',
+        'Calzado' => 'shoes',
+        'Accesorios' => 'fashion accessories bag',
+        'Celulares' => 'smartphones',
+        'Computación' => 'laptop desk',
+        'Audio' => 'headphones music',
+        'Energía' => 'phone charging',
+    ];
+
     /** [título, contenido en Markdown] */
     public const PAGINAS = [
         ['Envíos y entregas', "Enviamos a los **22 departamentos** de Guatemala.\n\n## Tiempos de entrega\n\n- Ciudad capital: 1 a 2 días hábiles.\n- Interior: 2 a 5 días hábiles.\n\nEl costo del envío se calcula al finalizar la compra según su municipio."],

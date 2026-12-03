@@ -4,6 +4,7 @@ namespace App\Servicios\Plataforma\Demostracion;
 
 use App\Enums\PlantillaVitrina;
 use App\Enums\TipoCupon;
+use App\Models\Categoria;
 use App\Models\CredencialPasarela;
 use App\Models\Cupon;
 use App\Models\Departamento;
@@ -64,7 +65,9 @@ class PreparadorTiendaDemostracion
         // Los productos van en la categoría más específica.
         $categorias = [];
         foreach ($catalogo['categorias'] as $padre => $hijas) {
-            $categorias[$padre] = $this->categorias->crear(['nombre' => $padre])->id;
+            $principal = $this->categorias->crear(['nombre' => $padre]);
+            $this->fotoDeCategoria($tienda, $principal);
+            $categorias[$padre] = $principal->id;
             foreach ($hijas as $hija) {
                 $categorias[$hija] = $this->categorias->crear(['nombre' => $hija, 'parent_id' => $categorias[$padre]])->id;
             }
@@ -205,6 +208,25 @@ class PreparadorTiendaDemostracion
         return DatosDemostracion::carpetaFotos().'/'.$slugTienda.'/'.Str::slug($nombreProducto).'.webp';
     }
 
+    /** La foto de una categoría principal que bajó demo:fotos, si está en el repositorio. */
+    public static function rutaFotoCategoria(string $slugTienda, string $nombreCategoria): string
+    {
+        return DatosDemostracion::carpetaFotos().'/'.$slugTienda.'/categorias/'.Str::slug($nombreCategoria).'.webp';
+    }
+
+    /** Sin foto en el repositorio, la categoría queda sin imagen y la vitrina usa la de su primer producto. */
+    private function fotoDeCategoria(Tienda $tienda, Categoria $categoria): bool
+    {
+        $ruta = self::rutaFotoCategoria($tienda->slug, $categoria->nombre);
+        if (! is_file($ruta)) {
+            return false;
+        }
+
+        $this->categorias->cambiarImagen($categoria, new UploadedFile($ruta, basename($ruta), 'image/webp', null, true));
+
+        return true;
+    }
+
     /** Foto, precio anterior (oferta), destacado y publicado. */
     private function terminar(Tienda $tienda, Producto $producto, ?string $anterior, bool $destacado): void
     {
@@ -269,6 +291,19 @@ class PreparadorTiendaDemostracion
         }
 
         return $cambiados;
+    }
+
+    /**
+     * Pone la foto del repositorio a las categorías principales de una tienda
+     * de ejemplo ya cargada que no tienen imagen (demo:aplicar-fotos). Una
+     * imagen que puso el dueño no se toca. Corre dentro del contexto de la
+     * tienda. Devuelve cuántas cambió.
+     */
+    public function ponerFotosDeCategorias(Tienda $tienda): int
+    {
+        return Categoria::whereNull('parent_id')->whereNull('imagen_public_id')->orderBy('id')->get()
+            ->filter(fn (Categoria $categoria) => $this->fotoDeCategoria($tienda, $categoria))
+            ->count();
     }
 
     private function descripcion(string $corta, string $tienda): string

@@ -6,6 +6,7 @@ use App\Enums\EstadoPedido;
 use App\Enums\EstadoTienda;
 use App\Enums\RolPlataforma;
 use App\Models\AdministradorPlataforma;
+use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Pedido;
 use App\Models\Producto;
@@ -143,13 +144,16 @@ class DemostracionTest extends TestCase
 
     public function test_la_foto_del_repositorio_se_sube_al_almacen(): void
     {
-        $ruta = PreparadorTiendaDemostracion::rutaFoto('moda-la-ceiba', 'Gorra bordada');
-        $existia = is_file($ruta);
-        if (! $existia) {
-            @mkdir(dirname($ruta), 0775, true);
-            $lienzo = imagecreatetruecolor(20, 20);
-            imagewebp($lienzo, $ruta);
-            imagedestroy($lienzo);
+        // Las que no estén en el repositorio se crean para la prueba y se borran al final.
+        $creadas = [];
+        foreach ([PreparadorTiendaDemostracion::rutaFoto('moda-la-ceiba', 'Gorra bordada'), PreparadorTiendaDemostracion::rutaFotoCategoria('moda-la-ceiba', 'Calzado')] as $ruta) {
+            if (! is_file($ruta)) {
+                @mkdir(dirname($ruta), 0775, true);
+                $lienzo = imagecreatetruecolor(20, 20);
+                imagewebp($lienzo, $ruta);
+                imagedestroy($lienzo);
+                $creadas[] = $ruta;
+            }
         }
 
         $almacen = new class extends AlmacenSimulado
@@ -169,12 +173,13 @@ class DemostracionTest extends TestCase
         try {
             $this->servicio()->cargar();
         } finally {
-            if (! $existia) {
-                @unlink($ruta);
-            }
+            array_map(unlink(...), $creadas);
         }
 
         $this->assertContains('gorra-bordada.webp', $almacen->subidas);
+        $this->assertContains('calzado.webp', $almacen->subidas, 'La categoría principal lleva su foto.');
+        $calzado = $this->enTienda(Tienda::where('slug', 'moda-la-ceiba')->sole(), fn () => Categoria::where('nombre', 'Calzado')->sole());
+        $this->assertNotNull($calzado->imagen_public_id);
     }
 
     public function test_el_cargador_no_depende_de_faker(): void

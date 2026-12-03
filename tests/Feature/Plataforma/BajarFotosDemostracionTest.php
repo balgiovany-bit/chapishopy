@@ -90,15 +90,18 @@ class BajarFotosDemostracionTest extends TestCase
             ->doesntExpectOutputToContain('1234567-llavedeprueba')
             ->assertSuccessful();
 
-        $productos = collect(DatosDemostracion::CATALOGOS)->sum(fn ($c) => count($c['productos']) + count($c['combinados']));
+        // Una por producto y una por categoría principal.
+        $total = collect(DatosDemostracion::CATALOGOS)->sum(fn ($c) => count($c['productos']) + count($c['combinados']) + count($c['categorias']));
         $fotos = File::allFiles($this->carpeta.'/demo/fotos');
-        $this->assertCount($productos + 1, $fotos); // más creditos.json
+        $this->assertCount($total + 1, $fotos); // más creditos.json
+        $this->assertFileExists($this->carpeta.'/demo/fotos/armeria-el-quetzal/categorias/armas.webp');
 
         $creditos = collect(json_decode(File::get($this->carpeta.'/demo/fotos/creditos.json'), true));
+        $this->assertArrayHasKey('moda-la-ceiba/categorias/calzado.webp', $creditos);
         $this->assertSame('Pixabay', $creditos->first()['fuente']);
-        $this->assertSame($productos, $creditos->pluck('pagina')->unique()->count(), 'Ninguna foto se repite.');
+        $this->assertSame($total, $creditos->pluck('pagina')->unique()->count(), 'Ninguna foto se repite.');
         $this->assertSame(1, $creditos->where('autor', 'Compartida')->count());
-        $this->assertSame($productos - 1, $creditos->where('autor', 'Fotografa')->count());
+        $this->assertSame($total - 1, $creditos->where('autor', 'Fotografa')->count());
 
         Http::assertNotSent(fn (Request $peticion) => str_contains($peticion->url(), '/get/ia-') || str_contains($peticion->url(), '/get/popular'));
         Http::assertSent(fn (Request $peticion) => str_contains($peticion->url(), 'pixabay.com/api/') && $peticion['safesearch'] === 'true');

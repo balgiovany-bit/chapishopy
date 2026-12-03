@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Plataforma;
 
+use App\Models\Categoria;
 use App\Models\ImagenProducto;
 use App\Models\Producto;
 use App\Models\Tienda;
@@ -9,6 +10,7 @@ use App\Multitienda\ContextoTienda;
 use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
 use App\Servicios\Catalogo\Imagenes\AlmacenLocal;
 use App\Servicios\Catalogo\Imagenes\AlmacenSimulado;
+use App\Servicios\Catalogo\ServicioCategorias;
 use App\Servicios\Catalogo\ServicioImagenes;
 use App\Servicios\Plataforma\Demostracion\PreparadorTiendaDemostracion;
 use App\Servicios\Plataforma\Demostracion\ServicioDemostracion;
@@ -85,6 +87,29 @@ class AplicarFotosDemostracionTest extends TestCase
         $this->assertSame([true], $this->imagenes('moda-la-ceiba', 'Gorra bordada'));
         $this->assertSame([false, true], $this->imagenes('moda-la-ceiba', 'Mochila de lona'));
         $this->assertSame([false], $this->imagenes('moda-la-ceiba', 'Playera polo'), 'Sin foto en el repositorio, sigue el relleno.');
+    }
+
+    public function test_pone_la_foto_a_las_categorias_principales_sin_imagen(): void
+    {
+        $moda = Tienda::where('slug', 'moda-la-ceiba')->sole();
+        foreach (['Calzado', 'Hombre'] as $nombre) {
+            $ruta = PreparadorTiendaDemostracion::rutaFotoCategoria('moda-la-ceiba', $nombre);
+            File::ensureDirectoryExists(dirname($ruta));
+            File::put($ruta, UploadedFile::fake()->image('foto.webp', 900, 900)->getContent());
+        }
+        $categoria = fn (string $nombre) => app(ContextoTienda::class)->ejecutarEn($moda, fn () => Categoria::where('nombre', $nombre)->sole());
+
+        // El dueño ya le puso imagen a Hombre: esa no se toca.
+        app(ContextoTienda::class)->ejecutarEn($moda, fn () => app(ServicioCategorias::class)->cambiarImagen($categoria('Hombre'), UploadedFile::fake()->image('propia.jpg', 600, 600)));
+        $propia = $categoria('Hombre')->imagen_public_id;
+
+        $this->artisan('demo:aplicar-fotos')->expectsOutputToContain('moda-la-ceiba: 0 fotos de producto y 1 de categoría')->assertSuccessful();
+
+        $this->assertTrue(Storage::disk(AlmacenLocal::DISCO)->exists($categoria('Calzado')->imagen_public_id.'/800.webp'));
+        $this->assertSame($propia, $categoria('Hombre')->imagen_public_id);
+        $this->assertNull($categoria('Mujer')->imagen_public_id, 'Sin foto en el repositorio, queda sin imagen.');
+
+        $this->artisan('demo:aplicar-fotos')->expectsOutputToContain('moda-la-ceiba: 0 fotos de producto y 0 de categoría')->assertSuccessful();
     }
 
     public function test_correrlo_otra_vez_no_cambia_nada(): void

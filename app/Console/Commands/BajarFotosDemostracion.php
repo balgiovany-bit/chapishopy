@@ -11,13 +11,14 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
 /**
- * Baja de un banco de fotos libres (Pixabay o Pexels) una foto por producto
- * de la demostración y la guarda en el repositorio, cuadrada de 800 px en
- * WebP, con el crédito del autor. Se corre una sola vez en desarrollo, con la
+ * Baja de un banco de fotos libres (Pixabay o Pexels) una foto por producto y
+ * por categoría principal de la demostración, y la guarda en el repositorio,
+ * cuadrada de 800 px en WebP, con el crédito del autor. Se corre una sola vez en desarrollo, con la
  * llave en .env; después las fotos viajan con el código y el cargador las sube
  * al almacén. La llave nunca se muestra ni se registra (Pixabay la lleva en la
  * URL, así que tampoco se muestra el mensaje crudo de ninguna excepción).
@@ -71,52 +72,47 @@ class BajarFotosDemostracion extends Command
             }
         }
 
-        foreach (DatosDemostracion::CATALOGOS as $slug => $catalogo) {
-            foreach (array_merge($catalogo['productos'], $catalogo['combinados']) as $fila) {
-                $nombre = $fila[0];
-                $ruta = PreparadorTiendaDemostracion::rutaFoto($slug, $nombre);
-
-                if (is_file($ruta) && ! $this->option('forzar')) {
-                    continue;
-                }
-
-                try {
-                    $foto = $this->buscar($fuente, $llave, DatosDemostracion::FOTOS[$nombre] ?? $nombre);
-                    $bytes = (string) $this->cliente(30)->get($foto['imagen'])->throw()->body();
-                    @mkdir(dirname($ruta), 0775, true);
-                    $this->guardar($bytes, $ruta);
-                    $creditos[$slug.'/'.basename($ruta)] = ['fuente' => $datos['nombre'], 'autor' => $foto['autor'], 'pagina' => $foto['pagina']];
-                    $this->usadas[$foto['pagina']] = true;
-                    $nuevas++;
-                    $this->line("  {$slug}: {$nombre}");
-                } catch (ConnectionException $e) {
-                    // Falla de entorno: seguir solo repetiría el mismo error con cada foto.
-                    $detenido = $this->esDeCertificado($e)
-                        ? "No hay conexión segura con {$datos['nombre']}: el PHP de esta máquina no tiene certificados raíz. "
-                            .'Apunte curl.cainfo y openssl.cafile de php.ini a un archivo cacert.pem y vuelva a intentar.'
-                        : "Se cortó la conexión con {$datos['nombre']} tres veces seguidas (red lenta o caída). "
-                            .'Vuelva a correrlo: sigue donde quedó.';
-                    break 2;
-                } catch (RequestException $e) {
-                    if ($this->llaveRechazada($e->response)) {
-                        $detenido = "{$datos['nombre']} rechazó la llave (HTTP {$e->response->status()}). Revise {$datos['variable']} en .env: "
-                            ."debe ser la llave completa de {$datos['sitio']}, sin espacios ni comillas.";
-                        break 2;
-                    }
-                    if ($e->response->status() === 429) {
-                        $detenido = "Se alcanzó el límite de peticiones de {$datos['nombre']}. Espere un minuto y vuelva a correrlo: sigue donde quedó.";
-                        break 2;
-                    }
-                    $fallas++;
-                    $this->warn("  {$slug}: {$nombre} — no se pudo bajar (HTTP {$e->response->status()}).");
-                } catch (Throwable $e) {
-                    $fallas++;
-                    // Sin el mensaje crudo: podría traer la petición con la llave.
-                    $this->warn("  {$slug}: {$nombre} — no se pudo bajar (".class_basename($e).').');
-                }
-
-                Sleep::usleep(250_000); // Respeto al límite de la API.
+        foreach ($this->fotosPorBajar() as [$slug, $nombre, $ruta, $consulta]) {
+            if (is_file($ruta) && ! $this->option('forzar')) {
+                continue;
             }
+
+            try {
+                $foto = $this->buscar($fuente, $llave, $consulta);
+                $bytes = (string) $this->cliente(30)->get($foto['imagen'])->throw()->body();
+                @mkdir(dirname($ruta), 0775, true);
+                $this->guardar($bytes, $ruta);
+                $creditos[Str::after($ruta, $carpeta.'/')] = ['fuente' => $datos['nombre'], 'autor' => $foto['autor'], 'pagina' => $foto['pagina']];
+                $this->usadas[$foto['pagina']] = true;
+                $nuevas++;
+                $this->line("  {$slug}: {$nombre}");
+            } catch (ConnectionException $e) {
+                // Falla de entorno: seguir solo repetiría el mismo error con cada foto.
+                $detenido = $this->esDeCertificado($e)
+                    ? "No hay conexión segura con {$datos['nombre']}: el PHP de esta máquina no tiene certificados raíz. "
+                        .'Apunte curl.cainfo y openssl.cafile de php.ini a un archivo cacert.pem y vuelva a intentar.'
+                    : "Se cortó la conexión con {$datos['nombre']} tres veces seguidas (red lenta o caída). "
+                        .'Vuelva a correrlo: sigue donde quedó.';
+                break;
+            } catch (RequestException $e) {
+                if ($this->llaveRechazada($e->response)) {
+                    $detenido = "{$datos['nombre']} rechazó la llave (HTTP {$e->response->status()}). Revise {$datos['variable']} en .env: "
+                        ."debe ser la llave completa de {$datos['sitio']}, sin espacios ni comillas.";
+                    break;
+                }
+                if ($e->response->status() === 429) {
+                    $detenido = "Se alcanzó el límite de peticiones de {$datos['nombre']}. Espere un minuto y vuelva a correrlo: sigue donde quedó.";
+                    break;
+                }
+                $fallas++;
+                $this->warn("  {$slug}: {$nombre} — no se pudo bajar (HTTP {$e->response->status()}).");
+            } catch (Throwable $e) {
+                $fallas++;
+                // Sin el mensaje crudo: podría traer la petición con la llave.
+                $this->warn("  {$slug}: {$nombre} — no se pudo bajar (".class_basename($e).').');
+            }
+
+            Sleep::usleep(250_000); // Respeto al límite de la API.
         }
 
         if ($nuevas > 0) {
@@ -133,6 +129,26 @@ class BajarFotosDemostracion extends Command
         $this->info($fallas === 0 ? "Listo: {$nuevas} fotos nuevas. Revise las fotos antes de hacer commit." : "Terminó con {$fallas} fallas; vuelva a correrlo para reintentar solo esas.");
 
         return $fallas === 0 ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * Una foto por producto y una por categoría principal de cada tienda.
+     *
+     * @return list<array{0: string, 1: string, 2: string, 3: string}> [tienda, nombre, ruta, búsqueda]
+     */
+    private function fotosPorBajar(): array
+    {
+        $fotos = [];
+        foreach (DatosDemostracion::CATALOGOS as $slug => $catalogo) {
+            foreach (array_merge($catalogo['productos'], $catalogo['combinados']) as $fila) {
+                $fotos[] = [$slug, $fila[0], PreparadorTiendaDemostracion::rutaFoto($slug, $fila[0]), DatosDemostracion::FOTOS[$fila[0]] ?? $fila[0]];
+            }
+            foreach (array_keys($catalogo['categorias']) as $categoria) {
+                $fotos[] = [$slug, $categoria, PreparadorTiendaDemostracion::rutaFotoCategoria($slug, $categoria), DatosDemostracion::FOTOS_CATEGORIAS[$categoria] ?? $categoria];
+            }
+        }
+
+        return $fotos;
     }
 
     /** La fuente pedida con --fuente, o la primera con llave en .env. */
