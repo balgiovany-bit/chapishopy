@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\GuardarEditorTiendaRequest;
+use App\Http\Requests\Panel\QuitarFondoLogoRequest;
 use App\Http\Requests\Panel\SubirImagenSeccionRequest;
 use App\Http\Requests\Panel\VistaPreviaEditorRequest;
 use App\Multitienda\ContextoTienda;
@@ -108,6 +109,28 @@ class EditorTiendaController extends Controller
             report($error);
 
             return response()->json(['mensaje' => 'No pudimos subir el logo. Intente de nuevo en unos minutos.'], 503);
+        }
+
+        return response()->json([
+            'public_id' => $publicId,
+            'url' => $this->almacen->url($publicId, 800),
+            'grande' => $this->almacen->url($publicId, 1600),
+        ]);
+    }
+
+    /** Copia del logo sin su fondo liso; se aplica al guardar, como una subida. */
+    public function quitarFondoLogo(QuitarFondoLogoRequest $request): JsonResponse
+    {
+        try {
+            $publicId = $this->apariencia->quitarFondoLogo($request->validated('logo'));
+        } catch (Throwable $error) {
+            report($error);
+
+            return response()->json(['mensaje' => 'No pudimos quitar el fondo. Intente de nuevo en unos minutos.'], 503);
+        }
+
+        if ($publicId === null) {
+            return response()->json(['mensaje' => 'El fondo de su logo no es de un solo color, así que no lo podemos quitar sin dañarlo. Súbalo en PNG con fondo transparente.'], 422);
         }
 
         return response()->json([

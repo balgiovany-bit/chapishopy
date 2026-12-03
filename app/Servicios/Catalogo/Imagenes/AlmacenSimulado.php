@@ -19,6 +19,11 @@ class AlmacenSimulado implements AlmacenImagenes
 
     public function eliminar(string $publicId): void {}
 
+    public function contenido(string $publicId): ?string
+    {
+        return null;
+    }
+
     /** Sin archivo no hay ícono: la vitrina usa el de la plataforma. */
     public function icono(string $publicId, int $lado, ?string $fondo = null): ?string
     {

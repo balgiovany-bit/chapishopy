@@ -26,6 +26,7 @@ class ServicioApariencia
         private readonly AlmacenImagenes $almacen,
         private readonly ContextoTienda $contexto,
         private readonly ServicioAuditoria $auditoria,
+        private readonly QuitadorFondoLogo $quitadorFondo,
     ) {}
 
     public function actual(): TiendaApariencia
@@ -93,6 +94,29 @@ class ServicioApariencia
     public function subirLogo(UploadedFile $archivo): string
     {
         return $this->almacen->subir($archivo, 'tiendas/'.$this->contexto->id().'/apariencia');
+    }
+
+    /**
+     * Crea una copia del logo sin su fondo liso, sin aplicarla: la tienda la usa
+     * al guardar el editor, y el original sigue ahí para deshacer. Null si el
+     * fondo no es de un solo color o la imagen no tiene archivo.
+     */
+    public function quitarFondoLogo(string $publicId): ?string
+    {
+        $contenido = $this->almacen->contenido($publicId);
+        $png = $contenido === null ? null : $this->quitadorFondo->procesar($contenido);
+        if ($png === null) {
+            return null;
+        }
+
+        $ruta = tempnam(sys_get_temp_dir(), 'logo');
+        try {
+            file_put_contents($ruta, $png);
+
+            return $this->subirLogo(new UploadedFile($ruta, 'logo.png', 'image/png', null, true));
+        } finally {
+            @unlink($ruta);
+        }
     }
 
     /**

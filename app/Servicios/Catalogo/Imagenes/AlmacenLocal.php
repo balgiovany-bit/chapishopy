@@ -59,6 +59,14 @@ class AlmacenLocal implements AlmacenImagenes
         }
     }
 
+    public function contenido(string $publicId): ?string
+    {
+        $ruta = "{$publicId}/800.webp";
+        $disco = Storage::disk(self::DISCO);
+
+        return preg_match(self::FORMATO_ID, $publicId) === 1 && $disco->exists($ruta) ? $disco->get($ruta) : null;
+    }
+
     /** Si la foto tiene archivo; un registro sin archivo es relleno (datos de ejemplo). */
     public function guardada(string $publicId): bool
     {

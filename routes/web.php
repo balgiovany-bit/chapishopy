@@ -327,6 +327,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::post('vista-previa', 'vistaPrevia')->middleware('throttle:editor-vista-previa')->name('vista-previa');
                 Route::post('imagenes', 'subirImagen')->middleware('throttle:imagenes')->name('imagenes');
                 Route::post('logo', 'subirLogo')->middleware('throttle:imagenes')->name('logo');
+                Route::post('logo/sin-fondo', 'quitarFondoLogo')->middleware('throttle:imagenes')->name('logo-sin-fondo');
             });
 
             Route::prefix('paginas')->middleware('panel.desbloqueo:vitrina')->name('paginas.')->controller(Panel\PaginaController::class)->group(function () {

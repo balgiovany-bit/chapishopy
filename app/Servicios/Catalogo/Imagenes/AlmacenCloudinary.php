@@ -58,6 +58,18 @@ class AlmacenCloudinary implements AlmacenImagenes
         return self::CDN.$this->config('cloud_name')."/image/upload/f_auto,q_auto,c_limit,w_{$ancho}/".$publicId;
     }
 
+    /** En PNG: el formato automático podría devolver JPG y perder la transparencia. */
+    public function contenido(string $publicId): ?string
+    {
+        if (preg_match('#^tiendas/\d+/[a-z]+/[0-9a-z]{26}$#', $publicId) !== 1) {
+            return null;
+        }
+
+        $respuesta = Http::timeout(20)->get(self::CDN.$this->config('cloud_name').'/image/upload/f_png,c_limit,w_800/'.$publicId);
+
+        return $respuesta->successful() ? $respuesta->body() : null;
+    }
+
     public function icono(string $publicId, int $lado, ?string $fondo = null): ?string
     {
         $relleno = $fondo !== null && preg_match('/^#[0-9A-Fa-f]{6}$/', $fondo) === 1 ? ',b_rgb:'.strtolower(substr($fondo, 1)) : '';

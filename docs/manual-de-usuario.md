@@ -180,7 +180,13 @@ devuelve y la preferencia se recuerda.
     principio. Los cuadritos grises son fondo transparente: ahí se verá el color de la tienda. Al
     pulsar **Usar este logo** se sube y se ve cómo queda sobre fondo claro y oscuro y en la vista
     previa; **Ajustar el logo** vuelve a abrir el que está puesto y **Quitar el logo** lo quita.
-    **Tamaño en el encabezado**: chico, mediano (el de siempre) o grande. Nada cambia en la vitrina
+    **Tamaño en el encabezado**: chico, mediano (el de siempre) o grande. **Quitar el fondo** vuelve
+    transparente el fondo de un solo color de un logo (por ejemplo, un cuadro oscuro alrededor del
+    dibujo) y recorta el margen sobrante; si el fondo es una foto o un degradado, avisa y no lo toca.
+    **Forma** (tal como es, redondeada o círculo), **Placa detrás del logo** (blanca, de su color u
+    oscura), **Contorno** (fino o grueso) y su **color** dan al logo un acabado de sello; se ven en
+    las muestras con los colores de la tienda y se aplican también al logo grande de la portada.
+    Deshacer vuelve atrás cualquiera de estos cambios. Nada cambia en la vitrina
     hasta pulsar **Guardar y aplicar cambios**. El mismo editor de logo aparece en el paso «Su estilo»
     del recorrido de inicio.
   - Ningún texto admite HTML: se muestra tal cual.

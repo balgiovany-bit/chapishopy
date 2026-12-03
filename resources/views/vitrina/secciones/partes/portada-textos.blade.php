@@ -3,7 +3,7 @@
     @if ($b->a('mostrar_logo') && $tema->logo)
         {{-- Placa clara: el logo se ve igual sobre una foto o sobre cualquier color. --}}
         <span data-logo-portada @class(['mb-6 inline-flex rounded-caja bg-white/95 p-3 shadow-elevada ring-1 ring-black/5 sm:p-4', 'mx-auto' => $centro])>
-            <img src="{{ $almacen->url($tema->logo, 800) }}" alt="{{ $tiendaPublica->nombre }}" class="h-20 max-w-64 w-auto object-contain sm:h-28 sm:max-w-80" decoding="async">
+            <img src="{{ $almacen->url($tema->logo, 800) }}" alt="{{ $tiendaPublica->nombre }}" class="h-20 max-w-64 w-auto sm:h-28 sm:max-w-80 {{ $tema->personalizacion->clasePresentacionLogo() }}" decoding="async">
         </span>
     @endif
     @if ($b->texto('antetitulo') !== '')

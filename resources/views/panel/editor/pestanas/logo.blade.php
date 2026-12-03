@@ -8,18 +8,19 @@
     $p = $ajustesTienda['personalizacion'];
     $logo = $ajustesTienda['logo'];
 @endphp
-<div class="space-y-7 p-4">
+{{-- data-colores-tienda: el editor le pone los colores elegidos, así las muestras usan los de la tienda. --}}
+<div class="space-y-7 p-4" data-colores-tienda>
     <section>
         <h3 class="text-sm font-semibold text-stone-900">Logo</h3>
         <p class="mt-0.5 text-xs text-stone-500">JPG, PNG o WebP de hasta 5 MB. Al elegirlo puede quitar los márgenes, acercarlo y moverlo. Un fondo transparente se conserva. Sin logo se muestra el nombre de su tienda.</p>
 
         <input type="hidden" name="apariencia[logo]" value="{{ $logo['public_id'] ?? '' }}" data-logo-valor>
         <div data-logo-vista class="mt-3 grid gap-2">
-            @foreach (['claro' => 'bg-white ring-1 ring-stone-200', 'oscuro' => 'bg-stone-800'] as $fondo => $clases)
-                <div class="flex h-16 items-center gap-3 rounded-xl px-3 {{ $clases }}">
+            @foreach (['claro' => 'bg-white ring-1 ring-stone-200', 'oscuro' => 'bg-tienda'] as $fondo => $clases)
+                <div class="flex min-h-20 items-center gap-3 rounded-xl p-3 {{ $clases }}">
                     <span data-logo-muestra data-fondo-muestra="{{ $fondo }}" class="flex min-w-0 items-center">
                         @if ($logo)
-                            <img src="{{ $logo['url'] }}" alt="Logo{{ $fondo === 'oscuro' ? ' sobre fondo de color' : '' }}" data-logo-imagen class="{{ $p->claseLogo() }} w-auto object-contain">
+                            <img src="{{ $logo['url'] }}" alt="Logo{{ $fondo === 'oscuro' ? ' sobre fondo de color' : '' }}" data-logo-imagen class="{{ $p->claseLogo() }}">
                         @else
                             <span class="text-xs {{ $fondo === 'oscuro' ? 'text-stone-400' : 'text-stone-500' }}">Sin logo: se muestra el nombre</span>
                         @endif
@@ -42,10 +43,15 @@
                 <button type="button" data-logo-ajustar-actual="{{ $logo['grande'] ?? '' }}" @if (! $logo) hidden @endif class="boton boton-secundario boton-chico">
                     <x-icono nombre="pincel" clase="size-4" /> Ajustar el logo
                 </button>
+                <button type="button" data-quitar-fondo="{{ route('panel.editor.logo-sin-fondo') }}" @if (! $logo) hidden @endif class="boton boton-secundario boton-chico">
+                    <x-icono nombre="destellos" clase="size-4" /> Quitar el fondo
+                </button>
                 <button type="button" data-quitar-logo @if (! $logo) hidden @endif class="boton boton-secundario boton-chico text-red-700">
                     <x-icono nombre="basura" clase="size-4" /> Quitar el logo
                 </button>
             </div>
+            <p class="ayuda">«Quitar el fondo» vuelve transparente un fondo de un solo color y recorta el margen sobrante. Se aplica al guardar y se puede deshacer.</p>
+            <p data-logo-procesando hidden class="text-xs font-medium text-stone-500" role="status">Quitando el fondo…</p>
         </div>
     </section>
 
@@ -60,6 +66,34 @@
             @endforeach
         </div>
     </fieldset>
+
+    @foreach ([
+        'logo_forma' => ['Forma', 'El círculo luce mejor con logos cuadrados.', 'logoForma', 3],
+        'logo_marco' => ['Placa detrás del logo', 'Ayuda a que un logo con fondo propio se vea como un sello.', 'logoMarco', 4],
+        'logo_contorno' => ['Contorno', null, 'logoContorno', 3],
+        'logo_contorno_color' => ['Color del contorno', null, 'logoContornoColor', 4],
+    ] as $campo => [$titulo, $ayuda, $propiedad, $columnas])
+        <fieldset>
+            <legend class="text-sm font-semibold text-stone-900">{{ $titulo }}</legend>
+            @if ($ayuda)
+                <p class="mt-0.5 text-xs text-stone-500">{{ $ayuda }}</p>
+            @endif
+            <div @class(['mt-3 grid gap-2', 'grid-cols-3' => $columnas === 3, 'grid-cols-2' => $columnas === 4])>
+                @foreach (P::OPCIONES[$campo] as $valor => $etiqueta)
+                    <label class="group cursor-pointer">
+                        <input type="radio" name="apariencia[vitrina][{{ $campo }}]" value="{{ $valor }}" class="peer sr-only"
+                            data-clase-logo="{{ P::CLASES_LOGO[$campo][$valor] }}" @checked($p->{$propiedad} === $valor)>
+                        <span class="{{ $claseOpcion }} h-full justify-center gap-1.5 text-center text-xs">
+                            @if ($campo === 'logo_contorno_color')
+                                <span class="size-3.5 shrink-0 rounded-full ring-1 ring-stone-300 {{ ['tienda' => 'bg-tienda', 'secundario' => 'bg-tienda-secundario', 'blanco' => 'bg-white', 'oscuro' => 'bg-stone-900'][$valor] }}" aria-hidden="true"></span>
+                            @endif
+                            {{ $etiqueta }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+    @endforeach
 
     <section>
         <h3 class="text-sm font-semibold text-stone-900">Anuncio</h3>

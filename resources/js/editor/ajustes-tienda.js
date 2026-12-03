@@ -102,6 +102,14 @@ export function iniciarAjustesTienda({ formulario, csrf, urlLogo, alCambiar, avi
             const igual = boton.dataset.primario.toUpperCase() === primario.toUpperCase() && boton.dataset.secundario.toUpperCase() === secundario.toUpperCase();
             boton.setAttribute('aria-pressed', igual ? 'true' : 'false');
         });
+        // Las muestras del logo usan los colores de la tienda, no los del panel.
+        todos('[data-colores-tienda]').forEach((zona) => {
+            if (PATRON_COLOR.test(primario)) {
+                zona.style.setProperty('--color-tienda', primario);
+                zona.style.setProperty('--color-tienda-texto', legibleSobreBlanco(primario) ? '#ffffff' : '#1c1917');
+            }
+            if (PATRON_COLOR.test(secundario)) zona.style.setProperty('--color-tienda-secundario', secundario);
+        });
         const aviso = q('[data-aviso-contraste]');
         const claro = PATRON_COLOR.test(primario) && !legibleSobreBlanco(primario);
         aviso?.classList.toggle('hidden', !claro);
@@ -176,6 +184,10 @@ export function iniciarAjustesTienda({ formulario, csrf, urlLogo, alCambiar, avi
     const subiendo = q('[data-logo-subiendo]');
     const ajustarActual = q('[data-logo-ajustar-actual]');
     const quitarLogo = q('[data-quitar-logo]');
+    const quitarFondo = q('[data-quitar-fondo]');
+    const procesando = q('[data-logo-procesando]');
+    const opcionesPresentacion = todos('input[data-clase-logo]');
+    const clasesPresentacion = [...new Set(opcionesPresentacion.flatMap((opcion) => opcion.dataset.claseLogo.split(' ').filter(Boolean)))];
     /** public_id => { url, grande }: lo subido en esta sesión y el logo guardado. */
     const logos = {};
     if (valorLogo?.value) {
@@ -193,7 +205,7 @@ export function iniciarAjustesTienda({ formulario, csrf, urlLogo, alCambiar, avi
                 imagen.src = logo.url;
                 imagen.alt = oscuro ? 'Logo sobre fondo de color' : 'Logo';
                 imagen.dataset.logoImagen = '';
-                imagen.className = 'w-auto object-contain';
+                imagen.className = 'w-auto';
                 muestra.replaceChildren(imagen);
             } else {
                 const texto = document.createElement('span');
@@ -203,12 +215,28 @@ export function iniciarAjustesTienda({ formulario, csrf, urlLogo, alCambiar, avi
             }
         });
         aplicarTamano();
+        aplicarPresentacion();
         if (ajustarActual) {
             ajustarActual.hidden = !logo;
             ajustarActual.dataset.logoAjustarActual = logo?.grande ?? '';
         }
         if (quitarLogo) quitarLogo.hidden = !id;
+        if (quitarFondo) quitarFondo.hidden = !id;
     }
+
+    /** Forma, placa y contorno elegidos, con las mismas clases que la vitrina. */
+    function aplicarPresentacion() {
+        const elegidas = opcionesPresentacion.filter((opcion) => opcion.checked);
+        const sinContorno = elegidas.some((opcion) => opcion.name.endsWith('[logo_contorno]') && opcion.value === 'ninguno');
+        const clases = elegidas
+            .filter((opcion) => !(sinContorno && opcion.name.endsWith('[logo_contorno_color]')))
+            .flatMap((opcion) => opcion.dataset.claseLogo.split(' ').filter(Boolean));
+        todos('[data-logo-muestra] [data-logo-imagen]').forEach((imagen) => {
+            imagen.classList.remove(...clasesPresentacion);
+            imagen.classList.add(...clases);
+        });
+    }
+    opcionesPresentacion.forEach((opcion) => opcion.addEventListener('change', aplicarPresentacion));
 
     async function subirLogo(archivo) {
         if (!archivo) return;
@@ -249,6 +277,36 @@ export function iniciarAjustesTienda({ formulario, csrf, urlLogo, alCambiar, avi
     if (typeof DataTransfer === 'undefined' || typeof createImageBitmap === 'undefined') {
         entradaLogo?.addEventListener('change', () => subirLogo(entradaLogo.files?.[0]));
     }
+    // Quitar el fondo crea un logo nuevo en el servidor; el anterior sigue hasta guardar.
+    quitarFondo?.addEventListener('click', async () => {
+        if (!valorLogo.value) return;
+        quitarFondo.disabled = true;
+        procesando.hidden = false;
+        try {
+            const respuesta = await fetch(quitarFondo.dataset.quitarFondo, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({ logo: valorLogo.value }),
+                credentials: 'same-origin',
+            });
+            const datos = await respuesta.json().catch(() => ({}));
+            if (!respuesta.ok) {
+                const errores = datos?.errors ? Object.values(datos.errors).flat() : [];
+                throw new Error(datos?.mensaje ?? errores[0] ?? 'No pudimos quitar el fondo. Intente de nuevo.');
+            }
+            logos[datos.public_id] = { url: datos.url, grande: datos.grande };
+            valorLogo.value = datos.public_id;
+            pintarLogo();
+            notificar(false);
+            avisar('Fondo quitado. Se aplica al guardar los cambios; puede deshacerlo.');
+        } catch (error) {
+            avisar(error.message, true);
+        } finally {
+            quitarFondo.disabled = false;
+            procesando.hidden = true;
+        }
+    });
+
     quitarLogo?.addEventListener('click', () => {
         valorLogo.value = '';
         pintarLogo();

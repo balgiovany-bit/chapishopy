@@ -66,6 +66,58 @@ final class PersonalizacionVitrina
             'chico' => 'Chico',
             'grande' => 'Grande',
         ],
+        // Presentación del logo (03/12/2026). Las primeras opciones dejan el logo como siempre.
+        'logo_forma' => [
+            'original' => 'Tal como es',
+            'redondeada' => 'Redondeada',
+            'circulo' => 'Círculo',
+        ],
+        'logo_marco' => [
+            'ninguno' => 'Sin placa',
+            'blanco' => 'Blanca',
+            'color' => 'De su color',
+            'oscuro' => 'Oscura',
+        ],
+        'logo_contorno' => [
+            'ninguno' => 'Sin contorno',
+            'fino' => 'Fino',
+            'grueso' => 'Grueso',
+        ],
+        'logo_contorno_color' => [
+            'tienda' => 'Principal',
+            'secundario' => 'Secundario',
+            'blanco' => 'Blanco',
+            'oscuro' => 'Oscuro',
+        ],
+    ];
+
+    /**
+     * Clases de cada opción de presentación del logo. Salen de aquí, nunca de
+     * la base, y el panel las usa para pintar sus muestras igual que la vitrina.
+     */
+    public const CLASES_LOGO = [
+        'logo_forma' => [
+            'original' => 'object-contain',
+            'redondeada' => 'rounded-xl object-contain',
+            'circulo' => 'aspect-square rounded-full object-cover',
+        ],
+        'logo_marco' => [
+            'ninguno' => '',
+            'blanco' => 'bg-white p-1',
+            'color' => 'bg-tienda p-1',
+            'oscuro' => 'bg-stone-900 p-1',
+        ],
+        'logo_contorno' => [
+            'ninguno' => '',
+            'fino' => 'ring-2',
+            'grueso' => 'ring-4',
+        ],
+        'logo_contorno_color' => [
+            'tienda' => 'ring-tienda',
+            'secundario' => 'ring-tienda-secundario',
+            'blanco' => 'ring-white',
+            'oscuro' => 'ring-stone-900',
+        ],
     ];
 
     /** Descripción breve de cada tipografía para el panel. */
@@ -154,6 +206,10 @@ final class PersonalizacionVitrina
         public readonly int $columnas,
         public readonly string $pie,
         public readonly string $logoTamano,
+        public readonly string $logoForma,
+        public readonly string $logoMarco,
+        public readonly string $logoContorno,
+        public readonly string $logoContornoColor,
         public readonly bool $mostrarDescripcion,
         public readonly bool $whatsappFlotante,
         public readonly bool $mostrarUbicaciones,
@@ -193,6 +249,10 @@ final class PersonalizacionVitrina
             (int) self::opcion($datos, 'columnas'),
             self::opcion($datos, 'pie'),
             self::opcion($datos, 'logo_tamano'),
+            self::opcion($datos, 'logo_forma'),
+            self::opcion($datos, 'logo_marco'),
+            self::opcion($datos, 'logo_contorno'),
+            self::opcion($datos, 'logo_contorno_color'),
             self::bandera($datos, 'mostrar_descripcion', true),
             self::bandera($datos, 'whatsapp_flotante', false),
             // Activa por defecto: la página solo existe si la tienda tiene alguna ubicación.
@@ -222,6 +282,10 @@ final class PersonalizacionVitrina
             'columnas' => $this->columnas,
             'pie' => $this->pie,
             'logo_tamano' => $this->logoTamano,
+            'logo_forma' => $this->logoForma,
+            'logo_marco' => $this->logoMarco,
+            'logo_contorno' => $this->logoContorno,
+            'logo_contorno_color' => $this->logoContornoColor,
             'mostrar_descripcion' => $this->mostrarDescripcion,
             'whatsapp_flotante' => $this->whatsappFlotante,
             'mostrar_ubicaciones' => $this->mostrarUbicaciones,
@@ -309,6 +373,26 @@ final class PersonalizacionVitrina
      * plantilla minimalista lo pone al centro y más grande ($grande).
      */
     public function claseLogo(bool $grande = false): string
+    {
+        return $this->claseTamanoLogo($grande).' w-auto '.$this->clasePresentacionLogo();
+    }
+
+    /** Forma, placa y contorno elegidos, sin el tamaño (la portada usa el suyo). */
+    public function clasePresentacionLogo(): string
+    {
+        $clases = [
+            self::CLASES_LOGO['logo_forma'][$this->logoForma],
+            self::CLASES_LOGO['logo_marco'][$this->logoMarco],
+        ];
+        if ($this->logoContorno !== 'ninguno') {
+            $clases[] = self::CLASES_LOGO['logo_contorno'][$this->logoContorno];
+            $clases[] = self::CLASES_LOGO['logo_contorno_color'][$this->logoContornoColor];
+        }
+
+        return implode(' ', array_filter($clases));
+    }
+
+    private function claseTamanoLogo(bool $grande): string
     {
         // Más grandes desde el 03/12/2026: el logo es lo que le da el toque a la tienda.
         return match ([$this->logoTamano, $grande]) {

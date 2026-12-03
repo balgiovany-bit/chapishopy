@@ -22,6 +22,13 @@ interface AlmacenImagenes
     public function url(string $publicId, int $ancho = 800): string;
 
     /**
+     * Los bytes de la imagen en unos 800 px de ancho, conservando la
+     * transparencia, para procesarla en el servidor (quitar el fondo del logo).
+     * Null si no hay archivo.
+     */
+    public function contenido(string $publicId): ?string;
+
+    /**
      * Versión cuadrada en PNG (la imagen centrada, sin deformar) para el ícono
      * de la pestaña y de la pantalla de inicio. Sin $fondo, el relleno es
      * transparente. Null si la imagen no tiene archivo.
