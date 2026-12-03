@@ -9,6 +9,7 @@ use App\Http\Controllers\PasarelaSimuladaController;
 use App\Http\Controllers\Plataforma;
 use App\Http\Controllers\RegistroTiendaController;
 use App\Http\Controllers\Vitrina;
+use App\Models\Campana;
 use App\Models\CampoProducto;
 use App\Models\Categoria;
 use App\Models\Cliente;
@@ -70,6 +71,10 @@ $rutasVitrina = function () {
             Route::get('{solicitud}', 'show')->whereNumber('solicitud')->middleware('signed')->name('show');
             Route::post('{solicitud}/mensajes', 'responder')->whereNumber('solicitud')->middleware(['signed', 'throttle:quejas'])->name('responder');
         });
+
+        // Baja de promociones: enlace firmado sin caducidad que llega en cada campaña. El comprador es de esta tienda.
+        Route::get('promociones/baja/{cliente}', [Vitrina\BajaPromocionesController::class, 'show'])->whereNumber('cliente')->middleware('signed')->name('promociones.baja');
+        Route::post('promociones/baja/{cliente}', [Vitrina\BajaPromocionesController::class, 'store'])->whereNumber('cliente')->middleware(['signed', 'throttle:contrasena']);
 
         // Cuenta del comprador: de esta tienda y solo de esta (guard "cliente" con el ámbito de la URL).
         Route::prefix('cuenta')->name('cuenta.')->controller(Vitrina\CuentaController::class)->group(function () {
@@ -237,6 +242,18 @@ Route::prefix('panel')->name('panel.')->group(function () {
             // Clientes: todo el equipo consulta; nadie edita los datos del comprador.
             Route::get('clientes', [Panel\ClienteController::class, 'index'])->middleware(['panel.desbloqueo:ventas', 'can:viewAny,'.Cliente::class])->name('clientes.index');
             Route::get('clientes/{cliente}', [Panel\ClienteController::class, 'show'])->middleware(['panel.desbloqueo:ventas', 'can:view,cliente'])->name('clientes.show');
+
+            // Campañas por correo: todo el equipo consulta; dueño y administrador escriben, prueban y envían.
+            Route::prefix('campanas')->name('campanas.')->middleware('panel.desbloqueo:ventas')->controller(Panel\CampanaController::class)->group(function () {
+                Route::get('/', 'index')->middleware('can:viewAny,'.Campana::class)->name('index');
+                Route::get('crear', 'create')->middleware('can:create,'.Campana::class)->name('create');
+                Route::post('/', 'store')->middleware('can:create,'.Campana::class)->name('store');
+                Route::get('{campana}', 'show')->middleware('can:view,campana')->name('show');
+                Route::get('{campana}/editar', 'edit')->middleware('can:update,campana')->name('edit');
+                Route::put('{campana}', 'update')->middleware('can:update,campana')->name('update');
+                Route::post('{campana}/prueba', 'prueba')->middleware(['can:update,campana', 'throttle:contrasena'])->name('prueba');
+                Route::post('{campana}/enviar', 'enviar')->middleware('can:update,campana')->name('enviar');
+            });
 
             // Reseñas: todo el equipo las ve; dueño y administrador las moderan.
             Route::get('resenas', [Panel\ResenaController::class, 'index'])->middleware(['panel.desbloqueo:ventas', 'can:viewAny,'.Resena::class])->name('resenas.index');

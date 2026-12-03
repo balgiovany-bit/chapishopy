@@ -59,8 +59,8 @@ class PlanesSeeder extends Seeder
 
         $alCrear = [
             'gratis' => ['funciones' => [], 'limite_campos_propios' => 0],
-            'emprendedor' => ['funciones' => ['tipografias_extra', 'secciones_portada', 'redes_whatsapp', 'enlace_propio'], 'limite_campos_propios' => 10],
-            'comercio' => ['funciones' => ['tipografias_extra', 'secciones_portada', 'redes_whatsapp', 'quitar_marca', 'enlace_propio'], 'limite_campos_propios' => null],
+            'emprendedor' => ['funciones' => ['tipografias_extra', 'secciones_portada', 'redes_whatsapp', 'enlace_propio', 'campanas_correo'], 'limite_campos_propios' => 10],
+            'comercio' => ['funciones' => ['tipografias_extra', 'secciones_portada', 'redes_whatsapp', 'quitar_marca', 'enlace_propio', 'campanas_correo'], 'limite_campos_propios' => null],
         ];
 
         foreach ($planes as $plan) {

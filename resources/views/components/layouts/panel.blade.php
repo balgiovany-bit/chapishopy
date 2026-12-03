@@ -66,6 +66,7 @@
                             @endcan
                         @endif
                         <x-enlace-nav :href="route('panel.clientes.index')" :bloqueado="$candado('ventas')" icono="usuario" :activo="request()->routeIs('panel.clientes.*')">Clientes</x-enlace-nav>
+                        <x-enlace-nav :href="route('panel.campanas.index')" :bloqueado="$candado('ventas')" icono="megafono" :activo="request()->routeIs('panel.campanas.*')">Campañas</x-enlace-nav>
                     </div>
                 </div>
 

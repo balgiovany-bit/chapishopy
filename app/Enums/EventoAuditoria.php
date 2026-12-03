@@ -46,6 +46,7 @@ enum EventoAuditoria: string
     case SolicitudActualizada = 'solicitud_actualizada';
     case ComunicadoPublicado = 'comunicado_publicado';
     case ComunicadoRetirado = 'comunicado_retirado';
+    case CampanaEnviada = 'campana_enviada';
 
     public function etiqueta(): string
     {
@@ -92,6 +93,7 @@ enum EventoAuditoria: string
             self::SolicitudActualizada => 'Solicitud de soporte actualizada',
             self::ComunicadoPublicado => 'Comunicado publicado',
             self::ComunicadoRetirado => 'Comunicado retirado',
+            self::CampanaEnviada => 'Campaña por correo enviada',
         };
     }
 

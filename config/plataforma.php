@@ -113,4 +113,17 @@ return [
         'Mensajería propia de la tienda' => null,
     ],
 
+    /*
+    | Campañas por correo. Todas las tiendas envían desde la misma cuenta de la
+    | plataforma: el tope diario es de toda la plataforma (Gmail personal admite
+    | unos 500 destinatarios al día; se deja margen para los correos de pedidos).
+    | Lo que no cabe hoy sale al día siguiente. Por tienda, un máximo de
+    | campañas al mes para que una sola no agote el tope de las demás.
+    */
+    'campanas' => [
+        'tope_diario' => (int) env('CAMPANAS_TOPE_DIARIO', 400),
+        'por_mes' => (int) env('CAMPANAS_POR_MES', 8),
+        'lote' => 50,
+    ],
+
 ];

@@ -14,6 +14,7 @@
     <p class="mt-3 text-sm text-stone-600">
         <x-icono nombre="correo" clase="inline size-4 text-stone-400" />
         {{ $conPromociones }} {{ $conPromociones === 1 ? 'acepta' : 'aceptan' }} recibir promociones por correo y {{ $conPromociones === 1 ? 'confirmó' : 'confirmaron' }} su dirección.
+        <a href="{{ route('panel.campanas.index') }}" class="font-medium text-marca-700 hover:underline">Escribirles una campaña</a>
     </p>
 
     <section class="tarjeta mt-6 overflow-hidden">

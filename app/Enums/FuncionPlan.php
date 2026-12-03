@@ -14,6 +14,7 @@ enum FuncionPlan: string
     case RedesYWhatsApp = 'redes_whatsapp';
     case QuitarMarca = 'quitar_marca';
     case EnlacePropio = 'enlace_propio';
+    case CampanasCorreo = 'campanas_correo';
 
     public function etiqueta(): string
     {
@@ -23,6 +24,7 @@ enum FuncionPlan: string
             self::RedesYWhatsApp => 'Redes sociales y botón de WhatsApp',
             self::QuitarMarca => 'Quitar «Tienda creada con '.config('app.name').'»',
             self::EnlacePropio => 'Enlace de la tienda a su gusto',
+            self::CampanasCorreo => 'Campañas por correo',
         };
     }
 
@@ -34,6 +36,7 @@ enum FuncionPlan: string
             self::RedesYWhatsApp => 'Enlaces a Facebook, Instagram, TikTok y YouTube, y botón flotante «Escríbanos».',
             self::QuitarMarca => 'Ocultar el enlace a la plataforma del pie de la vitrina.',
             self::EnlacePropio => 'Cambiar la dirección que sale del nombre (/tienda/su-nombre) por la que el comercio elija.',
+            self::CampanasCorreo => 'Escribir promociones a los compradores que aceptaron recibirlas.',
         };
     }
 
