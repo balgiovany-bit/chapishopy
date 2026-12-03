@@ -38,7 +38,7 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    leerla ni mostrarla), se configuraron los certificados en el `php.ini` del host (con copia
    `php.ini.antes-certificados-2026-12-03` al lado), `demo:fotos` bajó 43 fotos revisadas una por una
    y `demo:aplicar-fotos` las puso en las tres tiendas locales sin volver a sembrar.
-6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **93 commits**, y si se vuelve
+6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **95 commits**, y si se vuelve
    a sembrar la VM (allá siguen Café y las otras nueve; o correr allá `demo:aplicar-fotos` si se
    cargan las tiendas de ejemplo). Las de la sesión anterior ya se resolvieron.
 7. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
@@ -61,8 +61,8 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **93 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 17 del 03/12 (contando este traspaso).
+- **Pulido en curso, todo en local y sin subir.** Hay **95 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 19 del 03/12 (contando este traspaso).
   Nada está desplegado.
   - 03/12: **editor de logo** (recortar márgenes, acercar, mover, girar, PNG con transparencia,
     vista previa y tamaño chico, mediano o grande), **fotos reales de Pixabay** en las tiendas de
@@ -737,6 +737,7 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
 | `265208a` | Las 14 fotos de categoría, revisadas a mano (tres búsquedas ajustadas). Ya aplicadas en las tres tiendas locales |
 | `c5812d7` | Mi tienda: «Sus tiendas físicas» con las que ya existen (Editar), «Agregar otra tienda física» (página propia, `panel.puntos-retiro.create`, también desde Envíos) y el interruptor de «Nuestras ubicaciones» (`panel.tienda.ubicaciones`, `ServicioApariencia::mostrarUbicaciones`). Al guardar un local se vuelve a Mi tienda. `TiendasFisicasMiTiendaTest` (4) |
 | `dde5de0` | Armas y municiones: **categoría «solo vitrina»** (columna nueva `categorias.solo_vitrina`, migración `2026_12_15_000001`, autorizada por el usuario al elegir la regla por categoría). Ver decisión 50 y el anexo del diseño. Aplicada en la base local y en la armería de ejemplo. `CategoriaSoloVitrinaTest` (6) |
+| `1efebdd` | Productos del panel: el filtro por categoría principal incluye sus subcategorías (antes no traía nada, porque los productos viven en subcategorías), el selector las agrupa, categoría y estado filtran al elegirlos (`data-enviar-al-cambiar` en `panel.js`) y sin resultados ofrece «Quitar filtros». `FiltroProductosPanelTest` (5) |
 
 - **Pruebas:** la suite completa pasó con **681** antes del último commit; después se sumó 1 de
   `EditorTiendaTest` (pasan las 33 del editor, páginas, logo y desbloqueo): **682 en total**.
@@ -984,6 +985,8 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
 42. **Armas y municiones:** en la armería, Categorías muestra «Armas» y «Municiones» con candado;
     editar una pistola y ver la casilla fija «Lo exige su categoría»; en la vitrina no hay botón de
     compra. Mover un accesorio a «Armas» y ver que queda solo en vitrina.
+43. **Productos → filtros:** elegir «Mujer» (o «Armas») muestra lo de sus subcategorías; cambiar
+    categoría o estado filtra sin pulsar «Filtrar»; una búsqueda sin resultados ofrece «Quitar filtros».
 
 **Ideas para seguir con el editor**, de más a menos valor.
 
