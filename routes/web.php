@@ -490,6 +490,27 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
                 Route::patch('{comunicado}/retirar', 'retirar')->whereNumber('comunicado')->name('retirar');
             });
 
+        // Finanzas de la plataforma: solo el superadministrador, incluso para ver.
+        Route::prefix('finanzas')->name('finanzas.')->middleware('can:'.RolPlataforma::FINANZAS)->group(function () {
+            Route::get('/', [Plataforma\FinanzasController::class, 'index'])->name('index');
+            Route::get('simulador', [Plataforma\FinanzasController::class, 'simulador'])->name('simulador');
+            Route::get('reporte', [Plataforma\FinanzasController::class, 'reporte'])->middleware('throttle:10,1')->name('reporte');
+
+            Route::prefix('cobros')->name('cobros.')->controller(Plataforma\CobroSuscripcionController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::patch('{cobro}/anular', 'anular')->whereNumber('cobro')->name('anular');
+            });
+
+            Route::prefix('gastos')->name('gastos.')->controller(Plataforma\GastoPlataformaController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::get('{gasto}/editar', 'edit')->whereNumber('gasto')->name('edit');
+                Route::put('{gasto}', 'update')->whereNumber('gasto')->name('update');
+                Route::delete('{gasto}', 'destroy')->whereNumber('gasto')->name('destroy');
+            });
+        });
+
         Route::get('impersonaciones', [Plataforma\ImpersonacionController::class, 'index'])->name('impersonaciones.index');
         Route::get('auditoria', [Plataforma\AuditoriaController::class, 'index'])->name('auditoria.index');
         Route::prefix('planes')->name('planes.')->controller(Plataforma\PlanController::class)->group(function () {

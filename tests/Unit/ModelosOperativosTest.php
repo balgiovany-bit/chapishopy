@@ -31,6 +31,8 @@ class ModelosOperativosTest extends TestCase
         'App\Models\SolicitudSoporte' => 'Registro de plataforma (autorizado el 27/11/2026): bandeja común del equipo; la tienda llega por su relación y SolicitudSoportePolicy.',
         'App\Models\MensajeSoporte' => 'Hereda el acceso de su solicitud de soporte.',
         'App\Models\Comunicado' => 'Aviso de la plataforma a todas las tiendas; no es dato de ninguna.',
+        'App\Models\CobroSuscripcion' => 'Registro de finanzas de la plataforma (aprobado el 02/12/2026): lo que la plataforma cobra a la tienda; solo el superadministrador.',
+        'App\Models\GastoPlataforma' => 'Gasto de la plataforma (aprobado el 02/12/2026); no pertenece a ninguna tienda.',
         'App\Models\Notificacion' => 'Aviso de la campanita (aprobado el 02/12/2026): pertenece a su destinatario (User o AdministradorPlataforma) y solo se consulta por esa relación.',
     ];
 

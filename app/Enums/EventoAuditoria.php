@@ -48,6 +48,11 @@ enum EventoAuditoria: string
     case ComunicadoRetirado = 'comunicado_retirado';
     case CampanaEnviada = 'campana_enviada';
     case DemostracionCargada = 'demostracion_cargada';
+    case CobroRegistrado = 'cobro_registrado';
+    case CobroAnulado = 'cobro_anulado';
+    case GastoRegistrado = 'gasto_registrado';
+    case GastoActualizado = 'gasto_actualizado';
+    case GastoRetirado = 'gasto_retirado';
 
     public function etiqueta(): string
     {
@@ -96,6 +101,11 @@ enum EventoAuditoria: string
             self::ComunicadoRetirado => 'Comunicado retirado',
             self::CampanaEnviada => 'Campaña por correo enviada',
             self::DemostracionCargada => 'Tiendas de demostración cargadas',
+            self::CobroRegistrado => 'Cobro de suscripción registrado',
+            self::CobroAnulado => 'Cobro de suscripción anulado',
+            self::GastoRegistrado => 'Gasto de la plataforma registrado',
+            self::GastoActualizado => 'Gasto de la plataforma actualizado',
+            self::GastoRetirado => 'Gasto de la plataforma retirado',
         };
     }
 
@@ -109,6 +119,7 @@ enum EventoAuditoria: string
             self::ImpersonacionIniciada, self::ImpersonacionFinalizada, self::ImpersonacionCaducada, self::AccionImpersonada => 'aviso',
             self::TiendaEstadoCambiado, self::SuscripcionCambiada, self::PedidoEstadoCambiado, self::ContrasenaCambiada, self::ContrasenaRestablecida,
             self::DosFactoresActivado, self::DosFactoresDesactivado, self::CodigosRecuperacionRegenerados => 'info',
+            self::CobroRegistrado, self::CobroAnulado, self::GastoRegistrado, self::GastoActualizado, self::GastoRetirado => 'info',
             default => 'neutro',
         };
     }

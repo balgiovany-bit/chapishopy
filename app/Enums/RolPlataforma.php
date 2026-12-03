@@ -26,7 +26,10 @@ enum RolPlataforma: string
 
     public const COMUNICADOS = 'plataforma.comunicados';
 
-    public const PERMISOS = [self::EQUIPO, self::PLANES, self::TIENDAS, self::IMPERSONAR, self::SOPORTE, self::COMUNICADOS];
+    /** Balance, cobros, gastos y diagnóstico de ofertas: solo la dirección. */
+    public const FINANZAS = 'plataforma.finanzas';
+
+    public const PERMISOS = [self::EQUIPO, self::PLANES, self::TIENDAS, self::IMPERSONAR, self::SOPORTE, self::COMUNICADOS, self::FINANZAS];
 
     public function puede(string $permiso): bool
     {
@@ -49,7 +52,7 @@ enum RolPlataforma: string
     public function descripcion(): string
     {
         return match ($this) {
-            self::Superadministrador => 'Todo: equipo, planes, tiendas, comunicados, soporte e impersonación.',
+            self::Superadministrador => 'Todo: equipo, planes, tiendas, finanzas, comunicados, soporte e impersonación.',
             self::Soporte => 'Atiende solicitudes y quejas, y entra a una tienda como soporte (con motivo).',
             self::Monitoreo => 'Solo consulta: tableros, tiendas, auditoría y solicitudes.',
         };
