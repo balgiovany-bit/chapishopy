@@ -172,12 +172,12 @@ final class DatosDemostracion
      */
     public const FOTOS_CATEGORIAS = [
         'Fundas y portación' => 'gun holster belt',
-        'Ópticas y miras' => 'scope optics',
-        'Limpieza y mantenimiento' => 'gun cleaning',
+        'Ópticas y miras' => 'hunting rifle scope',
+        'Limpieza y mantenimiento' => 'gun maintenance',
         'Protección' => 'shooting range',
         'Armas' => 'pistol handgun',
         'Municiones' => 'ammunition bullets',
-        'Mujer' => 'woman fashion clothes',
+        'Mujer' => 'woman summer dress',
         'Hombre' => 'man shirt fashion',
         'Calzado' => 'shoes',
         'Accesorios' => 'fashion accessories bag',
