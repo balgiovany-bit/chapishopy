@@ -4,7 +4,8 @@
     $hayMensajes = collect(array_keys($tipos))->contains(fn (string $llave) => session()->has($llave));
 @endphp
 @if ($hayMensajes)
-    <div {{ $attributes->merge(['class' => 'space-y-3']) }}>
+    {{-- Con JavaScript, los de éxito salen como aviso flotante (interfaz.js); sin él, se ven aquí. --}}
+    <div {{ $attributes->merge(['class' => 'space-y-3']) }} data-alertas-sesion>
         @foreach ($tipos as $llave => $tipo)
             @if (session()->has($llave))
                 <x-alerta :tipo="$tipo" descartable>{{ session($llave) }}</x-alerta>

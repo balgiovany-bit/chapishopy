@@ -1,5 +1,6 @@
 // El editor vive dentro del panel: hereda sus comportamientos (cuenta regresiva de soporte, avisos).
 import '../panel/panel.js';
+import { confirmar } from '../comun/dialogos.js';
 
 /**
  * Editor de la página de inicio de la tienda, al estilo de un editor de temas:
@@ -688,9 +689,16 @@ function iniciarEditor(datos) {
         mostrarAviso('Sección duplicada.');
     }
 
-    function eliminar() {
+    async function eliminar() {
         const bloque = actual();
-        if (!bloque || !window.confirm(`¿Eliminar la sección «${esquema[bloque.tipo].nombre}»? Puede deshacerlo antes de publicar.`)) return;
+        if (!bloque) return;
+        const seguro = await confirmar({
+            titulo: `¿Eliminar la sección «${esquema[bloque.tipo].nombre}»?`,
+            texto: 'Puede deshacerlo antes de publicar.',
+            tipo: 'peligro',
+            aceptar: 'Sí, eliminar',
+        });
+        if (!seguro) return;
         cambiar(() => (bloques = bloques.filter((b) => b.id !== bloque.id)));
         volverALista();
     }
@@ -733,8 +741,13 @@ function iniciarEditor(datos) {
                         {
                             type: 'button',
                             class: 'flex h-full w-full flex-col gap-3 rounded-xl p-4 text-left ring-1 ring-stone-200 transition hover:-translate-y-0.5 hover:shadow-elevada hover:ring-marca-300',
-                            onclick: () => {
-                                if (!window.confirm(`¿Usar el diseño «${diseno.nombre}»? Reemplaza las secciones del borrador; puede deshacerlo.`)) return;
+                            onclick: async () => {
+                                const seguro = await confirmar({
+                                    titulo: `¿Usar el diseño «${diseno.nombre}»?`,
+                                    texto: 'Reemplaza las secciones del borrador; puede deshacerlo.',
+                                    aceptar: 'Sí, usarlo',
+                                });
+                                if (!seguro) return;
                                 cambiar(() => (bloques = copiar(diseno.bloques).map((b) => ({ ...b, id: nuevoId() }))));
                                 dialogoDisenos.close();
                                 volverALista();

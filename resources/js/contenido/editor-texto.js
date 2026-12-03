@@ -13,6 +13,7 @@
  * y una barra <div data-barra-visual="id-del-textarea"> con botones
  * [data-comando]. Una vista previa opcional: <form data-form-vista-previa>.
  */
+import { notificar } from '../comun/dialogos.js';
 
 const ENLACE_PERMITIDO = /^(https?:\/\/|mailto:|tel:)/i;
 
@@ -228,7 +229,7 @@ export function iniciarEditorTexto() {
                     return;
                 }
                 if (!ENLACE_PERMITIDO.test(direccion.trim())) {
-                    window.alert('El enlace debe empezar con https://, mailto: o tel:');
+                    notificar('El enlace debe empezar con https://, mailto: o tel:', 'aviso');
                     return;
                 }
                 if (document.getSelection()?.isCollapsed) {

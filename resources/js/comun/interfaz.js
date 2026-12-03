@@ -3,6 +3,7 @@
  * Se activan con atributos data-*; ninguna función queda global y nunca se
  * inserta HTML: solo textContent y atributos.
  */
+import { confirmar, notificar } from './dialogos.js';
 
 /** Menú lateral en pantallas chicas: [data-menu-abrir], [data-menu-cerrar], [data-menu]. */
 export function iniciarMenuMovil() {
@@ -58,8 +59,22 @@ export function iniciarDesplegables() {
     });
 }
 
-/** Alertas que se cierran: [data-alerta] con un [data-alerta-cerrar]. Las de éxito se van solas. */
+/**
+ * Alertas que se cierran: [data-alerta] con un [data-alerta-cerrar]. Las de
+ * éxito se van solas; las de éxito que deja el controlador en la sesión
+ * ([data-alertas-sesion]) salen como aviso flotante. Los errores se quedan en
+ * la página: hay que leerlos.
+ */
 export function iniciarAlertas() {
+    document.querySelectorAll('[data-alertas-sesion] [data-alerta="exito"]').forEach((alerta) => {
+        notificar(alerta.textContent.trim(), 'exito');
+        const grupo = alerta.closest('[data-alertas-sesion]');
+        alerta.remove();
+        if (grupo && grupo.children.length === 0) {
+            grupo.remove();
+        }
+    });
+
     document.querySelectorAll('[data-alerta]').forEach((alerta) => {
         alerta.querySelector('[data-alerta-cerrar]')?.addEventListener('click', () => alerta.remove());
         if (alerta.dataset.alerta === 'exito') {
@@ -68,12 +83,33 @@ export function iniciarAlertas() {
     });
 }
 
-/** Formularios que piden confirmación: <form data-confirmar="¿Seguro?">. */
+/**
+ * Formularios que piden confirmación: <form data-confirmar="¿Seguro?">, con
+ * data-confirmar-texto, data-confirmar-boton y data-confirmar-tipo opcionales.
+ * Un botón de peligro hace la ventana de peligro. Se pregunta antes de que el
+ * bloqueo de doble envío actúe: si se cancela, los botones quedan como estaban.
+ */
 export function iniciarConfirmaciones() {
     document.querySelectorAll('form[data-confirmar]').forEach((formulario) => {
-        formulario.addEventListener('submit', (evento) => {
-            if (!window.confirm(formulario.dataset.confirmar)) {
-                evento.preventDefault();
+        formulario.addEventListener('submit', async (evento) => {
+            if (formulario.dataset.confirmado === 'si') {
+                delete formulario.dataset.confirmado;
+                return;
+            }
+            evento.preventDefault();
+
+            const boton = evento.submitter instanceof HTMLButtonElement ? evento.submitter : null;
+            const peligro = formulario.dataset.confirmarTipo === 'peligro' || boton?.classList.contains('boton-peligro');
+            const aceptar = await confirmar({
+                titulo: formulario.dataset.confirmar,
+                texto: formulario.dataset.confirmarTexto ?? '',
+                tipo: formulario.dataset.confirmarTipo ?? (peligro ? 'peligro' : 'pregunta'),
+                aceptar: formulario.dataset.confirmarBoton ?? (peligro ? 'Sí, hacerlo' : 'Sí, continuar'),
+            });
+
+            if (aceptar) {
+                formulario.dataset.confirmado = 'si';
+                formulario.requestSubmit(boton ?? undefined);
             }
         });
     });
