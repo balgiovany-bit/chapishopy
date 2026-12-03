@@ -185,6 +185,14 @@ function iniciarEditor(entrada) {
     let estado = null;
     let listo = null; // último resultado aplicado, para la vista previa
 
+    /*
+     * Cambiar entrada.files o vaciar el campo desde aquí no dispara eventos, así que el
+     * formulario no se enteraba: «Guardar» seguía apagado con el logo ajustado, o encendido
+     * después de «Cancelar» sin logo que subir (reporte del usuario, 03/12/2026). «input» y no
+     * «change»: este último volvería a abrir el editor.
+     */
+    const avisarAlFormulario = () => entrada.dispatchEvent(new Event('input', { bubbles: true }));
+
     const avisar = (mensaje) => {
         aviso.textContent = mensaje;
         aviso.hidden = mensaje === '';
@@ -289,6 +297,7 @@ function iniciarEditor(entrada) {
             listo = salida;
             pintarVista();
             entrada.dispatchEvent(new CustomEvent('logo-ajustado', { bubbles: true }));
+            avisarAlFormulario();
         } catch {
             avisar('No pudimos preparar el logo. Intente con otro archivo.');
 
@@ -302,6 +311,7 @@ function iniciarEditor(entrada) {
         entrada.value = '';
         estado = null;
         dialogo.close();
+        avisarAlFormulario();
     };
 
     entrada.addEventListener('change', async () => {
