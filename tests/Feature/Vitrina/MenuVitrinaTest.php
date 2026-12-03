@@ -56,6 +56,30 @@ class MenuVitrinaTest extends TestCase
         $this->get(route('vitrina.portada', ['tienda' => 'ropa-xela']))->assertOk()->assertSee('data-subcategoria-movil', false);
     }
 
+    /**
+     * Pedido del usuario (02/12/2026, «dale como tú recomiendas»): en el teléfono, las
+     * plantillas clásica y minimalista también abren un menú con las subcategorías con
+     * sangría, en vez de la fila que se desliza de lado.
+     */
+    public function test_las_tres_plantillas_tienen_menu_de_telefono_con_subcategorias(): void
+    {
+        $tienda = $this->crearTiendaPublica(['slug' => 'ropa-xela']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+        $ropa = $this->crearCategoria($tienda, 'Ropa');
+        $this->crearCategoria($tienda, 'Camisas', ['parent_id' => $ropa->id]);
+
+        foreach (PlantillaVitrina::cases() as $plantilla) {
+            $this->enTienda($tienda, fn () => TiendaApariencia::firstOrCreate([])->fill(['plantilla' => $plantilla])->save());
+
+            $html = $this->get(route('vitrina.portada', ['tienda' => 'ropa-xela']))->assertOk()
+                ->assertSee('data-menu-movil', false)
+                ->getContent();
+
+            $this->assertSame(1, substr_count($html, 'data-menu-movil'), "Plantilla {$plantilla->value}: un solo menú de teléfono.");
+            $this->assertSame(1, substr_count($html, 'data-subcategoria-movil'), "Plantilla {$plantilla->value}: Camisas con sangría bajo Ropa.");
+        }
+    }
+
     public function test_el_dueno_arma_su_menu_con_boton_y_estilo(): void
     {
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);

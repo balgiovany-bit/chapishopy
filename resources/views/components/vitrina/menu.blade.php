@@ -53,7 +53,7 @@
             <a href="{{ $hija['url'] }}" data-subcategoria-movil class="block py-2 pr-4 pl-8 text-sm text-stone-600 hover:bg-stone-50">{{ $hija['texto'] }}</a>
         @endforeach
     @elseif ($hijas !== [])
-        {{-- Computadora: se despliega al pulsar (sin JavaScript también). En el teléfono la fila se desliza de lado y un desplegable quedaría cortado: ahí es un enlace, y la página de la categoría muestra sus subcategorías. --}}
+        {{-- Computadora: se despliega al pulsar (sin JavaScript también). En el teléfono las plantillas usan menu-movil; el enlace md:hidden queda para un menú en fila angosta. --}}
         <details class="relative hidden md:block" data-submenu>
             <summary @class([str_replace('block ', '', $base), 'inline-flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden', $activo => $enlace['url'] === request()->url()])>
                 {{ $enlace['texto'] }} <x-icono nombre="chevron-abajo" clase="size-3.5" />

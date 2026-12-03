@@ -15,14 +15,7 @@
             <x-vitrina.buscador claro class="ml-auto hidden w-64 md:block" />
 
             @if ($hayMenu)
-                <div class="relative lg:hidden" data-desplegable>
-                    <button type="button" data-desplegable-boton aria-expanded="false" class="rounded-full p-2.5 transition hover:bg-tienda-texto/15" aria-label="Menú">
-                        <x-icono nombre="menu" clase="size-6" />
-                    </button>
-                    <div data-desplegable-contenido hidden class="absolute right-0 mt-2 w-64 overflow-hidden rounded-2xl bg-white py-2 text-stone-800 shadow-elevada ring-1 ring-stone-900/5">
-                        <x-vitrina.menu :menu="$menu" :categorias="$categorias" variante="desplegable" />
-                    </div>
-                </div>
+                <x-vitrina.menu-movil :menu="$menu" :categorias="$categorias" claro class="lg:hidden" />
             @endif
 
             <x-vitrina.boton-menu :menu="$menu" />
