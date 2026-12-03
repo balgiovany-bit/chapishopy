@@ -89,6 +89,27 @@ final class PersonalizacionVitrina
             'blanco' => 'Blanco',
             'oscuro' => 'Oscuro',
         ],
+        // Encabezado (03/12/2026): cualquiera de los tres, con cualquier plantilla.
+        'encabezado' => [
+            'plantilla' => 'Según la plantilla',
+            'clasico' => 'Claro, con buscador',
+            'color' => 'De su color',
+            'centrado' => 'Logo al centro',
+        ],
+        'encabezado_al_bajar' => [
+            'plantilla' => 'Según la plantilla',
+            'fijo' => 'Se queda arriba',
+            'normal' => 'Se va con la página',
+        ],
+    ];
+
+    /** Casillas (sí o no) y su valor por defecto. */
+    public const BANDERAS = [
+        'mostrar_descripcion' => true,
+        'whatsapp_flotante' => false,
+        // Activa por defecto: la página solo existe si la tienda tiene alguna ubicación.
+        'mostrar_ubicaciones' => true,
+        'nombre_con_logo' => false,
     ];
 
     /**
@@ -213,6 +234,9 @@ final class PersonalizacionVitrina
         public readonly bool $mostrarDescripcion,
         public readonly bool $whatsappFlotante,
         public readonly bool $mostrarUbicaciones,
+        public readonly string $encabezado,
+        public readonly string $encabezadoAlBajar,
+        public readonly bool $nombreConLogo,
         public readonly ?string $anuncio,
         public readonly ?string $portadaAntetitulo,
         public readonly ?string $portadaTitulo,
@@ -253,10 +277,12 @@ final class PersonalizacionVitrina
             self::opcion($datos, 'logo_marco'),
             self::opcion($datos, 'logo_contorno'),
             self::opcion($datos, 'logo_contorno_color'),
-            self::bandera($datos, 'mostrar_descripcion', true),
-            self::bandera($datos, 'whatsapp_flotante', false),
-            // Activa por defecto: la página solo existe si la tienda tiene alguna ubicación.
-            self::bandera($datos, 'mostrar_ubicaciones', true),
+            self::bandera($datos, 'mostrar_descripcion'),
+            self::bandera($datos, 'whatsapp_flotante'),
+            self::bandera($datos, 'mostrar_ubicaciones'),
+            self::opcion($datos, 'encabezado'),
+            self::opcion($datos, 'encabezado_al_bajar'),
+            self::bandera($datos, 'nombre_con_logo'),
             self::texto($datos, 'anuncio'),
             self::texto($datos, 'portada_antetitulo'),
             self::texto($datos, 'portada_titulo'),
@@ -289,6 +315,9 @@ final class PersonalizacionVitrina
             'mostrar_descripcion' => $this->mostrarDescripcion,
             'whatsapp_flotante' => $this->whatsappFlotante,
             'mostrar_ubicaciones' => $this->mostrarUbicaciones,
+            'encabezado' => $this->encabezado,
+            'encabezado_al_bajar' => $this->encabezadoAlBajar,
+            'nombre_con_logo' => $this->nombreConLogo,
             'anuncio' => $this->anuncio,
             'portada_antetitulo' => $this->portadaAntetitulo,
             'portada_titulo' => $this->portadaTitulo,
@@ -411,6 +440,30 @@ final class PersonalizacionVitrina
         return $this->logoTamano === 'chico' ? 400 : 800;
     }
 
+    /** Encabezado real: «según la plantilla» se resuelve aquí. */
+    public function encabezadoEfectivo(PlantillaVitrina $plantilla): string
+    {
+        if ($this->encabezado !== 'plantilla') {
+            return $this->encabezado;
+        }
+
+        return match ($plantilla) {
+            PlantillaVitrina::Moderna => 'color',
+            PlantillaVitrina::Minimalista => 'centrado',
+            default => 'clasico',
+        };
+    }
+
+    /** La minimalista siempre se desplazó con la página; las otras se quedan arriba. */
+    public function encabezadoFijo(PlantillaVitrina $plantilla): bool
+    {
+        return match ($this->encabezadoAlBajar) {
+            'fijo' => true,
+            'normal' => false,
+            default => $plantilla !== PlantillaVitrina::Minimalista,
+        };
+    }
+
     public function muestra(string $seccion): bool
     {
         return in_array($seccion, $this->secciones, true);
@@ -431,11 +484,11 @@ final class PersonalizacionVitrina
         return is_string($valor) && in_array($valor, $permitidas, true) ? $valor : $permitidas[0];
     }
 
-    private static function bandera(array $datos, string $campo, bool $porDefecto): bool
+    private static function bandera(array $datos, string $campo): bool
     {
         $valor = $datos[$campo] ?? null;
 
-        return is_bool($valor) ? $valor : $porDefecto;
+        return is_bool($valor) ? $valor : self::BANDERAS[$campo];
     }
 
     private static function texto(array $datos, string $campo): ?string

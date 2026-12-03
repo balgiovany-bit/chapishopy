@@ -95,6 +95,31 @@
         </fieldset>
     @endforeach
 
+    <section class="space-y-5 border-t border-stone-200 pt-6">
+        <div>
+            <h3 class="text-sm font-semibold text-stone-900">Encabezado</h3>
+            <p class="mt-0.5 text-xs text-stone-500">La franja de arriba con el logo, el buscador, la cuenta y el carrito. Se puede usar cualquiera con cualquier plantilla.</p>
+        </div>
+        @foreach (['encabezado' => ['Estilo', 'encabezado', 'grid-cols-2'], 'encabezado_al_bajar' => ['Al bajar por la página', 'encabezadoAlBajar', 'grid-cols-3']] as $campo => [$titulo, $propiedad, $rejilla])
+            <fieldset>
+                <legend class="text-xs font-semibold text-stone-700">{{ $titulo }}</legend>
+                <div class="mt-2 grid gap-2 {{ $rejilla }}">
+                    @foreach (P::OPCIONES[$campo] as $valor => $etiqueta)
+                        <label class="group cursor-pointer">
+                            <input type="radio" name="apariencia[vitrina][{{ $campo }}]" value="{{ $valor }}" class="peer sr-only" @checked($p->{$propiedad} === $valor)>
+                            <span class="{{ $claseOpcion }} h-full justify-center text-center text-xs">{{ $etiqueta }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+        @endforeach
+        <label class="flex items-start gap-3 text-sm text-stone-700">
+            <input type="hidden" name="apariencia[vitrina][nombre_con_logo]" value="0">
+            <input type="checkbox" name="apariencia[vitrina][nombre_con_logo]" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked($p->nombreConLogo)>
+            <span><span class="font-medium text-stone-900">Mostrar el nombre junto al logo</span><span class="block text-xs text-stone-500">Útil si su logo es solo un dibujo. En el teléfono se ve solo el logo.</span></span>
+        </label>
+    </section>
+
     <section>
         <h3 class="text-sm font-semibold text-stone-900">Anuncio</h3>
         <p class="mt-0.5 text-xs text-stone-500">Una franja delgada arriba de todo, en todas las páginas: promociones u horarios. Vacía, no se muestra.</p>

@@ -152,7 +152,7 @@ class ServicioApariencia
         }
 
         $vitrina = is_array($entrada['vitrina'] ?? null) ? $entrada['vitrina'] : [];
-        foreach (['mostrar_descripcion', 'whatsapp_flotante', 'mostrar_ubicaciones'] as $bandera) {
+        foreach (array_keys(PersonalizacionVitrina::BANDERAS) as $bandera) {
             if (array_key_exists($bandera, $vitrina)) {
                 $vitrina[$bandera] = filter_var($vitrina[$bandera], FILTER_VALIDATE_BOOLEAN);
             }

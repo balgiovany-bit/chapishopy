@@ -91,9 +91,6 @@ class ActualizarAparienciaRequest extends Solicitud
             'mostrar_marca_plataforma' => ['boolean'],
 
             'vitrina' => ['sometimes', 'array'],
-            'vitrina.mostrar_descripcion' => ['sometimes', 'boolean'],
-            'vitrina.whatsapp_flotante' => ['sometimes', 'boolean'],
-            'vitrina.mostrar_ubicaciones' => ['sometimes', 'boolean'],
             'vitrina.secciones' => ['sometimes', 'array:'.implode(',', array_keys(P::SECCIONES))],
             'vitrina.secciones.*' => ['array:visible,orden'],
             'vitrina.secciones.*.visible' => ['sometimes', 'boolean'],
@@ -104,6 +101,10 @@ class ActualizarAparienciaRequest extends Solicitud
             'vitrina.ventajas.*.texto' => ['nullable', 'string', 'max:'.P::LARGOS['ventaja']],
             'vitrina.redes' => ['sometimes', 'array:'.implode(',', array_keys(P::REDES))],
         ];
+
+        foreach (array_keys(P::BANDERAS) as $bandera) {
+            $reglas["vitrina.{$bandera}"] = ['sometimes', 'boolean'];
+        }
 
         foreach (P::OPCIONES as $campo => $opciones) {
             $reglas["vitrina.{$campo}"] = ['sometimes', 'string', Rule::in(array_map('strval', array_keys($opciones)))];
@@ -142,7 +143,7 @@ class ActualizarAparienciaRequest extends Solicitud
      */
     public static function personalizacionDe(array $datos): array
     {
-        foreach (['mostrar_descripcion', 'whatsapp_flotante', 'mostrar_ubicaciones'] as $bandera) {
+        foreach (array_keys(P::BANDERAS) as $bandera) {
             if (array_key_exists($bandera, $datos)) {
                 $datos[$bandera] = filter_var($datos[$bandera], FILTER_VALIDATE_BOOLEAN);
             }
