@@ -43,6 +43,12 @@
                 'justify-center text-center' => $centro,
             ])>
                 <div @class(['revelar max-w-2xl', 'mx-auto' => $centro])>
+                    @if ($b->a('mostrar_logo') && $tema->logo)
+                        {{-- Placa clara: el logo se ve igual sobre una foto o sobre cualquier color. --}}
+                        <span data-logo-portada @class(['mb-6 inline-flex rounded-caja bg-white/95 p-3 shadow-elevada ring-1 ring-black/5 sm:p-4', 'mx-auto' => $centro])>
+                            <img src="{{ $almacen->url($tema->logo, 800) }}" alt="{{ $tiendaPublica->nombre }}" class="h-20 max-w-64 w-auto object-contain sm:h-28 sm:max-w-80" decoding="async">
+                        </span>
+                    @endif
                     @if ($b->texto('antetitulo') !== '')
                         <p class="inline-flex items-center rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.2em] uppercase ring-1 ring-current/20 backdrop-blur">{{ $b->texto('antetitulo') }}</p>
                     @endif

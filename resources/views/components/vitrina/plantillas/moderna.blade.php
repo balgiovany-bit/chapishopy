@@ -2,7 +2,7 @@
 {{-- Plantilla moderna: encabezado de color, menú desplegable y tarjetas redondeadas. --}}
 <div class="flex min-h-screen flex-col">
     <header class="sticky top-0 z-30 bg-tienda text-tienda-texto shadow-suave">
-        <div class="mx-auto flex h-18 max-w-7xl items-center gap-3 px-5 sm:px-8">
+        <div class="mx-auto flex min-h-18 max-w-7xl items-center gap-3 px-5 py-2 sm:px-8">
             <x-vitrina.logo :tienda="$tienda" :tema="$tema" claro class="mr-auto lg:mr-6" />
 
             @php($hayMenu = ($menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty()) || ($menu['extras'] ?? []) !== [])

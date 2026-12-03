@@ -12,10 +12,15 @@
 
             <div class="relative flex flex-1 flex-col justify-between p-12 xl:p-16">
                 <a href="{{ route('inicio') }}" class="self-start">
-                    <x-marca claro>
+                    <x-marca claro grande>
                         <x-slot:subtitulo>{{ $esPlataforma ? 'Plataforma' : 'Panel del comercio' }}</x-slot:subtitulo>
                     </x-marca>
                 </a>
+
+                {{-- El logo completo, en grande, sobre una placa blanca: el fondo es oscuro. --}}
+                <div class="my-10 self-start rounded-4xl bg-white/95 p-5 shadow-2xl ring-1 ring-white/40">
+                    <img src="{{ asset('img/marca/chapishopy.webp') }}" alt="" width="720" height="718" class="h-40 w-auto xl:h-48" decoding="async">
+                </div>
 
                 <div class="max-w-md">
                     @if ($esPlataforma)
@@ -49,8 +54,10 @@
 
         {{-- Formulario --}}
         <main id="contenido" class="flex flex-1 flex-col">
-            <div class="flex items-center justify-between px-6 py-5 lg:hidden">
-                <a href="{{ route('inicio') }}"><x-marca /></a>
+            <div class="flex flex-col items-center px-6 pt-8 lg:hidden">
+                <a href="{{ route('inicio') }}" aria-label="{{ config('app.name') }}, inicio">
+                    <img src="{{ asset('img/marca/chapishopy.webp') }}" alt="{{ config('app.name') }}" width="720" height="718" class="h-28 w-auto" decoding="async">
+                </a>
             </div>
             <div class="flex flex-1 items-center justify-center px-6 py-10 sm:px-10">
                 <div class="w-full max-w-100 animate-aparecer">

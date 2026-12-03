@@ -42,7 +42,25 @@ class LogoVitrinaTest extends TestCase
 
         $this->conLogo($tienda)->assertSessionHasNoErrors();
 
-        $this->portada('cafe-antigua')->assertSee('data-logo-tamano="mediano"', false)->assertSee('h-10 max-w-48', false);
+        // 03/12/2026, pedido del usuario: «los logos de las tiendas deben ser más vistos». El mediano creció.
+        $this->portada('cafe-antigua')->assertSee('data-logo-tamano="mediano"', false)->assertSee('h-12 max-w-56', false);
+    }
+
+    public function test_la_portada_muestra_el_logo_de_la_tienda_y_el_dueno_puede_quitarlo(): void
+    {
+        $cafe = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $textiles = $this->crearTiendaPublica(['slug' => 'textiles-xela']);
+        $this->conLogo($cafe);
+
+        $this->portada('cafe-antigua')->assertSee('data-logo-portada', false);
+        // Sin logo no hay placa vacía.
+        $this->portada('textiles-xela')->assertDontSee('data-logo-portada', false);
+
+        $this->actingAs($this->duenoDe($cafe), 'web')
+            ->putJson(route('panel.editor.update'), ['bloques' => json_encode([['tipo' => 'portada', 'ajustes' => ['mostrar_logo' => false]]])])
+            ->assertOk();
+
+        $this->portada('cafe-antigua')->assertDontSee('data-logo-portada', false);
     }
 
     public function test_el_dueno_agranda_su_logo_y_solo_cambia_su_vitrina(): void

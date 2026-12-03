@@ -69,6 +69,7 @@ final class EsquemaBloques
                 'avanzado' => false,
                 'campos' => [
                     'imagen' => ['tipo' => 'imagen', 'etiqueta' => 'Imagen de fondo', 'ayuda' => 'Horizontal, de 1600 px de ancho o más.'],
+                    'mostrar_logo' => ['tipo' => 'bandera', 'etiqueta' => 'Mostrar el logo de la tienda en grande', 'defecto' => true],
                     'antetitulo' => ['tipo' => 'texto', 'etiqueta' => 'Texto pequeño arriba', 'max' => 40, 'defecto' => 'Nueva colección'],
                     'titulo' => ['tipo' => 'texto', 'etiqueta' => 'Título', 'max' => 90, 'defecto' => 'Bienvenido a nuestra tienda'],
                     'subtitulo' => ['tipo' => 'parrafo', 'etiqueta' => 'Descripción', 'max' => 240, 'defecto' => 'Productos elegidos con cariño, con envío a todo Guatemala.'],

@@ -310,20 +310,21 @@ final class PersonalizacionVitrina
      */
     public function claseLogo(bool $grande = false): string
     {
+        // Más grandes desde el 03/12/2026: el logo es lo que le da el toque a la tienda.
         return match ([$this->logoTamano, $grande]) {
-            ['chico', false] => 'h-8 max-w-40',
-            ['grande', false] => 'h-12 max-w-56 sm:h-14 sm:max-w-64',
-            ['chico', true] => 'h-10 max-w-48',
-            ['grande', true] => 'h-16 max-w-64 sm:h-20 sm:max-w-80',
-            [$this->logoTamano, true] => 'h-14 max-w-60',
-            default => 'h-10 max-w-48',
+            ['chico', false] => 'h-10 max-w-48',
+            ['grande', false] => 'h-16 max-w-64 sm:h-20 sm:max-w-80',
+            ['chico', true] => 'h-12 max-w-56',
+            ['grande', true] => 'h-20 max-w-72 sm:h-28 sm:max-w-96',
+            [$this->logoTamano, true] => 'h-16 max-w-64 sm:h-20 sm:max-w-80',
+            default => 'h-12 max-w-56 sm:h-14 sm:max-w-64',
         };
     }
 
     /** Ancho de la imagen que se pide al almacén: el doble del que se ve, para pantallas densas. */
     public function anchoLogo(): int
     {
-        return $this->logoTamano === 'grande' ? 800 : 400;
+        return $this->logoTamano === 'chico' ? 400 : 800;
     }
 
     public function muestra(string $seccion): bool

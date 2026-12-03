@@ -9,6 +9,9 @@
 
         <div class="mx-auto grid max-w-7xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-[1.05fr_1fr]">
             <div class="animate-aparecer">
+                {{-- El logo completo, en grande: es lo primero que se ve de la marca. --}}
+                <img src="{{ asset('img/marca/chapishopy.webp') }}" alt="{{ config('app.name') }}" width="720" height="718"
+                    class="-mt-4 mb-6 h-44 w-auto drop-shadow-[0_18px_30px_rgba(23,100,78,0.18)] sm:h-56" fetchpriority="high" decoding="async">
                 <p class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-marca-800 ring-1 ring-marca-200 shadow-suave">
                     <span class="size-1.5 rounded-full bg-acento-500"></span> Hecho para comercios de Guatemala
                 </p>
