@@ -40,9 +40,16 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
      carga de demostración también la aplica. Ya se guardó la de las tres tiendas.
    - **En el servidor ya se hizo:** las 8 tiendas antiguas activas quedaron **suspendidas** con motivo
      (no se borró nada). Activas: solo las tres de ejemplo.
-   - **Falta, con autorización expresa del usuario** (el control de permisos bloqueó el push):
-     `git push espejo main`, `scripts/respaldar.sh` y `./scripts/desplegar.sh` en la VM, y después
-     `$C exec -T app1 php artisan demo:aplicar-apariencia`. Revisar `/up`, registros y las tres vitrinas.
+   - **Desplegado** con autorización del usuario (`09cbcf0`) y `demo:aplicar-apariencia` corrido en la
+     VM: las tres vitrinas tienen logo, portada, colores y estilo de local (verificado con curl).
+   - **Ícono de pestaña en internet: falta un push.** Nginx solo servía `.webp` desde el volumen y el
+     ícono PNG daba 404. Arreglado en `bfc58ce` (solo `icono-64`/`icono-180`, `nginx -t` correcto),
+     **sin subir**: el control de permisos bloqueó ese segundo push. Pasos: `git push espejo main`,
+     `./scripts/desplegar.sh` en la VM y `$C restart web` (la configuración se monta desde el repo).
+   - **Credenciales en internet** (pedido del usuario): a los dueños de las tres tiendas se les puso
+     una contraseña **temporal** con el rescate de soporte (`restablecerPorSoporte`: al entrar pide
+     cambiarla y activar el doble factor; queda en la bitácora). Se generaron y se anotaron al final de
+     `credenciales-desarrollo.txt` sin mostrarlas. La cuenta de plataforma del usuario no se tocó.
    - Diferencias que **no** se llevan (no son de apariencia): en local «Teléfono Android 128 GB» de
      Tecno está sin publicar y la armería tiene la marca «CZ CHECO» sin productos.
 2. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan migrate:status`
