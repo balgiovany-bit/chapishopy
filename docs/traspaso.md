@@ -1,20 +1,30 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **03/12/2026**
-(editor de logo hecho y diagnóstico de las fotos de la demostración).
+(todo desplegado y las tres tiendas de ejemplo en internet).
 
 **Para retomar (03/12/2026):**
 
-1. **Lo primero: el arreglo de correos a dominios `.test`** debe llegar a la VM **antes del 4/12**
-   (7.1, pendiente 5). El 03/12 el usuario dijo «vamos con los de correo» y se preparó **solo ese
-   arreglo**: rama local `arreglo-correos` = `fd586bf` (lo que corre la VM) + `cb6d668` (el
-   cherry-pick de `4723cf9`: un listener y su prueba, 4 pruebas en verde sobre esa base, sin
-   migraciones ni secretos). **El push lo bloqueó el control de permisos** y quedó pendiente de que el
-   usuario lo autorice de forma expresa o lo corra él: `git push espejo arreglo-correos:main`.
-   Después: `scripts/respaldar.sh` y `./scripts/desplegar.sh` en la VM, y revisar `/up` y registros.
-   Cuando luego se suba todo lo demás, `git merge espejo/main` en el `main` local (sin forzar nada).
-   Al 03/12 la VM seguía en `fd586bf`, sin `app/Listeners`. El `worker` se reinicia cada hora por
-   «Maximum run time exceeded» (salida 0): es lo esperado, no una falla.
+1. **Desplegado el 03/12/2026 por la tarde** (el usuario: «quiero que lo despliegues»). La VM corre
+   `d103161`: todo lo pulido del 30/11 al 03/12, el arreglo de correos `.test` incluido, y las 10
+   migraciones aplicadas. Pasos: 702 pruebas en verde, `composer audit` y `npm audit` limpios,
+   `scripts/respaldar.sh` (respaldo `chapishopy-20261203-160201.sql.gz`), `desplegar.sh`, `/up` en 200
+   y registros sin errores.
+   - **Antes del push se reescribió el historial local** (con autorización del usuario): un commit del
+     02/12 dejaba en el traspaso un segundo correo personal del usuario que nunca estuvo en el espejo
+     público. Se cambió por «su segundo correo» en los 96 commits sin subir y se actualizaron los
+     números de commit citados aquí. La versión anterior queda en la rama local
+     `respaldo-antes-de-limpiar-correo`, que **nunca se sube** (lleva el correo).
+   - El espejo ya tenía `cb6d668` (el arreglo de correos, de la rama `arreglo-correos`); se unió con
+     un merge sin cambios de código. La rama `arreglo-correos` ya no hace falta.
+   - **Tiendas de ejemplo en internet:** `demo:cargar --mostrar` cargó Armería El Quetzal, Moda La
+     Ceiba y Tecno Kukulcán con fotos y las dejó en el directorio (`/tienda/{slug}`). En la armería,
+     Armas y Municiones quedaron «solo vitrina» (7 de 19 productos). **Siguen también las diez
+     antiguas** (Café Antigua y las demás): ocultarlas o dejarlas lo decide el usuario.
+   - **Acceso a la plataforma:** el usuario dice que perdió credenciales. El SSH funciona desde esta
+     máquina. Si lo perdido es la cuenta de superadministrador, se crea otra con
+     `plataforma:crear-administrador` en la VM; la contraseña la escribe él en la terminal.
+   El `worker` se reinicia cada hora por «Maximum run time exceeded» (salida 0): es lo esperado.
 2. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan migrate:status`
    sin pendientes (las cuatro migraciones de esta sesión ya están aplicadas en la base de desarrollo),
    y luego `php artisan serve`, `npm run dev` y `php artisan queue:work`.
@@ -38,9 +48,8 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    leerla ni mostrarla), se configuraron los certificados en el `php.ini` del host (con copia
    `php.ini.antes-certificados-2026-12-03` al lado), `demo:fotos` bajó 43 fotos revisadas una por una
    y `demo:aplicar-fotos` las puso en las tres tiendas locales sin volver a sembrar.
-6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **95 commits**, y si se vuelve
-   a sembrar la VM (allá siguen Café y las otras nueve; o correr allá `demo:aplicar-fotos` si se
-   cargan las tiendas de ejemplo). Las de la sesión anterior ya se resolvieron.
+6. **Decisiones que esperan al usuario:** qué hacer con las diez tiendas antiguas de la VM (Café
+   Antigua y las demás), ahora que las tres de ejemplo ya están en internet.
 7. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
    Kukulcán (Comercio), con `dueno@{slug}.test`, `empleado@{slug}.test` y `comprador@{slug}.test`
    (contraseña de la sección 3). Son las mismas tres que carga el botón de demostración, así que en
@@ -61,9 +70,8 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **95 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 19 del 03/12 (contando este traspaso).
-  Nada está desplegado.
+- **Pulido subido y desplegado el 03/12/2026** (punto 1): el espejo y la VM están en `d103161`. Lo
+  que trae, por día:
   - 03/12: **editor de logo** (recortar márgenes, acercar, mover, girar, PNG con transparencia,
     vista previa y tamaño chico, mediano o grande), **fotos reales de Pixabay** en las tiendas de
     ejemplo, **«Nuestras ubicaciones»** (todas las tiendas físicas en un mapa) y en el editor
@@ -438,7 +446,7 @@ Hay **dos remotos**:
 | Remoto | URL | Estado al 30/11/2026 |
 | --- | --- | --- |
 | `origin` | GitLab institucional (`gitlab.mindef.mil.gt/alumnos26/tienda-universal-bal.git`) | Sigue en `29bedc5`. El usuario pidió el 28/11 que los commits **no** se suban ahí. No se toca sin que lo pida |
-| `espejo` | `https://github.com/balgiovany-bit/chapishopy` (**público**) | Al día con `main` local (`fd586bf`). Es de donde clona la VM |
+| `espejo` | `https://github.com/balgiovany-bit/chapishopy` (**público**) | Al día con `main` local (`d103161`, 03/12/2026). Es de donde clona la VM |
 
 - **Cada push necesita su autorización expresa**, también al espejo (sección 2, regla 1).
 - Como el espejo es **público**, antes de cada push revise el **historial completo**, no solo lo pendiente: archivos de secretos, llaves con valor y datos personales. El 30/11 salió limpio.
