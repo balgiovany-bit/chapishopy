@@ -55,6 +55,7 @@ class ServicioDemostracion
         private readonly PreparadorTiendaDemostracion $preparador,
         private readonly ServicioTiendas $tiendas,
         private readonly ServicioAuditoria $auditoria,
+        private readonly AparienciaDemostracion $aparienciaGuardada,
     ) {}
 
     /** @return Collection<int, Tienda> */
@@ -90,10 +91,14 @@ class ServicioDemostracion
             }
 
             // Toda la tienda o nada: si algo falla a medias, el siguiente intento la crea de cero.
-            DB::transaction(function () use ($slug, $datos, $planes) {
+            $tienda = DB::transaction(function () use ($slug, $datos, $planes) {
                 $tienda = $this->crearTienda($slug, $datos, $planes);
                 $this->contexto->ejecutarEn($tienda, fn () => $this->llenar($tienda, $datos[8]));
+
+                return $tienda;
             });
+            // Con la apariencia que el usuario dejó en local, si la guardó (demo:guardar-apariencia).
+            $this->aparienciaGuardada->aplicar($tienda);
             $creadas[] = $slug;
         }
 
