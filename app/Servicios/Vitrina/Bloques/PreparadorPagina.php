@@ -57,7 +57,10 @@ final class PreparadorPagina
             case 'categorias':
                 $categorias = $this->catalogo->categorias()->take((int) $bloque->a('cantidad'));
 
-                return $categorias->isEmpty() ? null : ['categorias' => $categorias];
+                return $categorias->isEmpty() ? null : [
+                    'categorias' => $categorias,
+                    'fotos' => $bloque->a('estilo') === 'botones' ? [] : $this->catalogo->fotosDeCategorias(),
+                ];
 
             case 'contacto':
                 $whatsapp = EnlaceWhatsApp::para($tienda, $bloque->texto('mensaje') ?: 'Hola, tengo una consulta.');

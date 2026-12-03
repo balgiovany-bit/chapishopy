@@ -11,8 +11,8 @@
                     <li class="revelar w-24 shrink-0 snap-start sm:w-32">
                         <a href="{{ route('vitrina.categoria', ['categoria' => $categoria->slug]) }}" class="group flex flex-col items-center gap-3 text-center">
                             <span class="relative grid aspect-square w-full place-items-center overflow-hidden rounded-full bg-tienda/10 ring-1 ring-current/10 transition duration-300 group-hover:ring-4 group-hover:ring-tienda/30">
-                                @if ($categoria->imagen_public_id)
-                                    <img src="{{ $almacen->url($categoria->imagen_public_id, 400) }}" alt="" loading="lazy" decoding="async" class="size-full object-cover transition duration-500 group-hover:scale-110">
+                                @if ($foto = $datos['fotos'][$categoria->id] ?? null)
+                                    <img src="{{ $almacen->url($foto, 400) }}" alt="" loading="lazy" decoding="async" class="size-full object-cover transition duration-500 group-hover:scale-110">
                                 @else
                                     <span class="font-titulos text-3xl font-semibold text-tienda-tinta">{{ mb_strtoupper(mb_substr($categoria->nombre, 0, 1)) }}</span>
                                 @endif
@@ -37,8 +37,8 @@
                 @foreach ($datos['categorias'] as $categoria)
                     <a href="{{ route('vitrina.categoria', ['categoria' => $categoria->slug]) }}"
                         class="revelar group relative isolate flex aspect-4/5 items-end overflow-hidden rounded-caja bg-tienda p-5 text-white sm:aspect-4/3 sm:p-7">
-                        @if ($categoria->imagen_public_id)
-                            <img src="{{ $almacen->url($categoria->imagen_public_id, 800) }}" alt="" loading="lazy" decoding="async"
+                        @if ($foto = $datos['fotos'][$categoria->id] ?? null)
+                            <img src="{{ $almacen->url($foto, 800) }}" alt="" loading="lazy" decoding="async"
                                 class="absolute inset-0 -z-20 size-full object-cover transition duration-700 group-hover:scale-105">
                         @else
                             <div class="tejido absolute inset-0 -z-20" aria-hidden="true"></div>

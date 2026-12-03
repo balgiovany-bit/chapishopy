@@ -14,6 +14,7 @@ use App\Servicios\Contenido\RenderizadorMarkdown;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 /**
  * Lecturas del catálogo público de la tienda activa. Todo pasa por los modelos
@@ -51,6 +52,64 @@ class CatalogoVitrina
             ->with(['hijas' => fn ($hijas) => $hijas->where('activa', true)->select(['id', 'tienda_id', 'parent_id', 'nombre', 'slug', 'orden'])])
             ->orderBy('orden')->orderBy('nombre')
             ->get(['id', 'tienda_id', 'parent_id', 'nombre', 'slug', 'orden', 'imagen_public_id']));
+    }
+
+    /**
+     * Foto de cada categoría principal para «Comprar por categoría»: la suya o,
+     * si no tiene, la primera foto del primer producto visible con foto de la
+     * categoría o de sus subcategorías, en el orden de la página de la
+     * categoría. Las que no tienen ninguna quedan fuera.
+     *
+     * @return array<int, string> categoria_id => public_id
+     */
+    public function fotosDeCategorias(): array
+    {
+        return $this->recordar('fotos-categorias', function () {
+            $categorias = $this->categorias();
+            $ids = $categorias->whereNull('imagen_public_id')
+                ->flatMap(fn (Categoria $categoria) => $categoria->hijas->pluck('id')->push($categoria->id))
+                ->all();
+
+            // Una sola consulta: el primer producto con foto de cada categoría (límite por grupo).
+            $primeros = $ids === [] ? collect() : Categoria::whereIn('id', $ids)
+                ->with(['productos' => fn ($productos) => $productos->visiblesEnVitrina()
+                    ->whereHas('imagenes')
+                    ->select(['id', 'tienda_id', 'categoria_id', 'nombre'])
+                    ->orderBy('nombre')->orderBy('id')
+                    ->limit(1)
+                    ->with(['imagenes' => fn ($imagenes) => $imagenes->select(['id', 'tienda_id', 'producto_id', 'public_id', 'orden'])->limit(1)]),
+                ])
+                ->get(['id', 'tienda_id'])
+                ->map(fn (Categoria $categoria) => $categoria->productos->first())
+                ->filter()
+                ->keyBy('categoria_id');
+
+            $fotos = [];
+            foreach ($categorias as $categoria) {
+                if ($categoria->imagen_public_id !== null) {
+                    $fotos[$categoria->id] = $categoria->imagen_public_id;
+
+                    continue;
+                }
+
+                // Entre la categoría y sus subcategorías, el que va primero por nombre (sin
+                // distinguir mayúsculas ni tildes, como la base) y luego por id.
+                $producto = $categoria->hijas->pluck('id')->push($categoria->id)
+                    ->map(fn (int $id) => $primeros->get($id))
+                    ->filter()
+                    ->sortBy([
+                        fn (Producto $a, Producto $b) => Str::lower(Str::ascii($a->nombre)) <=> Str::lower(Str::ascii($b->nombre)),
+                        fn (Producto $a, Producto $b) => $a->id <=> $b->id,
+                    ])
+                    ->first();
+
+                if ($producto !== null) {
+                    $fotos[$categoria->id] = $producto->imagenes->first()->public_id;
+                }
+            }
+
+            return $fotos;
+        });
     }
 
     public function categoria(string $slug): ?Categoria
