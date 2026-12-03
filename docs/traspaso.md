@@ -31,7 +31,7 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    leerla ni mostrarla), se configuraron los certificados en el `php.ini` del host (con copia
    `php.ini.antes-certificados-2026-12-03` al lado), `demo:fotos` bajó 43 fotos revisadas una por una
    y `demo:aplicar-fotos` las puso en las tres tiendas locales sin volver a sembrar.
-6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **86 commits**, y si se vuelve
+6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **90 commits**, y si se vuelve
    a sembrar la VM (allá siguen Café y las otras nueve; o correr allá `demo:aplicar-fotos` si se
    cargan las tiendas de ejemplo). Las de la sesión anterior ya se resolvieron.
 7. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
@@ -54,8 +54,8 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **86 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 10 del 03/12 (contando este traspaso).
+- **Pulido en curso, todo en local y sin subir.** Hay **90 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 14 del 03/12 (contando este traspaso).
   Nada está desplegado.
   - 03/12: **editor de logo** (recortar márgenes, acercar, mover, girar, PNG con transparencia,
     vista previa y tamaño chico, mediano o grande), **fotos reales de Pixabay** en las tiendas de
@@ -723,6 +723,10 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
 | `b0bbe68` | Nuestras ubicaciones: todas las tiendas físicas en un solo mapa |
 | `1ad50ec` | Editor: «Guardar y aplicar cambios» en lugar de «Publicar», y Rehacer |
 | `e7a3edf` | El mapa de la tienda sale solo en Nuestras ubicaciones, no en el pie (pedido del usuario con captura: «quiero que ya no aparezca eso, solo en el apartado»). La ficha de un producto «solo en vitrina» conserva sus mapas de sucursales |
+| `6d2479c` | Traspaso y manual al 03/12 |
+| `980dd01` | Categorías sin imagen muestran la foto de su primer producto (opción **a** del pedido 8, elegida por el usuario: «la recomendación»). `CatalogoVitrina::fotosDeCategorias()`: imagen propia o, si no, la primera foto del primer producto visible con foto de la categoría o sus subcategorías, en el orden de la página de la categoría. Una consulta con límite por grupo, en la caché de la vitrina. `FotoCategoriaTest` (3) |
+| `300f12b` | Fotos para las categorías principales de las tiendas de ejemplo (opción **c**): `demo:fotos` también baja una por categoría principal a `database/demo/fotos/{tienda}/categorias/`, el cargador la pone al crear la categoría y `demo:aplicar-fotos` la pone donde falta, sin tocar la del dueño |
+| `265208a` | Las 14 fotos de categoría, revisadas a mano (tres búsquedas ajustadas). Ya aplicadas en las tres tiendas locales |
 
 - **Pruebas:** la suite completa pasó con **681** antes del último commit; después se sumó 1 de
   `EditorTiendaTest` (pasan las 33 del editor, páginas, logo y desbloqueo): **682 en total**.
@@ -903,7 +907,8 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
      Menú siguen existiendo como rutas que redirigen a la pestaña, para no romper enlaces (asistente,
      recorrido, avisos de plan). Pruebas primero; una por pestaña y una del guardado único con dos
      tiendas.
-8. **Imágenes de categoría** (idea del usuario al cierre del 03/12, **sin decidir**). Lo que ya existe:
+8. **Imágenes de categoría — decidido y hecho el 03/12: (a) + (c)** (`980dd01`, `300f12b`, `265208a`).
+   Quedan sin hacer (b) y (d), por si el usuario las pide después. Texto original: Lo que ya existe:
    la columna `categorias.imagen_public_id`, subir y quitar la imagen **al editar** una categoría
    (`panel/catalogo/categorias/edit.blade.php`) y la sección «Comprar por categoría» de la portada,
    que la muestra; sin imagen pinta la **inicial** del nombre, que no dice qué es. Opciones para
@@ -960,6 +965,9 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
     redes» → desmarcar «Página “Nuestras ubicaciones”» para que desaparezcan página y enlace. El pie ya no lleva mapa: solo la dirección en texto.
 39. **Editor:** hacer dos o tres cambios, **Deshacer** y **Rehacer** (también Ctrl+Z y Ctrl+Y), y
     **Guardar y aplicar cambios**; en el teléfono el botón dice «Guardar».
+40. **Imágenes de categoría:** en la portada de las tres tiendas de ejemplo, «Comprar por categoría»
+    con foto en cada tarjeta. Quitar la imagen de una categoría (panel → Categorías → editar →
+    quitar imagen) y ver que la tarjeta pasa a la foto de su primer producto, no a la inicial.
 
 **Ideas para seguir con el editor**, de más a menos valor.
 

@@ -68,7 +68,8 @@ En **Usuarios**, el dueño invita a su equipo:
 
 ### Catálogo
 
-- **Categorías y subcategorías**, con imagen opcional. Cree primero las principales («Ropa») y dentro
+- **Categorías y subcategorías**, con imagen opcional: en «Comprar por categoría» de la portada, una
+  categoría sin imagen muestra la foto de su primer producto, así que siempre se nota qué es. Cree primero las principales («Ropa») y dentro
   de cada una sus subcategorías con **+ Subcategoría** («Camisas»). En el producto elija la más
   específica. **Sin al menos una categoría no se pueden crear productos**: «Nuevo producto» lleva a
   crearla. En la computadora, el menú de la tienda despliega cada categoría con sus subcategorías y
