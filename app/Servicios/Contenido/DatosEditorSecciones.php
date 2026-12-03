@@ -39,9 +39,10 @@ class DatosEditorSecciones
 
     /**
      * @param  array{guardar: string, vistaPrevia: string, imagenes: string}  $urls
+     * @param  bool  $paginaSecundaria  Ofrece los diseños de página en vez de los de inicio.
      * @return array<string, mixed>
      */
-    public function para(Tienda $tienda, PaginaInicio $pagina, array $urls): array
+    public function para(Tienda $tienda, PaginaInicio $pagina, array $urls, bool $paginaSecundaria = false): array
     {
         $funciones = $this->limites->funcionesDe($tienda);
         $tema = TemaVitrina::desde($tienda->apariencia()->first());
@@ -62,7 +63,7 @@ class DatosEditorSecciones
             'avanzadas' => in_array(FuncionPlan::SeccionesPortada, $funciones, true),
             'redes' => in_array(FuncionPlan::RedesYWhatsApp, $funciones, true),
             'tieneWhatsApp' => EnlaceWhatsApp::para($tienda, '') !== null,
-            'disenos' => collect(Disenos::todos())->map(fn (array $d, string $clave) => [
+            'disenos' => collect(Disenos::para($paginaSecundaria))->map(fn (array $d, string $clave) => [
                 'nombre' => $d['nombre'],
                 'descripcion' => $d['descripcion'],
                 'bloques' => Disenos::bloques($clave),

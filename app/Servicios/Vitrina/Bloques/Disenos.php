@@ -55,13 +55,82 @@ final class Disenos
     }
 
     /**
+     * Diseños para páginas secundarias (03/12/2026). Las claves no se repiten
+     * con las de todos(): bloques() busca en las dos listas.
+     *
+     * @return array<string, array{nombre: string, descripcion: string, bloques: list<array{tipo: string, ajustes?: array<string, mixed>}>}>
+     */
+    public static function paginas(): array
+    {
+        return [
+            'nosotros' => [
+                'nombre' => 'Sobre nosotros',
+                'descripcion' => 'Su historia con foto, cifras que dan confianza, reseñas y una invitación final.',
+                'bloques' => [
+                    ['tipo' => 'portada', 'ajustes' => ['estilo' => 'revista', 'altura' => 'baja', 'mostrar_logo' => false, 'antetitulo' => 'Quiénes somos', 'titulo' => 'Nuestra historia', 'subtitulo' => 'Cómo empezamos, qué nos mueve y por qué hacemos lo que hacemos.', 'boton_texto' => '']],
+                    ['tipo' => 'imagen_texto', 'ajustes' => ['antetitulo' => 'Desde el principio', 'titulo' => 'Empezamos en la cocina de casa', 'esquema' => 'claro']],
+                    ['tipo' => 'cifras', 'ajustes' => ['titulo' => 'En números', 'forma' => 'onda']],
+                    ['tipo' => 'testimonios', 'ajustes' => ['esquema' => 'claro']],
+                    ['tipo' => 'llamada', 'ajustes' => ['estilo' => 'tarjeta', 'titulo' => 'Conozca lo que hacemos', 'texto' => 'Cada producto lleva un poco de nuestra historia.']],
+                ],
+            ],
+            'como_comprar' => [
+                'nombre' => 'Cómo comprar',
+                'descripcion' => 'Los pasos de una compra, las dudas frecuentes y un botón para escribirle.',
+                'bloques' => [
+                    ['tipo' => 'texto', 'ajustes' => ['antetitulo' => 'Guía de compra', 'titulo' => 'Comprar aquí es fácil y seguro', 'texto' => 'Le explicamos en pocos pasos cómo hacer su pedido, pagarlo y recibirlo.', 'textura' => 'resplandor']],
+                    ['tipo' => 'pasos', 'ajustes' => ['estilo' => 'linea', 'esquema' => 'blanco']],
+                    ['tipo' => 'ventajas', 'ajustes' => ['estilo' => 'franja', 'esquema' => 'tenue']],
+                    ['tipo' => 'preguntas'],
+                    ['tipo' => 'contacto'],
+                ],
+            ],
+            'promocion_pagina' => [
+                'nombre' => 'Promoción',
+                'descripcion' => 'Una página para una temporada: portada llamativa, cuenta regresiva y los productos en oferta.',
+                'bloques' => [
+                    ['tipo' => 'portada', 'ajustes' => ['estilo' => 'degradado', 'altura' => 'media', 'antetitulo' => 'Solo esta temporada', 'titulo' => 'Precios especiales', 'boton_texto' => 'Ver ofertas', 'boton_enlace' => 'catalogo']],
+                    ['tipo' => 'cinta', 'ajustes' => ['textos' => [['texto' => 'Ofertas por tiempo limitado'], ['texto' => 'Envío a todo el país'], ['texto' => 'Hasta agotar existencias']]]],
+                    ['tipo' => 'promocion', 'ajustes' => ['forma' => 'diagonal']],
+                    ['tipo' => 'productos', 'ajustes' => ['titulo' => 'En oferta', 'origen' => 'ofertas', 'cantidad' => 8]],
+                    ['tipo' => 'llamada', 'ajustes' => ['estilo' => 'banda', 'titulo' => '¡No se quede sin el suyo!', 'texto' => 'Las existencias son limitadas.', 'boton_texto' => 'Ir al catálogo']],
+                ],
+            ],
+            'contacto_pagina' => [
+                'nombre' => 'Contacto',
+                'descripcion' => 'Cómo y cuándo atenderle, preguntas frecuentes y el botón de WhatsApp.',
+                'bloques' => [
+                    ['tipo' => 'texto', 'ajustes' => ['antetitulo' => 'Contacto', 'titulo' => 'Estamos para ayudarle', 'texto' => 'Escríbanos por WhatsApp o visítenos en nuestro horario de atención.', 'textura' => 'puntos', 'esquema' => 'tenue']],
+                    ['tipo' => 'ventajas', 'ajustes' => ['estilo' => 'tarjetas', 'elementos' => [
+                        ['icono' => 'telefono', 'titulo' => 'Atención por WhatsApp', 'texto' => 'Respondemos en minutos en horario de atención.'],
+                        ['icono' => 'reloj', 'titulo' => 'Horario', 'texto' => 'Lunes a sábado, de 8:00 a 18:00.'],
+                        ['icono' => 'tienda', 'titulo' => 'Visítenos', 'texto' => 'Escriba aquí la dirección de su tienda.'],
+                    ]]],
+                    ['tipo' => 'preguntas', 'ajustes' => ['esquema' => 'blanco']],
+                    ['tipo' => 'contacto', 'ajustes' => ['forma' => 'recuadro']],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Los diseños que ofrece el editor: los de inicio o los de página secundaria.
+     *
+     * @return array<string, array{nombre: string, descripcion: string, bloques: list<array{tipo: string, ajustes?: array<string, mixed>}>}>
+     */
+    public static function para(bool $paginaSecundaria): array
+    {
+        return $paginaSecundaria ? self::paginas() : self::todos();
+    }
+
+    /**
      * Las secciones del diseño, ya normalizadas y con ids nuevos.
      *
      * @return list<array<string, mixed>>
      */
     public static function bloques(string $clave): array
     {
-        $diseno = self::todos()[$clave] ?? null;
+        $diseno = self::todos()[$clave] ?? self::paginas()[$clave] ?? null;
 
         if ($diseno === null) {
             return [];

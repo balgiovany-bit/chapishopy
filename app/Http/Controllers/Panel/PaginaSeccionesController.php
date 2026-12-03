@@ -46,7 +46,7 @@ class PaginaSeccionesController extends Controller
                 'guardar' => route('panel.paginas.secciones.update', $pagina),
                 'vistaPrevia' => route('panel.paginas.secciones.vista-previa', $pagina),
                 'imagenes' => route('panel.paginas.secciones.imagenes', $pagina),
-            ]),
+            ], paginaSecundaria: true),
             'urlVitrina' => route('vitrina.pagina', [PorSegmentoRuta::PARAMETRO => $tienda->slug, 'pagina' => $pagina->slug]),
         ]);
     }
