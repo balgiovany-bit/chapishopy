@@ -115,6 +115,7 @@ $rutasVitrina = function () {
             Route::get('/', 'show')->name('show');
             Route::post('/', 'store')->middleware('throttle:checkout')->name('store');
             Route::get('cotizacion', 'cotizar')->middleware('throttle:carrito')->name('cotizar');
+            Route::get('nit', Vitrina\ConsultaNitController::class)->middleware('throttle:consulta-nit')->name('nit');
         });
 
         // Enlace firmado con caducidad: nadie recorre pedidos ajenos cambiando el número.

@@ -144,9 +144,10 @@
                 {{-- Factura --}}
                 <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
                     <h2 class="text-base font-semibold text-stone-900">4. Factura</h2>
-                    <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                        <x-campo nombre="nit" etiqueta="NIT" :valor="old('nit', $cliente?->nit ?? 'CF')" requerido maxlength="15" ayuda="Deje CF si no necesita factura a su nombre." />
+                    <div class="mt-5 grid gap-5 sm:grid-cols-2" data-consulta-nit="{{ route('vitrina.checkout.nit') }}">
+                        <x-campo nombre="nit" etiqueta="NIT" :valor="old('nit', $cliente?->nit ?? 'CF')" requerido maxlength="15" ayuda="Deje CF si no necesita factura a su nombre. Al escribirlo comprobamos que sea válido." />
                         <x-campo nombre="nombre_facturacion" etiqueta="Nombre en la factura" maxlength="120" ayuda="Si lo deja vacío, usamos su nombre o «Consumidor final»." />
+                        <p data-nit-estado aria-live="polite" hidden class="text-sm sm:col-span-2"></p>
                     </div>
                     <div class="mt-5">
                         <label for="campo-notas" class="etiqueta">Notas para la tienda <span class="font-normal text-stone-400">(opcional)</span></label>

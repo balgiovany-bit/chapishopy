@@ -30,6 +30,8 @@ use App\Servicios\Catalogo\Imagenes\AlmacenLocal;
 use App\Servicios\Catalogo\Imagenes\AlmacenSimulado;
 use App\Servicios\Fiscal\Certificacion\Certificador;
 use App\Servicios\Fiscal\Certificacion\CertificadorSimulado;
+use App\Servicios\Fiscal\Nit\ConsultaNit;
+use App\Servicios\Fiscal\Nit\ConsultaNitSimulada;
 use App\Servicios\Panel\ServicioDesbloqueo;
 use App\Servicios\Plataforma\ServicioComunicados;
 use App\Servicios\Vitrina\CacheVitrina;
@@ -64,6 +66,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Certificación FEL simulada hasta tener contrato con un certificador (config/fel.php).
         $this->app->bind(Certificador::class, CertificadorSimulado::class);
+        // Nombre a partir del NIT: lo da el certificador contratado; mientras tanto, simulado.
+        $this->app->bind(ConsultaNit::class, ConsultaNitSimulada::class);
 
         // Fotos: Cloudinary si hay credenciales; si no, el volumen compartido. Las pruebas usan el simulado.
         $this->app->bind(AlmacenImagenes::class, fn () => match (config('services.imagenes.almacen')) {
@@ -169,6 +173,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('webhooks', fn (Request $request) => [
             Limit::perMinute(120)->by('webhook:token:'.$request->route('token')),
             Limit::perMinute(300)->by('webhook:ip:'.$request->ip()),
+        ]);
+        // Consulta del NIT en el checkout: con un certificador real cada consulta cuesta y permite sondear NIT ajenos.
+        RateLimiter::for('consulta-nit', fn (Request $request) => [
+            Limit::perMinute(15)->by('consulta-nit:ip:'.$request->ip()),
+            Limit::perHour(60)->by('consulta-nit:sesion:'.$request->session()->getId()),
         ]);
         RateLimiter::for('checkout', fn (Request $request) => [
             Limit::perMinute($limite('checkout_ip'))->by('checkout:ip:'.$request->ip()),

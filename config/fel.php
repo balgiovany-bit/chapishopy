@@ -27,6 +27,18 @@ return [
         'nombre' => 'Certificador simulado de '.env('APP_NAME', 'Chapishopy').' (sin validez fiscal)',
     ],
 
+    // Nombre a partir del NIT. La SAT no tiene consulta pública: lo da el certificador contratado.
+    // Mientras tanto, la consulta simulada solo conoce estos NIT ficticios (dígito verificador válido).
+    'consulta_nit' => [
+        'directorio_simulado' => [
+            '12345679' => 'Distribuidora El Ceibo, S.A.',
+            '76543218' => 'Comercial Los Volcanes, S.A.',
+            '44556675' => 'María Fernanda Ajú Pérez',
+            '98765434' => 'Ferretería y Construcción Atitlán',
+            '32165498' => 'José Luis Coyoy Tzul',
+        ],
+    ],
+
     // Reintentos de la cola ante fallas pasajeras del certificador, en segundos.
     'esperas_reintento' => [60, 300, 900, 3600],
 ];

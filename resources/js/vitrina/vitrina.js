@@ -357,6 +357,81 @@ function iniciarCheckout() {
 }
 
 /**
+ * NIT del checkout: al salir del campo, el servidor comprueba el dígito
+ * verificador y, si conoce el nombre, se llena «Nombre en la factura», salvo
+ * que el comprador ya haya escrito otro. Es comodidad: al pagar se valida de
+ * nuevo en el servidor.
+ */
+function iniciarConsultaNit() {
+    const contenedor = document.querySelector('[data-consulta-nit]');
+    const campoNit = contenedor?.querySelector('[name="nit"]');
+    const campoNombre = contenedor?.querySelector('[name="nombre_facturacion"]');
+    const estado = contenedor?.querySelector('[data-nit-estado]');
+    if (!campoNit || !campoNombre || !estado) {
+        return;
+    }
+
+    let solicitud = 0;
+    let ultimo = campoNit.value.trim();
+    let autollenado = '';
+
+    const mostrar = (texto, valido) => {
+        estado.textContent = texto;
+        estado.hidden = texto === '';
+        estado.classList.toggle('text-red-700', !valido);
+        estado.classList.toggle('text-emerald-700', valido);
+    };
+
+    const consultar = async () => {
+        const nit = campoNit.value.trim();
+        if (nit === ultimo) {
+            return;
+        }
+        ultimo = nit;
+        if (nit === '') {
+            mostrar('', true);
+            return;
+        }
+
+        const numero = ++solicitud;
+        try {
+            const respuesta = await fetch(`${contenedor.dataset.consultaNit}?nit=${encodeURIComponent(nit)}`, {
+                headers: { Accept: 'application/json' },
+            });
+            if (numero !== solicitud) {
+                return;
+            }
+            if (!respuesta.ok) {
+                // Límite de consultas u otra falla: el servidor valida el NIT al pagar.
+                mostrar('', true);
+                return;
+            }
+
+            const datos = await respuesta.json();
+            mostrar(datos.mensaje, datos.valido);
+
+            const nombreActual = campoNombre.value.trim();
+            const puedeReemplazar = nombreActual === '' || nombreActual === autollenado;
+            if (datos.valido && datos.nombre && puedeReemplazar) {
+                campoNombre.value = datos.nombre;
+                autollenado = datos.nombre;
+            } else if (puedeReemplazar && autollenado !== '') {
+                // El nombre que pusimos era de otro NIT: no se deja.
+                campoNombre.value = '';
+                autollenado = '';
+            }
+        } catch {
+            if (numero === solicitud) {
+                mostrar('', true);
+            }
+        }
+    };
+
+    campoNit.addEventListener('change', consultar);
+    campoNit.addEventListener('blur', consultar);
+}
+
+/**
  * Desplegables de subcategorías del menú ([data-submenu], un <details>): uno
  * abierto a la vez, y se cierran al pulsar fuera o con Escape.
  */
@@ -389,6 +464,7 @@ function iniciarSubmenus() {
 
 iniciarAgregarAlCarrito();
 iniciarCheckout();
+iniciarConsultaNit();
 iniciarSubmenus();
 iniciarMapasSiHay();
 iniciarMunicipiosPorDepartamento();
