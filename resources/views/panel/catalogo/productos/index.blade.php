@@ -17,19 +17,25 @@
             <input id="buscar" name="buscar" type="search" value="{{ $filtros['buscar'] ?? '' }}" maxlength="100" placeholder="Buscar por nombre…" class="entrada mt-0 pl-10">
         </div>
         <label for="filtro-categoria" class="sr-only">Categoría</label>
-        <select id="filtro-categoria" name="categoria" class="entrada mt-0 sm:w-52">
+        <select id="filtro-categoria" name="categoria" class="entrada mt-0 sm:w-56" data-enviar-al-cambiar>
             <option value="">Todas las categorías</option>
             @foreach ($categorias as $categoria)
                 <option value="{{ $categoria->id }}" @selected((string) ($filtros['categoria'] ?? '') === (string) $categoria->id)>{{ $categoria->nombre }}</option>
+                @foreach ($categoria->hijas as $hija)
+                    <option value="{{ $hija->id }}" @selected((string) ($filtros['categoria'] ?? '') === (string) $hija->id)>— {{ $hija->nombre }}</option>
+                @endforeach
             @endforeach
         </select>
         <label for="filtro-estado" class="sr-only">Estado</label>
-        <select id="filtro-estado" name="estado" class="entrada mt-0 sm:w-40">
+        <select id="filtro-estado" name="estado" class="entrada mt-0 sm:w-40" data-enviar-al-cambiar>
             <option value="">Todos</option>
             <option value="publicado" @selected(($filtros['estado'] ?? '') === 'publicado')>Publicados</option>
             <option value="borrador" @selected(($filtros['estado'] ?? '') === 'borrador')>Sin publicar</option>
         </select>
         <x-boton variante="secundario">Filtrar</x-boton>
+        @if ($hayFiltros)
+            <x-boton variante="fantasma" :href="route('panel.productos.index')">Quitar filtros</x-boton>
+        @endif
     </form>
 
     <section class="tarjeta mt-6 overflow-hidden">
@@ -87,11 +93,17 @@
                     @empty
                         <tr>
                             <td colspan="6">
+                                @if ($hayFiltros)
+                                    <x-estado-vacio icono="lupa" titulo="Ningún producto coincide" descripcion="Pruebe con otra palabra, otra categoría o «Todos».">
+                                        <x-boton variante="secundario" :href="route('panel.productos.index')">Quitar filtros</x-boton>
+                                    </x-estado-vacio>
+                                @else
                                 <x-estado-vacio icono="cubo" titulo="No hay productos" descripcion="Cree su primer producto: con variantes si lo vende en tallas o colores.">
                                     @can('create', App\Models\Producto::class)
                                         <x-boton :href="route('panel.productos.create')" icono="mas">Nuevo producto</x-boton>
                                     @endcan
                                 </x-estado-vacio>
+                                @endif
                             </td>
                         </tr>
                     @endforelse

@@ -44,14 +44,18 @@ class ProductoController extends Controller
                 ->withMin('variantes as precio_minimo', 'precio')
                 ->withMax('variantes as precio_maximo', 'precio')
                 ->when($filtros['buscar'] ?? null, fn ($q, $texto) => $q->where('nombre', 'like', '%'.$texto.'%'))
-                ->when($filtros['categoria'] ?? null, fn ($q, $id) => $q->where('categoria_id', $id))
+                // Una categoría principal incluye sus subcategorías: ahí viven casi todos los productos.
+                ->when($filtros['categoria'] ?? null, fn ($q, $id) => $q->whereIn('categoria_id', Categoria::where(fn ($c) => $c->whereKey($id)->orWhere('parent_id', $id))->pluck('id')))
                 ->when(($filtros['estado'] ?? null) === 'publicado', fn ($q) => $q->where('activo', true))
                 ->when(($filtros['estado'] ?? null) === 'borrador', fn ($q) => $q->where('activo', false))
                 ->latest('id')
                 ->paginate(20)
                 ->withQueryString(),
-            'categorias' => Categoria::orderBy('nombre')->get(['id', 'nombre']),
+            // Cada principal con sus subcategorías debajo, como en la pantalla de Categorías.
+            'categorias' => Categoria::whereNull('parent_id')->with('hijas:id,tienda_id,parent_id,nombre,orden')
+                ->orderBy('orden')->orderBy('nombre')->get(['id', 'tienda_id', 'nombre', 'orden']),
             'filtros' => $filtros,
+            'hayFiltros' => array_filter($filtros, fn ($valor) => $valor !== null && $valor !== '') !== [],
             'plan' => $this->limites->planDe($this->contexto->tienda()),
             'totalProductos' => Producto::count(),
         ]);

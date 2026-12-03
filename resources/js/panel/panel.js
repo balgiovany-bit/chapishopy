@@ -32,7 +32,15 @@ function iniciarCuentaRegresiva() {
     pintar();
 }
 
+/** Los filtros de un listado (categoría, estado) se aplican al elegir, sin buscar el botón. */
+function iniciarEnvioAlCambiar() {
+    document.querySelectorAll('[data-enviar-al-cambiar]').forEach((campo) => {
+        campo.addEventListener('change', () => campo.form?.requestSubmit());
+    });
+}
+
 iniciarInterfazComun();
 iniciarCuentaRegresiva();
+iniciarEnvioAlCambiar();
 iniciarMunicipiosPorDepartamento();
 iniciarEditorLogo();
