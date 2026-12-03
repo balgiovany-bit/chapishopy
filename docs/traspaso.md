@@ -2,7 +2,8 @@
 
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **03/12/2026**
 (tiendas de ejemplo con la apariencia de local, cuenta nueva de plataforma y credenciales de internet;
-por la tarde, siete pedidos de pulido en local: ver «Hecho el 03/12/2026 (tarde)»).
+por la tarde, siete pedidos de pulido en local: ver «Hecho el 03/12/2026 (tarde)»; por la noche, el
+**editor único**: ver «Hecho el 03/12/2026 (noche)»).
 
 **Regla vigente desde el 03/12/2026:** todo se trabaja **en local** (commits locales) hasta que el
 usuario dé la aplicación por pulida. Nada de push ni despliegue mientras tanto, y cuando llegue el
@@ -10,10 +11,11 @@ momento, cada push pide su propia frase de autorización.
 
 **Para retomar (cierre del 03/12/2026, tarde). Empiece aquí:**
 
-1. **Estado del código.** `main` local está **13 commits por delante** del espejo (`espejo/main` =
+1. **Estado del código.** `main` local está **15 commits por delante** del espejo (`espejo/main` =
    `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
-   bloqueado), cuatro de traspaso (este incluido) y los ocho del pulido de la tarde (`2dfc727` a `8da3182`, tabla
-   en 7.1, «Hecho el 03/12/2026 (tarde)»). Árbol de trabajo limpio. **No se sube nada** hasta que el
+   bloqueado), cinco de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
+   `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)») y `7adf868`, el **editor único** (7.1,
+   «Hecho el 03/12/2026 (noche)»). Árbol de trabajo limpio. **No se sube nada** hasta que el
    usuario dé la aplicación por pulida (regla de arriba).
 2. **Cuando el usuario autorice subir** (con su frase, que nombre qué se sube): suite completa,
    `composer audit`, `npm audit`, `scripts/respaldar.sh` en la VM, `git push espejo main`,
@@ -32,14 +34,18 @@ momento, cada push pide su propia frase de autorización.
    - **`/plataforma/ingresar` → ¿Olvidó su contraseña?** (en local el correo va al registro).
    - **Ocultar menú**, también entrando como soporte a una tienda.
    - La campanita con un aviso nuevo (desplegable y aviso emergente).
+   - **Editor único** (de la noche, todavía no se le ha entregado esta lista): en **Vitrina → Editor
+     de la tienda**, las pestañas Estilo, Logo, Menú y Pie y redes; cambiar colores, subir un logo,
+     armar el menú y ver todo en la vista previa antes de **Guardar y aplicar cambios**; Deshacer y
+     Rehacer sobre cualquier pestaña; el punto naranja de «cambios sin guardar». **Apariencia** y
+     **Menú de la tienda** ya no están en el menú lateral: su dirección lleva a la pestaña.
    Él dice qué falla y se corrige en local.
 5. **Avisos que se le dieron y pueden volver como pedido:** las secciones nuevas son avanzadas (el
    plan Gratis no las muestra); el ícono de pestaña de Chapishopy sigue siendo el quetzal solo, no la
    canasta; la portada de Moda La Ceiba repite el logo porque su foto ya lo trae (se desmarca «Mostrar
    el logo»).
 6. **Lo siguiente, si el usuario no trae otra cosa** (preguntar con opciones antes de empezar):
-   - **Editor único, segunda etapa**: Estilo, Logo y encabezado y Menú como pestañas del editor, con un
-     solo «Guardar y aplicar cambios» (plan en 7.1, pedido 7).
+   - ~~**Editor único, segunda etapa**~~ **Hecho el 03/12 por la noche** (`7adf868`).
    - **Botón flotante de redes** y **estadísticas del dueño** (inventario en unidades y en dinero,
      ventas, contable).
    - **Cuenta #1 de superadministrador** (desactivada): con el despliegue se recupera por «¿Olvidó su
@@ -943,6 +949,29 @@ técnico en el último anexo del diseño.
   sesiones en la pantalla de Seguridad.
 - **Para revisar:** el ícono de pestaña sigue siendo el quetzal solo (no la canasta). La portada de
   Moda La Ceiba repite el logo porque su foto ya lo trae: el dueño puede desmarcar «Mostrar el logo».
+
+**Hecho el 03/12/2026 (noche)**, en local y sin subir. El usuario: «sigue trabajando, haz lo que tengas
+que hacer pero hazlo bien hecho». Se tomó lo siguiente ya aprobado: la **segunda etapa del editor
+único** (pedido 7 de 7.1). Detalle técnico en el último anexo del diseño; uso en el manual.
+
+| Commit | Qué |
+| --- | --- |
+| `7adf868` | Pestañas **Secciones, Estilo, Logo, Menú y Pie y redes** en el editor de la página de inicio, con la misma vista previa (que ya pinta el estilo y el menú sin guardar) y **un solo «Guardar y aplicar cambios»** que guarda todo en una transacción, validado con las mismas reglas de Apariencia y Menú. El logo se sube al elegirlo y se aplica al guardar. Deshacer y Rehacer valen para todo; un punto naranja marca la pestaña con cambios. Apariencia y Menú redirigen a su pestaña y salen del menú lateral; sus pantallas se retiraron. `EditorUnicoTest` (10) |
+
+- **Pruebas:** suite completa **751 en verde**. Pint limpio. Sin dependencias nuevas ni tablas.
+- **Visto en el navegador** (Edge sin ventana, con la página del editor volcada desde una prueba):
+  las cinco pestañas en computadora y teléfono, las paletas, las flechas del teclado entre pestañas,
+  el menú (renglón «otro sitio», subir y bajar), Deshacer y Rehacer de colores y menú, y el punto de
+  cambios. **Solo con pruebas, no en el navegador con sesión:** la vista previa con el borrador
+  dentro del marco, la subida real del logo desde el editor y el guardado desde el botón (la prueba
+  `test_el_formulario_de_las_pestanas_se_guarda_tal_como_viene` envía el formulario renderizado tal
+  como lo arma el navegador).
+- **Decisiones tomadas sin preguntar** (dentro de lo aprobado): cinco pestañas y no cuatro, porque
+  el pie y las redes no son «encabezado»; el anuncio va en la pestaña Logo (es la franja de arriba);
+  las páginas secundarias siguen solo con secciones y un acceso al editor de la tienda; los `PUT` de
+  Apariencia y Menú se conservan (mismas validaciones, los usan las pruebas) y redirigen al editor.
+- **Pendiente conocido:** un logo subido y nunca guardado queda en el almacén, igual que las
+  imágenes de secciones sin guardar (ya pasaba). Si se quiere, una tarea de limpieza.
 - **Trampa encontrada:** una variable CSS definida en una sección no llega a su hermana; por eso
   `--forma-alto` se define en la que tiene la forma **y** en la siguiente.
 
