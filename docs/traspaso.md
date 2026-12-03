@@ -15,9 +15,9 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    sesión anterior y los **24 a 35** de esta (logo, menú del teléfono, NIT, campañas, rol propio,
    registro por pasos, diálogos, rescate de contraseña, campanita, demostración y finanzas). Él dice
    qué falla y se corrige en local.
-4. **Tres pedidos del usuario al cierre** (7.1, «Pedidos al cierre de la segunda sesión»): **el editor
-   de logo no funciona** y **los botones de redes sociales no aparecen; deben ser un botón flotante**
-   (los dos van primero), y **estadísticas del dueño de cada tienda** (inventario en unidades y en
+4. **Cuatro pedidos del usuario al cierre** (7.1, «Pedidos al cierre de la segunda sesión»): **el editor
+   de logo no funciona**, **los botones de redes sociales no aparecen; deben ser un botón flotante** y
+   **las imágenes no están cargadas** (los tres van primero), y **estadísticas del dueño de cada tienda** (inventario en unidades y en
    dinero, ventas y todo lo contable de su tienda). Son lo siguiente después de su revisión.
 5. **Un paso suyo pendiente:** escribir él mismo `PEXELS_API_KEY` en `.env` (llave gratuita de
    Pexels; nunca por el chat) y correr `php artisan demo:fotos`. Sin eso, la demostración usa el
@@ -711,7 +711,17 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
    en la computadora y que no tape el carrito ni el botón de comprar. Preguntar con opciones si se
    respeta la función de plan o si las redes pasan a todos los planes (eso cambia lo que vende cada
    plan). Enlaces con `rel="noopener"`, solo URL https de la red que corresponde, sin `{!! !!}`.
-3. **Estadísticas del dueño de cada tienda.** Palabras del usuario: «el dueño de cada tienda tiene
+3. **Las imágenes no están cargadas** (dicho por el usuario, sin más detalle). Lo comprobado al cierre:
+   `database/demo/fotos` **no tiene ninguna foto** (solo la carpeta `moda-la-ceiba`, vacía), así que
+   los productos de las tres tiendas llevan la imagen de relleno. Las fotos reales llegan cuando el
+   usuario escriba `PEXELS_API_KEY` en `.env` y corra `php artisan demo:fotos`; después hay que volver a
+   cargar los productos de ejemplo para que suban (preguntar antes de volver a sembrar: borra lo que
+   él haya creado). En local `.env` no define `IMAGENES_ALMACEN` ni Cloudinary, así que se usa el
+   almacén local. Comprobar además, con el usuario, si **una foto subida a mano** desde el panel
+   tampoco se ve: si es así es otro error (revisar el almacén local, la ruta pública de las imágenes y
+   los límites del `php.ini`, que siguen pendientes de su lado). Preguntar con opciones dónde no
+   cargan: vitrina, panel, logo o productos de ejemplo.
+4. **Estadísticas del dueño de cada tienda.** Palabras del usuario: «el dueño de cada tienda tiene
    que ver las estadísticas que tiene en productos, todo su inventario ya en número, ventas y todo lo
    que se relaciona en la estadística contable de cada tienda; eso facilita lo que queremos lograr».
    Es el equivalente, para el comercio, de las finanzas de la plataforma (decisión 45). Propuesta para
