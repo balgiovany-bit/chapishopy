@@ -1,9 +1,40 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **03/12/2026**
-(todo desplegado y las tres tiendas de ejemplo en internet).
+(tiendas de ejemplo con la apariencia de local, cuenta nueva de plataforma y credenciales de internet).
 
 **Para retomar (03/12/2026):**
+
+0. **Lo primero en la sesión siguiente** (el usuario: «déjalo para la próxima sesión»):
+   - **Cuenta vieja de superadministrador (#1, la del correo del usuario).** El usuario perdió su
+     contraseña; dice que **sí tiene sus códigos de recuperación**, pero «no le da opción de
+     ingresar». Es lo esperado: los códigos reemplazan al **doble factor**, no a la contraseña, y la
+     plataforma no tiene «olvidé mi contraseña» para superadministradores (a propósito). Hoy quedó
+     **desactivada** (`activo=0`, con `ServicioEquipoPlataforma::cambiarEstado`, hecho por #2). No se
+     puede borrar: `impersonaciones.administrador_id` es `restrictOnDelete` y la bitácora la cita.
+     **Para recuperarla:** el usuario entra con la cuenta nueva, va a **Equipo**, la **reactiva** y
+     usa **Restablecer contraseña** (elige él la contraseña; eso también reinicia el doble factor, así
+     que los códigos viejos ya no hacen falta). Preguntarle antes si la quiere de vuelta o si basta
+     con la nueva. Ver si conviene ofrecer, en el inicio de sesión de plataforma, un texto que diga que
+     la recuperación la hace otro superadministrador.
+   - **Ícono de pestaña en internet: falta el push** de `bfc58ce` (nginx servía solo `.webp`; el
+     ícono PNG da 404). El control de permisos bloqueó dos veces el push con una autorización
+     genérica: pedir al usuario la frase exacta «autorizo hacer push al espejo y desplegar el arreglo
+     del ícono». Luego `git push espejo main`, `./scripts/desplegar.sh` y `$C restart web` en la VM,
+     y comprobar con curl que `icono-64.png` responde 200 en las tres vitrinas.
+   - **Logo de Tecno Kukulcán:** en local sigue siendo el de Chapishopy (la portada es el dragón). Si
+     el usuario lo cambia en local, `php artisan demo:guardar-apariencia`, commit, push con
+     autorización, despliegue y `demo:aplicar-apariencia` en la VM.
+   - **Credenciales de internet:** archivo nuevo **`credenciales-internet.txt`** en la raíz (excluido
+     en `.git/info/exclude`), pedido por el usuario «solo las tres tiendas y el admin global, con
+     instrucciones». Tiene: superadministrador nuevo `superadmin@chapishopy.duckdns.org` (#2, sin
+     usar al cierre), los dueños `dueno@{slug}.test` de las tres tiendas con contraseña **temporal**
+     (al entrar piden cambiarla y activar el doble factor) y cómo probar como comprador registrándose
+     en la vitrina. Las contraseñas se generaron y escribieron sin mostrarse; **no se leen ni se
+     copian al chat**. Lo de internet que se había agregado a `credenciales-desarrollo.txt` se quitó.
+   - Cuidados que se le explicaron: el doble factor queda en un teléfono (una persona por cuenta; los
+     demás entran por impersonación); la cuenta de superadministrador no se reparte; los dueños `.test`
+     no reciben correo, así que su contraseña solo se rescata desde la plataforma.
 
 1. **Desplegado el 03/12/2026 por la tarde** (el usuario: «quiero que lo despliegues»). La VM corre
    `d103161`: todo lo pulido del 30/11 al 03/12, el arreglo de correos `.test` incluido, y las 10
@@ -94,9 +125,9 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Forma de trabajo decidida (30/11/2026): primero en local, después en internet.** El usuario prueba
   en `http://localhost:8000` y dice qué falla. Se corrige en local, él lo aprueba y solo entonces se
   sube y se despliega, con su autorización (sección 6, «Cómo llega un cambio al servidor»).
-- **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
-  la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
-  contraseña de demostración del servidor.
+- **Credenciales:** `credenciales-desarrollo.txt` (local y lo antiguo del servidor) y
+  `credenciales-internet.txt` (lo vigente del servidor, desde el 03/12), ambos en la raíz y fuera de
+  Git. **No los lea en voz alta ni los copie en el chat.**
 - **Pulido subido y desplegado el 03/12/2026** (punto 1): el espejo y la VM están en `d103161`. Lo
   que trae, por día:
   - 03/12: **editor de logo** (recortar márgenes, acercar, mover, girar, PNG con transparencia,
@@ -331,7 +362,7 @@ Tiendas de ejemplo para la vitrina:
 | Código en la VM | `~/chapishopy`, clonado del espejo público por HTTPS |
 | Configuración | `~/chapishopy/.env.docker`, con permisos `600`. `APP_ENV=production`, `DEPENDENCIAS_DESARROLLO=true` (para la demostración), Gmail real y `DEMO_CONTRASENA` |
 | Compose | `C="docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml"`. Contenedores `chapishopy-*` |
-| Cuentas | Plataforma: la del usuario (superadministrador, doble factor activo). Demostración: `dueno@<slug>.test` y `empleado@<slug>.test` con la `DEMO_CONTRASENA` que eligió el usuario. **No existe `admin@chapishopy.test` en la VM** |
+| Cuentas | Plataforma (03/12): **#2 `superadmin@chapishopy.duckdns.org`**, la vigente; #1, la del usuario, **desactivada** porque perdió la contraseña (punto 0). Tiendas de ejemplo: ver `credenciales-internet.txt`. Antes: Demostración: `dueno@<slug>.test` y `empleado@<slug>.test` con la `DEMO_CONTRASENA` que eligió el usuario. **No existe `admin@chapishopy.test` en la VM** |
 | Respaldos | Cron diario a las 9:30 UTC (3:30 en Guatemala) en `~/chapishopy/respaldos/`, con 14 conservados. Copias en la laptop, en `C:\Users\<usuario>\respaldos-chapishopy\`, verificadas con `sha256sum -c` |
 | Crédito | Prueba gratuita de 300 USD, a unos 61 USD al mes. **Vence el 1/3/2027.** Nunca se pasa a cuenta de pago |
 | Otros | Agente de operaciones de Google apagado a propósito. Instantáneas diarias del disco (`default-schedule-1`). UDP 443 cerrado (sin HTTP/3, es opcional). En la VM queda una llave `~/.ssh/github_despliegue` sin uso, que solo serviría si el espejo pasa a privado |
