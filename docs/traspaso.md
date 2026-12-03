@@ -15,28 +15,25 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    sesión anterior y los **24 a 35** de esta (logo, menú del teléfono, NIT, campañas, rol propio,
    registro por pasos, diálogos, rescate de contraseña, campanita, demostración y finanzas). Él dice
    qué falla y se corrige en local.
-4. **Pedidos del usuario al cierre** (7.1, «Pedidos al cierre de la segunda sesión»): **el editor de
-   logo ya está hecho** (03/12, `06e20bc`; el usuario debe probarlo, punto 36). Siguen pendientes, en
-   este orden: **los botones de redes sociales no aparecen; deben ser un botón flotante**, **las
-   imágenes no están cargadas** y **estadísticas del dueño de cada tienda** (inventario en unidades y
-   en dinero, ventas y todo lo contable de su tienda). Los tres empiezan preguntando con opciones.
-5. **Fotos de la demostración: dos arreglos del lado del usuario** (diagnosticado el 03/12, detalle en
-   7.1, pedido 3). El usuario ya escribió `PEXELS_API_KEY` y corrió `demo:fotos`, pero **no bajó
-   ninguna foto**:
-   - **El PHP del host no tiene certificados raíz** (`cURL error 60`): ninguna petición HTTPS sale
-     desde `php artisan` en esta máquina. Se arregla apuntando `curl.cainfo` y `openssl.cafile` del
-     `php.ini` a un `cacert.pem` (sirve el de Git: `C:/Program Files/Git/usr/ssl/certs/ca-bundle.crt`).
-     El `php.ini` es el de WinGet que da `php --ini`. **No se tocó:** es configuración de su equipo.
-   - **Pexels rechaza la llave** (HTTP 401, probado con ese certificado): está incompleta o es de otro
-     servicio. Que la copie de nuevo, completa, desde <https://www.pexels.com/api/>. La escribe él;
-     nunca por el chat.
-   - Después: `php artisan demo:fotos`. Ahora el comando se detiene en el primer error de este tipo y
-     dice cuál es (`916f2ce`).
-   - **Pixabay se evaluó y no se cambió.** No arregla ninguno de los dos problemas y Pexels ya está
-     hecho y probado (decisión 46).
-6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **79 commits**, y si se vuelve
-   a sembrar la VM (allá siguen Café y las otras nueve). Las de la sesión anterior (campañas, menú del
-   teléfono, consultor de NIT) ya se resolvieron y están hechas.
+4. **Lo siguiente, en este orden** (todo lo de 03/12 está en 7.1, «Hecho el 03/12/2026»):
+   - **Editor único, segunda etapa** (el usuario eligió «Un solo editor»; la primera etapa está hecha):
+     llevar **Estilo** (Apariencia), **Logo y encabezado** y **Menú de la tienda** como pestañas dentro
+     del editor de la tienda, con la vista previa al lado y **un solo botón «Guardar y aplicar
+     cambios»**; Deshacer y Rehacer valen para todo. Plan en 7.1, pedido 7.
+   - **Imágenes de categoría** (idea del usuario al cierre, sin decidir: «poner alguna imagen a las
+     categorías para que se note qué es»). Ya existen a medias; opciones en 7.1, pedido 8. Preguntar.
+   - Pendientes de antes: **botón flotante de redes**, **estadísticas del dueño de cada tienda**
+     (inventario en unidades y en dinero, ventas, contable). Empiezan preguntando con opciones. **«Las
+     imágenes no están cargadas»** quedó resuelto para las tiendas de ejemplo (fotos reales); falta
+     preguntar al usuario si veía otra cosa (una foto subida a mano).
+5. **Fotos de la demostración: resuelto el 03/12.** La llave del usuario era de **Pixabay** (números,
+   guion, letras y números), no de Pexels. Se cambió su nombre en `.env` a `PIXABAY_API_KEY` (sin
+   leerla ni mostrarla), se configuraron los certificados en el `php.ini` del host (con copia
+   `php.ini.antes-certificados-2026-12-03` al lado), `demo:fotos` bajó 43 fotos revisadas una por una
+   y `demo:aplicar-fotos` las puso en las tres tiendas locales sin volver a sembrar.
+6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **86 commits**, y si se vuelve
+   a sembrar la VM (allá siguen Café y las otras nueve; o correr allá `demo:aplicar-fotos` si se
+   cargan las tiendas de ejemplo). Las de la sesión anterior ya se resolvieron.
 7. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
    Kukulcán (Comercio), con `dueno@{slug}.test`, `empleado@{slug}.test` y `comprador@{slug}.test`
    (contraseña de la sección 3). Son las mismas tres que carga el botón de demostración, así que en
@@ -57,12 +54,13 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **79 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 3 del 03/12 (dos de código y este traspaso).
+- **Pulido en curso, todo en local y sin subir.** Hay **86 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 10 del 03/12 (contando este traspaso).
   Nada está desplegado.
   - 03/12: **editor de logo** (recortar márgenes, acercar, mover, girar, PNG con transparencia,
-    vista previa y tamaño chico, mediano o grande) y **`demo:fotos` explica por qué falla**. Detalle en
-    7.1, pedidos 1 y 3.
+    vista previa y tamaño chico, mediano o grande), **fotos reales de Pixabay** en las tiendas de
+    ejemplo, **«Nuestras ubicaciones»** (todas las tiendas físicas en un mapa) y en el editor
+    **«Guardar y aplicar cambios»** con **Rehacer**. Detalle en 7.1, «Hecho el 03/12/2026».
   - 02/12 (segunda sesión): logo del quetzal, menú de teléfono en las tres plantillas, **consultor de
     NIT**, **campañas por correo**, nadie cambia su propio rol, **registro por pasos**, **diálogos
     propios** al estilo SweetAlert, **rescate de contraseña** por el superadministrador,
@@ -719,9 +717,58 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
 | --- | --- |
 | `06e20bc` | Editor de logo: recortar, acercar, mover, girar y elegir el tamaño |
 | `916f2ce` | `demo:fotos` se detiene y explica la causa cuando falla el entorno |
+| `9f7269d` | `demo:fotos` baja de Pixabay, elige la foto que coincide y no la repite |
+| `0b8e843` | Fotos de los productos de demostración (43, Pixabay, con `creditos.json`) |
+| `1caa7d2` | `demo:aplicar-fotos` pone las fotos en las tiendas de ejemplo ya cargadas |
+| `b0bbe68` | Nuestras ubicaciones: todas las tiendas físicas en un solo mapa |
+| `1ad50ec` | Editor: «Guardar y aplicar cambios» en lugar de «Publicar», y Rehacer |
+| `e7a3edf` | El mapa de la tienda sale solo en Nuestras ubicaciones, no en el pie (pedido del usuario con captura: «quiero que ya no aparezca eso, solo en el apartado»). La ficha de un producto «solo en vitrina» conserva sus mapas de sucursales |
 
-- **Pruebas:** 662 en verde antes del segundo commit (657 + 5 de `LogoVitrinaTest`). Después se
-  sumaron 3 (`BajarFotosDemostracionTest`), que pasan solas: **665 en total**.
+- **Pruebas:** la suite completa pasó con **681** antes del último commit; después se sumó 1 de
+  `EditorTiendaTest` (pasan las 33 del editor, páginas, logo y desbloqueo): **682 en total**.
+- **Mensajes del usuario del 03/12, en orden:** «haslo y ve la posibilidad de cambiar a picabay.coom»;
+  «continue solo lo que falta y prepara el traspaso»; «quiero que funcione para que cargue las fotos y
+  ya tengo colocada la llave que es numérica dividido por un guion…»; «que ya no vayan separadas las
+  cosas… todo en una sección… que diga guardar y aplicar cambios en lugar de publicar… deshacer y
+  rehacer»; «que todas las tiendas tengan un apartado donde diga nuestras ubicaciones físicas… en un
+  mapa… ubicación por GPS… agregar varias tiendas físicas»; respuestas a las preguntas (abajo); «quiero
+  saber si ya todo está bien, otra opción debería ser poner alguna imagen a las categorías».
+- **Respuestas del usuario a las preguntas del 03/12:** fotos → **cambiar solo el relleno** (no volver
+  a sembrar); ubicaciones → «que todos tengan ubicación, pero también en su edición puedan agregar más
+  tiendas y, si no tuvieran ubicación física, puedan desactivar esa opción»; edición → **un solo
+  editor**.
+- **Fotos de la demostración, cómo quedó:**
+  - `demo:fotos` usa **Pixabay** si hay `PIXABAY_API_KEY`, si no **Pexels** (`--fuente` para forzar).
+    De Pixabay pide 20 resultados y elige la foto **no usada** con más palabras de la búsqueda en sus
+    etiquetas, prefiriendo fotos reales a las hechas con IA. Reintenta cortes de red, distingue el
+    error de certificado, guarda lo bajado si topa el límite (429) y nunca muestra la llave (Pixabay
+    la lleva en la URL: por eso no se imprime ningún mensaje crudo de excepción).
+  - Las 43 fotos se revisaron en hojas de contacto: hubo dos rondas de búsquedas corregidas
+    (`DatosDemostracion::FOTOS`). Quedan aproximaciones aceptables: cepillos para la baqueta, rifle con
+    mira telescópica para la mira réflex. Algunas fotos muestran marcas ajenas pequeñas (una bocina, un
+    aceite, unos audífonos).
+  - `demo:aplicar-fotos`: en las tres tiendas de ejemplo cambia el relleno (registro de imagen sin
+    archivo) por la foto; no toca productos con una foto real ni otras tiendas; solo con el almacén
+    local (`AlmacenLocal::guardada`). Se corrió en local: 19 + 12 + 12 fotos puestas.
+  - Entorno del host: `php.ini` de WinGet con `curl.cainfo` y `openssl.cafile` apuntando al paquete
+    de certificados de Git. Sin eso, ningún HTTPS sale desde `php artisan` (Gemini tampoco).
+- **«Nuestras ubicaciones», cómo quedó:** ruta `vitrina.ubicaciones` (`/ubicaciones`),
+  `UbicacionesVitrina` (servicio) y `UbicacionController` (delgado). Junta la ubicación de **Mi
+  tienda** y las **tiendas físicas activas** (la tabla de siempre, `puntos_retiro`, que ya tenía punto
+  GPS en el mapa y horario; en Envíos el bloque se llama ahora «Tiendas físicas y puntos de
+  retiro»). Un solo mapa (`[data-mapa-varios]` en `mapa.js`, nombres con `textContent`), la lista con
+  «Cómo llegar» (Google Maps) y la marca «Puede recoger aquí sus compras en línea». La principal no se
+  repite si un local está en el mismo punto. Enlace **«Ubicaciones» al final del menú de arriba** (en
+  `CompositorVitrina` como `menu['extras']`, fuera del límite de enlaces) y «Verlas en el mapa» en el
+  checkout al elegir recoger. **Desactivable** en Apariencia → «Logo, pie y redes» (bandera
+  `mostrar_ubicaciones` en la personalización, activa por defecto); sin ninguna ubicación, no hay
+  página ni enlace. 7 pruebas en `UbicacionesVitrinaTest` (dos tiendas, inactivas, desactivar, vacía,
+  escape, repetida, interruptor). Visto en la vitrina de Armería: lista y enlace del menú; el mapa se
+  arma (el DOM tiene sus mosaicos y puntos) pero las capturas sin pantalla lo muestran en gris, igual
+  que el mapa del pie que ya funcionaba: **revisarlo en el navegador**.
+- **Editor, primera etapa:** «Guardar y aplicar cambios» («Guardar» en el teléfono) en lugar de
+  «Publicar», **Rehacer** junto a Deshacer (Ctrl+Y o Ctrl+Mayús+Z; un cambio nuevo vacía lo que se
+  podía rehacer) y textos de estado acordes. Visto en captura en computadora y teléfono.
 - **Visto en el navegador** (Edge headless sobre la pantalla real de Apariencia de Moda La Ceiba, con
   `npm run dev`): el diálogo abre al elegir el archivo, recorta los márgenes transparentes, muestra el
   damero, el zoom y los botones; «Usar este logo» cierra el diálogo, deja en el campo un PNG nuevo
@@ -832,6 +879,39 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
    - Reglas que aplican: todo dentro del ámbito de la tienda (nada de SQL crudo ni
      `withoutGlobalScopes`), dinero con bcmath, qué roles lo ven (¿solo el dueño, o también el
      administrador?) y prueba de acceso cruzado con dos tiendas.
+5. ~~**Fotos reales en la demostración**~~ **Hecho el 03/12/2026** (ver «Hecho el 03/12/2026»).
+6. ~~**Nuestras ubicaciones**~~ **Hecho el 03/12/2026** (`b0bbe68`). Si el usuario pide más: una
+   sección movible «Nuestras ubicaciones» en el editor para la portada (se le ofreció y eligió la
+   página), o separar «tienda física» de «punto de retiro» (cambia el modelo de datos: preguntar).
+7. **Un solo editor** (elegido por el usuario el 03/12: «que ya no vayan separadas las cosas…»).
+   **Primera etapa hecha** (`1ad50ec`): «Guardar y aplicar cambios» y Rehacer. **Segunda etapa, lo
+   que sigue:**
+   - Hoy hay tres pantallas: **Editor de la tienda** (`panel/editor/edit.blade.php` +
+     `resources/js/editor/editor.js`, borrador de bloques en `PaginaInicio`, guarda por `PUT` JSON),
+     **Apariencia** (`panel/apariencia/edit.blade.php`, formulario que guarda al momento con
+     `ActualizarAparienciaRequest` → `ServicioApariencia`, con su propia vista previa) y **Menú de la
+     tienda** (`panel.menu.*`, `MenuVitrina`).
+   - Propuesta aprobada: pestañas **Secciones · Estilo · Logo y encabezado · Menú** en el panel
+     lateral del editor, con la misma vista previa (el iframe ya pinta la vitrina real con el
+     borrador). **Un solo «Guardar y aplicar cambios»** que mande bloques, apariencia y menú juntos
+     (un endpoint nuevo que valide con los Form Requests de siempre y guarde en una transacción), y el
+     historial de Deshacer/Rehacer sobre el estado completo. Nada cambia en la tienda hasta guardar:
+     la apariencia pasa a ser borrador como las secciones.
+   - Cuidar: la vista previa debe recibir también la apariencia y el menú del borrador; el editor de
+     logo (`editor-logo.js`) sube un archivo, así que el guardado único va como `multipart` o el logo
+     se sube aparte al elegirlo (como hoy las imágenes de las secciones, `subirImagen`); Apariencia y
+     Menú siguen existiendo como rutas que redirigen a la pestaña, para no romper enlaces (asistente,
+     recorrido, avisos de plan). Pruebas primero; una por pestaña y una del guardado único con dos
+     tiendas.
+8. **Imágenes de categoría** (idea del usuario al cierre del 03/12, **sin decidir**). Lo que ya existe:
+   la columna `categorias.imagen_public_id`, subir y quitar la imagen **al editar** una categoría
+   (`panel/catalogo/categorias/edit.blade.php`) y la sección «Comprar por categoría» de la portada,
+   que la muestra; sin imagen pinta la **inicial** del nombre, que no dice qué es. Opciones para
+   preguntarle: (a) sin imagen propia, usar **la foto del primer producto** de la categoría; (b) pedir
+   la imagen también **al crear** la categoría y en el recorrido de inicio; (c) poner imágenes a las
+   categorías de las tiendas de ejemplo (con `demo:fotos`); (d) mostrarla también en el menú
+   desplegable y arriba de la página de la categoría. Se pueden combinar; (a) y (c) no cambian nada
+   para el comercio.
 
 **Qué revisar en local, segunda sesión del 02/12** (sigue a los puntos 1 a 23 de abajo):
 
@@ -869,8 +949,17 @@ cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el tras
     tamaño a grande, **Guardar apariencia** y abrir la vitrina. Probar «Ajustar el logo actual», el
     paso «Su estilo» del recorrido y el acceso «Logo y encabezado» del editor de la tienda. **En el
     teléfono:** pellizcar para acercar y arrastrar con el dedo.
-37. **Fotos de la demostración:** después de arreglar los certificados y la llave («Para retomar»,
-    punto 5), `php artisan demo:fotos` debe bajar las fotos; luego el punto 34.
+37. **Fotos de la demostración:** ya están en las tres tiendas locales. Recorrer las vitrinas
+    (Armería, Moda La Ceiba, Tecno Kukulcán) y decir si alguna foto no le gusta: se cambia la búsqueda
+    en `DatosDemostracion::FOTOS`, se borra ese archivo y se corren `demo:fotos` y
+    `demo:aplicar-fotos` (no toca lo demás).
+38. **Nuestras ubicaciones:** en la vitrina de Armería, el enlace «Ubicaciones» del menú de arriba;
+    la página con el mapa y sus puntos, «Cómo llegar» y la marca de retiro. En el checkout, al elegir
+    recoger, «Verlas en el mapa». En el panel: Envíos → «Tiendas físicas y puntos de retiro» para
+    agregar otra con su punto en el mapa (botón «Usar mi ubicación»), y Apariencia → «Logo, pie y
+    redes» → desmarcar «Página “Nuestras ubicaciones”» para que desaparezcan página y enlace. El pie ya no lleva mapa: solo la dirección en texto.
+39. **Editor:** hacer dos o tres cambios, **Deshacer** y **Rehacer** (también Ctrl+Z y Ctrl+Y), y
+    **Guardar y aplicar cambios**; en el teléfono el botón dice «Guardar».
 
 **Ideas para seguir con el editor**, de más a menos valor.
 
@@ -1049,11 +1138,15 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
     aprobadas): solo el superadministrador, todo en quetzales con el tipo de cambio guardado en cada
     gasto; la comisión por ventas es informativa y no entra al balance. El **diagnóstico de ofertas**
     se decide por **equilibrio y margen** (elección del usuario) y no se guarda.
-46. **Fotos de la demostración: se sigue con Pexels** (03/12/2026). Es la **recomendación** después de
-    evaluar Pixabay, que el usuario pidió considerar; él todavía no la confirmó. Pixabay no resuelve
-    la falla real (certificados del PHP del host y llave rechazada) y pide lo mismo: llave con cuenta y
-    descargar las fotos. Si el usuario prefiere Pixabay, va como opción `--fuente=pixabay`, sin
-    dependencias.
+46. **Fotos de la demostración: Pixabay** (03/12/2026). La llave del usuario es de Pixabay; el comando
+    acepta las dos fuentes y usa Pixabay si tiene llave. Para tiendas ya cargadas, **se cambia solo el
+    relleno** (`demo:aplicar-fotos`), no se vuelve a sembrar (elección del usuario).
+48. **Nuestras ubicaciones** (03/12/2026): una página por tienda, activa por defecto y desactivable,
+    con la ubicación de Mi tienda y las tiendas físicas (`puntos_retiro`, sin tabla nueva). Enlace en
+    el menú de arriba, no solo en el pie (pedido del usuario).
+49. **Un solo editor** (03/12/2026, elegido por el usuario): Secciones, Estilo, Logo y Menú en una
+    pantalla con un solo «Guardar y aplicar cambios» y Deshacer/Rehacer para todo. Hecha la primera
+    etapa; la segunda está planeada en 7.1, pedido 7.
 47. **Editor de logo en el navegador, sin dependencias** (03/12/2026). El logo sale en **PNG** (el JPEG
     pierde la transparencia) y su tamaño en el encabezado es una opción más de la personalización de
     la vitrina (lista blanca, sin tabla ni columna nueva). La posición (izquierda o centro) queda para

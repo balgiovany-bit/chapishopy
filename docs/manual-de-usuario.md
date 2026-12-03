@@ -25,7 +25,7 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
 3. **Mi tienda.** Complete el NIT, el régimen fiscal (general o pequeño contribuyente), la dirección,
    el código de establecimiento de su RTU y su régimen de ISR. Sin NIT y dirección no se pueden
    emitir facturas. En **Su tienda en el mapa** toque el mapa donde está su negocio (o pulse **Usar mi
-   ubicación** si está ahí): sus compradores lo verán al pie de la tienda, con un enlace para abrirlo.
+   ubicación** si está ahí): sus compradores lo verán en la página **Nuestras ubicaciones**, con «Cómo llegar».
 4. **Recorrido de inicio (obligatorio).** Mientras la tienda no abre, el inicio del panel lleva al
    recorrido (menú **Recorrido de inicio**): nueve pantallas con una tarea cada una, en este orden:
    bienvenida, su tienda (qué vende, teléfono, NIT, cómo factura y dónde está), categorías (con
@@ -120,7 +120,9 @@ En **Usuarios**, el dueño invita a su equipo:
     En **Productos**, el **tamaño de las tarjetas** va de muy pequeñas (6 por fila) a muy grandes
     (2 por fila) y también se nota en el teléfono.
   - **Diseños listos** (Impacto, Catálogo, Artesanal) reemplazan el borrador con un clic.
-  - **Deshacer** (Ctrl+Z) y **Publicar** (Ctrl+S). Nada cambia para los compradores hasta publicar.
+  - **Deshacer** (Ctrl+Z), **Rehacer** (Ctrl+Y) y **Guardar y aplicar cambios** (Ctrl+S). Con las
+    flechas se va y viene entre versiones para elegir la que más guste. Nada cambia para los
+    compradores hasta guardar y aplicar.
   - **Planes**: el plan Gratis incluye las secciones básicas y muestra hasta seis. Emprendedor y
     Comercio tienen todas y sin límite. Lo que el plan no incluye se guarda, pero no se muestra.
 - **Apariencia** (solo el dueño). Lo que vale para todas las páginas de la tienda; todo se ve al
@@ -132,6 +134,11 @@ En **Usuarios**, el dueño invita a su equipo:
   - **Productos**: forma de las fotos, tres o cuatro productos por fila y si se ve la descripción corta.
   - **Logo, pie y redes**: logo, color del pie, enlaces a Facebook, Instagram, TikTok y YouTube, y un
     botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi tienda**).
+  - **Página «Nuestras ubicaciones»** (casilla en «Logo, pie y redes», marcada de entrada): un mapa con
+    la ubicación de **Datos de la tienda** y todas las **tiendas físicas** de **Envíos → Tiendas físicas
+    y puntos de retiro** (cada una con su punto en el mapa, que se marca tocando el mapa o con «Usar mi
+    ubicación»), su horario, «Cómo llegar» y si se puede recoger ahí. El enlace «Ubicaciones» sale al
+    final del menú de arriba y en el checkout al elegir recoger. Quien vende solo en línea la desmarca.
   - **Ajustar el logo**: al elegir el archivo (JPG, PNG o WebP) se abre una ventana para dejarlo
     listo antes de guardar. **Quitar márgenes** recorta el espacio vacío o blanco de alrededor; la
     barra **Acercar** (o la rueda del mouse, o pellizcar en el teléfono) lo agranda; se mueve
