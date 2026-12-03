@@ -132,6 +132,16 @@ En **Usuarios**, el dueño invita a su equipo:
   - **Productos**: forma de las fotos, tres o cuatro productos por fila y si se ve la descripción corta.
   - **Logo, pie y redes**: logo, color del pie, enlaces a Facebook, Instagram, TikTok y YouTube, y un
     botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi tienda**).
+  - **Ajustar el logo**: al elegir el archivo (JPG, PNG o WebP) se abre una ventana para dejarlo
+    listo antes de guardar. **Quitar márgenes** recorta el espacio vacío o blanco de alrededor; la
+    barra **Acercar** (o la rueda del mouse, o pellizcar en el teléfono) lo agranda; se mueve
+    arrastrándolo o con las flechas; **Girar** lo voltea de a cuarto de vuelta y **Centrar** vuelve al
+    principio. Los cuadritos grises son fondo transparente: ahí se verá el color de la tienda. Al
+    pulsar **Usar este logo** se ve cómo queda sobre fondo claro y oscuro; **Ajustar el logo actual**
+    vuelve a abrir el que ya está guardado. **Tamaño en el encabezado**: chico, mediano (el de
+    siempre) o grande. Nada cambia en la vitrina hasta pulsar **Guardar apariencia**. El mismo editor
+    aparece en el paso «Su estilo» del recorrido de inicio, y el **Editor de la tienda** tiene el
+    acceso «Logo y encabezado» arriba de las secciones.
   - Ningún texto admite HTML: se muestra tal cual.
 - **Todos los productos**: la vitrina tiene la página `/productos`, con orden por novedad, precio o
   nombre y un filtro de ofertas. Las tarjetas muestran el porcentaje de descuento, «Nuevo» en los

@@ -1,12 +1,12 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **cierre de la segunda sesión del
-02/12/2026**.
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **03/12/2026**
+(editor de logo hecho y diagnóstico de las fotos de la demostración).
 
-**Para retomar (cierre del 02/12/2026, segunda sesión):**
+**Para retomar (03/12/2026):**
 
-1. **Lo primero, si el chat nuevo es el 3/12 o antes:** recordarle al usuario que el arreglo de correos
-   a dominios `.test` debe llegar a la VM **antes del 4/12** (7.1, pendiente 5). Está en los commits
+1. **Lo primero:** recordarle al usuario que el arreglo de correos a dominios `.test` debe llegar a la
+   VM **antes del 4/12** (7.1, pendiente 5). **El 3/12 es el último día.** Está en los commits
    locales, que **no se han subido**. Sin su autorización no se hace push ni despliegue.
 2. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan migrate:status`
    sin pendientes (las cuatro migraciones de esta sesión ya están aplicadas en la base de desarrollo),
@@ -15,14 +15,26 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
    sesión anterior y los **24 a 35** de esta (logo, menú del teléfono, NIT, campañas, rol propio,
    registro por pasos, diálogos, rescate de contraseña, campanita, demostración y finanzas). Él dice
    qué falla y se corrige en local.
-4. **Cuatro pedidos del usuario al cierre** (7.1, «Pedidos al cierre de la segunda sesión»): **el editor
-   de logo no funciona** (diagnosticado: no existe un editor, solo un campo de archivo), **los botones de redes sociales no aparecen; deben ser un botón flotante** y
-   **las imágenes no están cargadas** (los tres van primero), y **estadísticas del dueño de cada tienda** (inventario en unidades y en
-   dinero, ventas y todo lo contable de su tienda). Son lo siguiente después de su revisión.
-5. **Un paso suyo pendiente:** escribir él mismo `PEXELS_API_KEY` en `.env` (llave gratuita de
-   Pexels; nunca por el chat) y correr `php artisan demo:fotos`. Sin eso, la demostración usa el
-   relleno neutro. Las fotos quedan en `database/demo/fotos` y se revisan antes de hacer commit.
-6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los 72 commits, y si se vuelve
+4. **Pedidos del usuario al cierre** (7.1, «Pedidos al cierre de la segunda sesión»): **el editor de
+   logo ya está hecho** (03/12, `06e20bc`; el usuario debe probarlo, punto 36). Siguen pendientes, en
+   este orden: **los botones de redes sociales no aparecen; deben ser un botón flotante**, **las
+   imágenes no están cargadas** y **estadísticas del dueño de cada tienda** (inventario en unidades y
+   en dinero, ventas y todo lo contable de su tienda). Los tres empiezan preguntando con opciones.
+5. **Fotos de la demostración: dos arreglos del lado del usuario** (diagnosticado el 03/12, detalle en
+   7.1, pedido 3). El usuario ya escribió `PEXELS_API_KEY` y corrió `demo:fotos`, pero **no bajó
+   ninguna foto**:
+   - **El PHP del host no tiene certificados raíz** (`cURL error 60`): ninguna petición HTTPS sale
+     desde `php artisan` en esta máquina. Se arregla apuntando `curl.cainfo` y `openssl.cafile` del
+     `php.ini` a un `cacert.pem` (sirve el de Git: `C:/Program Files/Git/usr/ssl/certs/ca-bundle.crt`).
+     El `php.ini` es el de WinGet que da `php --ini`. **No se tocó:** es configuración de su equipo.
+   - **Pexels rechaza la llave** (HTTP 401, probado con ese certificado): está incompleta o es de otro
+     servicio. Que la copie de nuevo, completa, desde <https://www.pexels.com/api/>. La escribe él;
+     nunca por el chat.
+   - Después: `php artisan demo:fotos`. Ahora el comando se detiene en el primer error de este tipo y
+     dice cuál es (`916f2ce`).
+   - **Pixabay se evaluó y no se cambió.** No arregla ninguno de los dos problemas y Pexels ya está
+     hecho y probado (decisión 46).
+6. **Decisiones que esperan al usuario:** cuándo subir y desplegar los **79 commits**, y si se vuelve
    a sembrar la VM (allá siguen Café y las otras nueve). Las de la sesión anterior (campañas, menú del
    teléfono, consultor de NIT) ya se resolvieron y están hechas.
 7. **Datos locales al cierre:** Armería El Quetzal (Gratis), Moda La Ceiba (Emprendedor) y Tecno
@@ -45,8 +57,12 @@ Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualiz
 - **Credenciales:** `credenciales-desarrollo.txt` en la raíz, fuera de Git. La parte 1 es la local y
   la parte 2 la de internet. **No lo lea en voz alta ni lo copie en el chat**: la parte 2 tiene la
   contraseña de demostración del servidor.
-- **Pulido en curso, todo en local y sin subir.** Hay **72 commits locales sin push** desde el espejo
-  (`fd586bf`): 10 del 30/11, 23 del 01/12 y el resto del 02/12. Nada está desplegado.
+- **Pulido en curso, todo en local y sin subir.** Hay **79 commits locales sin push** desde el espejo
+  (`fd586bf`): 10 del 30/11, 23 del 01/12, los del 02/12 y 3 del 03/12 (dos de código y este traspaso).
+  Nada está desplegado.
+  - 03/12: **editor de logo** (recortar márgenes, acercar, mover, girar, PNG con transparencia,
+    vista previa y tamaño chico, mediano o grande) y **`demo:fotos` explica por qué falla**. Detalle en
+    7.1, pedidos 1 y 3.
   - 02/12 (segunda sesión): logo del quetzal, menú de teléfono en las tres plantillas, **consultor de
     NIT**, **campañas por correo**, nadie cambia su propio rol, **registro por pasos**, **diálogos
     propios** al estilo SweetAlert, **rescate de contraseña** por el superadministrador,
@@ -120,7 +136,9 @@ Copie y pegue esto como primer mensaje:
 > final de `docs/diseno-logico-v2.md`. La aplicación ya está publicada en
 > https://chapishopy.duckdns.org, pero no la doy por terminada: quiero pulirla. Trabajamos **primero
 > en local** (http://localhost:8000) y después actualizamos internet. Encienda lo local (sección 3)
-> y siga la sección 7.1, empezando por «Qué revisar en local»: le voy a pasar lo que encuentre al probar. Pruebas primero, un commit por
+> y siga la sección 7.1, empezando por «Qué revisar en local» (ya van del 1 al 37) y por los pedidos
+> pendientes (redes como botón flotante, imágenes y estadísticas del dueño): le voy a pasar lo que
+> encuentre al probar. Pruebas primero, un commit por
 > cambio, nada de push ni de cambios en el servidor sin mi autorización, y al final deme el reporte.
 
 ---
@@ -694,10 +712,47 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
   el diagnóstico de ofertas, los gastos y el PDF mensual. **Solo con pruebas:** la campanita, el
   rescate de contraseña, las campañas, el registro por pasos y los diálogos.
 
-**Pedidos al cierre de la segunda sesión (02/12/2026), pendientes:**
+**Hecho el 03/12/2026**, en local y sin subir (el usuario pidió «hazlo y ve la posibilidad de
+cambiar a pixabay.com», y luego «continúa solo lo que falta y prepara el traspaso»):
 
-1. **El editor de logo no funciona** (lo reportó el usuario: «el logo no se puede editar como debe
-   ser»). **Diagnóstico al cierre, sin cambios de código:**
+| Commit | Qué |
+| --- | --- |
+| `06e20bc` | Editor de logo: recortar, acercar, mover, girar y elegir el tamaño |
+| `916f2ce` | `demo:fotos` se detiene y explica la causa cuando falla el entorno |
+
+- **Pruebas:** 662 en verde antes del segundo commit (657 + 5 de `LogoVitrinaTest`). Después se
+  sumaron 3 (`BajarFotosDemostracionTest`), que pasan solas: **665 en total**.
+- **Visto en el navegador** (Edge headless sobre la pantalla real de Apariencia de Moda La Ceiba, con
+  `npm run dev`): el diálogo abre al elegir el archivo, recorta los márgenes transparentes, muestra el
+  damero, el zoom y los botones; «Usar este logo» cierra el diálogo, deja en el campo un PNG nuevo
+  (25 KB el original, 15 KB recortado), dispara `logo-ajustado` y repinta la vista previa al tamaño
+  elegido. **No se probó en un teléfono real** (pellizcar y arrastrar con el dedo).
+
+**Pedidos al cierre de la segunda sesión (02/12/2026):**
+
+1. ~~**El editor de logo no funciona**~~ **Hecho el 03/12/2026 (`06e20bc`)**, como se propuso, salvo la
+   **posición (izquierda o centro)**, que sigue en la idea 2 del editor. Cómo quedó:
+   - `resources/js/comun/editor-logo.js` (nuevo, sin dependencias; lo carga `panel.js`) y el diálogo
+     `components/editor-logo.blade.php` (uno por página). Se activa en todo `<input data-editor-logo>`.
+     Dibuja todo en `<canvas>` porque la CSP no permite URL `blob:` ni estilos en línea.
+   - **Quitar márgenes**: si la imagen tiene transparencia, recorta lo transparente; si no, lo casi
+     blanco (canal > 244). Deja un respiro del 3 %. Luego acercar (1 a 4), mover (arrastrar, flechas),
+     pellizcar o rueda, girar de a 90° y centrar. Escape o Cancelar vacían el campo.
+   - **Sale en PNG** (máximo 1 200 px de lado) con fondo transparente; el servidor lo guarda en WebP con
+     alfa como siempre (`AlmacenLocal`). La validación del archivo en el servidor no cambió.
+   - **Vista previa** sobre fondo claro y oscuro en Apariencia; **«Ajustar el logo actual»** baja el
+     guardado (1 600 px) y lo abre en el editor.
+   - **Tamaño en el encabezado**: `logo_tamano` en `PersonalizacionVitrina::OPCIONES` (chico, mediano,
+     grande; por defecto mediano, el tamaño de siempre), en el JSON de `vitrina_personalizacion`, sin
+     tabla nueva. `claseLogo()` da las clases y `anchoLogo()` pide 800 px para el grande.
+     `components/vitrina/logo.blade.php` las usa y marca `data-logo-tamano`.
+   - El paso «Su estilo» del recorrido usa el mismo editor. El **editor de la tienda** tiene arriba
+     «Logo y encabezado», que lleva a `apariencia#contacto` (sin `data-volver`, que perdería el `#`).
+   - Pruebas en `tests/Feature/Vitrina/LogoVitrinaTest.php`: tamaño por defecto, una tienda agranda el
+     suyo y la otra no cambia, un valor fuera de la lista se rechaza, la pantalla trae editor y
+     tamaño, y el editor de la tienda enlaza al logo.
+
+   Diagnóstico original del 02/12 (para referencia):
    - **No existe un editor de logo.** En Apariencia → «Logo, pie y redes»
      (`panel/apariencia/edit.blade.php`) y en el paso «Su estilo» del recorrido
      (`panel/asistente/pasos/estilo.blade.php`) solo hay un `<input type="file">`. Las fotos de producto
@@ -736,6 +791,27 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
    tampoco se ve: si es así es otro error (revisar el almacén local, la ruta pública de las imágenes y
    los límites del `php.ini`, que siguen pendientes de su lado). Preguntar con opciones dónde no
    cargan: vitrina, panel, logo o productos de ejemplo.
+   - **Lo averiguado el 03/12.** El usuario escribió la llave y corrió `demo:fotos` (22:22 del 02/12).
+     Terminó sin ninguna foto: tres carpetas vacías y `creditos.json` con `[]`, que **no se
+     commitea** (`database/demo/` sigue sin seguimiento). Con una sonda que no imprime la llave
+     salieron **dos causas**: el PHP del host no tiene certificados raíz (`cURL error 60`; `curl.cainfo`
+     y `openssl.cafile` vacíos en el `php.ini` de WinGet) y, con el certificado de Git puesto solo en la
+     sonda, **Pexels responde 401** (la llave mide 34 caracteres; está mal copiada o no es de Pexels).
+     Los dos arreglos los hace el usuario (ver «Para retomar», punto 5). Ojo: lo mismo le pasaría a la
+     **IA de Gemini** si se prueba desde `php artisan serve` en esta máquina; en la VM los contenedores
+     sí traen certificados.
+   - **`916f2ce`:** ante un error de conexión o un 401/403, `demo:fotos` se detiene en la primera
+     petición, dice qué revisar (sin mostrar la llave) y no crea carpetas vacías. Antes repetía el error
+     con los 45 productos y solo decía «ConnectionException».
+   - **Pixabay** (pedido del usuario: «ve la posibilidad de cambiar a pixabay.com»). Se evaluó con su
+     documentación (<https://pixabay.com/api/docs/>): también pide una llave gratuita con cuenta,
+     licencia libre para uso comercial, **prohíbe enlazar sus URL de forma permanente** (hay que
+     descargar las fotos, como ya hace `demo:fotos`), pide guardar en caché las búsquedas 24 horas y no
+     permite descargas masivas sistemáticas; el límite publicado era de unas 100 peticiones por minuto.
+     **No resuelve nada de lo que falla** (los certificados y la llave), y Pexels ya está programado y
+     probado, así que **no se cambió** (decisión 46). Si el usuario aun así lo quiere, el cambio es una
+     opción `--fuente=pixabay` en `demo:fotos` con `PIXABAY_API_KEY` en `.env` y `config/services.php`,
+     sin dependencias nuevas.
 4. **Estadísticas del dueño de cada tienda.** Palabras del usuario: «el dueño de cada tienda tiene
    que ver las estadísticas que tiene en productos, todo su inventario ya en número, ventas y todo lo
    que se relaciona en la estadística contable de cada tienda; eso facilita lo que queremos lograr».
@@ -785,11 +861,22 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
     descargar el **Reporte en PDF**; en **Diagnóstico de ofertas**, probar un 30 % solo para nuevas y
     un 50 % para todas. Como Soporte o Monitoreo, Finanzas no aparece.
 
+**Qué revisar en local, 03/12:**
+
+36. **Editor de logo** (Apariencia → «Logo, pie y redes», como dueño de Moda La Ceiba): elegir un logo
+    con márgenes blancos o transparentes; se abre el editor ya recortado. Acercar, arrastrar, girar,
+    desmarcar «Quitar márgenes», «Usar este logo», ver la vista previa en claro y oscuro, cambiar el
+    tamaño a grande, **Guardar apariencia** y abrir la vitrina. Probar «Ajustar el logo actual», el
+    paso «Su estilo» del recorrido y el acceso «Logo y encabezado» del editor de la tienda. **En el
+    teléfono:** pellizcar para acercar y arrastrar con el dedo.
+37. **Fotos de la demostración:** después de arreglar los certificados y la llave («Para retomar»,
+    punto 5), `php artisan demo:fotos` debe bajar las fotos; luego el punto 34.
+
 **Ideas para seguir con el editor**, de más a menos valor.
 
 1. ~~Páginas con secciones~~ **Hecho el 01/12/2026.**
-2. **Editor del encabezado y del pie**: el menú propio ya está (01/12/2026). Faltan logo centrado y
-   encabezado transparente sobre la portada.
+2. **Editor del encabezado y del pie**: el menú propio ya está (01/12/2026) y el tamaño del logo
+   también (03/12/2026). Faltan logo centrado y encabezado transparente sobre la portada.
 3. **Filtros por especificación en la vitrina** («Toyota 2015»): el índice ya existe en
    `producto_especificaciones`.
 4. **Ficha de producto editable**: insignias de confianza, pestañas de descripción, productos
@@ -799,7 +886,8 @@ pueda hacer compras de las armas y munición», y eligió **vitrina con precio y
    una limpieza programada.
 7. **IA** para la descripción del producto desde su foto, con la API de Gemini y una llave que crea el
    usuario. Antes se pregunta: es un servicio externo y en el plan gratis Google usa los datos.
-8. **Demostración con fotos reales** (en curso: falta que el usuario corra `demo:fotos` con su llave de Pexels). Los datos de ejemplo usan el relleno neutro de
+8. **Demostración con fotos reales** (en curso: el usuario corrió `demo:fotos` y falló por los
+   certificados del PHP del host y una llave rechazada; ver «Para retomar», punto 5). Los datos de ejemplo usan el relleno neutro de
    `AlmacenSimulado`. Las fotos las sube el usuario, o se acuerda una fuente con licencia.
 9. **Aviso de contra entrega estancado.** Un pedido contra entrega que nadie atiende retiene su
    stock para siempre: un aviso a la tienda tras unos días (tarea programada y correo).
@@ -961,6 +1049,15 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
     aprobadas): solo el superadministrador, todo en quetzales con el tipo de cambio guardado en cada
     gasto; la comisión por ventas es informativa y no entra al balance. El **diagnóstico de ofertas**
     se decide por **equilibrio y margen** (elección del usuario) y no se guarda.
+46. **Fotos de la demostración: se sigue con Pexels** (03/12/2026). Es la **recomendación** después de
+    evaluar Pixabay, que el usuario pidió considerar; él todavía no la confirmó. Pixabay no resuelve
+    la falla real (certificados del PHP del host y llave rechazada) y pide lo mismo: llave con cuenta y
+    descargar las fotos. Si el usuario prefiere Pixabay, va como opción `--fuente=pixabay`, sin
+    dependencias.
+47. **Editor de logo en el navegador, sin dependencias** (03/12/2026). El logo sale en **PNG** (el JPEG
+    pierde la transparencia) y su tamaño en el encabezado es una opción más de la personalización de
+    la vitrina (lista blanca, sin tabla ni columna nueva). La posición (izquierda o centro) queda para
+    la idea 2 del editor.
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
@@ -1047,6 +1144,18 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
   (`'\\'` llega como `'\'`). Para reemplazos en PHP use la herramienta de edición.
 - **`cat > archivo` sin entrada** en la terminal del asistente se queda esperando para siempre. Escriba
   los scripts con la herramienta de archivos en el scratchpad y córralos con `python -I ruta`.
+- **Edge headless con `--virtual-time-budget` y esperas fijas** (03/12/2026). El tiempo virtual corre
+  más rápido que la decodificación real de una imagen (`createImageBitmap`), así que un
+  `setTimeout(1000)` en la página de prueba vence antes de que el editor abra y la prueba «falla» sin
+  error. Espere la condición (`while (!dialogo.open) await esperar(100)`) y lea el resultado con
+  `--dump-dom` en un `<pre>` de la página. La ruta de Edge sale de
+  `HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe`.
+- **El PHP del host no tiene certificados raíz** (03/12/2026): toda petición HTTPS desde `php artisan`
+  en esta máquina da `cURL error 60`. Para diagnosticar sin tocar `php.ini`, pase
+  `Http::withOptions(['verify' => 'C:/Program Files/Git/usr/ssl/certs/ca-bundle.crt'])` en una
+  sonda del scratchpad. Nunca imprima la llave: muestre solo su largo y si tiene espacios o comillas.
+- **`php artisan test --parallel`** no funciona: falta `brianium/paratest` (no se instala sin
+  preguntar). La suite completa tarda unos 6 minutos en serie.
 
 ## 10. Mapa de documentos
 

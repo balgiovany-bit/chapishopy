@@ -1262,3 +1262,16 @@ Pedidos del usuario en una misma sesión. Cada tabla nueva la aprobó él antes 
 - **Pruebas nuevas:** `ConsultaNitTest`, `CampanasTest`, `MenuVitrinaTest`, `RegistroPorPasosTest`,
   `RecuperacionContrasenaTest` (7), `NotificacionesTest` (10), `DemostracionTest` (9) y
   `FinanzasTest` (10).
+
+## Anexo: editor de logo (03/12/2026)
+
+- **Sin tablas ni columnas nuevas.** El tamaño del logo en el encabezado (`logo_tamano`: chico,
+  mediano o grande; por defecto mediano) es una opción más del JSON `vitrina_personalizacion` de
+  `tienda_configuraciones`, con lista blanca en `PersonalizacionVitrina::OPCIONES`, igual que el resto
+  de la personalización (anexo del 27/11/2026).
+- **El ajuste ocurre en el navegador, antes de subir**, como las fotos de producto (anexo del
+  30/11/2026): quitar márgenes, acercar, mover y girar sobre un `<canvas>`. El resultado viaja en
+  **PNG** para no perder la transparencia; el servidor lo valida y lo guarda igual que cualquier logo
+  (WebP con canal alfa). El navegador no decide nada que el servidor no vuelva a comprobar.
+- **Fotos de la demostración:** siguen saliendo de Pexels (`demo:fotos`). Se evaluó Pixabay y no se
+  cambió: pide lo mismo (llave y descargar las fotos) y no resolvía la falla, que era del entorno.
