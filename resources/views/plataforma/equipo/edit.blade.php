@@ -11,7 +11,18 @@
             @method('PUT')
             <h2 class="text-sm font-semibold text-stone-900">Datos y rol</h2>
             <x-campo nombre="nombre" etiqueta="Nombre completo" requerido maxlength="120" :valor="$miembro->nombre" />
-            @include('plataforma.equipo.campo-rol', ['actual' => old('rol', $miembro->rol->value)])
+            @if ($esUsted)
+                {{-- Nadie cambia su propio rol: se envía el actual y se muestra sin opciones. --}}
+                <input type="hidden" name="rol" value="{{ $miembro->rol->value }}">
+                <div>
+                    <p class="etiqueta">Rol</p>
+                    <p class="mt-1.5 text-sm font-semibold text-stone-900">{{ $miembro->rol->etiqueta() }}</p>
+                    <p class="mt-1 text-xs text-stone-500">Su rol lo cambia otro superadministrador.</p>
+                    @error('rol')<p class="error-campo">{{ $message }}</p>@enderror
+                </div>
+            @else
+                @include('plataforma.equipo.campo-rol', ['actual' => old('rol', $miembro->rol->value)])
+            @endif
             <div class="flex justify-end"><x-boton data-texto-enviando="Guardando…">Guardar cambios</x-boton></div>
         </form>
 

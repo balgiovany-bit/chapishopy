@@ -38,9 +38,14 @@ class ServicioEquipoPlataforma
     }
 
     /** @param  array{nombre: string, rol: string}  $datos */
-    public function actualizar(AdministradorPlataforma $miembro, array $datos): void
+    public function actualizar(AdministradorPlataforma $miembro, array $datos, AdministradorPlataforma $quien): void
     {
         $rol = RolPlataforma::from($datos['rol']);
+
+        // Nadie cambia su propio rol (decisión del usuario, 02/12/2026): se lo asigna otro superadministrador.
+        if ($miembro->is($quien) && $rol !== $miembro->rol) {
+            throw ValidationException::withMessages(['rol' => 'No puede cambiar su propio rol. Pídaselo a otro superadministrador.']);
+        }
 
         DB::transaction(function () use ($miembro, $datos, $rol) {
             if ($miembro->rol === RolPlataforma::Superadministrador && $rol !== RolPlataforma::Superadministrador) {

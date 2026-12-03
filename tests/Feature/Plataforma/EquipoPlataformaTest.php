@@ -154,9 +154,17 @@ class EquipoPlataformaTest extends TestCase
         $this->assertSame(RolPlataforma::Superadministrador, $super->fresh()->rol);
         $this->assertTrue($super->fresh()->activo);
 
-        // Con otro superadministrador activo, sí puede dejar de serlo.
-        $this->miembro(RolPlataforma::Superadministrador);
-        $this->put(route('plataforma.equipo.update', $super), ['nombre' => $super->nombre, 'rol' => 'soporte'])->assertSessionHasNoErrors();
+        // Pedido del usuario (02/12/2026): nadie cambia su propio rol, aunque haya otro superadministrador.
+        // Sí puede cambiar su nombre. El rol se lo asigna otro superadministrador.
+        $otro = $this->miembro(RolPlataforma::Superadministrador);
+        $this->put(route('plataforma.equipo.update', $super), ['nombre' => 'Nombre nuevo', 'rol' => 'soporte'])->assertSessionHasErrors('rol');
+        $this->assertSame(RolPlataforma::Superadministrador, $super->fresh()->rol);
+        $this->put(route('plataforma.equipo.update', $super), ['nombre' => 'Nombre nuevo', 'rol' => 'superadministrador'])->assertSessionHasNoErrors();
+        $this->assertSame('Nombre nuevo', $super->fresh()->nombre);
+        $this->get(route('plataforma.equipo.edit', $super))->assertOk()->assertSee('Su rol lo cambia otro superadministrador');
+
+        $this->actingAs($otro, 'plataforma')
+            ->put(route('plataforma.equipo.update', $super), ['nombre' => $super->fresh()->nombre, 'rol' => 'soporte'])->assertSessionHasNoErrors();
         $this->assertSame(RolPlataforma::Soporte, $super->fresh()->rol);
     }
 

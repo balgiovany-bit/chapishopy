@@ -46,7 +46,7 @@ class EquipoController extends Controller
 
     public function update(MiembroEquipoRequest $request, AdministradorPlataforma $administrador): RedirectResponse
     {
-        $this->equipo->actualizar($administrador, $request->safe()->only(['nombre', 'rol']));
+        $this->equipo->actualizar($administrador, $request->safe()->only(['nombre', 'rol']), $request->user('plataforma'));
 
         return redirect()->route('plataforma.equipo.index')->with('exito', 'Cambios guardados.');
     }
