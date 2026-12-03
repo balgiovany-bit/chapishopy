@@ -1,12 +1,8 @@
 @props(['claro' => false, 'compacta' => false])
-{{-- Logotipo: bolsa de compras con el pliegue en forma de "U" de Universal. --}}
+{{-- Logotipo: el quetzal de Chapishopy, siempre sobre blanco para que no se pierda en fondos oscuros. --}}
 <span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5']) }}>
-    <span class="grid size-9 shrink-0 place-items-center rounded-xl {{ $claro ? 'bg-white/10 ring-1 ring-white/20' : 'bg-marca-700 shadow-suave' }}">
-        <svg viewBox="0 0 32 32" class="size-5.5" fill="none" aria-hidden="true">
-            <path d="M7 11h18l-1.4 14.2A2 2 0 0 1 21.6 27H10.4a2 2 0 0 1-2-1.8L7 11Z" fill="{{ $claro ? '#ffffff' : '#ffffff' }}" fill-opacity="{{ $claro ? '0.95' : '1' }}" />
-            <path d="M12 14v2.5a4 4 0 0 0 8 0V14" stroke="#17644e" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M12 11V9.5a4 4 0 0 1 8 0V11" stroke="#fbb324" stroke-width="2.2" stroke-linecap="round" />
-        </svg>
+    <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-white {{ $claro ? 'ring-1 ring-white/30' : 'ring-1 ring-stone-200 shadow-suave' }}">
+        <img src="{{ asset('img/marca/quetzal.webp') }}" alt="" width="28" height="28" class="size-7" decoding="async">
     </span>
     @unless ($compacta)
         <span class="leading-none">

@@ -32,6 +32,22 @@ class MarcaPlataformaTest extends TestCase
         }
     }
 
+    public function test_las_pantallas_usan_el_quetzal_como_logotipo_y_como_icono(): void
+    {
+        foreach ([route('inicio'), route('panel.ingresar'), route('registro.create')] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee(asset('img/marca/quetzal.webp'), false)
+                ->assertSee(asset('favicon.ico'), false)
+                ->assertSee(asset('apple-touch-icon.png'), false)
+                ->assertDontSee('favicon.svg', false);
+        }
+
+        foreach (['img/marca/quetzal.webp', 'favicon.ico', 'favicon-48.png', 'apple-touch-icon.png'] as $archivo) {
+            $this->assertFileExists(public_path($archivo));
+        }
+        $this->assertFileDoesNotExist(public_path('favicon.svg'));
+    }
+
     public function test_la_marca_por_defecto_es_chapishopy(): void
     {
         $this->assertSame('Tu tienda en línea, hecha en Guatemala', config('plataforma.lema'));

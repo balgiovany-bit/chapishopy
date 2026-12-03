@@ -9,7 +9,9 @@
     @unless ($indexable)<meta name="robots" content="noindex, nofollow">@endunless
     @if ($descripcion)<meta name="description" content="{{ $descripcion }}">@endif
     <title>{{ $titulo ? $titulo.' · ' : '' }}{{ $sufijo ?? config('app.name') }}</title>
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+    <link rel="icon" href="{{ asset('favicon-48.png') }}" type="image/png" sizes="48x48">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @if ($fuentes !== [])
         @fonts($fuentes)
     @endif
