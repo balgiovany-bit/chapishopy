@@ -1,4 +1,4 @@
-@props(['titulo' => null, 'modulo', 'indexable' => false, 'descripcion' => null, 'sufijo' => null, 'colorTema' => '#17644e', 'fuentes' => ['instrument-sans']])
+@props(['titulo' => null, 'modulo', 'indexable' => false, 'descripcion' => null, 'sufijo' => null, 'colorTema' => '#17644e', 'fuentes' => ['instrument-sans'], 'icono' => null, 'iconoTactil' => null])
 <!DOCTYPE html>
 <html lang="es" class="h-full scroll-smooth">
 <head>
@@ -9,9 +9,13 @@
     @unless ($indexable)<meta name="robots" content="noindex, nofollow">@endunless
     @if ($descripcion)<meta name="description" content="{{ $descripcion }}">@endif
     <title>{{ $titulo ? $titulo.' · ' : '' }}{{ $sufijo ?? config('app.name') }}</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
-    <link rel="icon" href="{{ asset('favicon-48.png') }}" type="image/png" sizes="48x48">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    @if ($icono)
+        <link rel="icon" href="{{ $icono }}" type="image/png">
+    @else
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+        <link rel="icon" href="{{ asset('favicon-48.png') }}" type="image/png" sizes="48x48">
+    @endif
+    <link rel="apple-touch-icon" href="{{ $iconoTactil ?? asset('apple-touch-icon.png') }}">
     @if ($fuentes !== [])
         @fonts($fuentes)
     @endif

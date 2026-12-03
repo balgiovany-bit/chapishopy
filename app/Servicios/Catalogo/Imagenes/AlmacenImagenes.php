@@ -20,4 +20,11 @@ interface AlmacenImagenes
     public function eliminar(string $publicId): void;
 
     public function url(string $publicId, int $ancho = 800): string;
+
+    /**
+     * Versión cuadrada en PNG (la imagen centrada, sin deformar) para el ícono
+     * de la pestaña y de la pantalla de inicio. Sin $fondo, el relleno es
+     * transparente. Null si la imagen no tiene archivo.
+     */
+    public function icono(string $publicId, int $lado, ?string $fondo = null): ?string;
 }

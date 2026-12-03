@@ -25,6 +25,9 @@ class AlmacenLocal implements AlmacenImagenes
     /** @var list<int> */
     public const ANCHOS = [400, 800, 1600];
 
+    /** @var list<int> pestaña del navegador y pantalla de inicio del teléfono */
+    public const LADOS_ICONO = [64, 180];
+
     private const CALIDAD_WEBP = 82;
 
     /** tiendas/{id}/{carpeta}/{ulid}: lo único que se acepta al leer o borrar. */
@@ -73,6 +76,59 @@ class AlmacenLocal implements AlmacenImagenes
         }
 
         return url('storage/'.self::DISCO.'/'.$ruta);
+    }
+
+    /**
+     * El ícono se hace la primera vez que se pide, a partir del ancho de 400, y
+     * queda junto a la imagen: al borrarla se borra con ella. Solo los lados
+     * que usa la vitrina, para que nadie llene el volumen pidiendo tamaños.
+     */
+    public function icono(string $publicId, int $lado, ?string $fondo = null): ?string
+    {
+        $color = $fondo !== null && preg_match('/^#[0-9A-Fa-f]{6}$/', $fondo) === 1 ? strtolower(substr($fondo, 1)) : null;
+        $disco = Storage::disk(self::DISCO);
+        $fuente = "{$publicId}/400.webp";
+
+        if (preg_match(self::FORMATO_ID, $publicId) !== 1 || ! in_array($lado, self::LADOS_ICONO, true) || ! $disco->exists($fuente)) {
+            return null;
+        }
+
+        $ruta = "{$publicId}/icono-{$lado}".($color !== null ? "-{$color}" : '').'.png';
+        if (! $disco->exists($ruta)) {
+            $disco->put($ruta, $this->cuadrar($disco->get($fuente), $lado, $color));
+        }
+
+        return url('storage/'.self::DISCO.'/'.$ruta);
+    }
+
+    /** La imagen centrada en un cuadrado, sin deformarla, con un margen pequeño. */
+    private function cuadrar(string $contenido, int $lado, ?string $color): string
+    {
+        $imagen = @imagecreatefromstring($contenido);
+        if ($imagen === false) {
+            throw new RuntimeException('La imagen no se pudo leer.');
+        }
+
+        $lienzo = imagecreatetruecolor($lado, $lado);
+        imagesavealpha($lienzo, true);
+        if ($color === null) {
+            imagealphablending($lienzo, false);
+            imagefill($lienzo, 0, 0, imagecolorallocatealpha($lienzo, 0, 0, 0, 127));
+        } else {
+            imagefill($lienzo, 0, 0, imagecolorallocate($lienzo, ...sscanf($color, '%02x%02x%02x')));
+            imagealphablending($lienzo, true);
+        }
+
+        $util = $lado * ($color === null ? 1 : 0.84);
+        $escala = min($util / imagesx($imagen), $util / imagesy($imagen));
+        $ancho = max(1, (int) round(imagesx($imagen) * $escala));
+        $alto = max(1, (int) round(imagesy($imagen) * $escala));
+        imagecopyresampled($lienzo, $imagen, intdiv($lado - $ancho, 2), intdiv($lado - $alto, 2), 0, 0, $ancho, $alto, imagesx($imagen), imagesy($imagen));
+
+        ob_start();
+        imagepng($lienzo, null, 9);
+
+        return (string) ob_get_clean();
     }
 
     private function leer(UploadedFile $archivo): GdImage

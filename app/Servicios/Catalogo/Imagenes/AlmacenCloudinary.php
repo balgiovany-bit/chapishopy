@@ -58,6 +58,13 @@ class AlmacenCloudinary implements AlmacenImagenes
         return self::CDN.$this->config('cloud_name')."/image/upload/f_auto,q_auto,c_limit,w_{$ancho}/".$publicId;
     }
 
+    public function icono(string $publicId, int $lado, ?string $fondo = null): ?string
+    {
+        $relleno = $fondo !== null && preg_match('/^#[0-9A-Fa-f]{6}$/', $fondo) === 1 ? ',b_rgb:'.strtolower(substr($fondo, 1)) : '';
+
+        return self::CDN.$this->config('cloud_name')."/image/upload/f_png,c_pad,w_{$lado},h_{$lado}{$relleno}/".$publicId;
+    }
+
     /** @param  array<string, string>  $parametros */
     private function firmar(array $parametros): string
     {

@@ -14,9 +14,13 @@
     $whatsapp = $personalizacion->whatsappFlotante
         ? App\Servicios\Vitrina\EnlaceWhatsApp::para($tiendaPublica, 'Hola, tengo una consulta sobre '.$tiendaPublica->nombre.'.')
         : null;
+    // El logo de la tienda también es su ícono (cuadrado, para que no se deforme).
+    $almacen = app(App\Servicios\Catalogo\Imagenes\AlmacenImagenes::class);
+    $icono = $tema->logo ? $almacen->icono($tema->logo, 64) : null;
+    $iconoTactil = $icono ? $almacen->icono($tema->logo, 180, '#FFFFFF') : null;
 @endphp
 <x-layouts.base :titulo="$titulo" modulo="vitrina" :indexable="! $vistaPrevia" :descripcion="$descripcion ?? ($tiendaPublica->descripcion ?: $tiendaPublica->nombre)"
-    :sufijo="$tiendaPublica->nombre" :color-tema="$tema->primario" :fuentes="$tema->fuentes()"
+    :sufijo="$tiendaPublica->nombre" :color-tema="$tema->primario" :fuentes="$tema->fuentes()" :icono="$icono" :icono-tactil="$iconoTactil"
     :data-vista-previa="$vistaPrevia ? 'si' : null"
     data-plantilla="{{ $atributos['data-plantilla'] }}" data-tipografia="{{ $atributos['data-tipografia'] }}"
     data-esquinas="{{ $atributos['data-esquinas'] }}" data-fondo="{{ $atributos['data-fondo'] }}"
