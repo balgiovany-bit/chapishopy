@@ -49,10 +49,13 @@
 
     <div>
         <label for="campo-logo" class="etiqueta">Logo <span class="font-normal text-stone-400">(opcional)</span></label>
-        <input id="campo-logo" type="file" name="logo" accept="image/jpeg,image/png,image/webp" class="mt-1.5 block w-full text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-stone-100 file:px-4 file:py-2 file:text-sm file:font-semibold">
-        <p class="ayuda">JPG, PNG o WebP, de preferencia cuadrado. Si no tiene logo, la tienda muestra su nombre.</p>
+        <input id="campo-logo" type="file" name="logo" accept="image/jpeg,image/png,image/webp" data-editor-logo data-aviso-logo="aviso-logo" class="mt-1.5 block w-full text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-stone-100 file:px-4 file:py-2 file:text-sm file:font-semibold">
+        <p id="aviso-logo" hidden class="error-campo" role="alert"></p>
+        <p class="ayuda">JPG, PNG o WebP. Al elegirlo puede quitarle los márgenes y encuadrarlo. Si no tiene logo, la tienda muestra su nombre.</p>
         @error('logo')<p class="error-campo">{{ $message }}</p>@enderror
     </div>
 
     <x-boton icono="flecha-derecha" data-texto-enviando="Guardando…">Guardar y seguir</x-boton>
 </form>
+
+<x-editor-logo />

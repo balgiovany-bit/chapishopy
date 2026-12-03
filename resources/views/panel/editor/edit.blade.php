@@ -51,6 +51,16 @@
                         <h1 class="text-sm font-semibold">Secciones</h1>
                         <button type="button" data-abrir-disenos class="text-xs font-semibold text-marca-700 hover:underline">Diseños listos</button>
                     </div>
+                    {{-- El logo y el encabezado no son secciones de la página: se ajustan en Apariencia. --}}
+                    <a href="{{ route('panel.apariencia.edit') }}#contacto"
+                        class="mx-3 mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ring-1 ring-stone-200 transition hover:bg-stone-50 hover:ring-marca-300">
+                        <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-600"><x-icono nombre="foto" clase="size-4" /></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block font-semibold text-stone-900">Logo y encabezado</span>
+                            <span class="block text-xs text-stone-500">Ajustar el logo y su tamaño</span>
+                        </span>
+                        <x-icono nombre="chevron-derecha" clase="size-4 text-stone-400" />
+                    </a>
                     <div data-aviso-plan class="mx-4 mt-3 hidden rounded-lg bg-acento-50 px-3 py-2 text-xs text-stone-700 ring-1 ring-acento-200"></div>
                     <ol data-lista-secciones class="min-h-0 flex-1 space-y-1 overflow-y-auto p-3" aria-label="Secciones de la página"></ol>
                     <div class="border-t border-stone-100 p-3">

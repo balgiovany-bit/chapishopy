@@ -14,6 +14,7 @@
         'foto_producto' => $p->fotoProducto,
         'columnas' => $p->columnas,
         'pie' => $p->pie,
+        'logo_tamano' => $p->logoTamano,
     });
     $iconosPrevia = array_keys(P::ICONOS_VENTAJA);
     $navegacion = ['estilo' => 'Estilo', 'inicio' => 'Página de inicio', 'productos' => 'Productos', 'contacto' => 'Logo, pie y redes'];
@@ -279,25 +280,61 @@
 
                 <section class="tarjeta p-6">
                     <h3 class="text-base font-semibold text-stone-900">Logo</h3>
-                    <p class="mt-1 text-sm text-stone-500">JPG, PNG o WebP de hasta 5 MB. Se ve mejor con fondo transparente (PNG). Sin logo, se muestra la inicial y el nombre de su tienda.</p>
-                    <div class="mt-4 grid gap-4 sm:grid-cols-[10rem_1fr] sm:items-start">
-                        <div class="grid h-24 place-items-center overflow-hidden rounded-xl bg-stone-100 ring-1 ring-stone-200">
-                            @if ($logo)
-                                <img src="{{ $almacen->url($logo, 600) }}" alt="Logo actual" class="size-full object-contain p-3">
-                            @else
-                                <span class="flex flex-col items-center gap-1 text-xs text-stone-400"><x-icono nombre="foto" clase="size-7" /> Sin logo</span>
-                            @endif
-                        </div>
+                    <p class="mt-1 text-sm text-stone-500">JPG, PNG o WebP de hasta 5 MB. Al elegirlo se abre el editor: quite los márgenes, acérquelo y muévalo hasta que quede como quiere. Se guarda en PNG, así que un fondo transparente se conserva. Sin logo, se muestra la inicial y el nombre de su tienda.</p>
+
+                    <div class="mt-4 grid gap-5 lg:grid-cols-[1fr_16rem]">
                         <div>
-                            <label for="campo-logo" class="etiqueta">{{ $logo ? 'Reemplazar el logo' : 'Subir un logo' }}</label>
-                            <input id="campo-logo" type="file" name="logo" accept="image/jpeg,image/png,image/webp"
-                                class="mt-2 block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-stone-700">
-                            @error('logo')<p class="error-campo">{{ $message }}</p>@enderror
-                            @if ($logo)
-                                <label class="mt-3 flex items-center gap-2 text-xs text-stone-600">
-                                    <input type="checkbox" name="quitar_logo" value="1" class="size-4 rounded accent-marca-700"> Quitar el logo
-                                </label>
-                            @endif
+                            <p class="etiqueta">Así se verá en el encabezado</p>
+                            <div data-logo-vista class="mt-2 grid gap-2">
+                                @foreach (['claro' => 'bg-white ring-1 ring-stone-200', 'oscuro' => 'bg-stone-800'] as $fondo => $clases)
+                                    <div class="flex h-20 items-center gap-3 rounded-xl px-4 {{ $clases }}">
+                                        <span data-logo-muestra class="flex min-w-0 items-center">
+                                            @if ($logo)
+                                                <img src="{{ $almacen->url($logo, 800) }}" alt="Logo actual{{ $fondo === 'oscuro' ? ' sobre fondo de color' : '' }}" data-logo-imagen
+                                                    class="{{ $p->claseLogo() }} w-auto object-contain">
+                                            @else
+                                                <span class="text-sm text-stone-400">Sin logo: se muestra el nombre de su tienda</span>
+                                            @endif
+                                        </span>
+                                        <span class="ml-auto flex gap-2" aria-hidden="true">
+                                            <span class="h-2 w-10 rounded-full {{ $fondo === 'oscuro' ? 'bg-white/30' : 'bg-stone-200' }}"></span>
+                                            <span class="h-2 w-6 rounded-full {{ $fondo === 'oscuro' ? 'bg-white/30' : 'bg-stone-200' }}"></span>
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <p class="ayuda">Arriba, las plantillas clásica y minimalista; abajo, la moderna, que lleva el encabezado de su color.</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label for="campo-logo" class="etiqueta">{{ $logo ? 'Reemplazar el logo' : 'Subir un logo' }}</label>
+                                <input id="campo-logo" type="file" name="logo" accept="image/jpeg,image/png,image/webp" data-editor-logo data-aviso-logo="aviso-logo"
+                                    class="mt-2 block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-stone-700">
+                                <p id="aviso-logo" hidden class="error-campo" role="alert"></p>
+                                @error('logo')<p class="error-campo">{{ $message }}</p>@enderror
+                                @if ($logo)
+                                    <button type="button" data-logo-ajustar-actual="{{ $almacen->url($logo, 1600) }}" class="boton boton-secundario boton-chico mt-3">
+                                        <x-icono nombre="pincel" clase="size-4" /> Ajustar el logo actual
+                                    </button>
+                                    <label class="mt-3 flex items-center gap-2 text-xs text-stone-600">
+                                        <input type="checkbox" name="quitar_logo" value="1" class="size-4 rounded accent-marca-700"> Quitar el logo
+                                    </label>
+                                @endif
+                            </div>
+
+                            <fieldset>
+                                <legend class="etiqueta">Tamaño en el encabezado</legend>
+                                <div class="mt-2 grid grid-cols-3 gap-2">
+                                    @foreach (P::OPCIONES['logo_tamano'] as $valor => $etiqueta)
+                                        <label class="flex cursor-pointer items-center justify-center rounded-lg px-2 py-2 text-xs font-medium text-stone-700 ring-1 ring-stone-200 has-checked:bg-marca-50 has-checked:text-marca-800 has-checked:ring-marca-400">
+                                            <input type="radio" name="vitrina[logo_tamano]" value="{{ $valor }}" class="sr-only" @checked($opcion('logo_tamano') === $valor)>
+                                            {{ $etiqueta }}
+                                        </label>
+                                    @endforeach
+                                </div>
+                                @error('vitrina.logo_tamano')<p class="error-campo">{{ $message }}</p>@enderror
+                            </fieldset>
                         </div>
                     </div>
                 </section>
@@ -373,4 +410,5 @@
             <template data-plantilla-icono="{{ $icono }}"><x-icono :nombre="$icono" clase="size-3.5" /></template>
         @endforeach
     </form>
+    <x-editor-logo />
 </x-layouts.panel>

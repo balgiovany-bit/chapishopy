@@ -60,6 +60,12 @@ final class PersonalizacionVitrina
             'tenue' => 'Tinte de su color',
             'oscuro' => 'Oscuro',
         ],
+        // Mediano es el tamaño que el logo tuvo siempre: ninguna tienda cambia sola.
+        'logo_tamano' => [
+            'mediano' => 'Mediano',
+            'chico' => 'Chico',
+            'grande' => 'Grande',
+        ],
     ];
 
     /** Descripción breve de cada tipografía para el panel. */
@@ -147,6 +153,7 @@ final class PersonalizacionVitrina
         public readonly string $fotoProducto,
         public readonly int $columnas,
         public readonly string $pie,
+        public readonly string $logoTamano,
         public readonly bool $mostrarDescripcion,
         public readonly bool $whatsappFlotante,
         public readonly ?string $anuncio,
@@ -184,6 +191,7 @@ final class PersonalizacionVitrina
             self::opcion($datos, 'foto_producto'),
             (int) self::opcion($datos, 'columnas'),
             self::opcion($datos, 'pie'),
+            self::opcion($datos, 'logo_tamano'),
             self::bandera($datos, 'mostrar_descripcion', true),
             self::bandera($datos, 'whatsapp_flotante', false),
             self::texto($datos, 'anuncio'),
@@ -210,6 +218,7 @@ final class PersonalizacionVitrina
             'foto_producto' => $this->fotoProducto,
             'columnas' => $this->columnas,
             'pie' => $this->pie,
+            'logo_tamano' => $this->logoTamano,
             'mostrar_descripcion' => $this->mostrarDescripcion,
             'whatsapp_flotante' => $this->whatsappFlotante,
             'anuncio' => $this->anuncio,
@@ -289,6 +298,28 @@ final class PersonalizacionVitrina
             'horizontal' => 'aspect-4/3',
             default => 'aspect-square',
         };
+    }
+
+    /**
+     * Clases del logo en el encabezado. Salen de un match, no de la base. La
+     * plantilla minimalista lo pone al centro y más grande ($grande).
+     */
+    public function claseLogo(bool $grande = false): string
+    {
+        return match ([$this->logoTamano, $grande]) {
+            ['chico', false] => 'h-8 max-w-40',
+            ['grande', false] => 'h-12 max-w-56 sm:h-14 sm:max-w-64',
+            ['chico', true] => 'h-10 max-w-48',
+            ['grande', true] => 'h-16 max-w-64 sm:h-20 sm:max-w-80',
+            [$this->logoTamano, true] => 'h-14 max-w-60',
+            default => 'h-10 max-w-48',
+        };
+    }
+
+    /** Ancho de la imagen que se pide al almacén: el doble del que se ve, para pantallas densas. */
+    public function anchoLogo(): int
+    {
+        return $this->logoTamano === 'grande' ? 800 : 400;
     }
 
     public function muestra(string $seccion): bool

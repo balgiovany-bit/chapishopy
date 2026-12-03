@@ -1,4 +1,5 @@
 import { iniciarInterfazComun, iniciarMunicipiosPorDepartamento } from '../comun/interfaz.js';
+import { iniciarEditorLogo } from '../comun/editor-logo.js';
 
 /**
  * Cuenta regresiva de la sesión de soporte: [data-impersonacion-expira="ISO-8601"].
@@ -34,3 +35,4 @@ function iniciarCuentaRegresiva() {
 iniciarInterfazComun();
 iniciarCuentaRegresiva();
 iniciarMunicipiosPorDepartamento();
+iniciarEditorLogo();

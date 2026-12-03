@@ -2,8 +2,9 @@
 {{-- Logo de la tienda o, sin logo, su inicial y su nombre. --}}
 <a href="{{ route('vitrina.portada') }}" {{ $attributes->merge(['class' => 'flex min-w-0 items-center gap-3']) }} aria-label="{{ $tienda->nombre }}, inicio">
     @if ($tema->logo)
-        <img src="{{ app(App\Servicios\Catalogo\Imagenes\AlmacenImagenes::class)->url($tema->logo, 320) }}" alt="{{ $tienda->nombre }}"
-            class="{{ $grande ? 'h-14' : 'h-10' }} w-auto max-w-48 object-contain" decoding="async">
+        <img src="{{ app(App\Servicios\Catalogo\Imagenes\AlmacenImagenes::class)->url($tema->logo, $tema->personalizacion->anchoLogo()) }}" alt="{{ $tienda->nombre }}"
+            data-logo-tamano="{{ $tema->personalizacion->logoTamano }}"
+            class="{{ $tema->personalizacion->claseLogo($grande) }} w-auto object-contain" decoding="async">
     @else
         <span class="grid {{ $grande ? 'size-12 text-xl' : 'size-9 text-base' }} shrink-0 place-items-center rounded-xl font-bold {{ $claro ? 'bg-tienda-texto/15 text-tienda-texto ring-1 ring-tienda-texto/25' : 'bg-tienda text-tienda-texto' }}" aria-hidden="true">
             {{ mb_strtoupper(mb_substr($tienda->nombre, 0, 1)) }}
