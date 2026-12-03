@@ -15,6 +15,7 @@ use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
 use App\Servicios\Correos\ServicioCorreos;
 use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Notificaciones\ServicioNotificaciones;
 use App\Servicios\Pagos\Pasarelas\ProveedoresPasarela;
 use App\Servicios\Pedidos\ServicioEstadosPedido;
 use Illuminate\Http\UploadedFile;
@@ -35,6 +36,7 @@ class ServicioPagos
         private readonly ServicioEstadosPedido $estados,
         private readonly AlmacenImagenes $almacen,
         private readonly ServicioAuditoria $auditoria,
+        private readonly ServicioNotificaciones $notificaciones,
     ) {}
 
     /**
@@ -99,6 +101,7 @@ class ServicioPagos
             $comprobante = new ComprobanteTransferencia(['public_id' => $publicId]);
             $comprobante->pago()->associate($pago);
             $comprobante->save();
+            $this->notificaciones->comprobantePorValidar($pedido);
 
             return $comprobante;
         } catch (Throwable $error) {

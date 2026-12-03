@@ -48,6 +48,7 @@
                         <p class="truncate text-sm font-semibold text-white">{{ $admin->nombre }}</p>
                         <p class="truncate text-xs text-stone-400">{{ $admin->rol?->etiqueta() }} · {{ $admin->email }}</p>
                     </div>
+                    <span class="hidden lg:block"><x-campanita :href="route('plataforma.notificaciones.index')" :pendientes="$notificacionesSinLeer ?? 0" oscuro /></span>
                     <form method="POST" action="{{ route('plataforma.salir') }}">
                         @csrf
                         <button type="submit" class="rounded-lg p-2 text-stone-400 hover:bg-white/5 hover:text-white" title="Cerrar sesión" aria-label="Cerrar sesión">
@@ -65,6 +66,7 @@
                     <x-icono nombre="menu" />
                 </button>
                 <span class="text-sm font-semibold">Plataforma</span>
+                <x-campanita :href="route('plataforma.notificaciones.index')" :pendientes="$notificacionesSinLeer ?? 0" class="ml-auto" />
             </header>
 
             <main id="contenido" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">

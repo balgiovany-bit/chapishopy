@@ -18,6 +18,7 @@ use App\Notifications\EnlaceDefinirContrasena;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use App\Servicios\Catalogo\ServicioCamposProducto;
 use App\Servicios\Excepciones\ReglaContenido;
+use App\Servicios\Notificaciones\ServicioNotificaciones;
 use App\Servicios\Panel\ServicioAsistenteInicio;
 use App\Servicios\Panel\ServicioPuestaEnMarcha;
 use App\Servicios\ServicioContadores;
@@ -41,6 +42,7 @@ class ServicioTiendas
         private readonly ServicioPuestaEnMarcha $puestaEnMarcha,
         private readonly ServicioLimitesPlan $limites,
         private readonly CacheVitrina $cacheVitrina,
+        private readonly ServicioNotificaciones $notificaciones,
     ) {}
 
     /**
@@ -76,7 +78,10 @@ class ServicioTiendas
         $plan = Plan::where('activo', true)->where('slug', config('plataforma.plan_registro'))->firstOrFail();
         $datos['slug'] = $this->enlaceDisponible($datos['nombre_tienda']);
 
-        return $this->crear($datos, $plan, $datos['password'], EventoAuditoria::TiendaRegistrada, invitacionAceptada: true);
+        $creadas = $this->crear($datos, $plan, $datos['password'], EventoAuditoria::TiendaRegistrada, invitacionAceptada: true);
+        $this->notificaciones->tiendaNueva($creadas[0]);
+
+        return $creadas;
     }
 
     /**

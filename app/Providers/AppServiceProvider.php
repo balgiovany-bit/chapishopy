@@ -106,6 +106,9 @@ class AppServiceProvider extends ServiceProvider
         // Comunicados de la plataforma, arriba de cada pantalla del panel de las tiendas.
         View::composer('components.layouts.panel', fn ($vista) => $vista->with('comunicadosPlataforma', app(ServicioComunicados::class)->vigentes()));
         // Candados del menú mientras la tienda se pone en marcha (el servidor los hace cumplir con panel.desbloqueo).
+        // Número de la campanita: avisos sin leer del usuario de cada área.
+        View::composer('components.layouts.panel', fn ($vista) => $vista->with('notificacionesSinLeer', auth('web')->user()?->unreadNotifications()->count() ?? 0));
+        View::composer('components.layouts.plataforma', fn ($vista) => $vista->with('notificacionesSinLeer', auth('plataforma')->user()?->unreadNotifications()->count() ?? 0));
         View::composer('components.layouts.panel', function ($vista) {
             $contexto = app(ContextoTienda::class);
             $vista->with('bloqueosPanel', $contexto->tieneTienda() ? app(ServicioDesbloqueo::class)->bloqueos($contexto->tienda()) : []);

@@ -186,6 +186,12 @@ Route::prefix('panel')->name('panel.')->group(function () {
         Route::middleware(['tienda.activa', 'dos.factores:panel', 'contrasena.propia'])->group(function () {
             Route::get('/', Panel\TableroController::class)->name('inicio');
 
+            Route::prefix('notificaciones')->name('notificaciones.')->controller(Panel\NotificacionController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('leer-todas', 'leerTodas')->name('leer-todas');
+                Route::post('{notificacion}/abrir', 'abrir')->whereUuid('notificacion')->name('abrir');
+            });
+
             Route::prefix('usuarios')->middleware('panel.desbloqueo:vitrina')->name('usuarios.')->controller(Panel\UsuarioController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.User::class)->name('index');
                 Route::get('crear', 'create')->middleware('can:create,'.User::class)->name('create');
@@ -424,6 +430,12 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
     Route::middleware(['auth:plataforma', 'plataforma.activa', 'auth.session', 'dos.factores:plataforma', 'sin.cache'])->group(function () {
         Route::post('salir', [Plataforma\SesionController::class, 'destroy'])->name('salir');
         Route::get('/', Plataforma\TableroController::class)->name('inicio');
+
+        Route::prefix('notificaciones')->name('notificaciones.')->controller(Plataforma\NotificacionController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('leer-todas', 'leerTodas')->name('leer-todas');
+            Route::post('{notificacion}/abrir', 'abrir')->whereUuid('notificacion')->name('abrir');
+        });
 
         Route::prefix('tiendas')->name('tiendas.')->controller(Plataforma\TiendaController::class)->group(function () {
             Route::get('/', 'index')->name('index');

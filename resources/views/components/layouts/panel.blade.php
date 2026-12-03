@@ -118,6 +118,7 @@
                         <p class="truncate text-sm font-semibold text-stone-900">{{ $usuario->nombre }}</p>
                         <p class="truncate text-xs text-stone-500">{{ $usuario->rol->etiqueta() }}</p>
                     </div>
+                    <span class="hidden lg:block"><x-campanita :href="route('panel.notificaciones.index')" :pendientes="$notificacionesSinLeer ?? 0" /></span>
                     @unless ($soporte)
                         <form method="POST" action="{{ route('panel.salir') }}">
                             @csrf
@@ -137,6 +138,7 @@
                     <x-icono nombre="menu" />
                 </button>
                 <span class="truncate text-sm font-semibold">{{ $tienda?->nombre }}</span>
+                <x-campanita :href="route('panel.notificaciones.index')" :pendientes="$notificacionesSinLeer ?? 0" class="ml-auto" />
             </header>
 
             <main id="contenido" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">

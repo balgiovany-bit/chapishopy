@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Servicios\Notificaciones;
+
+use App\Enums\RolPlataforma;
+use App\Enums\TipoNotificacion;
+use App\Models\AdministradorPlataforma;
+use App\Models\DocumentoFiscal;
+use App\Models\Pedido;
+use App\Models\SolicitudSoporte;
+use App\Models\Tienda;
+use App\Models\User;
+use App\Models\Variante;
+use App\Notifications\AvisoInterno;
+use App\Servicios\Dinero;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Notification;
+
+/**
+ * Decide quién recibe cada aviso de la campanita y lo guarda. Se llama desde
+ * los servicios donde ocurre el hecho, dentro de su transacción: si el hecho
+ * se revierte, el aviso también. La tienda solo avisa a su propia gente.
+ */
+class ServicioNotificaciones
+{
+    public function pedidoNuevo(Pedido $pedido): void
+    {
+        $pedido->loadMissing('cliente:id,nombre');
+
+        $this->avisarTienda($pedido->tienda_id, null, new AvisoInterno(
+            TipoNotificacion::PedidoNuevo,
+            "Pedido #{$pedido->numero} de {$pedido->cliente?->nombre} por ".Dinero::formatear($pedido->total).'.',
+            'panel.pedidos.show',
+            ['pedido' => $pedido->id],
+        ));
+    }
+
+    public function comprobantePorValidar(Pedido $pedido): void
+    {
+        $this->avisarTienda($pedido->tienda_id, null, new AvisoInterno(
+            TipoNotificacion::ComprobantePorValidar,
+            "El comprador del pedido #{$pedido->numero} subió su comprobante de transferencia.",
+            'panel.pedidos.show',
+            ['pedido' => $pedido->id],
+        ));
+    }
+
+    /** Solo al cruzar el umbral hacia abajo: no se repite con cada venta posterior. */
+    public function stockBajo(Variante $variante, int $antes, int $despues): void
+    {
+        $umbral = (int) config('plataforma.stock_bajo', 3);
+
+        if ($despues > $umbral || $antes <= $umbral) {
+            return;
+        }
+
+        $variante->loadMissing(['producto:id,nombre', 'valores']);
+        $nombre = $variante->producto?->nombre.($variante->descripcion() === 'Única' ? '' : ' ('.$variante->descripcion().')');
+        $texto = $despues === 0 ? "Se agotó {$nombre}." : "Quedan {$despues} de {$nombre}.";
+
+        $this->avisarTienda($variante->tienda_id, fn (User $usuario) => $usuario->gestionaCatalogo(), new AvisoInterno(
+            TipoNotificacion::StockBajo,
+            $texto,
+            'panel.productos.edit',
+            ['producto' => $variante->producto_id],
+        ));
+    }
+
+    public function facturaRechazada(DocumentoFiscal $documento): void
+    {
+        $documento->loadMissing('pedido:id,numero');
+
+        $this->avisarTienda($documento->tienda_id, fn (User $usuario) => $usuario->gestionaCatalogo(), new AvisoInterno(
+            TipoNotificacion::FacturaRechazada,
+            "No se pudo certificar la factura del pedido #{$documento->pedido?->numero}. Revise el motivo y reintente.",
+            'panel.pedidos.show',
+            ['pedido' => $documento->pedido_id],
+        ));
+    }
+
+    /** A quien abrió la solicitud desde el panel; si ya no está activo, al dueño. */
+    public function respuestaSoporte(SolicitudSoporte $solicitud): void
+    {
+        if ($solicitud->origen !== 'comercio') {
+            return;
+        }
+
+        $tienda = Tienda::find($solicitud->tienda_id);
+        $destinatario = $tienda?->usuarios()->where('activo', true)->find($solicitud->usuario_id)
+            ?? $tienda?->dueno()->where('activo', true)->first();
+
+        $destinatario?->notify(new AvisoInterno(
+            TipoNotificacion::RespuestaSoporte,
+            "Soporte respondió «{$solicitud->asunto}».",
+            'panel.soporte.show',
+            ['solicitud' => $solicitud->id],
+        ));
+    }
+
+    public function tiendaNueva(Tienda $tienda): void
+    {
+        Notification::send($this->equipoCon(RolPlataforma::TIENDAS), new AvisoInterno(
+            TipoNotificacion::TiendaNueva,
+            "{$tienda->nombre} se registró y está configurando su tienda.",
+            'plataforma.tiendas.show',
+            ['tienda' => $tienda->id],
+        ));
+    }
+
+    /** Solicitud nueva o mensaje del comercio o del comprador: a quien la atiende o, sin asignar, a todo soporte. */
+    public function solicitudSoporte(SolicitudSoporte $solicitud, bool $nueva): void
+    {
+        $asignado = $solicitud->asignada_a ? AdministradorPlataforma::find($solicitud->asignada_a) : null;
+        $destinatarios = $asignado?->puede(RolPlataforma::SOPORTE) ? collect([$asignado]) : $this->equipoCon(RolPlataforma::SOPORTE);
+        $tienda = Tienda::whereKey($solicitud->tienda_id)->value('nombre');
+
+        Notification::send($destinatarios, new AvisoInterno(
+            TipoNotificacion::SolicitudSoporte,
+            ($nueva ? 'Nueva solicitud' : 'Respuesta nueva')." de {$tienda}: «{$solicitud->asunto}».",
+            'plataforma.soporte.show',
+            ['solicitud' => $solicitud->id],
+        ));
+    }
+
+    /** @param  (\Closure(User): bool)|null  $filtro */
+    private function avisarTienda(int $tiendaId, ?\Closure $filtro, AvisoInterno $aviso): void
+    {
+        $usuarios = User::where('tienda_id', $tiendaId)->where('activo', true)->get();
+
+        Notification::send($filtro ? $usuarios->filter($filtro) : $usuarios, $aviso);
+    }
+
+    /** @return Collection<int, AdministradorPlataforma> */
+    private function equipoCon(string $permiso): Collection
+    {
+        return AdministradorPlataforma::where('activo', true)->get()->filter(fn ($miembro) => $miembro->puede($permiso))->values();
+    }
+}

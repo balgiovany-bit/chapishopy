@@ -25,6 +25,7 @@ use App\Servicios\Catalogo\ServicioInventario;
 use App\Servicios\Correos\ServicioCorreos;
 use App\Servicios\Dinero;
 use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Notificaciones\ServicioNotificaciones;
 use App\Servicios\Pagos\ServicioPagos;
 use App\Servicios\ServicioContadores;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -53,6 +54,7 @@ class ServicioPedidos
         private readonly ServicioInventario $inventario,
         private readonly ServicioAuditoria $auditoria,
         private readonly ServicioPagos $pagos,
+        private readonly ServicioNotificaciones $notificaciones,
     ) {}
 
     /**
@@ -133,6 +135,7 @@ class ServicioPedidos
             // Correos al comprador y a la tienda, por la cola y solo si el pedido se confirma.
             ServicioCorreos::encolar(TipoCorreo::PedidoRecibido, $pedido->tienda_id, $pedido->id);
             ServicioCorreos::encolar(TipoCorreo::AvisoNuevoPedido, $pedido->tienda_id, $pedido->id);
+            $this->notificaciones->pedidoNuevo($pedido);
 
             return $pedido;
         }, 3);

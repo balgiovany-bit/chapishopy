@@ -18,6 +18,7 @@ use App\Servicios\Correos\ServicioCorreos;
 use App\Servicios\Excepciones\ReglaFiscal;
 use App\Servicios\Fiscal\Certificacion\Certificador;
 use App\Servicios\Fiscal\Certificacion\ErrorCertificacion;
+use App\Servicios\Notificaciones\ServicioNotificaciones;
 use App\Servicios\ServicioContadores;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -54,6 +55,7 @@ class ServicioDocumentosFiscales
         private readonly Certificador $certificador,
         private readonly ServicioDatosFiscales $datosFiscales,
         private readonly ServicioAuditoria $auditoria,
+        private readonly ServicioNotificaciones $notificaciones,
     ) {}
 
     /** Prepara y certifica la factura de un pedido pagado. No hace nada si el pedido no se pagó. */
@@ -201,7 +203,11 @@ class ServicioDocumentosFiscales
                 ServicioCorreos::encolar(TipoCorreo::DocumentoFiscal, $bloqueado->tienda_id, $bloqueado->id);
             } catch (ErrorCertificacion $e) {
                 // Rechazo definitivo: reintentar no sirve hasta que la tienda corrija el dato.
+                $yaAvisado = $bloqueado->getOriginal('estado') === EstadoDocumentoFiscal::Error;
                 $bloqueado->forceFill(['estado' => EstadoDocumentoFiscal::Error, 'error' => mb_substr($e->getMessage(), 0, 255)])->save();
+                if (! $yaAvisado) {
+                    $this->notificaciones->facturaRechazada($bloqueado);
+                }
             } catch (Throwable $e) {
                 // Falla pasajera: queda registrada con un mensaje genérico y la cola reintenta.
                 $bloqueado->forceFill(['estado' => EstadoDocumentoFiscal::Error, 'error' => self::ERROR_PASAJERO])->save();

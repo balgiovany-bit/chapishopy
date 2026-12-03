@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Variante;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Excepciones\ReglaCatalogo;
+use App\Servicios\Notificaciones\ServicioNotificaciones;
 use App\Servicios\Vitrina\CacheVitrina;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,7 @@ class ServicioInventario
     public function __construct(
         private readonly CacheVitrina $cacheVitrina,
         private readonly ContextoTienda $contexto,
+        private readonly ServicioNotificaciones $notificaciones,
     ) {}
 
     public function entrada(Variante $variante, int $cantidad, ?User $usuario = null, ?string $nota = null, ?Model $referencia = null): void
@@ -57,6 +59,10 @@ class ServicioInventario
             }
 
             $this->registrar($variante, $tipo, -$cantidad, $usuario, null, $referencia);
+
+            // Ya descontado: leer el resultado solo sirve para avisar, no para decidir.
+            $quedan = (int) Variante::whereKey($variante->id)->value('stock');
+            $this->notificaciones->stockBajo($variante, $quedan + $cantidad, $quedan);
 
             return true;
         });

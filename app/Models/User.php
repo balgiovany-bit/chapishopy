@@ -9,6 +9,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -59,6 +60,12 @@ class User extends Authenticatable
     public function tienda(): BelongsTo
     {
         return $this->belongsTo(Tienda::class);
+    }
+
+    /** Avisos de la campanita, en la tabla notificaciones. */
+    public function notifications(): MorphMany
+    {
+        return $this->morphMany(Notificacion::class, 'notifiable')->latest();
     }
 
     public function invitadoPor(): BelongsTo

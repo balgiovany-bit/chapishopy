@@ -7,7 +7,9 @@ use App\Models\Concerns\TieneDosFactores;
 use Database\Factories\AdministradorPlataformaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 /**
  * Miembro del equipo del SaaS (guard "plataforma"). No tiene tienda_id: para
@@ -17,7 +19,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 class AdministradorPlataforma extends Authenticatable
 {
     /** @use HasFactory<AdministradorPlataformaFactory> */
-    use HasFactory, TieneDosFactores;
+    use HasFactory, Notifiable, TieneDosFactores;
 
     protected $table = 'administradores_plataforma';
 
@@ -42,6 +44,12 @@ class AdministradorPlataforma extends Authenticatable
     public function impersonaciones(): HasMany
     {
         return $this->hasMany(Impersonacion::class, 'administrador_id');
+    }
+
+    /** Avisos de la campanita, en la tabla notificaciones. */
+    public function notifications(): MorphMany
+    {
+        return $this->morphMany(Notificacion::class, 'notifiable')->latest();
     }
 
     public function puede(string $permiso): bool

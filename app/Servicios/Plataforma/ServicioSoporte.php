@@ -15,6 +15,7 @@ use App\Models\SolicitudSoporte;
 use App\Models\Tienda;
 use App\Models\User;
 use App\Servicios\Auditoria\ServicioAuditoria;
+use App\Servicios\Notificaciones\ServicioNotificaciones;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -31,7 +32,10 @@ use Illuminate\Validation\ValidationException;
  */
 class ServicioSoporte
 {
-    public function __construct(private readonly ServicioAuditoria $auditoria) {}
+    public function __construct(
+        private readonly ServicioAuditoria $auditoria,
+        private readonly ServicioNotificaciones $notificaciones,
+    ) {}
 
     /** @param  array{categoria: string, asunto: string, mensaje: string}  $datos */
     public function abrirDesdeComercio(Tienda $tienda, User $usuario, array $datos): SolicitudSoporte
@@ -84,6 +88,12 @@ class ServicioSoporte
                 $solicitud->estado = $autorTipo === 'plataforma' ? EstadoSolicitud::EsperandoRespuesta : EstadoSolicitud::Abierta;
                 $solicitud->ultima_actividad_at = now();
                 $solicitud->save();
+
+                if ($autorTipo === 'plataforma') {
+                    $this->notificaciones->respuestaSoporte($solicitud);
+                } else {
+                    $this->notificaciones->solicitudSoporte($solicitud, nueva: false);
+                }
             }
 
             $this->auditoria->registrar(EventoAuditoria::SolicitudRespondida, $solicitud, [
@@ -177,6 +187,8 @@ class ServicioSoporte
             $this->auditoria->registrar(EventoAuditoria::SolicitudCreada, $solicitud, [
                 'origen' => $origen, 'categoria' => $solicitud->categoria->value,
             ], tiendaId: $tienda->id);
+
+            $this->notificaciones->solicitudSoporte($solicitud, nueva: true);
 
             return $solicitud;
         });
