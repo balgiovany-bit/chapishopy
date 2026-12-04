@@ -446,7 +446,7 @@ php artisan schedule:work             # tareas programadas en desarrollo
 Tiendas de ejemplo para la vitrina:
 
 - En local: `armeria-el-quetzal` (clásica), `moda-la-ceiba` (moderna) y `tecno-kukulcan` (minimalista), cada una con su catálogo propio.
-- En el servidor siguen las de antes (`cafe-antigua` y las demás): la prueba del evaluador (7.0) usa `cafe-antigua` mientras no se vuelva a sembrar la VM.
+- En el servidor están las tres de ejemplo, a la vista, y las diez antiguas (`cafe-antigua` y las demás) **suspendidas** desde el 03/12: la prueba del evaluador (7.0) usa `tecno-kukulcan`.
 - Ya no hay tiendas de ejemplo en borrador ni suspendidas. Para ver esos estados, cámbielos desde Plataforma → Tiendas.
 
 ### 3.1 Servidor en producción (desde el 30/11/2026)
@@ -628,7 +628,8 @@ Sin `--mostrar` quedan ocultas, como con el botón.
 
 Desde un **teléfono**, con datos móviles:
 
-1. Entrar a `https://chapishopy.duckdns.org/tienda/cafe-antigua` y agregar un producto al carrito.
+1. Entrar a `https://chapishopy.duckdns.org/tienda/tecno-kukulcan` y agregar un producto al carrito.
+   (Hasta el 03/12 decía `cafe-antigua`, que ya está suspendida en la VM y no sirve para la prueba.)
 2. Pulsar **Finalizar compra**, **crear su cuenta** con su correo real (desde el 02/12 comprar exige
    cuenta; entra de una vez y vuelve al checkout), y completar con un municipio, CF y **pago con tarjeta**.
 3. En el simulador, elegir **Aprobar pago**.

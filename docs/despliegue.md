@@ -279,7 +279,8 @@ correr sin una propia o con esa.
 
 ## 7. Prueba del evaluador
 
-Desde un teléfono, en `https://chapishopy.duckdns.org/tienda/cafe-antigua`:
+Desde un teléfono, en `https://chapishopy.duckdns.org/tienda/tecno-kukulcan` (tienda de ejemplo del
+plan Comercio, con el simulador de pasarela; las tiendas antiguas como `cafe-antigua` están suspendidas):
 
 1. Elegir un producto y agregarlo al carrito.
 2. En el checkout, envío a un municipio, NIT o CF y **pago con tarjeta**. Se abre el simulador de
@@ -432,7 +433,7 @@ el mismo subdominio de DuckDNS.
 6. **Comprobar desde fuera:**
    - las pruebas de la sección 5;
    - entrar a la plataforma con su doble factor, porque eso prueba que `APP_KEY` es la correcta;
-   - abrir `/tienda/cafe-antigua`.
+   - abrir `/tienda/tecno-kukulcan`.
 7. **Pagos durante la mudanza.** Un webhook que llegó con el servidor cerrado no se pierde. La
    conciliación (`pagos:conciliar`, cada cinco minutos) consulta a la pasarela los pagos pendientes de
    hasta 48 horas.
