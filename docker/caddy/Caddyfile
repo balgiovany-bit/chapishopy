@@ -8,8 +8,9 @@
 {$DOMINIO} {
 	encode zstd gzip
 
-	# HSTS también lo pone Laravel; aquí cubre los archivos estáticos que sirve Nginx.
-	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	# HSTS también lo pone Laravel; aquí cubre los archivos estáticos que sirve Nginx. Con ">" se
+	# aplica después del proxy y reemplaza la de Laravel: sin él, la respuesta llevaba dos.
+	header >Strict-Transport-Security "max-age=31536000; includeSubDomains"
 	header -Server
 
 	reverse_proxy web:80
