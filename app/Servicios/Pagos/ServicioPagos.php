@@ -12,7 +12,6 @@ use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\User;
 use App\Servicios\Auditoria\ServicioAuditoria;
-use App\Servicios\Catalogo\Imagenes\AlmacenImagenes;
 use App\Servicios\Correos\ServicioCorreos;
 use App\Servicios\Excepciones\ReglaCheckout;
 use App\Servicios\Notificaciones\ServicioNotificaciones;
@@ -34,7 +33,7 @@ class ServicioPagos
         private readonly ServicioMetodosPago $metodos,
         private readonly ProveedoresPasarela $proveedores,
         private readonly ServicioEstadosPedido $estados,
-        private readonly AlmacenImagenes $almacen,
+        private readonly AlmacenComprobantes $comprobantes,
         private readonly ServicioAuditoria $auditoria,
         private readonly ServicioNotificaciones $notificaciones,
     ) {}
@@ -95,7 +94,7 @@ class ServicioPagos
             throw new ReglaCheckout('Ya recibimos su comprobante y la tienda lo está revisando.', 'comprobante');
         }
 
-        $publicId = $this->almacen->subir($archivo, 'tiendas/'.$pedido->tienda_id.'/comprobantes');
+        $publicId = $this->comprobantes->guardar($archivo, $pedido->tienda_id);
 
         try {
             $comprobante = new ComprobanteTransferencia(['public_id' => $publicId]);
@@ -105,7 +104,7 @@ class ServicioPagos
 
             return $comprobante;
         } catch (Throwable $error) {
-            $this->almacen->eliminar($publicId);
+            $this->comprobantes->eliminar($publicId);
 
             throw $error;
         }

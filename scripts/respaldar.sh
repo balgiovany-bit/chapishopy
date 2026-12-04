@@ -5,7 +5,8 @@
 #   ./scripts/respaldar.sh
 #
 # Deja respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz (hora UTC) y, con la misma marca,
-# chapishopy-imagenes-AAAAMMDD-HHMMSS.tar.gz con las fotos del volumen "imagenes", cada uno con su
+# chapishopy-imagenes-AAAAMMDD-HHMMSS.tar.gz con las fotos del volumen "imagenes" y
+# chapishopy-comprobantes-AAAAMMDD-HHMMSS.tar.gz con los del volumen privado, cada uno con su
 # .sha256. Comprueba que el volcado terminó completo y conserva los últimos RESPALDOS_CONSERVAR de cada
 # tipo (14 si no se indica).
 #
@@ -38,7 +39,9 @@ nombre="chapishopy-$marca.sql.gz"
 parcial="$DESTINO/.$nombre.parcial"
 fotos="chapishopy-imagenes-$marca.tar.gz"
 parcial_fotos="$DESTINO/.$fotos.parcial"
-trap 'rm -f "$parcial" "$parcial_fotos"' EXIT
+comprobantes="chapishopy-comprobantes-$marca.tar.gz"
+parcial_comprobantes="$DESTINO/.$comprobantes.parcial"
+trap 'rm -f "$parcial" "$parcial_fotos" "$parcial_comprobantes"' EXIT
 
 echo "→ Volcando la base"
 # --single-transaction: una foto coherente sin bloquear la aplicación (todas las tablas son InnoDB).
@@ -65,10 +68,17 @@ gzip -t "$parcial_fotos"
 mv "$parcial_fotos" "$DESTINO/$fotos"
 (cd "$DESTINO" && sha256sum "$fotos" > "$fotos.sha256")
 
+echo "→ Copiando los comprobantes"
+# Volumen privado "comprobantes", montado en storage/app/comprobantes. Vacío, sale un tar vacío.
+$C exec -T app1 sh -c 'cd /var/www/html/storage/app && mkdir -p comprobantes && tar -czf - comprobantes' > "$parcial_comprobantes"
+gzip -t "$parcial_comprobantes"
+mv "$parcial_comprobantes" "$DESTINO/$comprobantes"
+(cd "$DESTINO" && sha256sum "$comprobantes" > "$comprobantes.sha256")
+
 echo "→ Conservando los últimos $CONSERVAR"
 shopt -s nullglob
 # El nombre lleva la fecha, así que el orden es cronológico. Cada tipo se recorta por separado.
-for patron in "chapishopy-[0-9]*.sql.gz" "chapishopy-imagenes-*.tar.gz"; do
+for patron in "chapishopy-[0-9]*.sql.gz" "chapishopy-imagenes-*.tar.gz" "chapishopy-comprobantes-*.tar.gz"; do
     respaldos=("$DESTINO"/$patron)
     sobran=$(( ${#respaldos[@]} - CONSERVAR ))
     for (( i = 0; i < sobran; i++ )); do
@@ -76,4 +86,4 @@ for patron in "chapishopy-[0-9]*.sql.gz" "chapishopy-imagenes-*.tar.gz"; do
     done
 done
 
-echo "Listo: $DESTINO/$nombre ($(du -h "$DESTINO/$nombre" | cut -f1)) y $DESTINO/$fotos ($(du -h "$DESTINO/$fotos" | cut -f1))"
+echo "Listo: $DESTINO/$nombre ($(du -h "$DESTINO/$nombre" | cut -f1)), $DESTINO/$fotos ($(du -h "$DESTINO/$fotos" | cut -f1)) y $DESTINO/$comprobantes ($(du -h "$DESTINO/$comprobantes" | cut -f1))"

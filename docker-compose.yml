@@ -27,8 +27,10 @@ x-app: &app
   env_file: .env.docker
   restart: unless-stopped
   # Fotos (AlmacenLocal): un solo volumen para las dos réplicas, el worker y el scheduler.
+  # Los comprobantes de transferencia van aparte, en un volumen que Nginx no monta.
   volumes:
     - imagenes:/var/www/html/storage/app/public
+    - comprobantes:/var/www/html/storage/app/comprobantes
   depends_on:
     mysql:
       condition: service_healthy
@@ -142,6 +144,9 @@ volumes:
   redis:
   # Fotos de tiendas y productos. scripts/respaldar.sh lo respalda junto con la base.
   imagenes:
+  # Comprobantes de transferencia (datos bancarios de los compradores). Privado: solo lo
+  # montan los contenedores de PHP, y la aplicación los entrega a quien ve el pedido.
+  comprobantes:
 
 networks:
   interna:

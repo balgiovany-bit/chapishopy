@@ -2,7 +2,9 @@
 
 namespace Tests;
 
+use App\Servicios\Pagos\AlmacenComprobantes;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Storage;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -12,6 +14,9 @@ abstract class TestCase extends BaseTestCase
 
         // Las pruebas no dependen de haber compilado los recursos con Vite.
         $this->withoutVite();
+
+        // Los comprobantes siempre van a su disco privado, también en pruebas.
+        Storage::fake(AlmacenComprobantes::DISCO);
 
         // Llave de cifrado de pasarela generada en cada corrida: ninguna llave,
         // ni siquiera de pruebas, queda escrita en el repositorio.

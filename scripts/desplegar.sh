@@ -46,6 +46,9 @@ $C up -d mysql redis
 echo "→ Migraciones"
 $C run --rm app1 php artisan migrate --force
 
+echo "→ Comprobantes al disco privado (solo mueve los que sigan en el volumen público)"
+$C run --rm app1 php artisan comprobantes:privatizar --confirmar
+
 echo "→ Servicios"
 $C up -d --remove-orphans
 

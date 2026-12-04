@@ -7,14 +7,34 @@ use App\Http\Requests\Panel\RechazarComprobanteRequest;
 use App\Models\ComprobanteTransferencia;
 use App\Models\Pedido;
 use App\Servicios\Excepciones\ReglaCheckout;
+use App\Servicios\Pagos\AlmacenComprobantes;
 use App\Servicios\Pagos\ServicioPagos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
-/** Validación manual de los comprobantes de transferencia de un pedido. */
+/** Los comprobantes de transferencia de un pedido: verlos, validarlos o rechazarlos. */
 class ComprobanteController extends Controller
 {
     public function __construct(private readonly ServicioPagos $pagos) {}
+
+    /**
+     * La imagen, desde el disco privado: nunca tiene dirección pública. Sin
+     * caché compartida ni guardada, porque trae datos bancarios.
+     */
+    public function imagen(AlmacenComprobantes $almacen, Pedido $pedido, ComprobanteTransferencia $comprobante, int $ancho): Response
+    {
+        $this->exigirDelPedido($pedido, $comprobante);
+        $contenido = $almacen->archivo($comprobante->public_id, $ancho);
+        abort_if($contenido === null, 404);
+
+        return response($contenido, 200, [
+            'Content-Type' => 'image/webp',
+            'Content-Disposition' => 'inline',
+            'Cache-Control' => 'private, no-store',
+            'X-Robots-Tag' => 'noindex',
+        ]);
+    }
 
     public function validar(Request $request, Pedido $pedido, ComprobanteTransferencia $comprobante): RedirectResponse
     {

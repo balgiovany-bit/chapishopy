@@ -48,6 +48,17 @@ return [
             'report' => false,
         ],
 
+        // Comprobantes de transferencia (AlmacenComprobantes): traen datos bancarios del
+        // comprador. Nunca públicos: en Docker es un volumen propio que Nginx no monta, y
+        // solo los entrega la aplicación a quien puede ver el pedido.
+        'comprobantes' => [
+            'driver' => 'local',
+            'root' => storage_path('app/comprobantes'),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         // Fotos de tiendas y productos (AlmacenLocal). En Docker, volumen compartido
         // servido por Nginx; en desarrollo, por el enlace public/storage.
         'imagenes' => [

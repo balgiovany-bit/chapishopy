@@ -34,11 +34,14 @@ class AlmacenLocal implements AlmacenImagenes, AlmacenListable
     /** tiendas/{id}/{carpeta}/{ulid}: lo único que se acepta al leer o borrar. */
     private const FORMATO_ID = '#^tiendas/\d+/[a-z]+/[0-9a-z]{26}$#';
 
+    /** El disco de las fotos públicas; AlmacenComprobantes usa este mismo código con su disco privado. */
+    public function __construct(private readonly string $disco = self::DISCO) {}
+
     public function subir(UploadedFile $archivo, string $carpeta): string
     {
         $publicId = trim($carpeta, '/').'/'.Str::lower((string) Str::ulid());
         $original = $this->leer($archivo);
-        $disco = Storage::disk(self::DISCO);
+        $disco = Storage::disk($this->disco);
 
         try {
             foreach (self::ANCHOS as $ancho) {
@@ -59,7 +62,7 @@ class AlmacenLocal implements AlmacenImagenes, AlmacenListable
      */
     public function listar(string $carpeta): array
     {
-        $disco = Storage::disk(self::DISCO);
+        $disco = Storage::disk($this->disco);
         $imagenes = [];
 
         foreach ($disco->directories(trim($carpeta, '/')) as $publicId) {
@@ -74,14 +77,23 @@ class AlmacenLocal implements AlmacenImagenes, AlmacenListable
     public function eliminar(string $publicId): void
     {
         if (preg_match(self::FORMATO_ID, $publicId) === 1) {
-            Storage::disk(self::DISCO)->deleteDirectory($publicId);
+            Storage::disk($this->disco)->deleteDirectory($publicId);
         }
     }
 
     public function contenido(string $publicId): ?string
     {
         $ruta = "{$publicId}/800.webp";
-        $disco = Storage::disk(self::DISCO);
+        $disco = Storage::disk($this->disco);
+
+        return preg_match(self::FORMATO_ID, $publicId) === 1 && $disco->exists($ruta) ? $disco->get($ruta) : null;
+    }
+
+    /** Los bytes del ancho guardado más cercano por arriba al pedido. Null si no hay archivo. */
+    public function archivo(string $publicId, int $ancho): ?string
+    {
+        $ruta = "{$publicId}/{$this->anchoGuardado($ancho)}.webp";
+        $disco = Storage::disk($this->disco);
 
         return preg_match(self::FORMATO_ID, $publicId) === 1 && $disco->exists($ruta) ? $disco->get($ruta) : null;
     }
@@ -89,16 +101,15 @@ class AlmacenLocal implements AlmacenImagenes, AlmacenListable
     /** Si la foto tiene archivo; un registro sin archivo es relleno (datos de ejemplo). */
     public function guardada(string $publicId): bool
     {
-        return preg_match(self::FORMATO_ID, $publicId) === 1 && Storage::disk(self::DISCO)->exists("{$publicId}/800.webp");
+        return preg_match(self::FORMATO_ID, $publicId) === 1 && Storage::disk($this->disco)->exists("{$publicId}/800.webp");
     }
 
     public function url(string $publicId, int $ancho = 800): string
     {
-        $elegido = collect(self::ANCHOS)->first(fn (int $disponible) => $disponible >= $ancho) ?? self::ANCHOS[array_key_last(self::ANCHOS)];
-        $ruta = "{$publicId}/{$elegido}.webp";
+        $ruta = "{$publicId}/{$this->anchoGuardado($ancho)}.webp";
 
         // Los datos de ejemplo y lo subido con el almacén simulado no tienen archivo.
-        if (preg_match(self::FORMATO_ID, $publicId) !== 1 || ! Storage::disk(self::DISCO)->exists($ruta)) {
+        if (preg_match(self::FORMATO_ID, $publicId) !== 1 || ! Storage::disk($this->disco)->exists($ruta)) {
             return (new AlmacenSimulado)->url($publicId, $ancho);
         }
 
@@ -113,7 +124,7 @@ class AlmacenLocal implements AlmacenImagenes, AlmacenListable
     public function icono(string $publicId, int $lado, ?string $fondo = null): ?string
     {
         $color = $fondo !== null && preg_match('/^#[0-9A-Fa-f]{6}$/', $fondo) === 1 ? strtolower(substr($fondo, 1)) : null;
-        $disco = Storage::disk(self::DISCO);
+        $disco = Storage::disk($this->disco);
         $fuente = "{$publicId}/400.webp";
 
         if (preg_match(self::FORMATO_ID, $publicId) !== 1 || ! in_array($lado, self::LADOS_ICONO, true) || ! $disco->exists($fuente)) {
@@ -126,6 +137,11 @@ class AlmacenLocal implements AlmacenImagenes, AlmacenListable
         }
 
         return url('storage/'.self::DISCO.'/'.$ruta);
+    }
+
+    private function anchoGuardado(int $ancho): int
+    {
+        return collect(self::ANCHOS)->first(fn (int $disponible) => $disponible >= $ancho) ?? self::ANCHOS[array_key_last(self::ANCHOS)];
     }
 
     /** La imagen centrada en un cuadrado, sin deformarla, con un margen pequeño. */

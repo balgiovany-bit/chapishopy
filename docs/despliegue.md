@@ -211,7 +211,7 @@ Edite `.env.docker`. **Nunca copie las llaves de desarrollo: genere todas nuevas
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | Dos contraseñas largas y distintas (`openssl rand -hex 24`) |
 | `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | La cuenta de Gmail |
 | `MAIL_PASSWORD` | Una **contraseña de aplicación** de esa cuenta (Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicaciones), nunca la contraseña de la cuenta. Google Cloud bloquea la salida por el puerto 25, pero Gmail usa el 587 (`MAIL_PORT`), que sí sale |
-| `CLOUDINARY_*` | Opcional. Vacío guarda las fotos en el volumen `imagenes` de Docker, que Nginx sirve en `/storage/imagenes` y que `respaldar.sh` respalda |
+| `CLOUDINARY_*` | Opcional. Vacío guarda las fotos en el volumen `imagenes` de Docker, que Nginx sirve en `/storage/imagenes` y que `respaldar.sh` respalda. Los comprobantes de transferencia nunca van a Cloudinary ni a ese volumen: van al volumen privado `comprobantes` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opcional: botón «Continuar con Google» del comprador. Vacío lo oculta. En Google Cloud se registra como URI de retorno `https://DOMINIO/cuenta/google/retorno` |
 | `DEPENDENCIAS_DESARROLLO` | `true` solo si va a sembrar los datos de demostración (paso 6) |
 | `DEMO_CONTRASENA` | Solo con datos de demostración: contraseña propia de las cuentas de ejemplo, de 12 caracteres o más (paso 6) |
@@ -329,7 +329,8 @@ Docker: perder el volumen deja los productos con el dibujo de relleno.
 - Deja `respaldos/chapishopy-AAAAMMDD-HHMMSS.sql.gz` (hora UTC) con su `.sha256` y permisos `600`, porque
   lleva datos personales de los compradores.
 - Con la misma marca de tiempo deja `respaldos/chapishopy-imagenes-AAAAMMDD-HHMMSS.tar.gz` y su `.sha256`:
-  las fotos del volumen `imagenes`. Lleva comprobantes de pago, así que también va con permisos `600`.
+  las fotos del volumen `imagenes`, y `respaldos/chapishopy-comprobantes-AAAAMMDD-HHMMSS.tar.gz` con su
+  `.sha256`: los comprobantes de transferencia del volumen privado `comprobantes`. Todos con permisos `600`.
 - Conserva los últimos 14 de cada uno. Se cambia con `RESPALDOS_CONSERVAR`.
 
 Respaldo diario a las 03:30 de Guatemala (09:30 UTC). En la VM, `crontab -e`:
@@ -367,6 +368,9 @@ aplicación encendida; el `tar` agrega y reemplaza, no borra lo que ya haya:
 ```bash
 sha256sum -c respaldos/chapishopy-imagenes-AAAAMMDD-HHMMSS.tar.gz.sha256
 $C exec -T app1 sh -c 'cd /var/www/html/storage/app/public && tar -xzf -' < respaldos/chapishopy-imagenes-AAAAMMDD-HHMMSS.tar.gz
+# Los comprobantes, si el respaldo los trae (desde el 03/12/2026):
+sha256sum -c respaldos/chapishopy-comprobantes-AAAAMMDD-HHMMSS.tar.gz.sha256
+$C exec -T app1 sh -c 'cd /var/www/html/storage/app && tar -xzf -' < respaldos/chapishopy-comprobantes-AAAAMMDD-HHMMSS.tar.gz
 ```
 
 Use el de **la misma marca** que el `.sql.gz` restaurado: una foto que la base no conoce no se muestra, y

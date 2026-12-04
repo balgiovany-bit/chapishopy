@@ -44,7 +44,7 @@ COPY --chown=www-data:www-data . .
 COPY --chown=www-data:www-data --from=vendor /app/vendor ./vendor
 COPY --chown=www-data:www-data --from=recursos /app/public/build ./public/build
 RUN rm -f public/hot .env \
-    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public storage/app/comprobantes \
     && chown -R www-data:www-data storage bootstrap/cache
 USER www-data
 # Al arrancar, con las variables de entorno ya presentes: configuración, rutas y vistas en caché.

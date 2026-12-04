@@ -234,6 +234,9 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 Route::patch('{pedido}/estado', 'cambiarEstado')->middleware('can:update,pedido')->name('estado');
                 Route::get('{pedido}/hoja', 'hoja')->middleware('can:view,pedido')->name('hoja');
             });
+            // La imagen del comprobante la ve quien ve el pedido; validarlo pide poder cambiarlo.
+            Route::get('pedidos/{pedido}/comprobantes/{comprobante}/imagen/{ancho}', [Panel\ComprobanteController::class, 'imagen'])
+                ->whereIn('ancho', ['400', '800', '1600'])->middleware(['panel.desbloqueo:ventas', 'can:view,pedido'])->name('comprobantes.imagen');
             Route::prefix('pedidos/{pedido}/comprobantes/{comprobante}')->name('comprobantes.')->middleware(['panel.desbloqueo:ventas', 'can:update,pedido'])
                 ->controller(Panel\ComprobanteController::class)->group(function () {
                     Route::post('validar', 'validar')->name('validar');

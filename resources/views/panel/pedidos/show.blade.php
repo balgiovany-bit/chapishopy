@@ -257,8 +257,9 @@
 
                     @foreach ($pago->comprobantes->sortByDesc('id') as $comprobante)
                         <div class="mt-4 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
-                            <a href="{{ app(App\Servicios\Catalogo\Imagenes\AlmacenImagenes::class)->url($comprobante->public_id, 1400) }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg bg-white ring-1 ring-stone-200">
-                                <x-imagen :public-id="$comprobante->public_id" :ancho="500" alt="Comprobante de transferencia" class="max-h-64 w-full object-contain" />
+                            <a href="{{ route('panel.comprobantes.imagen', [$pedido, $comprobante, 1600]) }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg bg-white ring-1 ring-stone-200">
+                                <img src="{{ route('panel.comprobantes.imagen', [$pedido, $comprobante, 400]) }}" srcset="{{ route('panel.comprobantes.imagen', [$pedido, $comprobante, 400]) }} 400w, {{ route('panel.comprobantes.imagen', [$pedido, $comprobante, 800]) }} 800w"
+                                    sizes="(min-width: 1024px) 20rem, 100vw" alt="Comprobante de transferencia (no disponible si no se ve)" loading="lazy" class="max-h-64 w-full object-contain">
                             </a>
                             <p class="mt-2 text-xs text-stone-500">Subido <x-fecha :valor="$comprobante->created_at" relativa /></p>
                             @if ($comprobante->validado_at)
