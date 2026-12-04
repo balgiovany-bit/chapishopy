@@ -24,3 +24,6 @@ Schedule::command('pagos:conciliar')->everyFiveMinutes()->withoutOverlapping();
 
 // Historial de inicios de sesión: se conserva 90 días (SesionAcceso::prunable).
 Schedule::command('model:prune', ['--model' => [SesionAcceso::class]])->dailyAt('04:15')->withoutOverlapping();
+
+// Imágenes que se subieron al editor y nunca se guardaron, con más de 7 días (las recientes pueden ser de un editor abierto).
+Schedule::command('imagenes:huerfanas', ['--confirmar'])->dailyAt('04:30')->withoutOverlapping();
