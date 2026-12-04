@@ -11,11 +11,12 @@ momento, cada push pide su propia frase de autorización.
 
 **Para retomar (cierre del 03/12/2026, tarde). Empiece aquí:**
 
-1. **Estado del código.** `main` local está **21 commits por delante** del espejo (`espejo/main` =
+1. **Estado del código.** `main` local está **23 commits por delante** del espejo (`espejo/main` =
    `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
-   bloqueado), seis de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
+   bloqueado), siete de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
    `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)»), `7adf868`, el **editor único**, y los
-   cinco de **personalizaciones** (`0582f0a` a `3955e4a`; los dos en 7.1, «Hecho el 03/12/2026 (noche)»). Árbol de trabajo limpio. **No se sube nada** hasta que el
+   cinco de **personalizaciones** (`0582f0a` a `3955e4a`) más su arreglo `332801f` (los dos en 7.1,
+   «Hecho el 03/12/2026 (noche)»). Árbol de trabajo limpio. **No se sube nada** hasta que el
    usuario dé la aplicación por pulida (regla de arriba).
 2. **Cuando el usuario autorice subir** (con su frase, que nombre qué se sube): suite completa,
    `composer audit`, `npm audit`, `scripts/respaldar.sh` en la VM, `git push espejo main`,
@@ -995,6 +996,7 @@ la tienda como estaba.
 | `8db7c6a` | **Encabezado:** los tres encabezados salen de las plantillas a `components/vitrina/encabezados/` y cualquiera sirve con cualquier plantilla; fijo al bajar o no; nombre junto al logo (computadora). Las casillas de la personalización quedan en una sola lista (`PersonalizacionVitrina::BANDERAS`). `EncabezadoVitrinaTest` (7) |
 | `5a4a671` | **Botones y tarjetas:** botones rellenos, solo contorno, píldora o mayúsculas (`data-botones` + CSS); tarjeta con borde, con sombra o sin marco; color de la etiqueta de oferta. `BotonesTarjetasTest` (5) |
 | `610d987` | **Tipografías, títulos e íconos:** Clásica (Playfair Display), Fuerte (Oswald) y Geométrica (Montserrat), dentro de «tipografías adicionales» del plan; títulos de sección del color de la tienda; grosor del trazo de los íconos; fondo de los íconos de «Ventajas». Los botones de las secciones también siguen el estilo de botón. `TipografiaIconosTest` (5) |
+| `332801f` | **Arreglo, lo vio el usuario** («no me cargan los nuevos estilos»): el editor no iniciaba. Su plantilla de íconos se buscaba con `[data-iconos]`, el mismo atributo de las muestras de grosor de `610d987`; ahora es `template[data-plantilla-iconos]`. Las pruebas no corren JavaScript y la revisión en el navegador del editor fue anterior a esas muestras. Prueba en `TipografiaIconosTest` |
 | `3955e4a` | **Anuncio:** hasta tres mensajes que se turnan cada cinco segundos (pausa bajo el puntero; sin JavaScript o con movimiento reducido, el primero) y color de la franja. `AnuncioVitrinaTest` (5) |
 
 - **Pruebas:** suite completa **783 en verde**. Pint limpio.
@@ -1005,6 +1007,8 @@ la tienda como estaba.
 - **Quitar el fondo, probado con el logo real** de Armería El Quetzal (cuadro gris oscuro): el ave y
   el texto quedan limpios sobre blanco y sobre café, en 0,3 s. En producción (Cloudinary) baja el
   logo en PNG desde el CDN; eso **no se probó** (no hay Cloudinary en local).
+- **Lección:** un atributo `data-*` nuevo en el panel se busca antes en `resources/js` (`grep "\[data-nombre"`), y
+  el editor se abre en el navegador después de **cada** cambio de sus pestañas, no solo al principio.
 - **Fuentes nuevas:** el plugin de Vite las descarga de Bunny al compilar, como las otras tres. Al
   desplegar, la compilación necesita salida a internet (ya la necesitaba). Hubo que reiniciar
   `npm run dev` para que las tomara.
