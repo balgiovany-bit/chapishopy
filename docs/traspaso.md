@@ -13,13 +13,15 @@ momento, cada push pide su propia frase de autorización.
 
 **Para retomar (cierre del 03/12/2026, noche). Empiece aquí:**
 
-1. **Estado del código.** `main` local está **30 commits por delante** del espejo (`espejo/main` =
+1. **Estado del código.** `main` local está **34 commits por delante** del espejo (`espejo/main` =
    `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
    bloqueado), ocho de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
    `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)»), `7adf868`, el **editor único**, los
    cinco de **personalizaciones** (`0582f0a` a `3955e4a`) más sus arreglos `332801f` y `f224ad4`
-   (en 7.1, «Hecho el 03/12/2026 (noche)»), y los cinco del cierre (`fcd8c29` a `782e2f9`, 7.1,
-   «Cierre del 03/12/2026»). Árbol de trabajo limpio. **No se sube nada** hasta que el usuario dé
+   (en 7.1, «Hecho el 03/12/2026 (noche)»), los cinco del cierre (`fcd8c29` a `782e2f9`) y los tres
+   de costo y estadísticas de plataforma (`aeb1475`, `09b0afe`, `c3b839b`), en 7.1, «Cierre del
+   03/12/2026». Árbol de trabajo limpio. **Al desplegar corre una migración más:**
+   `2026_12_17_000001_agregar_costo_a_variantes_y_pedido_items` (dos columnas nulas, sin datos). **No se sube nada** hasta que el usuario dé
    la aplicación por pulida (regla de arriba).
 2. **Cuando el usuario autorice subir** (con su frase, que nombre qué se sube): suite completa,
    `composer audit`, `npm audit`, `scripts/respaldar.sh` en la VM, `git push espejo main`,
@@ -73,10 +75,12 @@ momento, cada push pide su propia frase de autorización.
    - ~~Botón flotante de redes, estadísticas del dueño, tiendas antiguas, logo de Tecno Kukulcán,
      imágenes huérfanas~~ **Hechos al cierre del 03/12** (7.1, «Cierre del 03/12/2026»). La cuenta
      #1 se queda desactivada (decisión del usuario).
+   - **Pedido del usuario en curso: inspección de ciberseguridad de la aplicación** («después quiero
+     que le hagas una inspección de ciberseguridad»), después del costo y las estadísticas de
+     plataforma.
    - **Ideas que esperan respuesta del usuario** (se le ofrecieron): estilos completos de un clic
      (la recomendada), modo oscuro, tamaño de letra, carrusel en la portada, asistente de
-     configuración. Y para las estadísticas: **costo de compra por variante** (columna nueva: se
-     pregunta) para dar el inventario a costo y la ganancia, y exportar el resumen contable.
+     configuración; exportar el resumen contable.
 7. **Cómo se trabaja** (memorias del usuario y CLAUDE.md): preguntar lo ambiguo con opciones; la
    prueba primero y fallando; un commit por cambio con Pint; tablas, dependencias y cambios de
    seguridad se preguntan antes; las credenciales (`credenciales-desarrollo.txt`,
@@ -1051,8 +1055,12 @@ dependencias nuevas.
 | `c88fc7d` | **Estadísticas** (`/panel/estadisticas`, menú lateral, dueño y administrador por `TiendaPolicy::verEstadisticas`; el empleado recibe 403). Periodos de 7 y 30 días, este mes, mes anterior y este año, en hora de Guatemala. Ventas cobradas (sin contra entrega por cobrar), pedidos, ticket promedio, descuentos y envíos; gráfica por día (por mes en el año) en **SVG**, porque la CSP no permite estilos en línea, con su tabla; los cinco más vendidos por el nombre congelado en el pedido; resumen contable (devoluciones aplicadas, neto, facturado, IVA de facturas menos el de notas de crédito por fecha de certificación, comisión); inventario de variantes activas en unidades y **a precio de venta** (no hay costo registrado). `ServicioEstadisticas`, solo Eloquent con ámbito y bcmath. `EstadisticasTest` (9) |
 | `68d06b4` | **Logo de Tecno Kukulcán** (propuesta del asistente, aplicada en local; se cambia en el editor): pirámide escalonada con la serpiente de luz del equinoccio en la alfarda y plumas que terminan en nodos de circuito, en `#387085` y `#F4C95D`, con «TECNO KUKULCÁN». Sobre el encabezado de color se perdía, así que lleva **placa blanca redondeada**. Guardado con `demo:guardar-apariencia`. **Aviso:** la imagen de su portada trae dibujado otro logo («KUKULKÁN, tecnología de vanguardia», con K) |
 | `782e2f9` | **Imágenes huérfanas:** `imagenes:huerfanas [--dias=7] [--confirmar]`. Solo el volumen local (`AlmacenListable`); con Cloudinary no hace nada, porque listar exige mandar el secreto. Solo las carpetas del editor (`apariencia`, `bloques`); se queda todo lo que la apariencia, las configuraciones o las páginas (también las borradas) mencionen, lo reciente y lo de las tiendas retiradas. No está programado: en local encontró 12 (logos que se probaron hoy) y no se borraron. `ImagenesHuerfanasTest` (5) |
+| `aeb1475` | **Costo de compra** (el usuario: «sí, hazlo»): columna `variantes.costo` (nula = sin registrar) en la tabla de variantes del panel, y `pedido_items.costo_unitario`, que se congela al comprar como el precio. Interno: nunca sale a la vitrina (`CatalogoVitrina` elige sus columnas; la prueba lo comprueba). Si el formulario no manda el campo, no lo borra. Diseño lógico actualizado. `CostoVarianteTest` (5) |
+| `09b0afe` | **Ganancia e inventario a costo** en Estadísticas: de los renglones con costo, lo vendido, el costo, la ganancia y el margen (un decimal, antes de cupones y devoluciones); los sin costo se cuentan aparte. `EstadisticasTest` (12) |
+| `c3b839b` | **Estadísticas de plataforma** (el usuario: «también para el superadministrador»), en `/plataforma/estadisticas` con el permiso de finanzas: el mismo `ServicioEstadisticas` del panel, tienda por tienda dentro de su ámbito, **solo sumas** (sin filas, nombres ni más vendidos de un comercio, como pide el diseño; el detalle, entrando como soporte). Tiendas de ejemplo solo si se piden; diez minutos en caché. La gráfica pasa a `components/grafica-ventas`. `EstadisticasPlataformaTest` (6) |
 
-- **Pruebas:** suite completa al cierre **811 en verde** (9,7 minutos). Pint limpio.
+- **Pruebas:** suite completa al cierre **811 en verde** antes de los tres últimos y **825 en verde**
+  después (8,2 minutos). Pint limpio.
 - **Visto en el navegador:** Estadísticas en computadora y teléfono (con datos inventados solo en el
   diagnóstico, porque la base local no tiene ventas cobradas); la vitrina de Tecno Kukulcán con el
   logo nuevo en computadora y teléfono.

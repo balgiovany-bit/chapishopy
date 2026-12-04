@@ -115,6 +115,10 @@ devuelve y la preferencia se recuerda.
 - **Productos.** Un producto sin opciones tiene un solo precio y stock. Con opciones (por ejemplo
   Talla y Color), **Crear variantes** crea todas las combinaciones; cada una tiene su precio, SKU y
   stock.
+- **Costo de compra.** En la tabla de variantes de cada producto, la columna **Costo (Q)** es lo que
+  a usted le costó cada unidad. Es opcional, solo lo ve su equipo (nunca el comprador) y sirve para
+  la ganancia y el inventario a costo en **Estadísticas**. Al vender, el costo de ese día queda
+  guardado en el pedido: si después lo cambia, las ventas anteriores no cambian.
 - **Fotos.** JPG, PNG o WebP, de hasta 5 MB y hasta seis por envío. Antes de subir cada una se puede
   recortar, acercar, mover y girar; la forma que se propone es la que usa su vitrina. Se valida el
   contenido real del archivo. Si un envío pesa demasiado, el panel pide subirlas de una en una.
@@ -289,12 +293,16 @@ En el menú lateral, debajo de **Inicio**. La ven el dueño y los administradore
   deja cada pedido), los descuentos dados y los envíos cobrados.
 - **Gráfica** de ventas por día (por mes si elige el año): pase el puntero por una barra para ver el
   monto, o abra **Ver como tabla**.
+- **Ganancia**: de lo vendido que tenía costo registrado, lo que pagaron, lo que le costó, la
+  ganancia y el margen. No descuenta cupones ni devoluciones; los productos vendidos sin costo se
+  cuentan aparte.
 - **Lo más vendido**: los cinco productos con más unidades, con lo que vendieron.
 - **Resumen contable**: ventas, devoluciones y ventas netas; lo facturado ante la SAT, el IVA de las
   facturas, el de las notas de crédito y el IVA del periodo (la resta). Es una guía para su contador,
   no una declaración. Si es pequeño contribuyente, sus facturas no desglosan IVA.
 - **Inventario de hoy**: las unidades que tiene en bodega (de todos sus productos, publicados o no),
-  lo que valen a su **precio de venta**, y cuántas variantes están agotadas o por agotarse.
+  lo que valen a su **precio de venta** y **a costo** (de lo que tiene costo registrado), y cuántas
+  variantes están agotadas o por agotarse.
 
 ### Facturas
 
@@ -457,6 +465,11 @@ todas como leídas** limpia la lista.
   - Ver su estado.
   - **Suspender** o **reactivar**: suspendida, la vitrina se apaga y el panel queda en solo lectura.
   - Cambiar su **plan y suscripción**.
+- **Estadísticas** (solo superadministrador): las mismas cifras de las tiendas, **sumadas**: ventas,
+  pedidos, ticket promedio, cuántas tiendas vendieron, la gráfica, ganancia, resumen contable e
+  inventario. Nunca muestra datos de una tienda por separado; para eso se entra como soporte. Las
+  tiendas de ejemplo se suman solo con **Sumar las tiendas de ejemplo**. Se actualiza cada diez
+  minutos.
 - **Soporte (impersonación).** Para ayudar a un comercio, **Entrar como soporte** abre su panel por
   30 minutos, con una barra visible y un motivo obligatorio. Todo lo que se hace queda registrado con
   su nombre. Durante el soporte no se pueden cambiar credenciales de pago.
