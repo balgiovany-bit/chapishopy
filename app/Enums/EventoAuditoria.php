@@ -18,6 +18,7 @@ enum EventoAuditoria: string
     case TiendaCreada = 'tienda_creada';
     case TiendaActualizada = 'tienda_actualizada';
     case TiendaEstadoCambiado = 'tienda_estado_cambiado';
+    case TiendaRetirada = 'tienda_retirada';
     case SuscripcionCambiada = 'suscripcion_cambiada';
     case UsuarioCreado = 'usuario_creado';
     case UsuarioActualizado = 'usuario_actualizado';
@@ -71,6 +72,7 @@ enum EventoAuditoria: string
             self::TiendaCreada => 'Tienda creada',
             self::TiendaActualizada => 'Tienda actualizada',
             self::TiendaEstadoCambiado => 'Estado de tienda cambiado',
+            self::TiendaRetirada => 'Tienda retirada',
             self::SuscripcionCambiada => 'Suscripción cambiada',
             self::UsuarioCreado => 'Usuario creado',
             self::UsuarioActualizado => 'Usuario actualizado',
@@ -117,7 +119,7 @@ enum EventoAuditoria: string
             self::DocumentoFiscalEmitido, self::DocumentoFiscalReintentado, self::DocumentoFiscalAnulado,
             self::DevolucionRegistrada, self::DevolucionAprobada, self::DevolucionRechazada, self::ReembolsoRegistrado => 'info',
             self::ImpersonacionIniciada, self::ImpersonacionFinalizada, self::ImpersonacionCaducada, self::AccionImpersonada => 'aviso',
-            self::TiendaEstadoCambiado, self::SuscripcionCambiada, self::PedidoEstadoCambiado, self::ContrasenaCambiada, self::ContrasenaRestablecida,
+            self::TiendaEstadoCambiado, self::TiendaRetirada, self::SuscripcionCambiada, self::PedidoEstadoCambiado, self::ContrasenaCambiada, self::ContrasenaRestablecida,
             self::DosFactoresActivado, self::DosFactoresDesactivado, self::CodigosRecuperacionRegenerados => 'info',
             self::CobroRegistrado, self::CobroAnulado, self::GastoRegistrado, self::GastoActualizado, self::GastoRetirado => 'info',
             default => 'neutro',

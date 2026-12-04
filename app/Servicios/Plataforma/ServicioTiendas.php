@@ -158,6 +158,28 @@ class ServicioTiendas
     }
 
     /**
+     * Retira una tienda que ya no se usa: borrado lógico (deleted_at), nunca
+     * físico. Desaparece de la vitrina, del panel y de los listados; sus
+     * pedidos, facturas y bitácora quedan. Solo una tienda suspendida: primero
+     * se suspende, con su motivo, y después se retira.
+     *
+     * @throws ReglaContenido
+     */
+    public function retirar(Tienda $tienda, string $motivo): void
+    {
+        if (! $tienda->estaSuspendida()) {
+            throw new ReglaContenido("La tienda {$tienda->slug} no está suspendida: suspéndala antes de retirarla.");
+        }
+
+        DB::transaction(function () use ($tienda, $motivo) {
+            $this->auditoria->registrar(EventoAuditoria::TiendaRetirada, $tienda, ['motivo' => $motivo, 'slug' => $tienda->slug], tiendaId: $tienda->id);
+            $tienda->delete();
+        });
+
+        $this->cacheVitrina->invalidar($tienda->id);
+    }
+
+    /**
      * El dueño abre su vitrina. Solo desde borrador (una suspendida la
      * reactiva la plataforma) y con lo esencial listo: tipo de tienda, datos
      * fiscales y de contacto, al menos un producto, envíos y cobros.
