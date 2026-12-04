@@ -3,6 +3,7 @@
     $ventas = $datos['ventas'];
     $contabilidad = $datos['contabilidad'];
     $inventario = $datos['inventario'];
+    $ganancia = $datos['ganancia'];
     $serie = $datos['serie'];
     $cantidad = count($serie);
     // Etiquetas del eje: unas siete, para que no se encimen.
@@ -69,6 +70,21 @@
         @endif
     </section>
 
+    <h2 class="mt-8 font-semibold text-stone-900">Ganancia</h2>
+    <p class="mt-0.5 text-xs text-stone-500">
+        De lo vendido que tenía costo registrado, con el costo del día de la venta. Antes de descuentos de cupón y devoluciones.
+        @if ($ganancia['renglonesSinCosto'] > 0)
+            <span class="font-medium text-acento-700">{{ $ganancia['renglonesSinCosto'] }} {{ $ganancia['renglonesSinCosto'] === 1 ? 'renglón vendido no tenía' : 'renglones vendidos no tenían' }} costo y no cuentan.</span>
+        @endif
+        El costo se registra en cada producto, en la tabla de variantes.
+    </p>
+    <div class="mt-3 grid gap-4 sm:grid-cols-3">
+        <x-estadistica etiqueta="Ganancia" :valor="Dinero::formatear($ganancia['ganancia'])" icono="grafica" :tono="bccomp($ganancia['ganancia'], '0', 2) < 0 ? 'peligro' : 'marca'"
+            :detalle="$ganancia['margen'] === null ? 'Sin ventas con costo registrado' : 'Margen de '.$ganancia['margen'].' %'" />
+        <x-estadistica etiqueta="Vendido con costo" :valor="Dinero::formatear($ganancia['ventas'])" icono="bolsa" tono="neutro" detalle="Lo que pagaron por esos productos" />
+        <x-estadistica etiqueta="Costo de lo vendido" :valor="Dinero::formatear($ganancia['costo'])" icono="etiqueta" tono="neutro" detalle="Lo que a usted le costaron" />
+    </div>
+
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section class="tarjeta p-5 text-sm">
             <h2 class="font-semibold text-stone-900">Lo más vendido</h2>
@@ -114,11 +130,13 @@
     </div>
 
     <h2 class="mt-8 font-semibold text-stone-900">Inventario de hoy</h2>
-    <p class="mt-0.5 text-xs text-stone-500">Variantes activas de todos sus productos, publicados o no. El valor es a precio de venta.</p>
+    <p class="mt-0.5 text-xs text-stone-500">Variantes activas de todos sus productos, publicados o no.</p>
     <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-estadistica etiqueta="Unidades en bodega" :valor="number_format($inventario['unidades'])" icono="cubo" :detalle="$inventario['variantes'].' '.($inventario['variantes'] === 1 ? 'variante' : 'variantes')" />
-        <x-estadistica etiqueta="Valor del inventario" :valor="Dinero::formatear($inventario['valor'])" icono="grafica" tono="acento" detalle="Si vendiera todo a su precio actual" />
-        <x-estadistica etiqueta="Agotadas" :valor="(string) $inventario['agotadas']" icono="alerta" :tono="$inventario['agotadas'] > 0 ? 'peligro' : 'neutro'" detalle="Variantes sin existencias" />
-        <x-estadistica etiqueta="Poco stock" :valor="(string) $inventario['stockBajo']" icono="reloj" tono="neutro" detalle="A punto de agotarse" />
+        <x-estadistica etiqueta="A precio de venta" :valor="Dinero::formatear($inventario['valor'])" icono="grafica" tono="acento" detalle="Si vendiera todo a su precio actual" />
+        <x-estadistica etiqueta="A costo" :valor="Dinero::formatear($inventario['valorCosto'])" icono="etiqueta" tono="neutro"
+            :detalle="$inventario['sinCosto'] > 0 ? $inventario['sinCosto'].' '.($inventario['sinCosto'] === 1 ? 'variante con existencias no tiene' : 'variantes con existencias no tienen').' costo' : 'Lo que le costó lo que tiene'" />
+        <x-estadistica etiqueta="Agotadas" :valor="(string) $inventario['agotadas']" icono="alerta" :tono="$inventario['agotadas'] > 0 ? 'peligro' : 'neutro'"
+            :detalle="$inventario['stockBajo'].' más con poco stock'" />
     </div>
 </x-layouts.panel>

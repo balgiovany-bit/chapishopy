@@ -16,8 +16,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Estadísticas del comercio: ventas del periodo, sus productos más vendidos,
- * un resumen contable (facturado, IVA, devoluciones) y el inventario en
- * unidades y en dinero. Todo con consultas Eloquent con ámbito de tienda; los
+ * la ganancia de lo que tiene costo, un resumen contable (facturado, IVA,
+ * devoluciones) y el inventario en unidades, a precio de venta y a costo. Todo con consultas Eloquent con ámbito de tienda; los
  * montos se suman con bcmath, nunca con float.
  */
 class ServicioEstadisticas
@@ -41,7 +41,7 @@ class ServicioEstadisticas
             'hasta' => $hasta->subDay(),
             'ventas' => $ventas['resumen'],
             'serie' => $ventas['serie'],
-            'productos' => $this->productosMasVendidos($rango),
+            ...$this->renglones($rango),
             'contabilidad' => [
                 'bruto' => $ventas['resumen']['total'],
                 'devoluciones' => $devoluciones['total'],
@@ -114,28 +114,61 @@ class ServicioEstadisticas
     }
 
     /**
-     * Los más vendidos por unidades, con el nombre congelado en el pedido (un
-     * producto renombrado o retirado sigue contando con el nombre que se vendió).
+     * Una pasada por los renglones vendidos del periodo:
+     *
+     * - Los más vendidos por unidades, con el nombre congelado en el pedido (un
+     *   producto renombrado o retirado sigue contando con el nombre que se vendió).
+     * - La ganancia de lo que tiene costo registrado, con el costo congelado al
+     *   vender: lo vendido de esos renglones menos su costo. Antes de descuentos
+     *   de cupón y de devoluciones; los renglones sin costo se cuentan aparte.
      *
      * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $rango
-     * @return list<array{nombre: string, unidades: int, monto: string}>
+     * @return array{productos: list<array{nombre: string, unidades: int, monto: string}>, ganancia: array{ventas: string, costo: string, ganancia: string, margen: ?string, renglonesSinCosto: int}}
      */
-    private function productosMasVendidos(array $rango): array
+    private function renglones(array $rango): array
     {
         $productos = [];
+        $ventas = $costo = '0.00';
+        $sinCosto = 0;
         PedidoItem::whereHas('pedido', fn ($consulta) => $consulta->cobrados()->where('created_at', '>=', $rango[0])->where('created_at', '<', $rango[1]))
-            ->select(['id', 'tienda_id', 'pedido_id', 'nombre_producto', 'cantidad', 'subtotal'])
+            ->select(['id', 'tienda_id', 'pedido_id', 'nombre_producto', 'cantidad', 'subtotal', 'costo_unitario'])
             ->lazyById(500)
-            ->each(function (PedidoItem $item) use (&$productos) {
+            ->each(function (PedidoItem $item) use (&$productos, &$ventas, &$costo, &$sinCosto) {
                 $nombre = $item->nombre_producto;
                 $productos[$nombre] ??= ['nombre' => $nombre, 'unidades' => 0, 'monto' => '0.00'];
                 $productos[$nombre]['unidades'] += $item->cantidad;
                 $productos[$nombre]['monto'] = Dinero::sumar($productos[$nombre]['monto'], (string) $item->subtotal);
+
+                if ($item->costo_unitario === null) {
+                    $sinCosto++;
+
+                    return;
+                }
+                $ventas = Dinero::sumar($ventas, (string) $item->subtotal);
+                $costo = Dinero::sumar($costo, Dinero::multiplicar((string) $item->costo_unitario, $item->cantidad));
             });
 
         usort($productos, fn (array $a, array $b) => ($b['unidades'] <=> $a['unidades']) ?: bccomp($b['monto'], $a['monto'], 2));
+        $ganancia = Dinero::restar($ventas, $costo);
 
-        return array_slice($productos, 0, self::PRODUCTOS_DESTACADOS);
+        return [
+            'productos' => array_slice($productos, 0, self::PRODUCTOS_DESTACADOS),
+            'ganancia' => [
+                'ventas' => $ventas,
+                'costo' => $costo,
+                'ganancia' => $ganancia,
+                'margen' => bccomp($ventas, '0', 2) === 0 ? null : self::porcentajeConUnDecimal($ganancia, $ventas),
+                'renglonesSinCosto' => $sinCosto,
+            ],
+        ];
+    }
+
+    /** $parte de $total en porcentaje, con un decimal y mitad hacia arriba (también si es negativo). */
+    private static function porcentajeConUnDecimal(string $parte, string $total): string
+    {
+        $exacto = bcdiv(bcmul($parte, '100', 6), $total, 6);
+
+        return str_starts_with($exacto, '-') ? bcsub($exacto, '0.05', 1) : bcadd($exacto, '0.05', 1);
     }
 
     /**
@@ -191,18 +224,19 @@ class ServicioEstadisticas
 
     /**
      * Inventario de hoy: variantes activas de productos no retirados, publicados
-     * o no (es mercadería en bodega). El valor es a precio de venta, porque la
-     * tienda no registra su costo.
+     * o no (es mercadería en bodega). Su valor a precio de venta y, de lo que
+     * tiene costo registrado, a costo; las variantes con existencias y sin
+     * costo se cuentan aparte.
      *
-     * @return array{unidades: int, valor: string, variantes: int, agotadas: int, stockBajo: int}
+     * @return array{unidades: int, valor: string, valorCosto: string, sinCosto: int, variantes: int, agotadas: int, stockBajo: int}
      */
     private function inventario(): array
     {
-        $resumen = ['unidades' => 0, 'valor' => '0.00', 'variantes' => 0, 'agotadas' => 0, 'stockBajo' => 0];
+        $resumen = ['unidades' => 0, 'valor' => '0.00', 'valorCosto' => '0.00', 'sinCosto' => 0, 'variantes' => 0, 'agotadas' => 0, 'stockBajo' => 0];
         $umbral = (int) config('plataforma.stock_bajo');
 
         Variante::where('activa', true)->whereHas('producto')
-            ->select(['id', 'tienda_id', 'stock', 'precio'])
+            ->select(['id', 'tienda_id', 'stock', 'precio', 'costo'])
             ->lazyById(500)
             ->each(function (Variante $variante) use (&$resumen, $umbral) {
                 $resumen['variantes']++;
@@ -216,6 +250,11 @@ class ServicioEstadisticas
                 }
                 $resumen['unidades'] += $variante->stock;
                 $resumen['valor'] = Dinero::sumar($resumen['valor'], Dinero::multiplicar((string) $variante->precio, $variante->stock));
+                if ($variante->costo === null) {
+                    $resumen['sinCosto']++;
+                } else {
+                    $resumen['valorCosto'] = Dinero::sumar($resumen['valorCosto'], Dinero::multiplicar((string) $variante->costo, $variante->stock));
+                }
             });
 
         return $resumen;

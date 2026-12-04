@@ -7,6 +7,7 @@ use App\Enums\RegimenFiscal;
 use App\Enums\RolUsuario;
 use App\Models\Devolucion;
 use App\Models\PedidoItem;
+use App\Models\TarifaEnvio;
 use App\Models\Tienda;
 use App\Models\Variante;
 use App\Servicios\Panel\ServicioEstadisticas;
@@ -124,6 +125,60 @@ class EstadisticasTest extends TestCase
         $this->assertSame('1032.00', $inventario['valor']); // 4 × 250.50 + 3 × 10
         $this->assertSame(3, $inventario['variantes']);
         $this->assertSame(1, $inventario['agotadas']);
+    }
+
+    /** Compra pagada de un producto con costo registrado. */
+    private function ventaConCosto(Tienda $tienda, string $precio, ?string $costo, int $cantidad): void
+    {
+        if ($this->enTienda($tienda, fn () => TarifaEnvio::doesntExist())) {
+            $this->crearTarifa($tienda, $this->guatemala, null, '35.00');
+        }
+        $producto = $this->crearProductoSimple($tienda, 'Producto '.$precio, $precio, 20);
+        $this->enTienda($tienda, fn () => Variante::where('producto_id', $producto->id)->update(['costo' => $costo]));
+        $this->pagar($tienda, $this->llenarCarrito($tienda, $this->varianteDe($producto), $cantidad), $this->datosCheckout())->assertRedirect();
+        $this->flushSession();
+        $pedido = $this->pedidosDe($tienda)->last();
+        $this->actingAs($this->duenoDe($tienda))->patch(route('panel.pedidos.estado', $pedido), ['estado' => 'PAGADO'])->assertSessionHasNoErrors();
+        $this->flushSession();
+    }
+
+    public function test_ganancia_de_lo_vendido_con_costo_registrado(): void
+    {
+        $this->ventaConCosto($this->alfa, '85.00', '50.00', 2);   // vende 170, costó 100
+        $this->ventaConCosto($this->alfa, '40.00', '10.00', 1);   // vende 40, costó 10
+        $this->ventaConCosto($this->alfa, '99.00', null, 1);      // sin costo: no entra
+        $this->ventaConCosto($this->beta, '500.00', '1.00', 1);   // de otra tienda
+
+        $ganancia = $this->estadisticas($this->alfa)['ganancia'];
+
+        $this->assertSame('210.00', $ganancia['ventas']);
+        $this->assertSame('110.00', $ganancia['costo']);
+        $this->assertSame('100.00', $ganancia['ganancia']);
+        $this->assertSame('47.6', $ganancia['margen']);
+        $this->assertSame(1, $ganancia['renglonesSinCosto']);
+    }
+
+    public function test_sin_costos_no_hay_margen(): void
+    {
+        $this->pedidoPagado($this->alfa, '85.00', 2);
+
+        $ganancia = $this->estadisticas($this->alfa)['ganancia'];
+
+        $this->assertSame('0.00', $ganancia['ganancia']);
+        $this->assertNull($ganancia['margen']);
+        $this->assertSame(1, $ganancia['renglonesSinCosto']);
+    }
+
+    public function test_inventario_a_costo(): void
+    {
+        $mochila = $this->crearProductoSimple($this->alfa, 'Mochila', '250.00', 4);
+        $this->crearProductoSimple($this->alfa, 'Gorra', '75.00', 3);
+        $this->enTienda($this->alfa, fn () => Variante::where('producto_id', $mochila->id)->update(['costo' => '120.25']));
+
+        $inventario = $this->estadisticas($this->alfa)['inventario'];
+
+        $this->assertSame('481.00', $inventario['valorCosto']);
+        $this->assertSame(1, $inventario['sinCosto'], 'La gorra tiene existencias y no tiene costo');
     }
 
     public function test_las_variantes_inactivas_no_cuentan_en_el_inventario(): void
