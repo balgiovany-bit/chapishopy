@@ -11,7 +11,7 @@ actualización de Laravel puede subir sola y antes que el resto, también con su
 
 **Para retomar (04/12/2026). Empiece aquí.** Donde choque con lo de abajo, manda esto.
 
-1. **Estado del código.** `main` local está **53 commits por delante** del espejo (con los tres de traspaso) (`espejo/main` =
+1. **Estado del código.** `main` local está **57 commits por delante** del espejo (con los de traspaso y documentación) (`espejo/main` =
    `09cbcf0`, lo que corre la VM). Árbol limpio. Suite completa: **850 en verde** (04/12, antes del
    último commit; `DemostracionTest` se volvió a correr después: 9 en verde). Pint limpio.
 2. **Hecho el 04/12** (el usuario: «has todo lo que me has dicho, creo que son las mejores
@@ -69,6 +69,35 @@ actualización de Laravel puede subir sola y antes que el resto, también con su
    envíos, relacionados) y luego un producto en la vitrina; una categoría de una tienda de
    repuestos con datos llenos para ver los **filtros**; en la plataforma, «Entrar como dueño» desde
    el botón de demostración. Para ver los cambios de JavaScript, `npm run dev` o `npm run build`.
+8. **Flujo completo de la aplicación (04/12, tarde): `docs/flujo-de-la-aplicacion.md`.** El usuario
+   pidió «un flujo completo de la aplicación… para el dueño de la aplicación, los otros roles, quien
+   visita la página y quien va a comprar», y que «no quede nada sin reflejar o sin proceso». La
+   primera versión (`c9bb28f`) salió en parte del manual y **el usuario la rechazó**: «NO TE GUÍES
+   DEL MANUAL, GUÍATE DE LO QUE HEMOS HECHO, DE LO QUE EXISTE EN LA APLICACIÓN, LO QUE REALMENTE VA
+   A VER CADA PERSONA». Se rehízo (`02995c1`) leyendo las vistas: menús según el rol, títulos,
+   botones, campos y mensajes literales, pantalla por pantalla, para la plataforma (superadmin,
+   soporte, monitoreo), el comercio (dueño, administrador, empleado), el visitante y el comprador.
+   Tiene además las tareas automáticas, los estados, un pedido de punta a punta visto por los cuatro,
+   el **anexo A** (las 273 rutas, cada una asignada a su paso y a quién la usa; si se agregan rutas,
+   regenerarlo) y el **anexo B** (diez huecos). `09a503a` corrigió el manual (seis pestañas del
+   editor, Ficha, filtros, aviso de contra entrega).
+   **Los diez huecos del anexo B esperan decisión del usuario; ninguno está corregido.** Se le
+   ofrecieron tres caminos sin respuesta todavía: (a) los avisos que faltan y el botón de
+   devolución, (b) todos, uno por commit, (c) solo corregir el texto del correo. Los huecos:
+   1. el correo «Pedido entregado» promete pedir una devolución desde el pedido, y no hay botón;
+   2. las quejas de compradores no avisan a la tienda (solo a soporte de la plataforma);
+   3. el comprador no recibe correo cuando le responden la queja;
+   4. ni cuando su pedido se cancela (por la tienda o vencido a 60 min / 48 h);
+   5. ni cuando le rechazan el comprobante;
+   6. el empleado no puede mover pedidos (decidir si es lo deseado);
+   7. una tienda en borrador para siempre no tiene salida (`tiendas:retirar` solo toma suspendidas);
+   8. el comprador no puede cerrar su cuenta;
+   9. «Su plan vence pronto… Renuévelo» no tiene botón; cambiar de plan va por Soporte y el cobro es
+      manual;
+   10. una queja respondida por la tienda vuelve a «abierta».
+   Hallazgo al leer las pantallas: desde la ficha de una tienda, la plataforma también puede
+   **publicar** una tienda en borrador. Los diagramas Mermaid no se validaron dibujados (no hay
+   validador en el proyecto y agregarlo sería una dependencia nueva).
 
 **Antecedente: para retomar (cierre del 03/12/2026, noche).**
 
@@ -366,7 +395,9 @@ Copie y pegue esto como primer mensaje:
 > Lo primero: recuérdeme que la actualización de seguridad de Laravel está lista para subir sola
 > (punto 3) y que espera mi frase de autorización. Después siga con lo pendiente del 04/12 (punto 5:
 > encabezado transparente sobre la portada y recorte de las imágenes de las secciones), preguntándome
-> con opciones lo que tenga duda, y con lo que yo le pase al revisar en local (punto 7). Pruebas
+> con opciones lo que tenga duda, y con lo que yo le pase al revisar en local (punto 7). Pregúnteme
+> también qué hacer con los diez huecos del flujo de la aplicación (punto 8,
+> `docs/flujo-de-la-aplicacion.md`, anexo B). Pruebas
 > primero, un commit por cambio, nada de push ni de cambios en el servidor sin mi autorización, y al
 > final deme el reporte.
 
