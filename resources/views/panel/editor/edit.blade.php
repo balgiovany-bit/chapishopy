@@ -173,7 +173,7 @@
     {{-- Aviso flotante --}}
     <div data-aviso hidden role="status" aria-live="polite" class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white shadow-elevada"></div>
 
-    <template data-iconos>
+    <template data-plantilla-iconos>
         @foreach ($iconos as $icono)
             <x-icono :nombre="$icono" data-icono="{{ $icono }}" clase="size-5" />
         @endforeach

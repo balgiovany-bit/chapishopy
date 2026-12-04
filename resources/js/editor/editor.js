@@ -79,7 +79,7 @@ function iniciarEditor(datos) {
     }
 
     function icono(nombre, clase = 'size-5') {
-        const plantilla = q('[data-iconos]').content;
+        const plantilla = q('template[data-plantilla-iconos]').content;
         const original = plantilla.querySelector(`[data-icono="${CSS.escape(nombre)}"]`) ?? plantilla.querySelector('[data-icono="alerta"]');
         const svg = original.cloneNode(true);
         svg.removeAttribute('data-icono');

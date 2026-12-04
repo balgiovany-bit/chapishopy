@@ -90,6 +90,20 @@ class TipografiaIconosTest extends TestCase
             ->assertJsonValidationErrors(['apariencia.vitrina.tipografia', 'apariencia.vitrina.color_titulos', 'apariencia.vitrina.iconos', 'apariencia.vitrina.iconos_fondo']);
     }
 
+    /**
+     * Las muestras de grosor llevan data-iconos (el CSS las pinta igual que la
+     * vitrina) y rompieron el editor, que buscaba su plantilla de íconos con
+     * el mismo atributo y se caía al iniciar. La plantilla tiene nombre propio.
+     */
+    public function test_las_muestras_de_iconos_no_chocan_con_la_plantilla_del_editor(): void
+    {
+        $html = $this->actingAs($this->duenoDe($this->alfa), 'web')->get(route('panel.editor.edit'))->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, '<template data-plantilla-iconos>'));
+        $this->assertStringNotContainsString('<template data-iconos', $html);
+        $this->assertStringContainsString("q('template[data-plantilla-iconos]')", file_get_contents(resource_path('js/editor/editor.js')));
+    }
+
     public function test_el_editor_trae_las_opciones(): void
     {
         $this->actingAs($this->duenoDe($this->alfa), 'web')->get(route('panel.editor.edit'))
