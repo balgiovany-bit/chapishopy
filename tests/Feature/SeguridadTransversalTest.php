@@ -27,6 +27,18 @@ class SeguridadTransversalTest extends TestCase
         $respuesta->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
 
+    /**
+     * Inspección del 03/12/2026: el disco local registraba las rutas GET y PUT
+     * de storage/{path} (firmadas, pero sin uso). Menos superficie: no existen.
+     */
+    public function test_no_hay_rutas_para_servir_ni_recibir_archivos_del_disco_local(): void
+    {
+        foreach (app('router')->getRoutes() as $ruta) {
+            $this->assertNotSame('storage/{path}', $ruta->uri(), 'storage/{path} no debe existir ('.implode('|', $ruta->methods()).')');
+        }
+        $this->put('/storage/cualquier/archivo.txt', ['x' => 1])->assertNotFound();
+    }
+
     public function test_la_pagina_de_inicio_y_el_registro_cargan(): void
     {
         $this->get(route('inicio'))->assertOk()->assertSee('Crear mi tienda');

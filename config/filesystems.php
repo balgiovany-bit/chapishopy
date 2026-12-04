@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Sin rutas storage/{path}: la aplicación no sirve ni recibe archivos de este disco (inspección del 03/12/2026).
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
