@@ -3,7 +3,7 @@
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **03/12/2026**
 (tiendas de ejemplo con la apariencia de local, cuenta nueva de plataforma y credenciales de internet;
 por la tarde, siete pedidos de pulido en local: ver «Hecho el 03/12/2026 (tarde)»; por la noche, el
-**editor único**: ver «Hecho el 03/12/2026 (noche)»).
+**editor único** y **más personalizaciones**: ver «Hecho el 03/12/2026 (noche)»).
 
 **Regla vigente desde el 03/12/2026:** todo se trabaja **en local** (commits locales) hasta que el
 usuario dé la aplicación por pulida. Nada de push ni despliegue mientras tanto, y cuando llegue el
@@ -11,11 +11,11 @@ momento, cada push pide su propia frase de autorización.
 
 **Para retomar (cierre del 03/12/2026, tarde). Empiece aquí:**
 
-1. **Estado del código.** `main` local está **15 commits por delante** del espejo (`espejo/main` =
+1. **Estado del código.** `main` local está **21 commits por delante** del espejo (`espejo/main` =
    `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
-   bloqueado), cinco de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
-   `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)») y `7adf868`, el **editor único** (7.1,
-   «Hecho el 03/12/2026 (noche)»). Árbol de trabajo limpio. **No se sube nada** hasta que el
+   bloqueado), seis de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
+   `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)»), `7adf868`, el **editor único**, y los
+   cinco de **personalizaciones** (`0582f0a` a `3955e4a`; los dos en 7.1, «Hecho el 03/12/2026 (noche)»). Árbol de trabajo limpio. **No se sube nada** hasta que el
    usuario dé la aplicación por pulida (regla de arriba).
 2. **Cuando el usuario autorice subir** (con su frase, que nombre qué se sube): suite completa,
    `composer audit`, `npm audit`, `scripts/respaldar.sh` en la VM, `git push espejo main`,
@@ -39,6 +39,12 @@ momento, cada push pide su propia frase de autorización.
      armar el menú y ver todo en la vista previa antes de **Guardar y aplicar cambios**; Deshacer y
      Rehacer sobre cualquier pestaña; el punto naranja de «cambios sin guardar». **Apariencia** y
      **Menú de la tienda** ya no están en el menú lateral: su dirección lleva a la pestaña.
+   - **Personalizaciones** (de la noche, tras su «quiero que haya mejores personalizaciones»): en
+     **Logo**, «Quitar el fondo» con el logo de Armería El Quetzal (se probó con el archivo real y
+     queda limpio), forma, placa, contorno y su color; el **encabezado** (claro, de su color o logo
+     al centro, fijo o no, nombre junto al logo) y el **anuncio** con tres mensajes y su color. En
+     **Estilo**, las tres tipografías nuevas, títulos del color de la tienda, grosor y fondo de los
+     íconos, y **botones y tarjetas**.
    Él dice qué falla y se corrige en local.
 5. **Avisos que se le dieron y pueden volver como pedido:** las secciones nuevas son avanzadas (el
    plan Gratis no las muestra); el ícono de pestaña de Chapishopy sigue siendo el quetzal solo, no la
@@ -974,6 +980,37 @@ que hacer pero hazlo bien hecho». Se tomó lo siguiente ya aprobado: la **segun
   imágenes de secciones sin guardar (ya pasaba). Si se quiere, una tarea de limpieza.
 - **Trampa encontrada:** una variable CSS definida en una sección no llega a su hermana; por eso
   `--forma-alto` se define en la que tiene la forma **y** en la siguiente.
+
+**Más personalizaciones (03/12/2026, noche, después del editor único).** El usuario, con una captura
+de la pestaña Logo: «quiero que haya mejores personalizaciones». Se le preguntó con opciones y marcó
+las cuatro (encabezado, botones y tarjetas, anuncio y portada, tipografías y colores), y agregó «que
+los íconos sean ajustables y los logos también, que se pueda elegir el contorno, y otras sugerencias
+tuyas»; del logo, «tiene un fondo y no se ve estético». Todo en `vitrina_personalizacion` (JSON):
+**sin tablas ni dependencias nuevas**. Cada opción sale de una lista blanca y su primera opción deja
+la tienda como estaba.
+
+| Commit | Qué |
+| --- | --- |
+| `0582f0a` | **Logo:** «Quitar el fondo» (`QuitadorFondoLogo`, con GD: toma el color dominante del borde; si no es liso, avisa y no toca nada; vuelve transparente ese color con orilla suave y recorta el margen) crea un logo nuevo que se aplica al guardar, como una subida. Forma (tal como es, redondeada, círculo), placa (blanca, de su color, oscura), contorno (fino, grueso) y su color. Las muestras usan los colores de la tienda. `AlmacenImagenes::contenido()` nuevo en los tres almacenes. `PresentacionLogoTest` (10) |
+| `8db7c6a` | **Encabezado:** los tres encabezados salen de las plantillas a `components/vitrina/encabezados/` y cualquiera sirve con cualquier plantilla; fijo al bajar o no; nombre junto al logo (computadora). Las casillas de la personalización quedan en una sola lista (`PersonalizacionVitrina::BANDERAS`). `EncabezadoVitrinaTest` (7) |
+| `5a4a671` | **Botones y tarjetas:** botones rellenos, solo contorno, píldora o mayúsculas (`data-botones` + CSS); tarjeta con borde, con sombra o sin marco; color de la etiqueta de oferta. `BotonesTarjetasTest` (5) |
+| `610d987` | **Tipografías, títulos e íconos:** Clásica (Playfair Display), Fuerte (Oswald) y Geométrica (Montserrat), dentro de «tipografías adicionales» del plan; títulos de sección del color de la tienda; grosor del trazo de los íconos; fondo de los íconos de «Ventajas». Los botones de las secciones también siguen el estilo de botón. `TipografiaIconosTest` (5) |
+| `3955e4a` | **Anuncio:** hasta tres mensajes que se turnan cada cinco segundos (pausa bajo el puntero; sin JavaScript o con movimiento reducido, el primero) y color de la franja. `AnuncioVitrinaTest` (5) |
+
+- **Pruebas:** suite completa **783 en verde**. Pint limpio.
+- **Visto en el navegador** (Edge sin ventana, páginas volcadas desde una prueba): las muestras del
+  logo con círculo, placa y contorno en los colores de la tienda y Deshacer; los tres encabezados con
+  otra plantilla, en computadora y teléfono; botón de contorno, mayúsculas, etiqueta roja y
+  tarjetas; Oswald y Playfair cargando; íconos gruesos y finos; el anuncio turnándose.
+- **Quitar el fondo, probado con el logo real** de Armería El Quetzal (cuadro gris oscuro): el ave y
+  el texto quedan limpios sobre blanco y sobre café, en 0,3 s. En producción (Cloudinary) baja el
+  logo en PNG desde el CDN; eso **no se probó** (no hay Cloudinary en local).
+- **Fuentes nuevas:** el plugin de Vite las descarga de Bunny al compilar, como las otras tres. Al
+  desplegar, la compilación necesita salida a internet (ya la necesitaba). Hubo que reiniciar
+  `npm run dev` para que las tomara.
+- **No se hizo y se le dijo:** portada (ya tiene sus estilos y diseños listos en el editor de
+  secciones), modo oscuro y tamaño de letra; títulos y texto con letras elegidas por separado (se
+  ofrecieron parejas probadas en su lugar).
 
 **Pedidos al cierre de la segunda sesión (02/12/2026):**
 
