@@ -13,23 +13,31 @@ momento, cada push pide su propia frase de autorización.
 
 **Para retomar (cierre del 03/12/2026, noche). Empiece aquí:**
 
-1. **Estado del código.** `main` local está **37 commits por delante** del espejo (`espejo/main` =
+1. **Estado del código.** `main` local está **42 commits por delante** del espejo (`espejo/main` =
    `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
    bloqueado), ocho de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
    `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)»), `7adf868`, el **editor único**, los
    cinco de **personalizaciones** (`0582f0a` a `3955e4a`) más sus arreglos `332801f` y `f224ad4`
    (en 7.1, «Hecho el 03/12/2026 (noche)»), los cinco del cierre (`fcd8c29` a `782e2f9`) y los tres
    de costo y estadísticas de plataforma (`aeb1475`, `09b0afe`, `c3b839b`), en 7.1, «Cierre del
-   03/12/2026», y los tres de la **inspección de ciberseguridad** (`1271820`, `ecedf3f` y el de este
-   informe), en 7.1, «Inspección de ciberseguridad». Árbol de trabajo limpio. **Al desplegar corre una migración más:**
-   `2026_12_17_000001_agregar_costo_a_variantes_y_pedido_items` (dos columnas nulas, sin datos). **No se sube nada** hasta que el usuario dé
+   03/12/2026», y los ocho de la **inspección de ciberseguridad** (`1271820`, `ecedf3f`, `3e7eddb`,
+   `70ad5fe`, `c6bf8ca`, `614e38c`, `56699cf` y el de este traspaso), en 7.1, «Inspección de
+   ciberseguridad». Árbol de trabajo limpio. **Al desplegar corre una migración más:**
+   `2026_12_17_000001_agregar_costo_a_variantes_y_pedido_items` (dos columnas nulas, sin datos).
+   **La VM sigue con Laravel 13.43.0, que tiene la CVE-2026-142610 (alta), hasta el próximo
+   despliegue**: es el argumento más fuerte para no esperar mucho. **No se sube nada** hasta que el usuario dé
    la aplicación por pulida (regla de arriba).
 2. **Cuando el usuario autorice subir** (con su frase, que nombre qué se sube): suite completa,
    `composer audit`, `npm audit`, `scripts/respaldar.sh` en la VM, `git push espejo main`,
    `./scripts/desplegar.sh` (corre la migración nueva `2026_12_16_000001_create_sesiones_acceso_table`)
    y `$C restart web` por la configuración de nginx de `bfc58ce`. Comprobar `/up`, que
    `icono-64.png` responda 200 en las tres vitrinas y que el programador de tareas siga vivo (poda de
-   `sesiones_acceso` a las 04:15). A `origin` (GitLab) **nunca** se sube nada. Después, en la VM:
+   `sesiones_acceso` a las 04:15). A `origin` (GitLab) **nunca** se sube nada.
+   **Antes de `desplegar.sh`**, en `.env.docker` de la VM: `REDIS_PASSWORD=` con
+   `openssl rand -hex 32` (Redis la exige desde `c6bf8ca`; el script se detiene si falta; se cierran
+   las sesiones abiertas). El script ya mueve los comprobantes al volumen privado nuevo
+   (`comprobantes:privatizar --confirmar`). Comprobar después que un comprobante viejo se vea en el
+   panel y que `/storage/imagenes/tiendas/N/comprobantes/...` dé 404. Después, en la VM:
    - `php artisan demo:aplicar-apariencia` (logo nuevo de Tecno Kukulcán).
    - **Retirar las tiendas antiguas** (el usuario, 03/12: «las tiendas quítalas, pendiente al
      despliegue»): primero `php artisan tiendas:retirar --suspendidas`, que solo las muestra; se
@@ -76,11 +84,10 @@ momento, cada push pide su propia frase de autorización.
    - ~~Botón flotante de redes, estadísticas del dueño, tiendas antiguas, logo de Tecno Kukulcán,
      imágenes huérfanas~~ **Hechos al cierre del 03/12** (7.1, «Cierre del 03/12/2026»). La cuenta
      #1 se queda desactivada (decisión del usuario).
-   - ~~Inspección de ciberseguridad~~ **Hecha el 03/12** (`docs/inspeccion-seguridad-2026-12-03.md`).
-     **Esperan decisión del usuario:** comprobantes de transferencia en disco privado (hallazgo 2),
-     apagar `PASARELA_SIMULADOR` al terminar la evaluación (3), contraseña de Redis (5), sacar los
-     `credenciales-*.txt` de la carpeta (7) y una prueba dinámica contra la VM, solo con su
-     autorización.
+   - ~~Inspección de ciberseguridad~~ **Hecha el 03/12** (`docs/inspeccion-seguridad-2026-12-03.md`),
+     con sus arreglos y la prueba dinámica contra la VM (el usuario autorizó todo). Quedan:
+     **apagar `PASARELA_SIMULADOR` al terminar la evaluación** (paso en el informe, hallazgo 3) y,
+     a elección del usuario, sacar los `credenciales-*.txt` de la carpeta del proyecto.
    - **Ideas que esperan respuesta del usuario** (se le ofrecieron): estilos completos de un clic
      (la recomendada), modo oscuro, tamaño de letra, carrusel en la portada, asistente de
      configuración; exportar el resumen contable.
@@ -1074,10 +1081,22 @@ de Git; el informe completo, con los siete hallazgos y lo que se comprobó bien,
 | --- | --- |
 | `1271820` | **Laravel 13.45.0** por la CVE-2026-142610 (alta: un número con exponente extremo en una validación numérica agota CPU y memoria). Solo `laravel/framework` en `composer.lock`. `composer audit` y `npm audit` quedan limpios |
 | `ecedf3f` | El disco `local` pasa a `'serve' => false`: ya no existen las rutas GET y PUT de `storage/{path}`, que nadie usaba. Prueba en `SeguridadTransversalTest` |
-| (este) | El informe y este traspaso |
+| `3e7eddb` | El informe y el traspaso |
 
-- **Pendientes de decisión del usuario** (en el punto 6 de arriba): comprobantes privados, simulador
-  en producción, contraseña de Redis y archivos de credenciales.
+Después el usuario autorizó las decisiones pendientes («tienes mi autorización sobre esas decisiones»):
+
+| Commit | Qué |
+| --- | --- |
+| `70ad5fe` | **Comprobantes en un disco privado** (hallazgo 2): `AlmacenComprobantes` con el disco y el volumen `comprobantes`, que Nginx no monta; la imagen la entrega `panel.comprobantes.imagen` con `can:view` del pedido y `no-store`; `comprobantes:privatizar` mueve los existentes (lo corre `desplegar.sh`); `respaldar.sh` lo respalda aparte. `ComprobantesPrivadosTest` (7) |
+| `c6bf8ca` | **Redis con contraseña** (hallazgo 5): `--requirepass` con `REDIS_PASSWORD`; `desplegar.sh` se detiene si falta |
+| `614e38c` | `credenciales-*.txt` en el `.gitignore` (hallazgo 7) |
+| `56699cf` | **HSTS una sola vez** (hallazgo 8, de la prueba dinámica): `header >Strict-Transport-Security` en Caddy |
+| (este) | Informe y traspaso al día |
+
+- **Prueba dinámica contra la VM**, solo lectura: HTTPS, cabeceras, cookies, puertos (solo 22, 80 y
+  443), SSH solo con llave, y ninguna ruta sensible responde. Tabla en el informe.
+- **Pasarela simulada:** se mantiene durante la evaluación (sin ella no se completa una compra con
+  tarjeta); al terminar, `PASARELA_SIMULADOR=false`.
 - **Visto en el navegador:** Estadísticas en computadora y teléfono (con datos inventados solo en el
   diagnóstico, porque la base local no tiene ventas cobradas); la vitrina de Tecno Kukulcán con el
   logo nuevo en computadora y teléfono.
