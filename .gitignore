@@ -32,3 +32,6 @@ storage/carga/
 
 # Respaldos de la base (scripts/respaldar.sh): datos personales de los compradores
 /respaldos/
+
+# Archivos locales con contraseñas: nunca al repositorio, en ningún clon (inspección del 03/12/2026)
+credenciales-*.txt
