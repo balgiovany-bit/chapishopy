@@ -11,7 +11,7 @@ actualización de Laravel puede subir sola y antes que el resto, también con su
 
 **Para retomar (04/12/2026). Empiece aquí.** Donde choque con lo de abajo, manda esto.
 
-1. **Estado del código.** `main` local está **52 commits por delante** del espejo (con los dos de traspaso) (`espejo/main` =
+1. **Estado del código.** `main` local está **53 commits por delante** del espejo (con los tres de traspaso) (`espejo/main` =
    `09cbcf0`, lo que corre la VM). Árbol limpio. Suite completa: **850 en verde** (04/12, antes del
    último commit; `DemostracionTest` se volvió a correr después: 9 en verde). Pint limpio.
 2. **Hecho el 04/12** (el usuario: «has todo lo que me has dicho, creo que son las mejores
@@ -369,6 +369,7 @@ Copie y pegue esto como primer mensaje:
 > con opciones lo que tenga duda, y con lo que yo le pase al revisar en local (punto 7). Pruebas
 > primero, un commit por cambio, nada de push ni de cambios en el servidor sin mi autorización, y al
 > final deme el reporte.
+
 ---
 
 ## 1. Resumen
