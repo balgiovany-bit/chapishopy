@@ -13,14 +13,15 @@ momento, cada push pide su propia frase de autorización.
 
 **Para retomar (cierre del 03/12/2026, noche). Empiece aquí:**
 
-1. **Estado del código.** `main` local está **34 commits por delante** del espejo (`espejo/main` =
+1. **Estado del código.** `main` local está **37 commits por delante** del espejo (`espejo/main` =
    `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
    bloqueado), ocho de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
    `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)»), `7adf868`, el **editor único**, los
    cinco de **personalizaciones** (`0582f0a` a `3955e4a`) más sus arreglos `332801f` y `f224ad4`
    (en 7.1, «Hecho el 03/12/2026 (noche)»), los cinco del cierre (`fcd8c29` a `782e2f9`) y los tres
    de costo y estadísticas de plataforma (`aeb1475`, `09b0afe`, `c3b839b`), en 7.1, «Cierre del
-   03/12/2026». Árbol de trabajo limpio. **Al desplegar corre una migración más:**
+   03/12/2026», y los tres de la **inspección de ciberseguridad** (`1271820`, `ecedf3f` y el de este
+   informe), en 7.1, «Inspección de ciberseguridad». Árbol de trabajo limpio. **Al desplegar corre una migración más:**
    `2026_12_17_000001_agregar_costo_a_variantes_y_pedido_items` (dos columnas nulas, sin datos). **No se sube nada** hasta que el usuario dé
    la aplicación por pulida (regla de arriba).
 2. **Cuando el usuario autorice subir** (con su frase, que nombre qué se sube): suite completa,
@@ -75,9 +76,11 @@ momento, cada push pide su propia frase de autorización.
    - ~~Botón flotante de redes, estadísticas del dueño, tiendas antiguas, logo de Tecno Kukulcán,
      imágenes huérfanas~~ **Hechos al cierre del 03/12** (7.1, «Cierre del 03/12/2026»). La cuenta
      #1 se queda desactivada (decisión del usuario).
-   - **Pedido del usuario en curso: inspección de ciberseguridad de la aplicación** («después quiero
-     que le hagas una inspección de ciberseguridad»), después del costo y las estadísticas de
-     plataforma.
+   - ~~Inspección de ciberseguridad~~ **Hecha el 03/12** (`docs/inspeccion-seguridad-2026-12-03.md`).
+     **Esperan decisión del usuario:** comprobantes de transferencia en disco privado (hallazgo 2),
+     apagar `PASARELA_SIMULADOR` al terminar la evaluación (3), contraseña de Redis (5), sacar los
+     `credenciales-*.txt` de la carpeta (7) y una prueba dinámica contra la VM, solo con su
+     autorización.
    - **Ideas que esperan respuesta del usuario** (se le ofrecieron): estilos completos de un clic
      (la recomendada), modo oscuro, tamaño de letra, carrusel en la portada, asistente de
      configuración; exportar el resumen contable.
@@ -1061,6 +1064,20 @@ dependencias nuevas.
 
 - **Pruebas:** suite completa al cierre **811 en verde** antes de los tres últimos y **825 en verde**
   después (8,2 minutos). Pint limpio.
+
+**Inspección de ciberseguridad (03/12/2026).** El usuario: «quiero que le hagas una inspección de
+ciberseguridad a la aplicación». Revisión estática de código, configuración, dependencias e historial
+de Git; el informe completo, con los siete hallazgos y lo que se comprobó bien, está en
+`docs/inspeccion-seguridad-2026-12-03.md`. Sin prueba dinámica contra la VM (pide autorización).
+
+| Commit | Qué |
+| --- | --- |
+| `1271820` | **Laravel 13.45.0** por la CVE-2026-142610 (alta: un número con exponente extremo en una validación numérica agota CPU y memoria). Solo `laravel/framework` en `composer.lock`. `composer audit` y `npm audit` quedan limpios |
+| `ecedf3f` | El disco `local` pasa a `'serve' => false`: ya no existen las rutas GET y PUT de `storage/{path}`, que nadie usaba. Prueba en `SeguridadTransversalTest` |
+| (este) | El informe y este traspaso |
+
+- **Pendientes de decisión del usuario** (en el punto 6 de arriba): comprobantes privados, simulador
+  en producción, contraseña de Redis y archivos de credenciales.
 - **Visto en el navegador:** Estadísticas en computadora y teléfono (con datos inventados solo en el
   diagnóstico, porque la base local no tiene ventas cobradas); la vitrina de Tecno Kukulcán con el
   logo nuevo en computadora y teléfono.
