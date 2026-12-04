@@ -53,10 +53,11 @@
                             @endif
                         </span>
                         @can(App\Enums\RolPlataforma::IMPERSONAR)
-                            <form method="POST" action="{{ route('plataforma.tiendas.impersonar', $tienda) }}" data-envio-unico>
+                            {{-- En otra pestaña: la plataforma queda abierta en esta. --}}
+                            <form method="POST" action="{{ route('plataforma.tiendas.impersonar', $tienda) }}" data-entrar-como-dueno target="_blank">
                                 @csrf
                                 <input type="hidden" name="motivo" value="{{ App\Servicios\Plataforma\Demostracion\ServicioDemostracion::MOTIVO }}">
-                                <x-boton variante="secundario" chico data-texto-enviando="Entrando…">Entrar como dueño</x-boton>
+                                <x-boton variante="secundario" chico icono="flecha-externa">Entrar como dueño</x-boton>
                             </form>
                         @endcan
                     </li>

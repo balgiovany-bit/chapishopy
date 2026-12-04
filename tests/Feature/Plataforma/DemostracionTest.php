@@ -114,7 +114,9 @@ class DemostracionTest extends TestCase
         $super = $this->crearAdministrador();
 
         $this->actingAs($super, 'plataforma')->get(route('plataforma.inicio'))
-            ->assertOk()->assertSee('data-boton-demostracion', false)->assertSee('Mostrar tiendas')->assertSee('Entrar como dueño');
+            ->assertOk()->assertSee('data-boton-demostracion', false)->assertSee('Mostrar tiendas')->assertSee('Entrar como dueño')
+            // La tienda se abre en otra pestaña: la plataforma queda abierta en esta.
+            ->assertSee('data-entrar-como-dueno target="_blank"', false);
 
         $this->patch(route('plataforma.demostracion.visibilidad'), ['visible' => '1'])->assertRedirect();
         $this->assertTrue($this->servicio()->visible());
