@@ -2,6 +2,7 @@
 
 namespace App\Servicios\Catalogo\Imagenes;
 
+use Carbon\CarbonImmutable;
 use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -18,7 +19,7 @@ use Throwable;
  * no descarga 4 MB para una miniatura, el archivo pierde sus metadatos (GPS de
  * la cámara incluido) y lo que se sirve nunca es el archivo que subió el usuario.
  */
-class AlmacenLocal implements AlmacenImagenes
+class AlmacenLocal implements AlmacenImagenes, AlmacenListable
 {
     public const DISCO = 'imagenes';
 
@@ -50,6 +51,24 @@ class AlmacenLocal implements AlmacenImagenes
         }
 
         return $publicId;
+    }
+
+    /**
+     * Las imágenes de una carpeta, con la fecha de su archivo de 800 px. Una
+     * carpeta sin ese archivo (subida a medias) no se lista: no se toca.
+     */
+    public function listar(string $carpeta): array
+    {
+        $disco = Storage::disk(self::DISCO);
+        $imagenes = [];
+
+        foreach ($disco->directories(trim($carpeta, '/')) as $publicId) {
+            if (preg_match(self::FORMATO_ID, $publicId) === 1 && $disco->exists("{$publicId}/800.webp")) {
+                $imagenes[] = ['public_id' => $publicId, 'creada' => CarbonImmutable::createFromTimestamp($disco->lastModified("{$publicId}/800.webp"))];
+            }
+        }
+
+        return $imagenes;
     }
 
     public function eliminar(string $publicId): void
