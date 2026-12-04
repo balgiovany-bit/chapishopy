@@ -3,27 +3,40 @@
 Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **03/12/2026**
 (tiendas de ejemplo con la apariencia de local, cuenta nueva de plataforma y credenciales de internet;
 por la tarde, siete pedidos de pulido en local: ver «Hecho el 03/12/2026 (tarde)»; por la noche, el
-**editor único** y **más personalizaciones**: ver «Hecho el 03/12/2026 (noche)»).
+**editor único** y **más personalizaciones**: ver «Hecho el 03/12/2026 (noche)»; al cierre, retirar
+tiendas, botón de redes, **estadísticas**, logo de Tecno Kukulcán e imágenes huérfanas: ver «Cierre
+del 03/12/2026»).
 
 **Regla vigente desde el 03/12/2026:** todo se trabaja **en local** (commits locales) hasta que el
 usuario dé la aplicación por pulida. Nada de push ni despliegue mientras tanto, y cuando llegue el
 momento, cada push pide su propia frase de autorización.
 
-**Para retomar (cierre del 03/12/2026, tarde). Empiece aquí:**
+**Para retomar (cierre del 03/12/2026, noche). Empiece aquí:**
 
-1. **Estado del código.** `main` local está **23 commits por delante** del espejo (`espejo/main` =
+1. **Estado del código.** `main` local está **30 commits por delante** del espejo (`espejo/main` =
    `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
-   bloqueado), siete de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
-   `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)»), `7adf868`, el **editor único**, y los
-   cinco de **personalizaciones** (`0582f0a` a `3955e4a`) más su arreglo `332801f` (los dos en 7.1,
-   «Hecho el 03/12/2026 (noche)»). Árbol de trabajo limpio. **No se sube nada** hasta que el
-   usuario dé la aplicación por pulida (regla de arriba).
+   bloqueado), ocho de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
+   `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)»), `7adf868`, el **editor único**, los
+   cinco de **personalizaciones** (`0582f0a` a `3955e4a`) más sus arreglos `332801f` y `f224ad4`
+   (en 7.1, «Hecho el 03/12/2026 (noche)»), y los cinco del cierre (`fcd8c29` a `782e2f9`, 7.1,
+   «Cierre del 03/12/2026»). Árbol de trabajo limpio. **No se sube nada** hasta que el usuario dé
+   la aplicación por pulida (regla de arriba).
 2. **Cuando el usuario autorice subir** (con su frase, que nombre qué se sube): suite completa,
    `composer audit`, `npm audit`, `scripts/respaldar.sh` en la VM, `git push espejo main`,
    `./scripts/desplegar.sh` (corre la migración nueva `2026_12_16_000001_create_sesiones_acceso_table`)
    y `$C restart web` por la configuración de nginx de `bfc58ce`. Comprobar `/up`, que
    `icono-64.png` responda 200 en las tres vitrinas y que el programador de tareas siga vivo (poda de
-   `sesiones_acceso` a las 04:15). A `origin` (GitLab) **nunca** se sube nada.
+   `sesiones_acceso` a las 04:15). A `origin` (GitLab) **nunca** se sube nada. Después, en la VM:
+   - `php artisan demo:aplicar-apariencia` (logo nuevo de Tecno Kukulcán).
+   - **Retirar las tiendas antiguas** (el usuario, 03/12: «las tiendas quítalas, pendiente al
+     despliegue»): primero `php artisan tiendas:retirar --suspendidas`, que solo las muestra; se
+     revisa la lista (deben ser las diez antiguas, ninguna de las tres de ejemplo) y luego
+     `php artisan tiendas:retirar --suspendidas --confirmar --motivo="Tiendas de prueba antiguas"`.
+     Si alguna antigua no estuviera suspendida, se suspende antes desde la plataforma, con motivo.
+   - `php artisan imagenes:huerfanas`, solo para ver cuántas hay; borrarlas (`--confirmar`) se
+     decide con el usuario.
+   - **Cuenta #1 de superadministrador: sigue desactivada** (decisión del usuario, 03/12/2026 por la
+     noche). No se reactiva.
 3. **Encender lo local** (sección 3): Docker Desktop y `bal_prestamo_mysql`, `php artisan serve`,
    `npm run dev` y `php artisan queue:work`. `migrate:status` no tiene pendientes: `sesiones_acceso`
    ya está aplicada en la base de desarrollo.
@@ -46,6 +59,10 @@ momento, cada push pide su propia frase de autorización.
      al centro, fijo o no, nombre junto al logo) y el **anuncio** con tres mensajes y su color. En
      **Estilo**, las tres tipografías nuevas, títulos del color de la tienda, grosor y fondo de los
      íconos, y **botones y tarjetas**.
+   - **Del cierre** (todavía no se le ha entregado esta lista): **Estadísticas** en el menú lateral
+     (dueño y administrador; cambiar de periodo, pasar el puntero por las barras, «Ver como tabla»);
+     en **Pie y redes**, «Síganos» flotante (necesita alguna red registrada); el **logo nuevo de Tecno
+     Kukulcán** en su vitrina, con placa blanca sobre el encabezado azul.
    Él dice qué falla y se corrige en local.
 5. **Avisos que se le dieron y pueden volver como pedido:** las secciones nuevas son avanzadas (el
    plan Gratis no las muestra); el ícono de pestaña de Chapishopy sigue siendo el quetzal solo, no la
@@ -53,11 +70,13 @@ momento, cada push pide su propia frase de autorización.
    el logo»).
 6. **Lo siguiente, si el usuario no trae otra cosa** (preguntar con opciones antes de empezar):
    - ~~**Editor único, segunda etapa**~~ **Hecho el 03/12 por la noche** (`7adf868`).
-   - **Botón flotante de redes** y **estadísticas del dueño** (inventario en unidades y en dinero,
-     ventas, contable).
-   - **Cuenta #1 de superadministrador** (desactivada): con el despliegue se recupera por «¿Olvidó su
-     contraseña?». Preguntar si la quiere de vuelta.
-   - **Las tiendas antiguas de la VM** (suspendidas) y el **logo de Tecno Kukulcán** en local.
+   - ~~Botón flotante de redes, estadísticas del dueño, tiendas antiguas, logo de Tecno Kukulcán,
+     imágenes huérfanas~~ **Hechos al cierre del 03/12** (7.1, «Cierre del 03/12/2026»). La cuenta
+     #1 se queda desactivada (decisión del usuario).
+   - **Ideas que esperan respuesta del usuario** (se le ofrecieron): estilos completos de un clic
+     (la recomendada), modo oscuro, tamaño de letra, carrusel en la portada, asistente de
+     configuración. Y para las estadísticas: **costo de compra por variante** (columna nueva: se
+     pregunta) para dar el inventario a costo y la ganancia, y exportar el resumen contable.
 7. **Cómo se trabaja** (memorias del usuario y CLAUDE.md): preguntar lo ambiguo con opciones; la
    prueba primero y fallando; un commit por cambio con Pint; tablas, dependencias y cambios de
    seguridad se preguntan antes; las credenciales (`credenciales-desarrollo.txt`,
@@ -1015,6 +1034,28 @@ la tienda como estaba.
 - **No se hizo y se le dijo:** portada (ya tiene sus estilos y diseños listos en el editor de
   secciones), modo oscuro y tamaño de letra; títulos y texto con letras elegidas por separado (se
   ofrecieron parejas probadas en su lugar).
+- `f224ad4` **Arreglo, lo vio el usuario** («la página se corre y se queda en blanco»): al mostrar
+  una sección, la vista previa llamaba `scrollIntoView` dentro del iframe, que es del mismo origen y
+  desplaza también la página del panel. Ahora la vista previa se desplaza sola con `scrollTo`, el
+  área y el marco usan `overflow-clip` y `fijarPagina()` devuelve el panel a su sitio. El usuario lo
+  confirmó: «ya no se corre y los editores están bien». Prueba en `EditorUnicoTest`.
+
+**Cierre del 03/12/2026 (noche).** El usuario: «haz todo lo que quedó a medias; las tiendas quítalas,
+pendiente al despliegue; inactiva aún la cuenta; lo demás procede». Todo en local, sin tablas ni
+dependencias nuevas.
+
+| Commit | Qué |
+| --- | --- |
+| `fcd8c29` | **Retirar tiendas:** `tiendas:retirar --suspendidas` o `--slug=…`; sin `--confirmar` solo muestra, y retirar exige `--motivo`. Borrado lógico (`ServicioTiendas::retirar`), evento de bitácora `tienda_retirada` con el motivo; una tienda activa no se retira. La vitrina da 404 y el dueño queda fuera del panel («Su cuenta no está disponible»). Se corre al desplegar (punto 2 de «Para retomar»). `RetirarTiendasTest` (6) |
+| `ae832a3` | **«Síganos» flotante:** casilla en Pie y redes (`redes_flotantes`); abajo a la izquierda para no chocar con WhatsApp ni con el aviso del carrito; `<details>`, sin JavaScript; solo con redes válidas y con la función Redes y WhatsApp del plan. `RedesFlotantesTest` (6) |
+| `c88fc7d` | **Estadísticas** (`/panel/estadisticas`, menú lateral, dueño y administrador por `TiendaPolicy::verEstadisticas`; el empleado recibe 403). Periodos de 7 y 30 días, este mes, mes anterior y este año, en hora de Guatemala. Ventas cobradas (sin contra entrega por cobrar), pedidos, ticket promedio, descuentos y envíos; gráfica por día (por mes en el año) en **SVG**, porque la CSP no permite estilos en línea, con su tabla; los cinco más vendidos por el nombre congelado en el pedido; resumen contable (devoluciones aplicadas, neto, facturado, IVA de facturas menos el de notas de crédito por fecha de certificación, comisión); inventario de variantes activas en unidades y **a precio de venta** (no hay costo registrado). `ServicioEstadisticas`, solo Eloquent con ámbito y bcmath. `EstadisticasTest` (9) |
+| `68d06b4` | **Logo de Tecno Kukulcán** (propuesta del asistente, aplicada en local; se cambia en el editor): pirámide escalonada con la serpiente de luz del equinoccio en la alfarda y plumas que terminan en nodos de circuito, en `#387085` y `#F4C95D`, con «TECNO KUKULCÁN». Sobre el encabezado de color se perdía, así que lleva **placa blanca redondeada**. Guardado con `demo:guardar-apariencia`. **Aviso:** la imagen de su portada trae dibujado otro logo («KUKULKÁN, tecnología de vanguardia», con K) |
+| `782e2f9` | **Imágenes huérfanas:** `imagenes:huerfanas [--dias=7] [--confirmar]`. Solo el volumen local (`AlmacenListable`); con Cloudinary no hace nada, porque listar exige mandar el secreto. Solo las carpetas del editor (`apariencia`, `bloques`); se queda todo lo que la apariencia, las configuraciones o las páginas (también las borradas) mencionen, lo reciente y lo de las tiendas retiradas. No está programado: en local encontró 12 (logos que se probaron hoy) y no se borraron. `ImagenesHuerfanasTest` (5) |
+
+- **Pruebas:** suite completa al cierre **811 en verde** (9,7 minutos). Pint limpio.
+- **Visto en el navegador:** Estadísticas en computadora y teléfono (con datos inventados solo en el
+  diagnóstico, porque la base local no tiene ventas cobradas); la vitrina de Tecno Kukulcán con el
+  logo nuevo en computadora y teléfono.
 
 **Pedidos al cierre de la segunda sesión (02/12/2026):**
 

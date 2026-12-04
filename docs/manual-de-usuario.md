@@ -176,7 +176,8 @@ devuelve y la preferencia se recuerda.
   - **Menú**: ver más abajo, «Menú de la tienda».
   - **Pie y redes**: color del pie, «Tienda creada con Chapishopy», enlaces a Facebook, Instagram,
     TikTok y YouTube, el botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi
-    tienda**) y la página «Nuestras ubicaciones».
+    tienda**), el botón flotante **«Síganos»** (abajo a la izquierda; al tocarlo muestra sus redes, así
+    que aparece solo si registró alguna) y la página «Nuestras ubicaciones».
   - **Página «Nuestras ubicaciones»** (se muestra u oculta en **Mi tienda → Sus tiendas físicas**, y
     también con la casilla de **Pie y redes**; visible de entrada): un mapa con la ubicación de
     **Mi tienda** y todas sus **tiendas físicas** (se agregan en **Mi tienda** o en **Envíos**; cada
@@ -277,6 +278,23 @@ está fuera.
 - **En revisión.** Si un pago llega después de que el pedido se canceló, el pedido queda **En
   revisión** y usted recibe un correo. Márquelo pagado para volver a apartar el stock y despacharlo,
   o cancélelo y reembolse al comprador.
+
+### Estadísticas
+
+En el menú lateral, debajo de **Inicio**. La ven el dueño y los administradores; los empleados no.
+
+- **Periodo**: últimos 7 o 30 días, este mes, el mes anterior o este año, en hora de Guatemala.
+- **Ventas cobradas**: el total de los pedidos ya cobrados, con envío. Un contra entrega que va en
+  camino todavía no cuenta. También el número de pedidos, las unidades, el **ticket promedio** (lo que
+  deja cada pedido), los descuentos dados y los envíos cobrados.
+- **Gráfica** de ventas por día (por mes si elige el año): pase el puntero por una barra para ver el
+  monto, o abra **Ver como tabla**.
+- **Lo más vendido**: los cinco productos con más unidades, con lo que vendieron.
+- **Resumen contable**: ventas, devoluciones y ventas netas; lo facturado ante la SAT, el IVA de las
+  facturas, el de las notas de crédito y el IVA del periodo (la resta). Es una guía para su contador,
+  no una declaración. Si es pequeño contribuyente, sus facturas no desglosan IVA.
+- **Inventario de hoy**: las unidades que tiene en bodega (de todos sus productos, publicados o no),
+  lo que valen a su **precio de venta**, y cuántas variantes están agotadas o por agotarse.
 
 ### Facturas
 
