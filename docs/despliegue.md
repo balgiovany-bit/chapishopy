@@ -209,6 +209,7 @@ Edite `.env.docker`. **Nunca copie las llaves de desarrollo: genere todas nuevas
 | `DOMINIO` | `chapishopy.duckdns.org` |
 | `CORREO_CERTIFICADOS` | Su correo, para los avisos de Let's Encrypt |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | Dos contraseñas largas y distintas (`openssl rand -hex 24`) |
+| `REDIS_PASSWORD` | Otra, distinta (`openssl rand -hex 32`). Obligatoria desde el 03/12/2026: Redis arranca con ella y `desplegar.sh` se detiene si falta. Al ponerla o cambiarla se cierran las sesiones abiertas |
 | `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | La cuenta de Gmail |
 | `MAIL_PASSWORD` | Una **contraseña de aplicación** de esa cuenta (Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicaciones), nunca la contraseña de la cuenta. Google Cloud bloquea la salida por el puerto 25, pero Gmail usa el 587 (`MAIL_PORT`), que sí sale |
 | `CLOUDINARY_*` | Opcional. Vacío guarda las fotos en el volumen `imagenes` de Docker, que Nginx sirve en `/storage/imagenes` y que `respaldar.sh` respalda. Los comprobantes de transferencia nunca van a Cloudinary ni a ese volumen: van al volumen privado `comprobantes` |
@@ -228,8 +229,11 @@ El script hace, en orden:
 2. Construye las imágenes.
 3. Levanta MySQL y Redis.
 4. Aplica las migraciones.
-5. Levanta todo lo demás.
-6. Reinicia el worker.
+5. Mueve al volumen privado los comprobantes que sigan en el público (`comprobantes:privatizar`).
+6. Levanta todo lo demás.
+7. Reinicia el worker.
+
+Antes de empezar comprueba que `.env.docker` tenga `REDIS_PASSWORD`.
 
 **Comprobación desde fuera** (desde su laptop, no desde la VM; si algo falla aquí, revise las reglas
 de firewall de la red de VPC y el paso 5 de la sección 2):

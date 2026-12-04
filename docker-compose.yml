@@ -126,7 +126,11 @@ services:
     # maxmemory 256 MB con volatile-lru: al llenarse solo descarta llaves con caducidad
     # (caché y sesiones viejas), nunca las colas, que no caducan. El tope del contenedor
     # (512 MB) deja lugar a la copia que hace Redis al reescribir su archivo AOF.
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    # Con contraseña (inspección de seguridad del 03/12/2026): segunda barrera además de la red
+    # interna. La misma REDIS_PASSWORD de .env.docker la usa Laravel; redis-cli la toma de REDISCLI_AUTH.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru", "--requirepass", "${REDIS_PASSWORD:?Defina REDIS_PASSWORD en .env.docker (openssl rand -hex 32)}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
     volumes:
       - redis:/data
     healthcheck:

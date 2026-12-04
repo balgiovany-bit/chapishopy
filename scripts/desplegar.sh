@@ -16,6 +16,14 @@ fi
 
 C="docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.produccion.yml"
 
+# Redis pide contraseña desde el 03/12/2026. Vacía o "null" (el valor de antes), Laravel no
+# mandaría ninguna y la aplicación quedaría sin sesiones ni colas: se detiene antes de tocar nada.
+redis_password="$(grep -E '^REDIS_PASSWORD=' .env.docker | tail -n 1 | cut -d= -f2-)"
+if [ -z "$redis_password" ] || [ "$redis_password" = "null" ]; then
+    echo "Falta REDIS_PASSWORD en .env.docker. Genere una con: openssl rand -hex 32" >&2
+    exit 1
+fi
+
 # Nada en este script ni en las imágenes fija una arquitectura: en la VM de Google Cloud todo
 # se construye y corre como amd64 (x86_64). Se muestra solo para dejarlo en el registro.
 echo "→ Arquitectura: $(uname -m)"
