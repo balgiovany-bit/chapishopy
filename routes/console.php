@@ -27,3 +27,6 @@ Schedule::command('model:prune', ['--model' => [SesionAcceso::class]])->dailyAt(
 
 // Imágenes que se subieron al editor y nunca se guardaron, con más de 7 días (las recientes pueden ser de un editor abierto).
 Schedule::command('imagenes:huerfanas', ['--confirmar'])->dailyAt('04:30')->withoutOverlapping();
+
+// Pedidos contra entrega que siguen pendientes tras unos días: un aviso a la tienda (8:00 en Guatemala).
+Schedule::command('pedidos:avisar-contra-entrega')->dailyAt('14:00')->withoutOverlapping();

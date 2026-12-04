@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Lo que avisa la campanita. Los cinco primeros, en el panel; los dos últimos, en la plataforma. */
+/** Lo que avisa la campanita. TiendaNueva y SolicitudSoporte, en la plataforma; los demás, en el panel. */
 enum TipoNotificacion: string
 {
     case PedidoNuevo = 'pedido_nuevo';
@@ -12,6 +12,7 @@ enum TipoNotificacion: string
     case RespuestaSoporte = 'respuesta_soporte';
     case TiendaNueva = 'tienda_nueva';
     case SolicitudSoporte = 'solicitud_soporte';
+    case ContraEntregaSinAtender = 'contra_entrega_sin_atender';
 
     public function etiqueta(): string
     {
@@ -23,13 +24,14 @@ enum TipoNotificacion: string
             self::RespuestaSoporte => 'Respuesta de soporte',
             self::TiendaNueva => 'Tienda nueva',
             self::SolicitudSoporte => 'Solicitud de soporte',
+            self::ContraEntregaSinAtender => 'Contra entrega sin atender',
         };
     }
 
     public function icono(): string
     {
         return match ($this) {
-            self::PedidoNuevo => 'bolsa',
+            self::PedidoNuevo, self::ContraEntregaSinAtender => 'bolsa',
             self::ComprobantePorValidar => 'documento',
             self::StockBajo => 'etiqueta',
             self::FacturaRechazada => 'alerta',
@@ -42,7 +44,7 @@ enum TipoNotificacion: string
     {
         return match ($this) {
             self::FacturaRechazada => 'peligro',
-            self::StockBajo, self::ComprobantePorValidar => 'aviso',
+            self::StockBajo, self::ComprobantePorValidar, self::ContraEntregaSinAtender => 'aviso',
             default => 'info',
         };
     }

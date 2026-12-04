@@ -17,6 +17,12 @@ class TareasProgramadasTest extends TestCase
         $this->assertSame('30 4 * * *', $tarea->expression);
     }
 
+    public function test_los_pedidos_contra_entrega_sin_atender_se_avisan_cada_manana(): void
+    {
+        // 14:00 UTC son las 8:00 en Guatemala.
+        $this->assertSame('0 14 * * *', $this->tarea('pedidos:avisar-contra-entrega')->expression);
+    }
+
     private function tarea(string $comando): Event
     {
         $tarea = collect(app(Schedule::class)->events())

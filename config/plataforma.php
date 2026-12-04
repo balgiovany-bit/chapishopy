@@ -74,6 +74,13 @@ return [
     'stock_bajo' => (int) env('PLATAFORMA_STOCK_BAJO', 3),
 
     /*
+    | Días que un pedido contra entrega puede seguir PENDIENTE antes de que la
+    | campanita avise a la tienda. No vence solo (se cobra al entregar), así
+    | que sin el aviso apartaría su stock para siempre.
+    */
+    'dias_aviso_contra_entrega' => (int) env('PLATAFORMA_DIAS_AVISO_CONTRA_ENTREGA', 3),
+
+    /*
     | Horas sin actividad tras las que un carrito con productos recibe su único recordatorio.
     */
     'horas_carrito_abandonado' => (int) env('PLATAFORMA_HORAS_CARRITO_ABANDONADO', 24),

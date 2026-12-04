@@ -45,6 +45,35 @@ class ServicioNotificaciones
         ));
     }
 
+    /**
+     * Pedido contra entrega que nadie atiende: una sola vez por pedido. El
+     * aviso guardado es la marca de «ya se avisó», así que correr la tarea
+     * otra vez no lo repite. Devuelve si avisó.
+     */
+    public function contraEntregaSinAtender(Pedido $pedido, int $dias): bool
+    {
+        $yaAvisado = User::where('tienda_id', $pedido->tienda_id)
+            ->whereHas('notifications', fn ($aviso) => $aviso
+                ->where('data->tipo', TipoNotificacion::ContraEntregaSinAtender->value)
+                ->where('data->parametros->pedido', $pedido->id))
+            ->exists();
+
+        if ($yaAvisado) {
+            return false;
+        }
+
+        $pedido->loadMissing('cliente:id,nombre');
+
+        $this->avisarTienda($pedido->tienda_id, null, new AvisoInterno(
+            TipoNotificacion::ContraEntregaSinAtender,
+            "El pedido #{$pedido->numero} de {$pedido->cliente?->nombre} (contra entrega) lleva más de {$dias} días sin atenderse y aparta su stock. Prepárelo o cancélelo.",
+            'panel.pedidos.show',
+            ['pedido' => $pedido->id],
+        ));
+
+        return true;
+    }
+
     /** Solo al cruzar el umbral hacia abajo: no se repite con cada venta posterior. */
     public function stockBajo(Variante $variante, int $antes, int $despues): void
     {
