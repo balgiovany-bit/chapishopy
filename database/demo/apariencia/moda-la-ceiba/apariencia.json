@@ -15,10 +15,26 @@
         "columnas": 4,
         "pie": "oscuro",
         "logo_tamano": "mediano",
+        "logo_forma": "original",
+        "logo_marco": "ninguno",
+        "logo_contorno": "ninguno",
+        "logo_contorno_color": "tienda",
         "mostrar_descripcion": true,
         "whatsapp_flotante": false,
         "mostrar_ubicaciones": true,
+        "encabezado": "plantilla",
+        "encabezado_al_bajar": "plantilla",
+        "nombre_con_logo": false,
+        "botones": "relleno",
+        "tarjeta": "plantilla",
+        "etiqueta_oferta": "secundario",
+        "color_titulos": "oscuro",
+        "iconos": "normal",
+        "iconos_fondo": "suave",
         "anuncio": null,
+        "anuncio_2": null,
+        "anuncio_3": null,
+        "anuncio_color": "tienda",
         "portada_antetitulo": null,
         "portada_titulo": null,
         "portada_subtitulo": null,
@@ -45,7 +61,8 @@
                 "texto": "Precios con IVA incluido"
             }
         ],
-        "redes": []
+        "redes": [],
+        "redes_flotantes": false
     },
     "bloques": [
         {
@@ -53,7 +70,9 @@
             "tipo": "portada",
             "visible": true,
             "ajustes": {
+                "estilo": "fondo",
                 "imagen": "bloque-1.webp",
+                "mostrar_logo": true,
                 "antetitulo": "",
                 "titulo": "Moda La Ceiba",
                 "subtitulo": "Encuentre lo que busca y páguelo en quetzales, con IVA incluido.",
@@ -93,7 +112,9 @@
                     }
                 ],
                 "estilo": "franja",
-                "esquema": "claro"
+                "esquema": "claro",
+                "textura": "liso",
+                "forma": "recta"
             }
         },
         {
@@ -104,7 +125,9 @@
                 "titulo": "Comprar por categoría",
                 "estilo": "tarjetas",
                 "cantidad": 6,
-                "esquema": "claro"
+                "esquema": "claro",
+                "textura": "liso",
+                "forma": "recta"
             }
         },
         {
@@ -121,7 +144,9 @@
                 "columnas": "4",
                 "disposicion": "rejilla",
                 "boton_texto": "Ver todo",
-                "esquema": "claro"
+                "esquema": "claro",
+                "textura": "liso",
+                "forma": "recta"
             }
         },
         {
@@ -138,7 +163,9 @@
                 "columnas": "4",
                 "disposicion": "rejilla",
                 "boton_texto": "Ver todo",
-                "esquema": "claro"
+                "esquema": "claro",
+                "textura": "liso",
+                "forma": "recta"
             }
         }
     ],
