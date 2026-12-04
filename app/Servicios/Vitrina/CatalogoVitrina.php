@@ -4,6 +4,7 @@ namespace App\Servicios\Vitrina;
 
 use App\Models\CarritoItem;
 use App\Models\Categoria;
+use App\Models\EspecificacionProducto;
 use App\Models\Marca;
 use App\Models\Pagina;
 use App\Models\Producto;
@@ -31,6 +32,9 @@ class CatalogoVitrina
     private const LARGO_MINIMO_TERMINO = 3;
 
     private const TERMINOS_MAXIMOS = 6;
+
+    /** Más valores que estos no caben en una lista desplegable útil. */
+    private const VALORES_MAXIMOS_FILTRO = 20;
 
     public function __construct(
         private readonly CacheVitrina $cache,
@@ -123,16 +127,92 @@ class CatalogoVitrina
             ->first(['id', 'tienda_id', 'parent_id', 'nombre', 'slug', 'imagen_public_id']));
     }
 
-    /** Productos de la categoría y de sus subcategorías visibles, paginados. */
-    public function productosDe(Categoria $categoria, int $pagina): LengthAwarePaginator
+    /**
+     * Productos de la categoría y de sus subcategorías visibles, paginados.
+     * $filtros (campo => valor) ya debe venir de filtrosElegidos().
+     *
+     * @param  array<int, string>  $filtros
+     */
+    public function productosDe(Categoria $categoria, int $pagina, array $filtros = []): LengthAwarePaginator
     {
-        $ids = $categoria->hijas->pluck('id')->push($categoria->id)->all();
+        $consulta = $this->tarjetas()->whereIn('categoria_id', $this->idsDe($categoria))->orderBy('nombre')->orderBy('id');
+        foreach ($filtros as $campo => $valor) {
+            $consulta->whereHas('especificaciones', fn (Builder $especificacion) => $especificacion->where('campo_producto_id', $campo)->where('valor', $valor));
+        }
 
-        return $this->paginar(
-            'categoria:'.$categoria->id.':pagina:'.$pagina,
-            $this->tarjetas()->whereIn('categoria_id', $ids)->orderBy('nombre')->orderBy('id'),
-            $pagina,
-        );
+        ksort($filtros);
+        $sufijo = $filtros === [] ? '' : ':filtros:'.md5(json_encode($filtros, JSON_THROW_ON_ERROR));
+
+        return $this->paginar('categoria:'.$categoria->id.$sufijo.':pagina:'.$pagina, $consulta, $pagina);
+    }
+
+    /**
+     * Datos de producto por los que se puede filtrar la categoría, con los
+     * valores que de verdad tienen sus productos visibles. Uno que distingue
+     * a cada producto (todos los valores distintos, como el número de parte)
+     * no agrupa nada y se deja fuera; las listas y el sí o no siempre sirven.
+     *
+     * @return list<array{id: int, nombre: string, valores: list<array{valor: string, etiqueta: string}>}>
+     */
+    public function filtrosDe(Categoria $categoria): array
+    {
+        return $this->recordar('filtros-categoria:'.$categoria->id, function () use ($categoria) {
+            $ids = $this->idsDe($categoria);
+            $especificaciones = EspecificacionProducto::query()
+                ->whereHas('producto', fn (Builder $producto) => $producto->visiblesEnVitrina()->whereIn('categoria_id', $ids))
+                ->whereHas('campo')
+                ->with('campo:id,tienda_id,nombre,tipo,unidad,orden')
+                ->get(['id', 'tienda_id', 'producto_id', 'campo_producto_id', 'valor']);
+
+            $filtros = [];
+            foreach ($especificaciones->groupBy('campo_producto_id') as $delCampo) {
+                $campo = $delCampo->first()->campo;
+                $valores = $delCampo->pluck('valor')->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values();
+                $agrupa = in_array($campo->tipo, ['lista', 'si_no'], true) || $valores->count() < $delCampo->count();
+
+                if ($valores->count() < 2 || $valores->count() > self::VALORES_MAXIMOS_FILTRO || ! $agrupa) {
+                    continue;
+                }
+
+                $filtros[] = [
+                    'id' => $campo->id,
+                    'nombre' => $campo->nombre,
+                    'orden' => [$campo->orden, $campo->id],
+                    'valores' => $valores->map(fn (string $valor) => ['valor' => $valor, 'etiqueta' => $campo->mostrar($valor)])->all(),
+                ];
+            }
+
+            usort($filtros, fn (array $a, array $b) => $a['orden'] <=> $b['orden']);
+
+            return array_map(fn (array $filtro) => array_diff_key($filtro, ['orden' => true]), $filtros);
+        });
+    }
+
+    /**
+     * Lo que pidió la dirección, quedándose solo con campos y valores de la
+     * lista: un valor inventado o de otra tienda no filtra nada.
+     *
+     * @param  list<array{id: int, nombre: string, valores: list<array{valor: string, etiqueta: string}>}>  $disponibles
+     * @param  array<int, string>  $pedidos
+     * @return array<int, string>
+     */
+    public function filtrosElegidos(array $disponibles, array $pedidos): array
+    {
+        $elegidos = [];
+        foreach ($disponibles as $filtro) {
+            $valor = $pedidos[$filtro['id']] ?? null;
+            if ($valor !== null && in_array($valor, array_column($filtro['valores'], 'valor'), true)) {
+                $elegidos[$filtro['id']] = $valor;
+            }
+        }
+
+        return $elegidos;
+    }
+
+    /** @return list<int> la categoría y sus subcategorías visibles */
+    private function idsDe(Categoria $categoria): array
+    {
+        return $categoria->hijas->pluck('id')->push($categoria->id)->all();
     }
 
     public function marca(string $slug): ?Marca

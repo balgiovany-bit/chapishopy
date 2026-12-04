@@ -30,7 +30,33 @@
             </div>
         @endif
 
-        @if ($productos->isEmpty())
+        @if ($filtros !== [])
+            {{-- Filtros por dato de producto. Un formulario GET normal; con JavaScript se aplica al elegir. --}}
+            <form method="GET" action="{{ route('vitrina.categoria', ['categoria' => $categoria->slug]) }}" data-filtros-especificacion
+                class="mt-6 flex flex-wrap items-end gap-3 {{ $estilo === 'minimalista' ? 'justify-center' : '' }}">
+                @foreach ($filtros as $filtro)
+                    <div class="min-w-40">
+                        <label for="filtro-{{ $filtro['id'] }}" class="text-xs font-semibold text-stone-600">{{ $filtro['nombre'] }}</label>
+                        <select id="filtro-{{ $filtro['id'] }}" name="f[{{ $filtro['id'] }}]" class="entrada-tienda mt-1" data-filtro-auto>
+                            <option value="">Todos</option>
+                            @foreach ($filtro['valores'] as $opcion)
+                                <option value="{{ $opcion['valor'] }}" @selected(($elegidos[$filtro['id']] ?? null) === $opcion['valor'])>{{ $opcion['etiqueta'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endforeach
+                <button type="submit" class="boton boton-tienda-contorno h-10" data-filtro-boton>Filtrar</button>
+                @if ($elegidos !== [])
+                    <a href="{{ route('vitrina.categoria', ['categoria' => $categoria->slug]) }}" class="h-10 content-center text-sm font-medium text-tienda-tinta underline-offset-2 hover:underline">Quitar filtros</a>
+                @endif
+            </form>
+        @endif
+
+        @if ($productos->isEmpty() && $elegidos !== [])
+            <x-estado-vacio class="mt-8" icono="etiqueta" titulo="Ningún producto coincide con esos filtros">
+                <a href="{{ route('vitrina.categoria', ['categoria' => $categoria->slug]) }}" class="boton boton-tienda">Quitar filtros</a>
+            </x-estado-vacio>
+        @elseif ($productos->isEmpty())
             <x-estado-vacio class="mt-8" icono="etiqueta" titulo="Aún no hay productos en esta categoría">
                 <a href="{{ route('vitrina.portada') }}" class="boton boton-tienda">Volver al inicio</a>
             </x-estado-vacio>

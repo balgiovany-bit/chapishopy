@@ -541,8 +541,25 @@ function iniciarPestanasFicha() {
     elegir(0);
 }
 
+/**
+ * Filtros de la categoría: con JavaScript se aplican al elegir, sin pulsar
+ * «Filtrar». Los que quedan en «Todos» no viajan, así la dirección queda limpia.
+ */
+function iniciarFiltrosCategoria() {
+    const formulario = document.querySelector('[data-filtros-especificacion]');
+    if (!formulario) return;
+
+    const listas = [...formulario.querySelectorAll('[data-filtro-auto]')];
+    formulario.querySelector('[data-filtro-boton]')?.setAttribute('hidden', '');
+    formulario.addEventListener('submit', () => listas.forEach((lista) => (lista.disabled = lista.value === '')));
+    listas.forEach((lista) => lista.addEventListener('change', () => formulario.requestSubmit()));
+    // Al volver con «Atrás», el navegador puede restaurar la página con las listas apagadas.
+    window.addEventListener('pageshow', () => listas.forEach((lista) => (lista.disabled = false)));
+}
+
 iniciarAgregarAlCarrito();
 iniciarPestanasFicha();
+iniciarFiltrosCategoria();
 iniciarCheckout();
 iniciarConsultaNit();
 iniciarSubmenus();

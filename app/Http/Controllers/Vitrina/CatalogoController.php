@@ -53,9 +53,14 @@ class CatalogoController extends Controller
         $encontrada = $this->catalogo->categoria($categoria);
         abort_if($encontrada === null, 404);
 
+        $filtros = $this->catalogo->filtrosDe($encontrada);
+        $elegidos = $this->catalogo->filtrosElegidos($filtros, $request->filtros());
+
         return view('vitrina.categoria', [
             'categoria' => $encontrada,
-            'productos' => $this->catalogo->productosDe($encontrada, $request->pagina()),
+            'filtros' => $filtros,
+            'elegidos' => $elegidos,
+            'productos' => $this->catalogo->productosDe($encontrada, $request->pagina(), $elegidos),
         ]);
     }
 
