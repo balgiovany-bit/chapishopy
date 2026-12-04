@@ -186,6 +186,8 @@ Route::prefix('panel')->name('panel.')->group(function () {
 
         Route::middleware(['tienda.activa', 'dos.factores:panel', 'contrasena.propia'])->group(function () {
             Route::get('/', Panel\TableroController::class)->name('inicio');
+            // Dueño y administrador (lo decide TiendaPolicy en el Form Request).
+            Route::get('estadisticas', Panel\EstadisticasController::class)->middleware('panel.desbloqueo:ventas')->name('estadisticas');
 
             Route::prefix('notificaciones')->name('notificaciones.')->controller(Panel\NotificacionController::class)->group(function () {
                 Route::get('/', 'index')->name('index');

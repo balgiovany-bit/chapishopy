@@ -47,6 +47,11 @@
             <nav class="flex-1 space-y-6 overflow-y-auto px-3 pb-6" aria-label="Menú principal" data-menu-memoria="panel">
                 <div class="space-y-1">
                     <x-enlace-nav :href="route('panel.inicio')" icono="tablero" :activo="request()->routeIs('panel.inicio')">Inicio</x-enlace-nav>
+                    @if ($tienda)
+                        @can('verEstadisticas', $tienda)
+                            <x-enlace-nav :href="route('panel.estadisticas')" :bloqueado="$candado('ventas')" icono="grafica" :activo="request()->routeIs('panel.estadisticas')">Estadísticas</x-enlace-nav>
+                        @endcan
+                    @endif
                     @if (auth()->user()?->esDueno())
                         <x-enlace-nav :href="route('panel.asistente.mostrar')" icono="destellos" :activo="request()->routeIs('panel.asistente.*')">Recorrido de inicio</x-enlace-nav>
                     @endif

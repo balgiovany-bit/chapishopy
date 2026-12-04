@@ -17,4 +17,10 @@ class TiendaPolicy
     {
         return $actor->esDueno() && $actor->perteneceA($tienda);
     }
+
+    /** Ventas, contabilidad e inventario en dinero: dueño y administrador, no el empleado. */
+    public function verEstadisticas(User $actor, Tienda $tienda): bool
+    {
+        return $actor->gestionaCatalogo() && $actor->perteneceA($tienda);
+    }
 }
