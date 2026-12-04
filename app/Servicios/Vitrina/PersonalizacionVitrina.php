@@ -7,7 +7,7 @@ use App\Enums\PlantillaVitrina;
 
 /**
  * Personalización de la vitrina que no merece columna: tipografía, esquinas,
- * fondo, portada, secciones, ventajas, tarjetas, pie y redes. Se guarda como
+ * fondo, portada, secciones, ventajas, tarjetas, ficha de producto, pie y redes. Se guarda como
  * JSON en tienda_configuraciones (clave vitrina_personalizacion), que lleva
  * ámbito de tienda.
  *
@@ -155,6 +155,9 @@ final class PersonalizacionVitrina
         'mostrar_ubicaciones' => true,
         'nombre_con_logo' => false,
         'redes_flotantes' => false,
+        // Ficha de producto (04/12/2026): pestañas apagadas y relacionados a la vista, como siempre.
+        'ficha_pestanas' => false,
+        'ficha_relacionados' => true,
     ];
 
     /**
@@ -226,6 +229,9 @@ final class PersonalizacionVitrina
 
     public const MAXIMO_VENTAJAS = 4;
 
+    /** Garantías propias bajo el botón de compra; sin ninguna, la ficha muestra las de siempre. */
+    public const MAXIMO_INSIGNIAS = 3;
+
     /** Redes admitidas y los únicos sitios a los que puede apuntar cada una. */
     public const REDES = [
         'facebook' => ['Facebook', ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.com']],
@@ -246,6 +252,9 @@ final class PersonalizacionVitrina
         'nosotros_titulo' => 80,
         'nosotros_texto' => 800,
         'ventaja' => 50,
+        'insignia' => 60,
+        'ficha_envios' => 800,
+        'relacionados_titulo' => 60,
         'red' => 255,
     ];
 
@@ -310,6 +319,11 @@ final class PersonalizacionVitrina
         public readonly array $ventajas,
         public readonly array $redes,
         public readonly bool $redesFlotantes,
+        public readonly bool $fichaPestanas,
+        public readonly bool $fichaRelacionados,
+        public readonly ?string $fichaEnvios,
+        public readonly ?string $relacionadosTitulo,
+        public readonly array $insignias,
     ) {}
 
     public static function porDefecto(): self
@@ -366,6 +380,11 @@ final class PersonalizacionVitrina
             self::ventajas($datos['ventajas'] ?? null),
             self::redes($datos['redes'] ?? null),
             self::bandera($datos, 'redes_flotantes'),
+            self::bandera($datos, 'ficha_pestanas'),
+            self::bandera($datos, 'ficha_relacionados'),
+            self::texto($datos, 'ficha_envios'),
+            self::texto($datos, 'relacionados_titulo'),
+            self::insignias($datos['insignias'] ?? null),
         );
     }
 
@@ -411,6 +430,11 @@ final class PersonalizacionVitrina
             'ventajas' => $this->ventajas,
             'redes' => $this->redes,
             'redes_flotantes' => $this->redesFlotantes,
+            'ficha_pestanas' => $this->fichaPestanas,
+            'ficha_relacionados' => $this->fichaRelacionados,
+            'ficha_envios' => $this->fichaEnvios,
+            'relacionados_titulo' => $this->relacionadosTitulo,
+            'insignias' => $this->insignias,
         ];
     }
 
@@ -661,6 +685,26 @@ final class PersonalizacionVitrina
         }
 
         return array_slice($ventajas, 0, self::MAXIMO_VENTAJAS);
+    }
+
+    /** @return list<array{icono: string, texto: string}> las que tienen ícono válido y texto, hasta tres */
+    private static function insignias(mixed $valor): array
+    {
+        if (! is_array($valor)) {
+            return [];
+        }
+
+        $insignias = [];
+        foreach ($valor as $insignia) {
+            $icono = is_array($insignia) ? ($insignia['icono'] ?? null) : null;
+            $texto = is_array($insignia) && is_string($insignia['texto'] ?? null) ? trim($insignia['texto']) : '';
+
+            if (is_string($icono) && array_key_exists($icono, self::ICONOS_VENTAJA) && $texto !== '' && mb_strlen($texto) <= self::LARGOS['insignia']) {
+                $insignias[] = ['icono' => $icono, 'texto' => $texto];
+            }
+        }
+
+        return array_slice($insignias, 0, self::MAXIMO_INSIGNIAS);
     }
 
     /** @return array<string, string> */

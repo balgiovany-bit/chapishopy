@@ -23,7 +23,7 @@ class ActualizarAparienciaRequest extends Solicitud
     public const KB_POR_IMAGEN = 5120;
 
     /** Textos de una sola línea: un salto de línea en un título no es contenido. */
-    private const TEXTOS_DE_UNA_LINEA = ['anuncio', 'anuncio_2', 'anuncio_3', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo'];
+    private const TEXTOS_DE_UNA_LINEA = ['anuncio', 'anuncio_2', 'anuncio_3', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo', 'relacionados_titulo'];
 
     /** Se autoriza antes de validar: un empleado recibe 403, no errores de formulario. */
     public function authorize(): bool
@@ -100,6 +100,10 @@ class ActualizarAparienciaRequest extends Solicitud
             'vitrina.ventajas.*.icono' => ['required', 'string', Rule::in(array_keys(P::ICONOS_VENTAJA))],
             'vitrina.ventajas.*.texto' => ['nullable', 'string', 'max:'.P::LARGOS['ventaja']],
             'vitrina.redes' => ['sometimes', 'array:'.implode(',', array_keys(P::REDES))],
+            'vitrina.insignias' => ['sometimes', 'array', 'max:'.P::MAXIMO_INSIGNIAS],
+            'vitrina.insignias.*' => ['array:icono,texto'],
+            'vitrina.insignias.*.icono' => ['required', 'string', Rule::in(array_keys(P::ICONOS_VENTAJA))],
+            'vitrina.insignias.*.texto' => ['nullable', 'string', 'max:'.P::LARGOS['insignia']],
         ];
 
         foreach (array_keys(P::BANDERAS) as $bandera) {
@@ -110,7 +114,7 @@ class ActualizarAparienciaRequest extends Solicitud
             $reglas["vitrina.{$campo}"] = ['sometimes', 'string', Rule::in(array_map('strval', array_keys($opciones)))];
         }
 
-        foreach (['anuncio', 'anuncio_2', 'anuncio_3', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo', 'nosotros_texto'] as $campo) {
+        foreach (['anuncio', 'anuncio_2', 'anuncio_3', 'portada_antetitulo', 'portada_titulo', 'portada_subtitulo', 'portada_boton', 'nosotros_titulo', 'nosotros_texto', 'ficha_envios', 'relacionados_titulo'] as $campo) {
             $reglas["vitrina.{$campo}"] = ['nullable', 'string', 'max:'.P::LARGOS[$campo]];
         }
 
@@ -157,12 +161,14 @@ class ActualizarAparienciaRequest extends Solicitud
             $datos['secciones'] = array_keys($visibles);
         }
 
-        // Una fila de ventaja sin texto es una fila que el comercio dejó vacía.
-        if (array_key_exists('ventajas', $datos)) {
-            $datos['ventajas'] = array_values(array_filter(
-                array_map(fn ($v) => ['icono' => $v['icono'], 'texto' => (string) ($v['texto'] ?? '')], $datos['ventajas']),
-                fn ($v) => $v['texto'] !== '',
-            ));
+        // Una fila de ventaja o de garantía sin texto es una fila que el comercio dejó vacía.
+        foreach (['ventajas', 'insignias'] as $lista) {
+            if (array_key_exists($lista, $datos)) {
+                $datos[$lista] = array_values(array_filter(
+                    array_map(fn ($v) => ['icono' => $v['icono'], 'texto' => (string) ($v['texto'] ?? '')], $datos[$lista]),
+                    fn ($v) => $v['texto'] !== '',
+                ));
+            }
         }
 
         return $datos;
@@ -184,6 +190,7 @@ class ActualizarAparienciaRequest extends Solicitud
             'logo.max' => 'El logo debe pesar como máximo 5 MB.',
             'banner.max' => 'La portada debe pesar como máximo 5 MB.',
             'vitrina.ventajas.max' => 'Puede mostrar hasta '.P::MAXIMO_VENTAJAS.' ventajas.',
+            'vitrina.insignias.max' => 'Puede mostrar hasta '.P::MAXIMO_INSIGNIAS.' garantías.',
             'vitrina.*.in' => 'Elija una de las opciones de la lista.',
         ], $prefijo);
     }
@@ -212,6 +219,9 @@ class ActualizarAparienciaRequest extends Solicitud
             'vitrina.nosotros_titulo' => 'el título de «Sobre nosotros»',
             'vitrina.nosotros_texto' => 'el texto de «Sobre nosotros»',
             'vitrina.ventajas.*.texto' => 'el texto de la ventaja',
+            'vitrina.insignias.*.texto' => 'el texto de la garantía',
+            'vitrina.ficha_envios' => 'el texto de envíos y devoluciones',
+            'vitrina.relacionados_titulo' => 'el título de los productos relacionados',
         ], $prefijo);
     }
 

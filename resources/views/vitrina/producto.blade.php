@@ -7,6 +7,8 @@
     $inicial = collect($variantes)->firstWhere('disponible', true) ?? $variantes[0];
     $todoAgotado = collect($variantes)->every(fn ($variante) => ! $variante['disponible']);
     $imagenes = $producto->imagenes;
+    // Ficha editable desde el editor (pestaña «Ficha»); sin tocarla queda como siempre.
+    $ficha = $tema->personalizacion;
 @endphp
 <x-layouts.vitrina :titulo="$producto->meta_titulo ?: $producto->nombre" :descripcion="$producto->meta_descripcion ?: $producto->descripcion_corta"
     :canonica="route('vitrina.producto', ['producto' => $producto->slug])">
@@ -188,11 +190,15 @@
                     </section>
                 @endif
 
-                <ul class="mt-8 space-y-2.5 border-t border-stone-200 pt-6 text-sm text-stone-600">
-                    @unless ($producto->solo_vitrina)
-                        <li class="flex items-center gap-2.5"><x-icono nombre="camion" clase="size-5 text-tienda-tinta" /> Envíos a toda Guatemala; el costo se calcula al finalizar la compra.</li>
-                    @endunless
-                    <li class="flex items-center gap-2.5"><x-icono nombre="escudo" clase="size-5 text-tienda-tinta" /> Precio con IVA incluido{{ $producto->solo_vitrina ? '; se paga en la tienda.' : ' y factura electrónica.' }}</li>
+                <ul class="mt-8 space-y-2.5 border-t border-stone-200 pt-6 text-sm text-stone-600" data-ficha-garantias>
+                    @forelse ($ficha->insignias as $insignia)
+                        <li class="flex items-center gap-2.5"><x-icono :nombre="$insignia['icono']" clase="size-5 shrink-0 text-tienda-tinta" /> {{ $insignia['texto'] }}</li>
+                    @empty
+                        @unless ($producto->solo_vitrina)
+                            <li class="flex items-center gap-2.5"><x-icono nombre="camion" clase="size-5 text-tienda-tinta" /> Envíos a toda Guatemala; el costo se calcula al finalizar la compra.</li>
+                        @endunless
+                        <li class="flex items-center gap-2.5"><x-icono nombre="escudo" clase="size-5 text-tienda-tinta" /> Precio con IVA incluido{{ $producto->solo_vitrina ? '; se paga en la tienda.' : ' y factura electrónica.' }}</li>
+                    @endforelse
                     @if ($whatsapp)
                         <li class="flex items-center gap-2.5">
                             <x-icono nombre="telefono" clase="size-5 text-tienda-tinta" />
@@ -201,8 +207,10 @@
                     @endif
                 </ul>
 
+                {{-- Con pestañas, el JavaScript las arma sobre estas secciones; sin él se leen una debajo de otra. --}}
+                <div @if ($ficha->fichaPestanas) data-ficha-pestanas @endif>
                 @if ($producto->descripcion)
-                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-descripcion">
+                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-descripcion" data-ficha-seccion>
                         <h2 id="titulo-descripcion" class="text-sm font-semibold text-stone-900">Descripción</h2>
                         {{-- Texto escapado; los saltos de línea se respetan con whitespace-pre-line, sin HTML. --}}
                         <p class="mt-3 text-sm leading-relaxed whitespace-pre-line text-stone-600">{{ $producto->descripcion }}</p>
@@ -210,7 +218,7 @@
                 @endif
 
                 @if ($producto->especificaciones->isNotEmpty())
-                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-especificaciones">
+                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-especificaciones" data-ficha-seccion>
                         <h2 id="titulo-especificaciones" class="text-sm font-semibold text-stone-900">Especificaciones</h2>
                         <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
                             @foreach ($producto->especificaciones->sortBy(fn ($e) => [$e->campo->orden, $e->campo->id]) as $especificacion)
@@ -222,7 +230,7 @@
                 @endif
 
                 @if ($producto->marca || $producto->categoria || $conOpciones)
-                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-detalles">
+                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-detalles" data-ficha-seccion>
                         <h2 id="titulo-detalles" class="text-sm font-semibold text-stone-900">Detalles</h2>
                         <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
                             @if ($producto->marca)
@@ -240,6 +248,14 @@
                         </dl>
                     </section>
                 @endif
+
+                @if ($ficha->fichaEnvios)
+                    <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-envios" data-ficha-seccion>
+                        <h2 id="titulo-envios" class="text-sm font-semibold text-stone-900">Envíos y devoluciones</h2>
+                        <p class="mt-3 text-sm leading-relaxed whitespace-pre-line text-stone-600">{{ $ficha->fichaEnvios }}</p>
+                    </section>
+                @endif
+                </div>
             </div>
         </div>
 
@@ -266,9 +282,9 @@
             </section>
         @endif
 
-        @if ($relacionados->isNotEmpty())
+        @if ($ficha->fichaRelacionados && $relacionados->isNotEmpty())
             <section class="mt-20" aria-labelledby="titulo-relacionados">
-                <h2 id="titulo-relacionados" class="{{ $estilo === 'minimalista' ? 'text-center font-titulos text-2xl' : 'text-xl font-bold tracking-tight' }} text-stone-900">También le puede interesar</h2>
+                <h2 id="titulo-relacionados" class="{{ $estilo === 'minimalista' ? 'text-center font-titulos text-2xl' : 'text-xl font-bold tracking-tight' }} text-stone-900">{{ $ficha->relacionadosTitulo ?? 'También le puede interesar' }}</h2>
                 <x-vitrina.rejilla :productos="$relacionados" :estilo="$estilo" class="mt-6" />
             </section>
         @endif

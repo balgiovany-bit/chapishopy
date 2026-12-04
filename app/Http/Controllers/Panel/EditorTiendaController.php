@@ -35,7 +35,7 @@ class EditorTiendaController extends Controller
     ) {}
 
     /** Pestañas del editor de la página de inicio. Apariencia y Menú abren la suya. */
-    public const PESTANAS = ['secciones', 'estilo', 'logo', 'menu', 'pie'];
+    public const PESTANAS = ['secciones', 'estilo', 'logo', 'menu', 'pie', 'ficha'];
 
     public function edit(Request $request): View
     {

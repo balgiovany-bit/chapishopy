@@ -15,6 +15,7 @@
         'logo' => ['Logo', 'foto'],
         'menu' => ['Menú', 'menu'],
         'pie' => ['Pie y redes', 'mundo'],
+        'ficha' => ['Ficha', 'etiqueta'],
     ];
     // Opción elegible de las pestañas (radio dentro de un label con la clase «group»).
     $claseOpcion = 'flex items-center gap-2.5 rounded-lg bg-white px-3 py-2 text-sm text-stone-800 ring-1 ring-stone-200 transition peer-checked:bg-marca-50/60 peer-checked:ring-2 peer-checked:ring-marca-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-marca-500 group-hover:ring-stone-300';
@@ -62,7 +63,7 @@
             {{-- Panel lateral: lista de secciones o ajustes de la elegida --}}
             <aside class="flex w-full shrink-0 flex-col border-r border-stone-200 bg-white md:w-[360px]" data-panel-lateral data-pestana-inicial="{{ $pestanaInicial }}">
                 @if ($ajustesTienda)
-                    <div role="tablist" aria-label="Partes del editor" class="grid shrink-0 grid-cols-5 border-b border-stone-200 bg-stone-50/70" data-pestanas>
+                    <div role="tablist" aria-label="Partes del editor" class="grid shrink-0 grid-cols-6 border-b border-stone-200 bg-stone-50/70" data-pestanas>
                         @foreach ($pestanas as $clave => [$etiqueta, $icono])
                             <button type="button" role="tab" id="pestana-{{ $clave }}" aria-controls="panel-{{ $clave }}" data-pestana="{{ $clave }}"
                                 aria-selected="{{ $clave === $pestanaInicial ? 'true' : 'false' }}" tabindex="{{ $clave === $pestanaInicial ? '0' : '-1' }}"
@@ -119,9 +120,9 @@
                 </div>
 
                 @if ($ajustesTienda)
-                    {{-- Estilo, logo, menú y pie: un borrador más, que se guarda con las secciones. Sin action: lo envía el editor. --}}
+                    {{-- Estilo, logo, menú, pie y ficha: un borrador más, que se guarda con las secciones. Sin action: lo envía el editor. --}}
                     <form class="contents" data-ajustes-tienda novalidate>
-                        @foreach (['estilo', 'logo', 'menu', 'pie'] as $clave)
+                        @foreach (['estilo', 'logo', 'menu', 'pie', 'ficha'] as $clave)
                             <div role="tabpanel" id="panel-{{ $clave }}" aria-labelledby="pestana-{{ $clave }}" data-panel-pestana="{{ $clave }}"
                                 class="min-h-0 flex-1 overflow-y-auto" @if ($pestanaInicial !== $clave) hidden @endif>
                                 @include('panel.editor.pestanas.'.$clave)

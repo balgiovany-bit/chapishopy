@@ -481,7 +481,68 @@ function iniciarSubmenus() {
     });
 }
 
+/**
+ * Pestañas de la ficha de producto, si la tienda las activó: el servidor deja
+ * Descripción, Especificaciones, Detalles y Envíos una debajo de otra
+ * ([data-ficha-seccion]) y aquí se convierten en pestañas. Sin JavaScript se
+ * siguen leyendo completas. Los títulos salen del propio HTML con textContent.
+ */
+function iniciarPestanasFicha() {
+    const contenedor = document.querySelector('[data-ficha-pestanas]');
+    const secciones = contenedor ? [...contenedor.querySelectorAll(':scope > [data-ficha-seccion]')] : [];
+    if (secciones.length < 2) return;
+
+    const lista = document.createElement('div');
+    lista.setAttribute('role', 'tablist');
+    lista.setAttribute('aria-label', 'Información del producto');
+    lista.className = 'mt-8 flex gap-5 overflow-x-auto border-b border-stone-200';
+
+    const botones = secciones.map((seccion, indice) => {
+        const titulo = seccion.querySelector('h2');
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.id = `ficha-pestana-${indice}`;
+        boton.setAttribute('role', 'tab');
+        boton.textContent = titulo?.textContent.trim() ?? '';
+        boton.className = '-mb-px shrink-0 border-b-2 border-transparent pb-3 text-sm font-semibold text-stone-500 hover:text-stone-900 aria-selected:border-tienda aria-selected:text-stone-900';
+
+        seccion.id ||= `ficha-panel-${indice}`;
+        seccion.setAttribute('role', 'tabpanel');
+        seccion.setAttribute('aria-labelledby', boton.id);
+        seccion.classList.remove('mt-8', 'border-t', 'pt-6');
+        seccion.classList.add('pt-5');
+        titulo?.classList.add('sr-only');
+        boton.setAttribute('aria-controls', seccion.id);
+        lista.append(boton);
+        return boton;
+    });
+
+    const elegir = (elegido, enfocar = false) => {
+        botones.forEach((boton, indice) => {
+            const activo = indice === elegido;
+            boton.setAttribute('aria-selected', String(activo));
+            boton.tabIndex = activo ? 0 : -1;
+            secciones[indice].hidden = !activo;
+        });
+        if (enfocar) botones[elegido].focus();
+    };
+
+    botones.forEach((boton, indice) => {
+        boton.addEventListener('click', () => elegir(indice));
+        boton.addEventListener('keydown', (evento) => {
+            const paso = { ArrowRight: 1, ArrowLeft: -1 }[evento.key];
+            if (!paso) return;
+            evento.preventDefault();
+            elegir((indice + paso + botones.length) % botones.length, true);
+        });
+    });
+
+    contenedor.prepend(lista);
+    elegir(0);
+}
+
 iniciarAgregarAlCarrito();
+iniciarPestanasFicha();
 iniciarCheckout();
 iniciarConsultaNit();
 iniciarSubmenus();
