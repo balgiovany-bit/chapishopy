@@ -13,15 +13,15 @@ momento, cada push pide su propia frase de autorización.
 
 **Para retomar (cierre del 03/12/2026, noche). Empiece aquí:**
 
-1. **Estado del código.** `main` local está **42 commits por delante** del espejo (`espejo/main` =
+1. **Estado del código.** `main` local está **43 commits por delante** del espejo (`espejo/main` =
    `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
    bloqueado), ocho de traspaso (este incluido), los ocho del pulido de la tarde (`2dfc727` a
    `8da3182`, tabla en 7.1, «Hecho el 03/12/2026 (tarde)»), `7adf868`, el **editor único**, los
    cinco de **personalizaciones** (`0582f0a` a `3955e4a`) más sus arreglos `332801f` y `f224ad4`
    (en 7.1, «Hecho el 03/12/2026 (noche)»), los cinco del cierre (`fcd8c29` a `782e2f9`) y los tres
    de costo y estadísticas de plataforma (`aeb1475`, `09b0afe`, `c3b839b`), en 7.1, «Cierre del
-   03/12/2026», y los ocho de la **inspección de ciberseguridad** (`1271820`, `ecedf3f`, `3e7eddb`,
-   `70ad5fe`, `c6bf8ca`, `614e38c`, `56699cf` y el de este traspaso), en 7.1, «Inspección de
+   03/12/2026», y los nueve de la **inspección de ciberseguridad** (`1271820`, `ecedf3f`, `3e7eddb`,
+   `70ad5fe`, `c6bf8ca`, `614e38c`, `56699cf`, `1d83940` y el de este traspaso), en 7.1, «Inspección de
    ciberseguridad». Árbol de trabajo limpio. **Al desplegar corre una migración más:**
    `2026_12_17_000001_agregar_costo_a_variantes_y_pedido_items` (dos columnas nulas, sin datos).
    **La VM sigue con Laravel 13.43.0, que tiene la CVE-2026-142610 (alta), hasta el próximo
@@ -1091,12 +1091,14 @@ Después el usuario autorizó las decisiones pendientes («tienes mi autorizaci�
 | `c6bf8ca` | **Redis con contraseña** (hallazgo 5): `--requirepass` con `REDIS_PASSWORD`; `desplegar.sh` se detiene si falta |
 | `614e38c` | `credenciales-*.txt` en el `.gitignore` (hallazgo 7) |
 | `56699cf` | **HSTS una sola vez** (hallazgo 8, de la prueba dinámica): `header >Strict-Transport-Security` en Caddy |
-| (este) | Informe y traspaso al día |
+| `1d83940` | Informe y traspaso al día |
 
 - **Prueba dinámica contra la VM**, solo lectura: HTTPS, cabeceras, cookies, puertos (solo 22, 80 y
   443), SSH solo con llave, y ninguna ruta sensible responde. Tabla en el informe.
 - **Pasarela simulada:** se mantiene durante la evaluación (sin ella no se completa una compra con
   tarjeta); al terminar, `PASARELA_SIMULADOR=false`.
+- **Pruebas:** suite completa **826 en verde** tras los dos primeros arreglos y **833 en verde** al
+  cierre de la inspección (8,2 minutos). Pint limpio. `composer audit` y `npm audit` sin hallazgos.
 - **Visto en el navegador:** Estadísticas en computadora y teléfono (con datos inventados solo en el
   diagnóstico, porque la base local no tiene ventas cobradas); la vitrina de Tecno Kukulcán con el
   logo nuevo en computadora y teléfono.
