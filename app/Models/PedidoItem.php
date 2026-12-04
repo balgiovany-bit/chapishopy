@@ -13,7 +13,7 @@ class PedidoItem extends Model
 
     protected $table = 'pedido_items';
 
-    protected $fillable = ['nombre_producto', 'descripcion_variante', 'sku', 'cantidad', 'precio_unitario', 'subtotal'];
+    protected $fillable = ['nombre_producto', 'descripcion_variante', 'sku', 'cantidad', 'precio_unitario', 'costo_unitario', 'subtotal'];
 
     protected function casts(): array
     {
@@ -21,6 +21,7 @@ class PedidoItem extends Model
             'cantidad' => 'integer',
             'cantidad_devuelta' => 'integer',
             'precio_unitario' => 'decimal:2',
+            'costo_unitario' => 'decimal:2',
             'subtotal' => 'decimal:2',
         ];
     }

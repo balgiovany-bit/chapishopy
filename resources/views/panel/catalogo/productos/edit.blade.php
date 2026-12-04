@@ -49,6 +49,7 @@
                                         <th scope="col">SKU</th>
                                         <th scope="col">Precio (Q)</th>
                                         <th scope="col">Antes (Q)</th>
+                                        <th scope="col"><span title="Lo que le costó a usted. Solo lo ve su equipo; sirve para la ganancia en Estadísticas.">Costo (Q)</span></th>
                                         <th scope="col">Stock</th>
                                         <th scope="col">Activa</th>
                                         <th scope="col"><span class="sr-only">Eliminar</span></th>
@@ -70,6 +71,10 @@
                                             <td class="min-w-28">
                                                 <label class="sr-only" for="comparacion-{{ $variante->id }}">Precio anterior</label>
                                                 <input id="comparacion-{{ $variante->id }}" name="variantes[{{ $variante->id }}][precio_comparacion]" value="{{ old("$campo.precio_comparacion", $variante->precio_comparacion) }}" inputmode="decimal" placeholder="—" class="entrada mt-0 py-1.5 tabular-nums">
+                                            </td>
+                                            <td class="min-w-28">
+                                                <label class="sr-only" for="costo-{{ $variante->id }}">Costo de compra (solo lo ve su equipo)</label>
+                                                <input id="costo-{{ $variante->id }}" name="variantes[{{ $variante->id }}][costo]" value="{{ old("$campo.costo", $variante->costo) }}" inputmode="decimal" placeholder="—" class="entrada mt-0 py-1.5 tabular-nums {{ $errors->has("$campo.costo") ? 'entrada-error' : '' }}">
                                             </td>
                                             <td class="min-w-24">
                                                 <label class="sr-only" for="stock-{{ $variante->id }}">Stock</label>

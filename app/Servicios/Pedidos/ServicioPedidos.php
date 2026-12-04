@@ -253,6 +253,7 @@ class ServicioPedidos
                 'descripcion' => $variante->huella === '' ? null : $variante->descripcion(),
                 'sku' => $variante->sku,
                 'precio' => $variante->precio,
+                'costo' => $variante->costo,
                 'subtotal' => Dinero::multiplicar($variante->precio, $item->cantidad),
             ];
         })->values();
@@ -315,7 +316,7 @@ class ServicioPedidos
         return $pedido;
     }
 
-    /** @param  array{variante: Variante, cantidad: int, nombre: string, descripcion: ?string, sku: string, precio: string, subtotal: string}  $renglon */
+    /** @param  array{variante: Variante, cantidad: int, nombre: string, descripcion: ?string, sku: string, precio: string, costo: ?string, subtotal: string}  $renglon */
     private function guardarRenglon(Pedido $pedido, array $renglon): void
     {
         $item = new PedidoItem([
@@ -324,6 +325,8 @@ class ServicioPedidos
             'sku' => $renglon['sku'],
             'cantidad' => $renglon['cantidad'],
             'precio_unitario' => $renglon['precio'],
+            // El costo se congela como el precio (nulo si la tienda no lo registró).
+            'costo_unitario' => $renglon['costo'],
             'subtotal' => $renglon['subtotal'],
         ]);
         $item->pedido()->associate($pedido);

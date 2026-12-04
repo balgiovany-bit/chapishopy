@@ -132,7 +132,7 @@ class ServicioVariantes
      * Edición en lote desde la tabla de variantes. Los ids deben ser variantes
      * vivas de este producto; el stock se ajusta con su movimiento.
      *
-     * @param  array<int|string, array{sku: string, precio: string, precio_comparacion: ?string, stock: int, peso_gramos: ?int, activa: bool}>  $filas
+     * @param  array<int|string, array{sku: string, precio: string, precio_comparacion: ?string, costo?: ?string, stock: int, peso_gramos: ?int, activa: bool}>  $filas
      *
      * @throws ReglaCatalogo
      */
@@ -163,7 +163,12 @@ class ServicioVariantes
                     'precio_comparacion' => $fila['precio_comparacion'] ?? null,
                     'peso_gramos' => $fila['peso_gramos'] ?? null,
                     'activa' => (bool) $fila['activa'],
-                ])->save();
+                ]);
+                // Solo si vino: una tabla sin la columna de costo no lo borra.
+                if (array_key_exists('costo', $fila)) {
+                    $variante->costo = $fila['costo'];
+                }
+                $variante->save();
 
                 if ((int) $fila['stock'] !== $variante->stock) {
                     $this->inventario->ajustarA($variante, (int) $fila['stock'], $usuario, 'Edición desde el panel');

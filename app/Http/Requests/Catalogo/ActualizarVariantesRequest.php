@@ -20,7 +20,7 @@ class ActualizarVariantesRequest extends Solicitud
             if (! is_array($fila)) {
                 continue;
             }
-            foreach (['sku', 'precio', 'precio_comparacion', 'stock', 'peso_gramos'] as $campo) {
+            foreach (['sku', 'precio', 'precio_comparacion', 'costo', 'stock', 'peso_gramos'] as $campo) {
                 if (isset($fila[$campo]) && is_string($fila[$campo])) {
                     $fila[$campo] = trim($fila[$campo]) === '' ? null : trim($fila[$campo]);
                 }
@@ -39,6 +39,8 @@ class ActualizarVariantesRequest extends Solicitud
             'variantes.*.sku' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]+$/'],
             'variantes.*.precio' => ['required', 'string', new Monto],
             'variantes.*.precio_comparacion' => ['nullable', 'string', new Monto],
+            // Costo de compra: interno, opcional y puede ser cero (un obsequio).
+            'variantes.*.costo' => ['nullable', 'string', new Monto(permitirCero: true)],
             'variantes.*.stock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'variantes.*.peso_gramos' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'variantes.*.activa' => ['boolean'],
@@ -56,6 +58,7 @@ class ActualizarVariantesRequest extends Solicitud
             'variantes.*.sku' => 'el SKU',
             'variantes.*.precio' => 'el precio',
             'variantes.*.precio_comparacion' => 'el precio anterior',
+            'variantes.*.costo' => 'el costo',
             'variantes.*.stock' => 'el stock',
             'variantes.*.peso_gramos' => 'el peso',
         ];

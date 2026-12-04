@@ -21,7 +21,7 @@ class Variante extends Model
 
     protected $table = 'variantes';
 
-    protected $fillable = ['sku', 'precio', 'precio_comparacion', 'peso_gramos', 'imagen_public_id', 'huella', 'activa'];
+    protected $fillable = ['sku', 'precio', 'precio_comparacion', 'costo', 'peso_gramos', 'imagen_public_id', 'huella', 'activa'];
 
     protected function casts(): array
     {
@@ -29,6 +29,8 @@ class Variante extends Model
             // Cadenas: el dinero se opera con bcmath.
             'precio' => 'decimal:2',
             'precio_comparacion' => 'decimal:2',
+            // Interno de la tienda: nunca en la vitrina (CatalogoVitrina elige sus columnas).
+            'costo' => 'decimal:2',
             'stock' => 'integer',
             'peso_gramos' => 'integer',
             'activa' => 'boolean',
