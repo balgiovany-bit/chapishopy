@@ -132,8 +132,8 @@
             </aside>
 
             {{-- Vista previa: la vitrina real con el borrador, sin guardar --}}
-            <main class="relative hidden min-w-0 flex-1 items-start justify-center overflow-hidden p-4 md:flex lg:p-6" data-area-vista-previa>
-                <div data-marco class="relative h-full w-full overflow-hidden rounded-xl bg-white shadow-elevada ring-1 ring-stone-900/10 transition-all duration-300">
+            <main class="relative hidden min-w-0 flex-1 items-start justify-center overflow-clip p-4 md:flex lg:p-6" data-area-vista-previa>
+                <div data-marco class="relative h-full w-full overflow-clip rounded-xl bg-white shadow-elevada ring-1 ring-stone-900/10 transition-all duration-300">
                     <iframe name="vista-previa-editor" title="Vista previa: {{ $subtitulo }}" class="size-full" data-vista-previa></iframe>
                     <div data-cargando class="pointer-events-none absolute top-3 right-3 hidden items-center gap-2 rounded-full bg-stone-900/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
                         <span class="size-2 animate-pulse rounded-full bg-marca-400"></span> Actualizando

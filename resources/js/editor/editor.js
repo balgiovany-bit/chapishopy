@@ -18,12 +18,30 @@ import { iniciarAjustesTienda } from './ajustes-tienda.js';
  * guardar y al pintar la vista previa; esto es solo comodidad.
  */
 
+/**
+ * La página del editor ocupa la ventana y no se desplaza: solo lo hacen el panel
+ * lateral y la vista previa. Un foco o un desplazamiento dentro de la vista
+ * previa puede correrla igual (overflow: hidden no lo impide), dejando el
+ * encabezado fuera y un espacio en blanco abajo; si pasa, vuelve a su lugar.
+ */
+function fijarPagina() {
+    const fijos = [document.scrollingElement, document.documentElement, document.body, document.body.firstElementChild].filter(Boolean);
+    const volver = () => fijos.forEach((elemento) => {
+        if (elemento.scrollTop !== 0) elemento.scrollTop = 0;
+        if (elemento.scrollLeft !== 0) elemento.scrollLeft = 0;
+    });
+    window.addEventListener('scroll', volver, { passive: true });
+    document.addEventListener('scroll', (evento) => fijos.includes(evento.target) && volver(), { capture: true, passive: true });
+    volver();
+}
+
 const datos = JSON.parse(document.querySelector('[data-datos-editor]')?.textContent ?? 'null');
 if (datos) {
     iniciarEditor(datos);
 }
 
 function iniciarEditor(datos) {
+    fijarPagina();
     const esquema = datos.esquema;
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
@@ -925,7 +943,13 @@ function iniciarEditor(datos) {
         const seccion = documento.querySelector(`[data-bloque="${CSS.escape(seleccion)}"]`);
         if (!seccion) return;
         seccion.classList.add('seccion-elegida');
-        if (desplazar) seccion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!desplazar) return;
+        // Solo se desplaza la ventana de la vista previa. scrollIntoView corría también la
+        // página del editor (dejaba el encabezado fuera y un espacio en blanco abajo).
+        const ventana = iframe.contentWindow;
+        const encabezadoFijo = [...documento.querySelectorAll('header[data-encabezado]')].find((h) => ventana.getComputedStyle(h).position === 'sticky');
+        const margen = encabezadoFijo ? encabezadoFijo.getBoundingClientRect().height : 0;
+        ventana.scrollTo({ top: Math.max(0, seccion.getBoundingClientRect().top + ventana.scrollY - margen), behavior: 'smooth' });
     }
 
     document.querySelectorAll('[data-dispositivo]').forEach((boton) => {

@@ -105,6 +105,26 @@ class EditorUnicoTest extends TestCase
             ->assertDontSee('name="apariencia[color_primario]"', false);
     }
 
+    /**
+     * 03/12/2026, el usuario: «de la nada corre y no puedo bajar, y a veces se queda
+     * en blanco». scrollIntoView dentro de la vista previa corría también la página
+     * del editor (overflow: hidden no impide el desplazamiento por código). Ahora solo
+     * se desplaza la ventana de la vista previa, sus contenedores usan overflow: clip
+     * y la página vuelve a su lugar si algo la corre. El navegador lo comprobó;
+     * esto evita que vuelva.
+     */
+    public function test_la_pagina_del_editor_no_se_corre_al_mostrar_una_seccion(): void
+    {
+        $js = file_get_contents(resource_path('js/editor/editor.js'));
+        $this->assertStringNotContainsString('scrollIntoView(', $js);
+        $this->assertStringContainsString('fijarPagina();', $js);
+
+        $this->actingAs($this->duenoDe($this->alfa), 'web')->get(route('panel.editor.edit'))
+            ->assertOk()
+            ->assertSee('overflow-clip p-4 md:flex lg:p-6" data-area-vista-previa', false)
+            ->assertSee('data-marco class="relative h-full w-full overflow-clip', false);
+    }
+
     public function test_apariencia_y_menu_llevan_a_su_pestana_y_un_empleado_sigue_sin_entrar(): void
     {
         $dueno = $this->duenoDe($this->alfa);
