@@ -11,6 +11,9 @@ Hay tres tipos de usuario, cada uno con su propia entrada:
 | **Comprador** | `/tienda/<su-tienda>` | Mira sin cuenta; compra con su cuenta de esa tienda |
 | **Administrador de la plataforma** | `/plataforma` | Administra los comercios |
 
+El recorrido completo de cada rol, con los procesos automáticos y los estados, está en
+`docs/flujo-de-la-aplicacion.md`.
+
 ---
 
 ## 1. Para el comercio
@@ -130,8 +133,8 @@ devuelve y la preferencia se recuerda.
 
 - **Editor de la tienda** (solo el dueño; menú **Vitrina → Editor de la tienda**). Todo lo que se ve
   de la tienda en un solo lugar, con la vista previa al lado y un solo botón **Guardar y aplicar
-  cambios**. Arriba del panel izquierdo hay cinco pestañas: **Secciones**, **Estilo**, **Logo**,
-  **Menú** y **Pie y redes**. Un punto naranja en una pestaña avisa que tiene cambios sin guardar.
+  cambios**. Arriba del panel izquierdo hay seis pestañas: **Secciones**, **Estilo**, **Logo**,
+  **Menú**, **Pie y redes** y **Ficha**. Un punto naranja en una pestaña avisa que tiene cambios sin guardar.
   La pestaña **Secciones** arma la página de inicio, como un constructor de páginas:
   - **Agregar sección** abre la galería: portada con imagen, carrusel, productos (destacados, lo más
     nuevo, ofertas, de una categoría o elegidos uno por uno, en cuadrícula o deslizables), categorías,
@@ -155,7 +158,7 @@ devuelve y la preferencia se recuerda.
   - **Diseños listos** (Impacto, Catálogo, Artesanal) reemplazan el borrador con un clic. Las
     páginas secundarias tienen los suyos: Sobre nosotros, Cómo comprar, Promoción y Contacto.
   - **Deshacer** (Ctrl+Z), **Rehacer** (Ctrl+Y) y **Guardar y aplicar cambios** (Ctrl+S) valen para
-    las cinco pestañas: se puede deshacer un color, un enlace del menú o una sección. Nada cambia
+    las seis pestañas: se puede deshacer un color, un enlace del menú o una sección. Nada cambia
     para los compradores hasta guardar y aplicar; si un dato no es válido (por ejemplo una red social
     sin `https://`), el editor abre la pestaña, marca el campo y no guarda nada.
   - **Planes**: el plan Gratis incluye las secciones básicas y muestra hasta seis. Emprendedor y
@@ -182,6 +185,12 @@ devuelve y la preferencia se recuerda.
     TikTok y YouTube, el botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi
     tienda**), el botón flotante **«Síganos»** (abajo a la izquierda; al tocarlo muestra sus redes, así
     que aparece solo si registró alguna) y la página «Nuestras ubicaciones».
+  - **Ficha**: cómo se ve la página de cada producto. Hasta **tres garantías** propias bajo el botón
+    de compra, cada una con su ícono y un texto corto (sin ninguna, salen las de siempre); mostrar la
+    descripción, las especificaciones, los detalles y los envíos **en pestañas** en vez de uno debajo de otro; un
+    texto de **Envíos y devoluciones** que sale en todos los productos; y mostrar u ocultar los
+    **productos relacionados**, con el título que usted quiera. La vista previa del editor es la
+    portada: para ver la ficha, guarde y abra un producto de su tienda.
   - **Página «Nuestras ubicaciones»** (se muestra u oculta en **Mi tienda → Sus tiendas físicas**, y
     también con la casilla de **Pie y redes**; visible de entrada): un mapa con la ubicación de
     **Mi tienda** y todas sus **tiendas físicas** (se agregan en **Mi tienda** o en **Envíos**; cada
@@ -208,6 +217,11 @@ devuelve y la preferencia se recuerda.
 - **Todos los productos**: la vitrina tiene la página `/productos`, con orden por novedad, precio o
   nombre y un filtro de ofertas. Las tarjetas muestran el porcentaje de descuento, «Nuevo» en los
   productos de las últimas tres semanas y la segunda foto al pasar el puntero.
+- **Filtros en las categorías**: cuando los productos de una categoría tienen **datos de productos**
+  llenos (por ejemplo marca y año de vehículo en un repuesto), la página de la categoría ofrece
+  filtrar por ellos. Salen solos de lo que usted llenó en los productos publicados: las listas y los
+  sí/no siempre; los de texto o número solo si se repiten entre productos (un número de parte que
+  distingue a cada uno no aparece).
 - **Menú de la tienda** (pestaña **Menú** del editor de la tienda). El menú de arriba muestra
   sus categorías, o los enlaces que usted elija (hasta 8: inicio, todos los productos, ofertas,
   WhatsApp, una categoría, una página u otro sitio `https://`), en el orden que quiera. Puede poner
@@ -380,6 +394,8 @@ tienda y otro diario para toda la plataforma, porque todas comparten la misma cu
 La campana del menú (en el teléfono, arriba a la derecha) muestra cuántos avisos tiene sin leer:
 
 - Pedido nuevo y comprobante de transferencia por validar (a todo el equipo).
+- Pedido de contra entrega que lleva tres días pendiente, sin atender (a todo el equipo, una vez por
+  pedido, cada mañana a las 8:00).
 - Stock bajo de un producto y factura rechazada por el certificador (a quien maneja el catálogo).
 - Respuesta de la plataforma a su solicitud de soporte.
 
