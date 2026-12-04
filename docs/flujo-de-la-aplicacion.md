@@ -1,889 +1,824 @@
 # Flujo completo de Chapishopy
 
-Este documento recorre la aplicación de punta a punta, rol por rol: qué hace cada persona, en qué
-orden, qué pasa por detrás (correos, avisos, tareas automáticas) y cómo cambia el estado de cada
-cosa. Al final, el **anexo A** asigna cada una de las 273 rutas de la aplicación a un paso de este
-flujo, para que no quede ninguna pantalla ni acción sin explicar, y el **anexo B** lista los huecos
-encontrados al revisarlo: lugares donde a alguien no le llega un aviso o no tiene un camino.
+Lo que **ve y hace cada persona** en la aplicación, pantalla por pantalla, con los nombres exactos
+de menús, botones y mensajes tal como aparecen. Se armó leyendo las vistas, las rutas y los
+servicios del código (`main`, 04/12/2026), no el manual.
 
-Revisado contra el código al **04/12/2026** (`main`). El manual de usuario
-(`docs/manual-de-usuario.md`) explica cada pantalla con más detalle; este documento explica cómo
-encajan.
-
-**Cómo leer las referencias.** Cada paso lleva un código entre corchetes (por ejemplo **[C9]**) que
-es el mismo del anexo A. `P` = plataforma, `C` = comercio, `V` = visitante, `B` = comprador.
-
----
+- Los textos entre comillas latinas («Nueva tienda») son literales de la pantalla.
+- El código entre corchetes (**[C9]**) remite al anexo A, donde está cada ruta de ese paso.
+- Al final, el anexo B lista los lugares donde a alguien le falta un aviso o un camino.
 
 ## Índice
 
-1. [Mapa general](#1-mapa-general)
-2. [Quién puede qué](#2-quién-puede-qué)
-3. [Dueño de la plataforma y su equipo](#3-dueño-de-la-plataforma-y-su-equipo)
-4. [Comercio: dueño, administrador y empleado](#4-comercio-dueño-administrador-y-empleado)
-5. [Visitante](#5-visitante)
-6. [Comprador](#6-comprador)
-7. [Procesos que corren solos](#7-procesos-que-corren-solos)
-8. [Ciclos de vida (estados)](#8-ciclos-de-vida-estados)
-9. [Recorridos de punta a punta](#9-recorridos-de-punta-a-punta)
+1. [Las cuatro puertas](#1-las-cuatro-puertas)
+2. [Dueño de la plataforma y su equipo](#2-dueño-de-la-plataforma-y-su-equipo)
+3. [Comercio: dueño, administrador y empleado](#3-comercio-dueño-administrador-y-empleado)
+4. [Visitante](#4-visitante)
+5. [Comprador](#5-comprador)
+6. [Lo que pasa sin que nadie toque nada](#6-lo-que-pasa-sin-que-nadie-toque-nada)
+7. [Estados de cada cosa](#7-estados-de-cada-cosa)
+8. [Un pedido de punta a punta, visto por los cuatro](#8-un-pedido-de-punta-a-punta-visto-por-los-cuatro)
 - [Anexo A. Las 273 rutas, cada una en su paso](#anexo-a-las-273-rutas-cada-una-en-su-paso)
 - [Anexo B. Huecos encontrados](#anexo-b-huecos-encontrados)
 
 ---
 
-## 1. Mapa general
-
-Una sola aplicación con cuatro frentes. Cada uno tiene su propia entrada y su propio inicio de
-sesión. Una cuenta de un frente no sirve en otro.
+## 1. Las cuatro puertas
 
 ```mermaid
 flowchart LR
-    subgraph Publico["Público (sin cuenta)"]
-        I["/ Portal de Chapishopy"]
-        D["/tiendas Directorio"]
-        R["/registro Abrir una tienda"]
-        V["/tienda/{tienda} Vitrina de cada comercio"]
-    end
-    subgraph Comprador["Comprador (guard cliente, una cuenta por tienda)"]
-        CU["/tienda/{tienda}/cuenta"]
-        CO["/tienda/{tienda}/checkout"]
-        PE["/tienda/{tienda}/pedidos/{n} (enlace firmado)"]
-    end
-    subgraph Comercio["Comercio (guard web)"]
-        PA["/panel"]
-    end
-    subgraph Plataforma["Plataforma (guard plataforma)"]
-        PL["/plataforma"]
-    end
-    I --> D --> V
-    I --> R --> PA
-    V --> CU --> CO --> PE
-    PL -- "impersonación con motivo, 30 min" --> PA
-    PASA["Pasarela de pago"] -- "webhook firmado" --> PE
+    I["/ Portal «Venda en línea…»"] -->|«Crear mi tienda»| R["/registro «Cree su tienda»"]
+    I -->|«Ver cómo funciona» / tiendas| D["/tiendas «Tiendas en Chapishopy»"]
+    D --> V["/tienda/{tienda} Vitrina"]
+    R --> PA["/panel Panel del comercio"]
+    V -->|ícono de persona| CU["/tienda/{tienda}/cuenta «Mi cuenta»"]
+    V -->|«Finalizar compra»| CO["checkout «Finalizar compra»"]
+    CO --> PE["«Pedido #N» (enlace firmado)"]
+    PL["/plataforma Panel de la plataforma"] -->|«Iniciar sesión de soporte»| PA
 ```
 
-| Frente | Quién | Entrada | Se identifica con |
+| Quién | Entra por | Pantalla de entrada | Cómo se identifica |
 | --- | --- | --- | --- |
-| Portal y directorio | Cualquiera | `/`, `/tiendas` | Nada |
-| Vitrina | Visitante | `/tienda/{tienda}` | Nada; el carrito se guarda en una cookie |
-| Cuenta del comprador | Comprador | `/tienda/{tienda}/cuenta` | Correo y contraseña, o Google. La cuenta es **de esa tienda** |
-| Panel | Dueño, administrador, empleado | `/panel` | Correo, contraseña y doble factor (obligatorio para el dueño) |
-| Plataforma | Superadministrador, soporte, monitoreo | `/plataforma` | Correo, contraseña y doble factor (siempre) |
+| Equipo de la plataforma | `/plataforma` | «Ingreso de administradores — Solo para el equipo de la plataforma.» | Correo, contraseña y «Verificación en dos pasos» (siempre) |
+| Comercio | `/panel` | «Ingrese a su panel — Administre su catálogo, pedidos y clientes.» | Correo, contraseña; dos pasos obligatorio para el dueño |
+| Visitante | `/`, `/tiendas` o el enlace de una tienda | Portal, directorio o la portada de la tienda | Nada |
+| Comprador | `/tienda/{tienda}/cuenta/ingresar` | «Ingresar a su cuenta» (o «Ingrese para terminar su compra») | Correo y contraseña, o Google. **La cuenta es de esa tienda** |
 
-Lo que separa a una tienda de otra es `tienda_id`: en el panel sale del usuario que inició sesión, en
-la vitrina sale de la dirección. El equipo de la plataforma **no** ve datos de una tienda sin entrar
-como soporte (impersonación), y eso queda registrado.
+Una cuenta de una puerta no abre otra. El equipo de la plataforma no ve los datos de una tienda
+salvo entrando como soporte, y eso queda registrado.
 
 ---
 
-## 2. Quién puede qué
+## 2. Dueño de la plataforma y su equipo
 
-### 2.1 Equipo de la plataforma
+### 2.1 Entrar [P1]
 
-| Puede | Superadministrador | Soporte | Monitoreo |
+1. «Ingreso de administradores»: **Correo electrónico**, **Contraseña**, «Ingresar».
+2. «Verificación en dos pasos»: «Abra su aplicación autenticadora y escriba el código de 6 dígitos.»
+   → «Verificar». Sirve también un código de recuperación.
+3. La primera vez (o tras una contraseña temporal), en **Seguridad → Verificación en dos pasos**:
+   escanea el QR, escribe el «Código de 6 dígitos», «Activar», y aparece «Guarde sus códigos de
+   recuperación» con «Copiar los códigos».
+4. ¿Olvidó la contraseña? «Restablecer contraseña» → «Enviar enlace» → del correo, «Elija su
+   contraseña» → «Guardar contraseña».
+
+### 2.2 Lo que ve según su rol
+
+Menú lateral (oscuro):
+
+| Menú | Superadministrador | Soporte | Monitoreo |
 | --- | :-: | :-: | :-: |
-| Ver tablero, tiendas, planes, bitácora, impersonaciones, bandeja de soporte | ✔ | ✔ | ✔ |
-| Crear tiendas, suspender o reactivar, cambiar plan y suscripción, rescatar cuentas | ✔ | | |
-| Cargar y mostrar las tiendas de demostración | ✔ | | |
-| Entrar a una tienda como soporte (impersonar) | ✔ | ✔ | |
-| Responder, asignar y cerrar solicitudes y quejas; reiniciar el doble factor de un dueño | ✔ | ✔ | |
-| Crear y editar planes | ✔ | | |
-| Comunicados a todas las tiendas | ✔ | | |
-| Finanzas (balance, cobros, gastos, simulador, reporte) y estadísticas sumadas | ✔ | | |
-| Equipo de la plataforma (altas, roles, desactivar, contraseña temporal) | ✔ | | |
+| **Resumen** | ✔ | ✔ | ✔ |
+| **Tiendas** | ✔ todo | ✔ ver, entrar como soporte, reiniciar dos pasos | ✔ ver |
+| **Planes** | ✔ crear y editar | ✔ ver | ✔ ver |
+| **Soporte y quejas** | ✔ responder | ✔ responder | ✔ ver |
+| **Estadísticas** | ✔ | | |
+| **Finanzas** | ✔ | | |
+| Control → **Impersonaciones** | ✔ | ✔ | ✔ |
+| Control → **Auditoría** | ✔ | ✔ | ✔ |
+| Control → **Comunicados** | ✔ | | |
+| Control → **Equipo** | ✔ | | |
+| Control → **Seguridad** | ✔ | ✔ | ✔ |
 
-Los permisos viven en un solo lugar (`RolPlataforma::puede`). Siempre queda al menos un
-superadministrador activo y nadie cambia su propio rol.
+Abajo: su nombre, la **campanita** y salir. El superadministrador ve además el botón flotante
+**Demostración** (2.10).
 
-### 2.2 Equipo del comercio
+### 2.3 Resumen [P9]
 
-| Puede | Dueño | Administrador | Empleado |
-| --- | :-: | :-: | :-: |
-| Ver pedidos, clientes, productos, facturas, devoluciones, reseñas, soporte | ✔ | ✔ | ✔ (solo ver) |
-| Catálogo: categorías, marcas, datos de productos, productos, variantes, fotos | ✔ | ✔ | |
-| Páginas secundarias, envíos, puntos de retiro, cupones | ✔ | ✔ | |
-| Mover pedidos de estado, validar comprobantes, registrar devoluciones y reembolsos | ✔ | ✔ | |
-| Reintentar una factura con error | ✔ | ✔ | |
-| Aprobar, rechazar o responder reseñas | ✔ | ✔ | |
-| Campañas por correo (según el plan) | ✔ | ✔ | |
-| Estadísticas | ✔ | ✔ | |
-| Abrir solicitudes de soporte y responder quejas | ✔ | ✔ | |
-| Recorrido de inicio, **Mi tienda** (datos, enlace, ubicaciones, abrir u ocultar) | ✔ | | |
-| Editor de la tienda (secciones, estilo, logo, menú, pie, ficha) | ✔ | | |
-| Cobros (métodos y credenciales de la pasarela) | ✔ | | |
-| Usuarios (invitar, cambiar rol, desactivar) | ✔ | | |
-| Su propia seguridad: contraseña, doble factor, sesiones | ✔ | ✔ | ✔ |
+«Estado general de las tiendas y la actividad reciente.» Cifras: **Tiendas activas**,
+**Suspendidas**, **Nuevas en 30 días**, **Sesiones de soporte abiertas** («Caducan a los 30
+minutos»), **Pedidos pagados en 30 días**, **Vendido en 30 días** («Suma de todas las tiendas»),
+**Facturas emitidas**. Debajo, **Tiendas recientes** y **Actividad reciente**, y el botón «Nueva
+tienda».
 
-Hay un solo dueño por tienda. El dueño asigna los roles de administrador y empleado. El número de
-empleados lo limita el plan.
+### 2.4 Tiendas [P4]
 
-Cada permiso se comprueba **dos veces**: el ámbito de tienda filtra los datos (nunca se ve lo de otra
-tienda) y la policy decide la acción. Además, el **desbloqueo por pasos** (4.3) cierra secciones
-enteras mientras la tienda se pone en marcha.
+**Lista** («Todos los comercios registrados.»): buscar «por nombre o dirección», filtrar por
+**Estado**. Columnas: Tienda, Dueño, Plan, Usuarios, Estado, Alta.
 
----
+**«Nueva tienda»** (superadministrador): «Se crean la tienda, su dueño y su suscripción en un solo
+paso. El dueño recibe un correo para definir su contraseña.»
 
-## 3. Dueño de la plataforma y su equipo
+- Comercio: Nombre de la tienda, Enlace de la tienda («No se puede cambiar desde el panel»),
+  Teléfono, Plan.
+- Dueño: Nombre completo, Correo electrónico.
+- «Crear tienda» → la tienda nace en **borrador**; si el plan es de pago, en **prueba de 14 días**.
 
-### 3.1 Ingreso y seguridad [P1]
+**Ficha de una tienda** (lo que ve cada rol depende de sus permisos):
 
-```mermaid
-flowchart TD
-    A["/plataforma/ingresar: correo y contraseña"] -->|"con límite de intentos por minuto"| B{"¿Tiene doble factor?"}
-    B -- "No (primera vez)" --> C["Seguridad: escanear QR y guardar códigos de recuperación"]
-    B -- "Sí" --> D["/plataforma/ingresar/verificacion: código de la app o de recuperación"]
-    C --> E["Tablero de la plataforma"]
-    D --> E
-    A -. "¿Olvidó su contraseña?" .-> F["Correo con enlace (60 min)"] --> G["Nueva contraseña"] --> A
-```
+| Bloque | Qué muestra o hace |
+| --- | --- |
+| **Cuenta del comercio** | Dueño, Acceso del dueño, Correo de contacto, Teléfono, NIT y régimen, Ubicación, Empleados activos, Alta |
+| **Suscripción** | Plan, estado y fechas, con su historial |
+| **Sesiones de soporte recientes** | Quién entró, cuándo y por qué |
+| **Entrar como soporte** | **Motivo** → «Iniciar sesión de soporte» (2.5) |
+| **Doble factor del dueño** | «Cómo verificó su identidad» → «Reiniciar doble factor» (soporte o superadministrador) |
+| **Rescatar una cuenta** (superadministrador) | Elegir a la persona (dueño o empleado), «Cómo verificó su identidad», «Contraseña temporal», «Confírmela» → «Poner contraseña temporal». Le reinicia también los dos pasos; al entrar, solo podrá cambiarla. Le llega un correo de aviso **sin** la contraseña |
+| **Cambiar suscripción** | Plan, Estado, Motivo → «Aplicar» |
+| **Suspender tienda / Reactivar tienda / Publicar o suspender** | Elegir el estado (activa o suspendida), **Motivo** → «Cambiar estado». Desde aquí la plataforma también puede **publicar** una tienda en borrador |
 
-- Cada inicio de sesión, bueno o fallido, queda en la bitácora.
-- En **Seguridad** ve sus sesiones (navegador, IP, última actividad), cierra una o todas las demás,
-  regenera los códigos de recuperación y cambia la contraseña. Cambiarla cierra las demás sesiones
-  y le llega un aviso por correo.
-- Si un superadministrador **desactiva** a un miembro, este pierde el acceso en la siguiente
-  petición, aunque tenga la sesión abierta.
-
-### 3.2 Tablero, campanita y bitácora [P9, P11]
-
-- **Tablero** (`/plataforma`): resumen de tiendas, suscripciones y solicitudes.
-- **Campanita**: avisa de **tiendas nuevas** (a quien maneja tiendas) y de **solicitudes de soporte**
-  nuevas o con respuesta (a quien la tiene asignada o, si nadie, a todo soporte).
-- **Bitácora** (`/plataforma/auditoria`): inicios de sesión, accesos denegados, cambios de estado de
-  tiendas, suscripciones, pedidos y documentos fiscales, credenciales, cobros, gastos, comunicados,
-  campañas y toda acción hecha como soporte, con el nombre del administrador real. Nunca guarda
-  contraseñas, tokens, firmas ni datos de tarjeta.
-- **Impersonaciones** (`/plataforma/impersonaciones`): quién entró a qué tienda, cuándo, con qué
-  motivo y cómo terminó (la cerró, caducó, cerró su sesión de plataforma o dejó de ser válida).
-- **Estadísticas** (solo superadministrador): las cifras de todas las tiendas **sumadas**. Nunca una
-  tienda por separado.
-
-### 3.3 Equipo de la plataforma [P2]
-
-1. **Equipo → Agregar**: nombre, correo, rol y una contraseña temporal.
-2. La persona entra, activa su doble factor y cambia la contraseña.
-3. **Editar** cambia el nombre o el rol; **Desactivar** le quita el acceso al instante;
-   **Contraseña temporal** se la reinicia si la olvidó.
-
-### 3.4 Planes [P3]
-
-- Cada plan tiene precio, límites (productos, variantes, imágenes, empleados, campañas al mes) y las
-  **funciones** de la vitrina que incluye: tipografías extra, todas las secciones de portada,
-  WhatsApp y redes, quitar «Creado con Chapishopy», enlace propio y campañas por correo.
-- Lo que un plan no incluye **se guarda pero no se muestra**: si la tienda sube de plan, aparece sin
-  rehacer nada.
-- El registro público entra al plan de `PLATAFORMA_PLAN_REGISTRO` (hoy **gratis**).
-
-### 3.5 Tiendas [P4]
-
-```mermaid
-flowchart TD
-    subgraph Alta
-        A1["Registro público /registro"] --> T["Tienda en BORRADOR, plan gratis activo"]
-        A2["Plataforma → Tiendas → Crear: plan y datos del dueño"] --> T2["Tienda en BORRADOR; plan de pago en PRUEBA 14 días"]
-        T2 --> INV["Correo de invitación al dueño: definir contraseña"]
-    end
-    T --> AV["Campanita a la plataforma: tienda nueva"]
-    T2 --> AV
-```
-
-Desde la ficha de cada tienda:
-
-- **Ver** su estado, plan, suscripción (con su historial), dueño y equipo.
-- **Suspender / reactivar** con motivo. Suspendida: la vitrina muestra una página de aviso y el panel
-  queda en solo lectura.
-- **Cambiar plan y suscripción** con motivo. Cada cambio es una fila nueva; la anterior queda como
-  historial.
-- **Reiniciar doble factor** del dueño (soporte, con motivo), cuando perdió el teléfono **y** los
-  códigos. Antes se verifica su identidad por otro medio.
-- **Rescatar una cuenta** (superadministrador): contraseña temporal con motivo de 20 caracteres o
-  más. También reinicia su doble factor. Al entrar, la persona solo puede cambiarla. Le llega un
-  correo de aviso que **nunca** lleva la contraseña: se le dice por otro medio.
-- **Entrar como soporte**: ver 3.6.
-
-**Retiro de tiendas.** `php artisan tiendas:retirar --suspendidas --confirmar` (a mano, en el
-servidor) da de baja lógica a las suspendidas. Una tienda que se quedó en borrador no la toma: hay
-que suspenderla antes (anexo B).
-
-### 3.6 Soporte e impersonación [P5, P6]
+### 2.5 Entrar como soporte [P5]
 
 ```mermaid
 sequenceDiagram
     actor S as Soporte
-    participant PL as Plataforma
-    participant PA as Panel de la tienda
-    participant B as Bitácora
-    S->>PL: Tienda → Entrar como soporte (motivo obligatorio)
-    PL->>B: impersonación iniciada
-    PL->>PA: abre el panel como el dueño, con barra visible
-    loop cada petición (máx. 30 min)
-        S->>PA: opera (pedidos, catálogo, editor…)
-        PA->>B: acción bajo impersonación + administrador real
-    end
-    Note over PA: Bloqueado: contraseña, doble factor y credenciales de pago
-    S->>PA: Terminar soporte (o caduca a los 30 min)
-    PA->>B: impersonación finalizada / caducada
+    participant F as Ficha de la tienda
+    participant P as Panel del comercio
+    S->>F: Motivo + «Iniciar sesión de soporte»
+    F->>P: abre el panel como el dueño
+    Note over P: Barra visible arriba con «Finalizar soporte»
+    Note over P: Sin «Seguridad» en el menú: no puede tocar<br/>contraseña, dos pasos ni llaves de la pasarela
+    S->>P: trabaja (cada cambio queda en la auditoría con su nombre)
+    S->>P: «Finalizar soporte» (o caduca a los 30 min)
+    P-->>S: vuelve a la plataforma
 ```
 
-- Soporte puede escribir aunque la tienda esté suspendida, para ayudar a resolverlo.
-- La **bandeja de soporte** (`/plataforma/soporte`) junta lo que abren los comercios desde su panel y
-  las quejas que dejan los compradores en las vitrinas, de todas las tiendas. Se filtra, se asigna,
-  se pone prioridad (baja, normal, alta, urgente) y estado (abierta, en proceso, esperando
-  respuesta, resuelta, cerrada), se responde y se dejan **notas internas** que solo ve el equipo.
-- Responder a un comercio le pone campanita a quien la abrió (o al dueño, si esa persona ya no está).
+Soporte puede escribir aunque la tienda esté suspendida, para ayudar a resolverlo.
+**Impersonaciones**: «Cada vez que alguien de la plataforma operó una tienda: quién, cuándo, por qué
+y cómo terminó.» Columnas: Inicio, Administrador, Tienda, Motivo, Resultado.
 
-### 3.7 Comunicados [P7]
+### 2.6 Soporte y quejas [P6]
 
-Superadministrador: un aviso (información, aviso o mantenimiento) con vigencia, que aparece arriba
-del panel de **todas** las tiendas mientras esté vigente. **Retirar** lo quita antes de tiempo.
+«Solicitudes de los comercios y quejas de los compradores, de todas las tiendas. Sin estado
+elegido se ocultan las cerradas.» Filtros: Buscar, Estado, Categoría, **Origen** (comercio o
+comprador). Columnas: Asunto, Tienda, De, Prioridad, Estado, Asignada, Actividad.
 
-### 3.8 Finanzas [P8]
+Al abrir una:
 
-Solo superadministrador, incluso para ver.
+- **Seguimiento**: la conversación.
+- **Responder** → «Enviar». Pone la solicitud en «esperando respuesta» y avisa por campanita a
+  quien la abrió en el comercio.
+- **Nota interna** («Solo la ve el equipo. No cambia el estado.»).
+- **Estado**, **Prioridad**, **Asignada a** → «Guardar».
+
+### 2.7 Planes [P3]
+
+«Catálogo de planes, sus límites y la personalización que incluye cada uno. Precios en quetzales,
+IVA incluido.» «Nuevo plan» o editar:
+
+- **Datos del plan**: Nombre, Código, Descripción, Precio mensual (Q, IVA incluido), Comisión por
+  venta (%), Orden en las listas, «Disponible para tiendas nuevas».
+- **Límites**: productos, variantes por producto, imágenes por producto, empleados y datos propios
+  de productos.
+- **Personalización de la vitrina incluida**: tipografías extra, secciones de portada, WhatsApp y
+  redes, quitar la marca de la plataforma, enlace propio, campañas por correo.
+- Aviso: «Los cambios de precio y límites aplican de inmediato a todas las tiendas del plan. Bajar un
+  límite no borra nada: solo impide agregar más.»
+
+### 2.8 Estadísticas y Finanzas [P8, P9] (solo superadministrador)
+
+**Estadísticas**: «Lo que venden todas las tiendas juntas. Solo sumas: el detalle de una tienda se
+ve entrando como soporte.» Ventas cobradas, Pedidos, Ticket promedio, Tiendas que vendieron, la
+gráfica, **Ganancia de los comercios**, **Resumen contable** e **Inventario de hoy**.
+
+**Finanzas**:
 
 ```mermaid
 flowchart LR
-    SUS["Suscripción de pago de una tienda"] --> PAGO["La tienda paga (transferencia, depósito, tarjeta o efectivo) fuera de la app"]
-    PAGO --> COB["Finanzas → Cobros: registrar monto, fecha, método y referencia"]
-    COB --> BAL["Balance del mes"]
-    GAS["Finanzas → Gastos: servidor, dominio, correo, FEL… (Q o US$ con tipo de cambio fijo)"] --> BAL
-    BAL --> REP["Reporte PDF del mes"]
-    SIM["Diagnóstico de ofertas: ¿conviene este descuento?"] -.-> |"no guarda nada"| BAL
+    F["Finanzas (balance del mes)"] --> C["Cobros de suscripción<br/>«Registrar cobro» / «Anular» con motivo"]
+    F --> G["Gastos de la plataforma<br/>«Registrar gasto» / editar"]
+    F --> S["Diagnóstico de ofertas<br/>«Hacer el diagnóstico»"]
+    F --> PDF["«Reporte en PDF» del mes"]
 ```
 
-- Un cobro equivocado **no se borra**: se anula con motivo. Un gasto que cambia de precio se cierra
-  con fecha de fin y se registra uno nuevo.
-- El balance muestra el **ingreso proyectado** de las suscripciones de pago activas y cuántas tiendas
-  hay en prueba.
+- **Balance**: «Balance del mes», **Cobrado contra gastos** (gráfica de seis meses),
+  **Proyección mensual** (Debería entrar, Gastos que se repiten, Margen), **Tiendas por plan** y
+  **En qué se fue el dinero** ese mes. Selector de **Mes** → «Ver».
+- **Cobros**: «Registre cada pago de suscripción cuando entre a la cuenta.» Tienda, Monto en
+  quetzales, Fecha en que entró, Método, Referencia, Periodo desde/hasta, Notas. «Un cobro equivocado
+  no se borra: se anula con su motivo y deja de sumar.»
+- **Gastos**: Concepto, Proveedor, Categoría, Moneda, Monto, Tipo de cambio («Solo para dólares…
+  Queda fijo»), Se paga (mensual, anual, una vez), Desde, Hasta, Notas.
+- **Diagnóstico de ofertas**: Plan, Descuento % o precio nuevo, Meses que dura, solo tiendas nuevas
+  o también las que ya pagan → responde si conviene, con las cuentas. No guarda nada.
 
-### 3.9 Tiendas de demostración [P10]
+### 2.9 Comunicados, Equipo, Auditoría, Seguridad [P7, P2, P9, P1]
 
-Botón flotante **Demostración** (superadministrador): **Cargar** crea una vez tres tiendas de ejemplo
-(armería, ropa, tecnología) en segundo plano, con catálogo, clientes, pedidos y reseñas. Nacen
-ocultas: **Mostrar en el directorio** las publica y **Ocultar** las retira. **Entrar como dueño**
-abre su panel como soporte **en otra pestaña**. No cuentan en finanzas ni en estadísticas (salvo que
-se pida sumarlas).
+- **Comunicados**: «Avisos que ven todas las tiendas arriba de su panel.» Título, Texto, Tipo
+  (información, aviso, mantenimiento), Desde («Vacío: desde ahora»), Hasta («Vacío: hasta que lo
+  retire») → «Publicar». En la lista, «Retirar».
+- **Equipo**: columnas Persona, Rol, Doble factor, Último acceso, Estado. «Agregar a alguien»:
+  Nombre completo, Correo, rol (con la descripción de cada uno), Contraseña temporal. Al editar:
+  **Datos y rol**, **Acceso** («Desactivar» / «Reactivar») y **Contraseña temporal** («Asignar
+  contraseña»).
+- **Auditoría**: «Bitácora de solo lectura. Nunca contiene contraseñas, tokens, firmas ni datos de
+  tarjeta.» Filtro por **Evento**; columnas Fecha, Evento, Tienda, Quién, Detalle.
+- **Seguridad**: **Cambiar contraseña**, «Administrar verificación en dos pasos» (activar,
+  desactivar, «Generar códigos nuevos», «¿Problemas? Generar otra clave») y **Sesiones e inicios de
+  sesión** con «Cerrar» y «Cerrar todas las demás».
 
-### 3.10 Rutina sugerida del equipo de la plataforma
+### 2.10 Campanita y botón Demostración [P11, P10]
 
-| Cuándo | Quién | Qué |
-| --- | --- | --- |
-| Cada día | Soporte | Bandeja de soporte: asignarse lo nuevo, responder, cerrar lo resuelto |
-| Cada día | Superadministrador | Campanita (tiendas nuevas); bitácora de accesos denegados y webhooks rechazados |
-| Al entrar dinero | Superadministrador | Registrar el cobro y, si corresponde, extender la suscripción |
-| Cada mes | Superadministrador | Registrar gastos, revisar el balance y bajar el reporte PDF |
-| Cada semana | Superadministrador | Copia del respaldo de la VM a la laptop (`docs/despliegue.md`) |
-| Cuando haga falta | Superadministrador | Suspender tiendas que no pagan y, más tarde, retirarlas |
+- **Campanita**: tiendas nuevas (a quien maneja tiendas) y solicitudes de soporte nuevas o con
+  respuesta (a quien está asignado o, si nadie, a todo soporte). La página «Notificaciones» tiene
+  «Marcar todas como leídas».
+- **Demostración** (superadministrador): «Cargar tiendas de demostración» crea tres tiendas de
+  ejemplo en segundo plano; luego «Mostrar tiendas» / «Ocultar tiendas» las pone o quita del
+  directorio, y «Entrar como dueño» abre el panel de una de ellas como soporte **en otra pestaña**.
 
 ---
 
-## 4. Comercio: dueño, administrador y empleado
+## 3. Comercio: dueño, administrador y empleado
 
-### 4.1 Alta [C1]
+### 3.1 Abrir una cuenta [C1]
 
-Hay dos caminos y los dos terminan en el mismo panel:
+Dos caminos:
 
-| | Registro público | Creada por la plataforma |
-| --- | --- | --- |
-| Dónde | `/registro` | Plataforma → Tiendas → Crear |
-| Quién elige la contraseña | El dueño, en el formulario | El dueño, con el enlace de invitación que le llega por correo |
-| Plan | Gratis, activo sin fecha de fin | El que se elija; si es de pago, **prueba de 14 días** |
-| Estado de la tienda | Borrador | Borrador |
+- **Solo**: en el portal, «Crear mi tienda» → «Cree su tienda» («Cuatro pasos cortos. Después le
+  pediremos activar la verificación en dos pasos.»):
+  1. **Su comercio**: Nombre de la tienda.
+  2. **Qué vende**: el rubro (catorce opciones con ejemplo).
+  3. **Su cuenta**: Su nombre, Correo electrónico, Teléfono.
+  4. **Seguridad**: Contraseña, Confirme la contraseña, «Acepto las condiciones del servicio…» →
+     «Crear mi tienda».
 
-El dueño elige el nombre de la tienda (de ahí sale su enlace `/tienda/mi-tienda`), **qué vende**
-(rubro) y sus datos. La plataforma recibe una campanita.
+  Entra con el plan gratis, la tienda en borrador.
+- **Creada por la plataforma** (2.4): le llega un correo de invitación → «Elija su contraseña».
 
-### 4.2 Ingreso y seguridad [C2]
+En los dos casos, la plataforma recibe una campanita.
+
+### 3.2 Entrar [C2]
 
 ```mermaid
 flowchart TD
-    A["/panel/ingresar"] --> B{"¿Doble factor activo?"}
-    B -- "Sí" --> C["/panel/ingresar/verificacion"]
-    B -- "No y es dueño" --> D["Debe activarlo antes de usar el panel"]
-    B -- "No y es admin o empleado" --> E
-    C --> X{"¿Contraseña temporal de un rescate?"}
+    A["«Ingrese a su panel»: correo y contraseña"] --> B{"¿Dos pasos activos?"}
+    B -- "Sí" --> C["«Verificación en dos pasos»: código"]
+    B -- "No, y es dueño" --> D["Seguridad: debe activarlos para seguir"]
+    B -- "No, y es admin o empleado" --> E
+    C --> X{"¿Entró con una contraseña temporal de un rescate?"}
     D --> X
     X -- "Sí" --> F["Solo puede cambiarla en Seguridad"]
-    X -- "No" --> E{"¿Tienda abierta?"}
+    X -- "No" --> E["Inicio"]
     F --> E
-    E -- "No" --> G["Recorrido de inicio (dueño) o tablero con candados"]
-    E -- "Sí" --> H["Tablero"]
 ```
 
-- **¿Olvidó su contraseña?** manda un enlace por correo. Si no llega, la plataforma la rescata (3.5).
-- **Seguridad**: contraseña, doble factor (activar, desactivar si no es dueño, regenerar códigos,
-  reiniciar) y sesiones abiertas, con **cerrar** una o todas las demás.
-- Durante una sesión de soporte, esta pantalla está bloqueada para el administrador de la
-  plataforma.
+Si olvidó la contraseña: «Restablecer contraseña» → correo → «Elija su contraseña».
 
-### 4.3 Puesta en marcha y desbloqueo [C3]
+### 3.3 El menú, según el rol
 
-Mientras la tienda está en borrador, el inicio del panel lleva al **recorrido de inicio**, nueve
-pantallas en orden. Cada paso cumplido **desbloquea** una parte del menú:
+Arriba del menú, una tarjeta con el nombre de la tienda, su dirección, el plan y «vence …».
+
+| Menú | Dueño | Administrador | Empleado |
+| --- | :-: | :-: | :-: |
+| **Inicio** | ✔ | ✔ | ✔ |
+| **Estadísticas** | ✔ | ✔ | |
+| **Recorrido de inicio** | ✔ | | |
+| *Comercio:* **Categorías**, **Productos**, **Marcas**, **Datos de productos** | ✔ | ✔ | ✔ solo ver |
+| **Pedidos**, **Facturas**, **Devoluciones** | ✔ | ✔ | ✔ solo ver |
+| **Envíos**, **Cupones** | ✔ | ✔ | ✔ solo ver |
+| **Cobros** | ✔ | | |
+| **Clientes** | ✔ | ✔ | ✔ |
+| **Campañas** | ✔ | ✔ | ✔ solo ver |
+| *Vitrina:* **Editor de la tienda** | ✔ | | |
+| **Reseñas** | ✔ | ✔ | ✔ solo ver |
+| **Páginas** | ✔ | ✔ | ✔ solo ver |
+| **Ver mi tienda** (si ya abrió; se abre en otra pestaña) | ✔ | ✔ | ✔ |
+| *Administración:* **Usuarios** | ✔ | | |
+| **Mi tienda** | ✔ | | |
+| **Seguridad** | ✔ | ✔ | ✔ |
+| **Soporte y quejas** | ✔ | ✔ | ✔ solo ver |
+
+«Solo ver»: el empleado abre la pantalla pero no tiene los botones que cambian algo; si los forzara,
+el servidor lo rechaza.
+
+Avisos que pueden aparecer arriba de cualquier pantalla:
+
+- **«Su plan vence pronto»** (7 días antes): «…Renuévelo para que su tienda siga vendiendo sin
+  interrupción.»
+- **«Su suscripción venció»**: «Está en periodo de gracia hasta el … Después el panel quedará en
+  solo lectura y la vitrina se apagará.»
+- **«Panel en solo lectura»**: por suspensión («La plataforma suspendió esta tienda…
+  Comuníquese con soporte.») o por suscripción vencida sin pagar («…para volver a operar,
+  regularice el pago.»).
+- **Comunicados** de la plataforma, que se pueden cerrar.
+- Mientras la tienda se pone en marcha: «Está poniendo su tienda en marcha…» con «← Volver a la
+  lista».
+
+### 3.4 Inicio [C3]
+
+«Hola, {nombre}». Cifras: **Estado de la tienda**, **Plan**, **Productos en la vitrina**,
+**Empleados activos**, **Ventas de los últimos 30 días**.
+
+- **Requiere su atención** (o «Todo al día.»): **Pedidos por despachar**, **Pedidos en revisión**,
+  **Comprobantes por revisar**, **Devoluciones por revisar**, **Reseñas por moderar**, cada uno con su
+  número y enlace.
+- **Poco stock** (o «Ningún producto visible está por agotarse.»): variante y unidades, o «Agotado».
+- **Ponga su tienda en marcha**: la lista de pasos con su estado y «Hacerlo».
+- **Su vitrina pública**: «Ver mi tienda», «Abrir mi tienda al público» (si está en borrador y lista)
+  u «Ocultar» (si ya abrió).
+- Al dueño, mientras no termina: «Le acompañamos a dejar su tienda lista para vender» con «Empezar
+  el recorrido» / «Continuar el recorrido».
+
+### 3.5 Recorrido de inicio [C3] (dueño)
+
+Nueve pantallas. Cada una dice «Recorrido de inicio · {paso}», tiene «← Volver a la lista» y
+«Siguiente: … →», y al guardar muestra «Se guardó».
 
 ```mermaid
 flowchart LR
-    P1["1 Bienvenida"] --> P2["2 Su tienda: rubro, teléfono, NIT, régimen, ubicación"]
-    P2 -->|"desbloquea Categorías"| P3["3 Categorías (sugeridas por rubro)"]
-    P3 -->|"desbloquea Productos, Marcas, Datos de productos"| P4["4 Primer producto con foto"]
-    P4 -->|"desbloquea Envíos y Cobros"| P5["5 Entregas: envío o retiro"]
-    P5 --> P6["6 Cobros: transferencia o contra entrega"]
-    P6 -->|"desbloquea Editor, Páginas, Cupones, Usuarios"| P7["7 Su estilo (se puede saltar)"]
-    P7 --> P8["8 Su portada (se puede saltar)"]
-    P8 --> P9["9 Abrir la tienda"]
-    P9 -->|"desbloquea Pedidos, Facturas, Devoluciones, Clientes, Reseñas, Campañas, Estadísticas"| FIN["Tienda ACTIVA y visible"]
+    B["Bienvenida<br/>«Empezar»"] --> T["Su tienda<br/>rubro, teléfono, NIT, dirección, mapa"]
+    T --> C["Categorías<br/>sugeridas por rubro o «Otra categoría»"]
+    C --> P["Productos<br/>nombre, precio, unidades, foto<br/>«Guardar y publicar»"]
+    P --> E["Entregas<br/>envío a domicilio y/o retiro en tienda"]
+    E --> Co["Cobros<br/>transferencia y/o contra entrega"]
+    Co --> Es["Su estilo<br/>plantilla y logo (opcional)"]
+    Es --> Po["Su portada<br/>diseño, título, frase, foto (opcional)"]
+    Po --> A["Abrir la tienda<br/>«Abrir mi tienda al público»"]
+    A --> OK["«¡Su tienda ya está abierta!»<br/>«Ver mi tienda» / «Ir al panel»"]
 ```
 
-- Lo bloqueado se ve con candado y dice qué lo desbloquea. Escribir la dirección a mano no sirve: el
-  servidor redirige al paso que falta.
-- **Abrir** solo funciona si están completos el tipo de tienda, los datos fiscales y de contacto, al
-  menos una categoría, al menos un producto publicado, envíos y cobros. Si falta algo, el panel dice
-  qué.
-- Lo guardado queda guardado. Una tienda que ya abrió no tiene candados.
+Si algo esencial falta, la última pantalla dice «Ya casi» y qué falta. Con todo listo: «Todo listo
+para abrir».
 
-### 4.4 Mi tienda [C4] (dueño)
+**El menú se abre por partes.** Lo bloqueado se ve con candado y dice qué lo desbloquea; escribir la
+dirección a mano tampoco sirve:
 
-- **Datos**: nombre, rubro, descripción para el directorio, teléfono, NIT, régimen (general o
-  pequeño contribuyente), dirección fiscal, código de establecimiento, ISR.
-- **Enlace propio** (planes de pago): cambia `/tienda/{tienda}`. El anterior deja de funcionar.
-- **Ubicaciones**: su punto en el mapa, sus tiendas físicas y mostrar u ocultar la página «Nuestras
-  ubicaciones».
-- **Abrir mi tienda al público** (borrador → activa) y **Ocultar mi vitrina** (activa → borrador),
-  ambos con su registro en el historial de la tienda.
-
-### 4.5 Catálogo [C5] (dueño y administrador)
-
-```mermaid
-flowchart LR
-    CAT["Categorías y subcategorías (solo vitrina opcional)"] --> PROD["Producto: nombre, categoría, marca, descripción, datos del rubro"]
-    MAR["Marcas"] --> PROD
-    CAMP["Datos de productos (campos del rubro y propios)"] --> PROD
-    PROD --> OPC{"¿Tiene opciones?"}
-    OPC -- "No" --> VU["Variante única: precio, SKU, stock, costo"]
-    OPC -- "Sí (Talla, Color…)" --> GEN["Crear variantes: todas las combinaciones"] --> VAR["Cada variante: precio, SKU, stock, costo"]
-    VU --> FOT["Fotos: recortar, girar; JPG/PNG/WebP"]
-    VAR --> FOT
-    FOT --> PUB["Publicar / Despublicar"]
-    PUB --> VIT["Aparece en la vitrina, el buscador, los filtros y feed.xml"]
-```
-
-- El **stock vive en las variantes**. Un producto sin opciones tiene una variante sin huella.
-- **Límites del plan**: productos, variantes e imágenes. El panel rechaza lo que se pasa.
-- **Solo vitrina** (producto o categoría completa): se muestra con precio y «Dónde conseguirlo», sin
-  botón de compra.
-- Eliminar es siempre baja lógica.
-
-### 4.6 Vitrina: editor, menú y páginas [C6]
-
-- **Editor de la tienda** (dueño), seis pestañas con vista previa y un solo **Guardar y aplicar
-  cambios**: **Secciones** (la portada), **Estilo**, **Logo** (con encabezado y anuncio), **Menú**,
-  **Pie y redes** y **Ficha** (hasta tres garantías bajo el botón de compra, información en pestañas,
-  texto de envíos y devoluciones, productos relacionados). Deshacer y rehacer valen para las seis.
-- Las imágenes que se suben al editor y nunca se guardan se limpian solas a los 7 días (7.1).
-- **Páginas** (dueño y administrador): secundarias, con secciones o con texto simple (Markdown, sin
-  HTML), cada una con su propio editor de secciones y vista previa.
-- Las direcciones viejas **Apariencia** y **Menú** llevan a su pestaña del editor.
-
-### 4.7 Envíos y cupones [C7]
-
-- **Tarifas** por departamento o municipio, con días estimados y monto para envío gratis.
-- **Puntos de retiro** con su punto en el mapa y horario.
-- **Cupones**: porcentaje, monto fijo o envío gratis, con vigencia, mínimo y límite de usos.
-
-### 4.8 Cobros [C8] (dueño)
-
-| Método | Qué configura | Qué pasa después |
-| --- | --- | --- |
-| Tarjeta | Credenciales de la pasarela (cifradas; se muestran solo los últimos 4) | El comprador paga en la pasarela; el webhook y la conciliación confirman |
-| Transferencia | Banco y cuenta | El comprador sube el comprobante; la tienda lo valida o lo rechaza |
-| Contra entrega | Nada | Se prepara sin cobrar; se cobra al entregar |
-
-Cambiar credenciales queda en la bitácora y está prohibido durante una sesión de soporte.
-
-### 4.9 Pedidos: la operación diaria [C9] (dueño y administrador; el empleado consulta)
-
-```mermaid
-flowchart TD
-    N["Pedido nuevo PENDIENTE<br/>correo y campanita al equipo"] --> M{"Método de pago"}
-    M -- "Tarjeta" --> T["Pasarela → webhook / conciliación"] --> PG["PAGADO"]
-    M -- "Transferencia" --> TR["Comprador sube comprobante<br/>campanita: comprobante por validar"]
-    TR --> VAL{"Validar"}
-    VAL -- "Válido" --> PG
-    VAL -- "Rechazado con motivo" --> TR
-    M -- "Contra entrega" --> PREP
-    PG --> PREP["EN PREPARACIÓN<br/>imprimir hoja"]
-    PREP --> E{"Entrega"}
-    E -- "Envío" --> RUTA["EN CAMINO: paquetería y guía obligatorias<br/>correo al comprador"]
-    E -- "Retiro" --> LR["LISTO PARA RECOGER: código de 6 cifras<br/>correo al comprador"]
-    RUTA --> ENT["ENTREGADO (contra entrega: entregado y cobrado)<br/>correo de agradecimiento"]
-    RUTA --> NE["NO SE PUDO ENTREGAR<br/>correo al comprador"]
-    NE --> RUTA
-    NE --> CAN["CANCELADO: el stock vuelve"]
-    LR --> ENT
-    LR --> CAN
-    N -. "sin pago a tiempo (tarjeta 60 min, transferencia 48 h)" .-> CAN
-    CAN -. "llega un pago tarde" .-> REV["EN REVISIÓN<br/>correo a la tienda"]
-    REV --> PG
-    REV --> CAN
-    PG -- "al quedar cobrado" --> FAC["Factura en segundo plano (4.10)"]
-    ENT --> DEV["Devolución (4.11) → DEVUELTO si vuelve todo"]
-```
-
-- El panel solo ofrece los estados que siguen (la tabla completa está en 8.3).
-- **Contra entrega sin atender**: si un pedido de contra entrega lleva 3 días en pendiente, la
-  campanita avisa al equipo, una vez por pedido.
-- **Stock bajo**: al vender, si una variante queda por debajo del mínimo, campanita a quien maneja el
-  catálogo.
-- **Hojas de pedido**: una o todas las que esperan despacho, para empacar y firmar.
-
-### 4.10 Facturas [C10]
-
-```mermaid
-flowchart LR
-    PG["Pedido cobrado"] --> EM["Emitir (cola, idempotente)"] --> CE["Certificar"]
-    CE -- "certificado" --> MAIL["Correo al comprador con el PDF<br/>descarga en su pedido"]
-    CE -- "error" --> ERR["Campanita: factura rechazada"] --> FIX["Corregir el dato y Reintentar"] --> EM
-    CAN["Pedido facturado cancelado"] --> AN["Anular y nota de crédito"]
-```
-
-- **FACT** en régimen general, con IVA desglosado (gravable = total ÷ 1.12). **FPEQ** para pequeño
-  contribuyente, sin desglose. **NCRE** por devoluciones y cancelaciones.
-- En **Facturas**: lista, PDF, XML y **Reintentar** las que quedaron con error.
-- La certificación es simulada hasta contratar un certificador FEL.
-
-### 4.11 Devoluciones [C11]
-
-```mermaid
-flowchart TD
-    A["El comprador avisa: queja con número de pedido o WhatsApp"] --> B["Panel → pedido ENTREGADO → Registrar devolución<br/>renglones, cantidades, ¿se revende?, ¿devolver el envío?"]
-    B --> S["SOLICITADA"]
-    S -- "Aprobar al recibir la mercadería" --> AP["APROBADA<br/>stock de vuelta (lo revendible)<br/>nota de crédito por correo"]
-    S -- "Rechazar" --> RE["RECHAZADA"]
-    AP --> RM["Devolver el dinero por banco o pasarela<br/>Registrar reembolso (método y referencia)"]
-    RM --> CO["COMPLETADA"]
-    AP -. "si ya volvió todo el pedido" .-> DV["Pedido DEVUELTO"]
-```
-
-### 4.12 Clientes y reseñas [C12]
-
-- **Clientes**: quienes tienen cuenta en la tienda, con pedidos pagados, total comprado, último
-  pedido y si aceptan promociones (aceptaron **y** confirmaron el correo). Solo lectura.
-- **Reseñas**: llegan **pendientes**; la tienda las **aprueba** (se publican en la ficha), las
-  **rechaza** o las **responde**. No puede cambiar lo que escribió el comprador.
-
-### 4.13 Campañas por correo [C13] (planes de pago)
-
-```mermaid
-flowchart LR
-    B["BORRADOR: asunto, título, mensaje, botón"] --> P["Mandarme una prueba"] --> B
-    B --> E["Enviar"] --> EN["ENVIANDO: la cola manda de a poco<br/>cada destinatario: pendiente → enviado / omitido / fallido"]
-    EN --> F["ENVIADA (ya no se edita)"]
-```
-
-Solo a quienes aceptaron promociones y confirmaron su correo; cada correo trae el enlace de baja.
-Hay tope de campañas al mes por tienda y tope diario para toda la plataforma.
-
-### 4.14 Estadísticas [C14] (dueño y administrador)
-
-Ventas cobradas, pedidos, ticket promedio, gráfica, ganancia (con costo), lo más vendido, resumen
-contable (ventas, devoluciones, IVA del periodo) e inventario de hoy a precio y a costo.
-
-### 4.15 Campanita, soporte y comunicados [C15, C16]
-
-| Aviso | Para quién |
+| Se abre con… | Menús |
 | --- | --- |
-| Pedido nuevo | Todo el equipo |
-| Comprobante por validar | Todo el equipo |
-| Contra entrega sin atender (3 días) | Todo el equipo |
-| Stock bajo | Dueño y administradores |
-| Factura rechazada | Dueño y administradores |
-| Soporte respondió | Quien abrió la solicitud (o el dueño) |
+| Los datos de la tienda | Categorías |
+| La primera categoría | Productos, Marcas, Datos de productos |
+| El primer producto publicado | Envíos, Cobros |
+| Envíos y cobros | Editor de la tienda, Páginas, Cupones, Usuarios |
+| Abrir la tienda | Pedidos, Facturas, Devoluciones, Clientes, Campañas, Reseñas, Estadísticas |
 
-- **Soporte y quejas**: el comercio abre solicitudes a la plataforma (soporte técnico, facturación,
-  pagos, cambio de cuenta, queja, sugerencia, otro) y conversa ahí. Las **quejas de sus compradores**
-  también aparecen aquí, y lo que responda lo ve el comprador en su enlace.
-- **Cambio de plan**: no hay autoservicio. Se pide por soporte (cambio de cuenta); la plataforma
-  cambia la suscripción y registra el cobro (3.5 y 3.8).
-- **Comunicados** de la plataforma y **avisos de suscripción** aparecen arriba del panel.
+### 3.6 Mi tienda [C4] (dueño)
 
-### 4.16 Equipo de la tienda [C17] (dueño)
+«Datos generales, fiscales y de ubicación. El NIT y el régimen deciden qué documento fiscal emite
+la tienda.»
 
-1. **Usuarios → Invitar**: nombre, correo y rol (administrador o empleado). El plan limita cuántos.
-2. Le llega un correo para **definir su contraseña** (el mismo flujo que el restablecimiento).
-3. **Editar** cambia el rol o lo **desactiva**, y pierde el acceso de inmediato.
+- **Datos generales**: Nombre, Correo de contacto, Teléfono, «¿De qué se trata su tienda?» (sale en
+  el directorio), Rubro.
+- **Datos fiscales**: NIT (o CUI), régimen, Código de establecimiento («Casi siempre es 1»), Régimen
+  de ISR.
+- **Ubicación**: Dirección, Departamento, Municipio, «Su tienda en el mapa».
+- **Enlace de su tienda**: «Cambiar enlace» (solo con un plan que lo incluya).
+- **Sus tiendas físicas**: «Agregar otra tienda física», «Editar», y «Ocultar la página» /
+  «Mostrar la página» de «Nuestras ubicaciones».
+- Arriba: Creada, Estado, Moneda.
 
-### 4.17 La suscripción vista desde el comercio [C18]
+### 3.7 Catálogo [C5]
+
+- **Categorías**: lista con «Subcategoría» y «Editar»; a la derecha «Nueva categoría»: Nombre,
+  «Dentro de (opcional)», Orden, «Solo vitrina: lo de esta categoría se compra solo en la tienda
+  (armas, municiones)». Al editar: «Visible en la vitrina», imagen, enlace, «Eliminar».
+- **Marcas**: «Nueva marca» → «Crear marca»; editar o «Eliminar marca».
+- **Datos de productos**: «Datos que piden sus productos» según el rubro (quitar, volver
+  obligatorios) y «Agregar un dato propio» (Nombre, Unidad, «¿Cómo se llena?», opciones,
+  Obligatorio). Si el plan no lo permite: «¿Necesita otro dato?» con «Pedir un cambio de plan», que
+  lleva a Soporte.
+- **Productos**: buscar, filtrar por Categoría y Estado; columnas Producto, Precio, Stock,
+  Variantes, Estado. «Precio y stock viven en cada variante: talla, color o presentación.»
 
 ```mermaid
-stateDiagram-v2
-    [*] --> prueba: alta con plan de pago
-    [*] --> activa: alta con plan gratis
-    prueba --> vencida: se cumple la fecha (06:05 cada día)
-    activa --> vencida: se cumple la fecha
-    vencida --> suspendida: pasan 7 días de gracia
-    vencida --> activa: la plataforma registra el pago y la extiende
-    suspendida --> activa: idem
-    activa --> cancelada: la plataforma la cancela
-    note right of vencida: panel completo con aviso y vitrina abierta
-    note right of suspendida: panel en solo lectura y vitrina con página de aviso
+flowchart TD
+    N["«Nuevo producto»: nombre, categoría, marca, precio, stock, SKU<br/>«¿Se vende en varias versiones?» Opción + valores"] -->|«Crear producto»<br/>«Se crea sin publicar»| E["Editar producto"]
+    E --> D["Datos del producto: descripción, datos del rubro,<br/>«Destacar en la portada de la vitrina» → «Guardar datos»"]
+    E --> F["Fotos: «Subir fotos», «Ajustar» (acercar, girar, centrar), texto alternativo"]
+    E --> O["Opciones: «Agregar opción», valores nuevos"]
+    O --> V["Combinaciones disponibles → «Crear variantes»"]
+    V --> T["Variantes: SKU, Precio, Antes, Costo (solo lo ve su equipo), Stock, Activa<br/>«Guardar variantes»"]
+    E --> P["«Publicar» / «Despublicar»"]
 ```
 
-Correos al dueño: 7 días antes, 1 día antes, al vencer y al suspenderse (revisado cada hora, uno por
-aviso).
+Al pasar el límite del plan (productos, variantes o imágenes), el panel lo rechaza con un mensaje.
 
-### 4.18 Rutina sugerida del comercio
+### 3.8 Editor de la tienda y Páginas [C6]
 
-| Cuándo | Quién | Qué |
-| --- | --- | --- |
-| Varias veces al día | Dueño o administrador | Campanita: pedidos nuevos y comprobantes; validar, pasar a preparación |
-| Al despachar | Dueño o administrador | Imprimir hojas, empacar, **En camino** con guía o **Listo para recoger** |
-| Al entregar | Dueño o administrador | **Entregado** (contra entrega: entregado y cobrado) |
-| Cada día | Dueño o administrador | Stock bajo, facturas con error, reseñas pendientes, quejas |
-| Cada semana | Dueño | Estadísticas, productos nuevos, cupones, editor |
-| Cuando se ocupe | Empleado | Consultar pedidos, clientes, productos y facturas para atender al público |
+**Editor de la tienda** (dueño): a la izquierda las pestañas, a la derecha la vista previa
+(«Computadora» / «Teléfono»), arriba «Deshacer», «Rehacer», «Ver tienda» y «Guardar y aplicar
+cambios». Nada cambia para el comprador hasta guardar.
+
+| Pestaña | Qué tiene |
+| --- | --- |
+| **Secciones** | La portada: «Agregar sección», «Diseños listos», arrastrar para ordenar, ocultar, «Duplicar», «Eliminar sección», y los textos, imágenes, botones y colores de cada una |
+| **Estilo** | Plantilla, **Colores**, tipografía, **Títulos e íconos**, **Botones y tarjetas**, «Mostrar la descripción corta» |
+| **Logo** | **Logo** («Subir un logo», «Ajustar el logo», «Quitar el fondo», «Quitar el logo», tamaño, «Mostrar el nombre junto al logo»), **Encabezado** y **Anuncio** (hasta tres mensajes y su color) |
+| **Menú** | «Sus enlaces, en orden»: texto y «Lleva a» de cada uno |
+| **Pie y redes** | **Redes sociales**, «Mostrar «Tienda creada con Chapishopy»» |
+| **Ficha** | «Garantías bajo el botón de compra» (ícono y texto, hasta 3), «Información en pestañas», «Envíos y devoluciones (opcional)», «Productos relacionados» y «Título de la fila» |
+
+Lo que el plan no incluye se guarda pero no se ve en la vitrina.
+
+**Páginas**:
+
+- **Página principal**: «Abrir el editor».
+- **Páginas secundarias**: «Nueva página». Cada una tiene «Editar secciones» (el mismo editor
+  visual) o «Datos»: Título, Enlace, «Orden en el menú», «Título para buscadores», «Descripción para
+  buscadores», «Publicada: visible en la vitrina».
+- Las de texto simple tienen una barra con Título, Subtítulo, Negrita, Cursiva, Lista, Cita, Enlace y
+  «Quitar formato», con **Vista previa** al lado.
+- También: «Ver en la vitrina» y «Eliminar».
+
+### 3.9 Envíos, Cupones y Cobros [C7, C8]
+
+- **Envíos** («Envíos y retiro»):
+  - **Tarifas de envío**: Zona, Costo, «Gratis desde». «El costo se busca primero por municipio y, si
+    no hay, por departamento. Donde no haya tarifa, el comprador no podrá pedir envío.» «Agregar
+    tarifa».
+  - **Tiendas físicas y puntos de retiro**: «Agregar tienda física» (Nombre, Dirección, Horario,
+    mapa, «Activa: aparece en «Nuestras ubicaciones» y se puede elegir para recoger en el
+    checkout»).
+- **Cupones**: «Descuentos sobre el subtotal de la compra. El cupón se vuelve a validar al confirmar
+  el pedido.» «Nuevo cupón»: Código, Tipo, Valor, Compra mínima, Desde, Hasta, Límite de usos en
+  total, Límite por cliente, Activo.
+- **Cobros** (dueño): «Cómo le pagan sus compradores. El dinero llega directo a su cuenta: la
+  plataforma no lo custodia.»
+  - **Tarjeta (pasarela de pagos)**: «Conectar pasarela» / «Reemplazar llaves» con Pasarela, Llave
+    pública y Llave secreta («Se guarda cifrada y nunca se vuelve a mostrar») → «Verificar y
+    guardar». Muestra la llave enmascarada, si está verificada y la «Dirección del webhook
+    (regístrela en su pasarela)» con «Copiar».
+  - **Transferencia o depósito**: Instrucciones («vacío = no acepta transferencias»).
+  - «Aceptar pago contra entrega».
+
+### 3.10 Pedidos: el trabajo de todos los días [C9]
+
+**Lista**: buscar y filtrar por Estado; columnas Pedido, Cliente, Entrega, Estado, Total. Botón
+«Imprimir hojas por despachar».
+
+**Un pedido** («Pedido #N»):
+
+| Bloque | Qué muestra o hace |
+| --- | --- |
+| **Productos** | Renglones con precio y cantidad; Productos, Descuento (con el cupón), Envío, Total, «Comisión de la plataforma (informativa)» |
+| **Cliente** y **Envío a domicilio / Retiro en tienda** | Datos de contacto, dirección con «Abrir en el mapa» o el punto de retiro y su código; **Notas del cliente** |
+| **Pago** | Método y estado. En transferencia: la foto del comprobante con «Validar comprobante» o motivo y «Rechazar» |
+| **Factura** | Estado, «PDF», «XML» y, si falló, «Reintentar emisión» |
+| **Cambiar estado** | Solo los pasos que siguen. Al despachar un envío, **Empresa de envío** y **Número de guía** (obligatorios). **Nota (la ve el comprador)** |
+| **Devoluciones** | En uno entregado: «Registrar devolución» (cuántas unidades «Devuelve», si «Reingresa al inventario», «Devolver también el envío», Motivo). Cada devolución con «Aprobar», «Rechazar» y «Registrar reembolso» («Reembolsó por», Monto) |
+| **Historial** | Cada cambio, quién y cuándo |
+| «Imprimir hoja» | La hoja para empacar y firmar |
+
+Si el pago llegó después de cancelarse, el pedido avisa: «El pago llegó después de que el pedido se
+canceló».
+
+```mermaid
+flowchart TD
+    N["Pendiente de pago<br/>campanita y correo a la tienda"] --> M{"¿Cómo pagó?"}
+    M -- "Tarjeta" --> PG["Pagado (solo, por la pasarela)"]
+    M -- "Transferencia" --> CP["Comprobantes por revisar<br/>«Validar comprobante» / «Rechazar»"] --> PG
+    M -- "Contra entrega" --> PR
+    PG --> PR["«Pasar a preparación»<br/>«Imprimir hoja»"]
+    PR -- "envío" --> RU["«Marcar en camino»<br/>empresa y guía"]
+    PR -- "retiro" --> LR["«Marcar listo para recoger»"]
+    RU --> EN["«Marcar entregado»<br/>contra entrega: «Marcar entregado y cobrado (Q…)»"]
+    RU --> NE["«No se pudo entregar»"]
+    NE --> RU
+    NE --> CA["«Cancelar pedido»"]
+    LR --> EN
+    LR --> CA
+    PR --> CA
+    EN --> DV["«Registrar devolución»"]
+```
+
+### 3.11 Facturas, Devoluciones, Clientes, Reseñas [C10, C11, C12]
+
+- **Facturas**: «Los documentos fiscales que emitió su tienda… Cada pedido pagado emite su factura
+  automáticamente.» Filtros Estado y Tipo de documento; columnas Documento, Receptor, Pedido, Estado,
+  Total, Descargas.
+- **Devoluciones**: «Lo que los compradores devolvieron. Se registran desde el pedido entregado.»
+  Columnas Devolución, Pedido, Motivo, Estado, Acreditado.
+- **Clientes**: «Quienes le han comprado, de quien más ha comprado a quien menos.» Buscar, «Solo
+  quienes aceptan promociones»; columnas Cliente, Teléfono, Pedidos, Último pedido, Comprado,
+  Promociones. Al abrir uno: Pedidos, Contacto, Resumen, Direcciones. No se editan.
+- **Reseñas**: «Se publican cuando usted las aprueba; el texto no se edita.» «Publicar»,
+  «Rechazar», «Responder».
+
+### 3.12 Campañas [C13]
+
+«Promociones para los compradores que aceptaron recibirlas y confirmaron su correo.» En el plan
+gratis: «Disponible en los planes de pago».
+
+```mermaid
+flowchart LR
+    N["«Nueva campaña»: Asunto, Título, Mensaje,<br/>Texto del botón, «El botón lleva a»"] -->|«Guardar borrador»| B["Campaña en borrador"]
+    B -->|«Enviarme una prueba»| B
+    B -->|«Editar»| N
+    B -->|«Enviar a mis compradores»| E["Enviando: Enviados / Por enviar /<br/>Se dieron de baja antes / No se pudieron entregar"]
+    E --> F["Enviada"]
+```
+
+### 3.13 Estadísticas [C14]
+
+«Su tienda en números»: **Ventas cobradas** («Con envío; sin los contra entrega por cobrar»),
+**Pedidos**, **Ticket promedio**, **Descuentos dados**, la gráfica de ventas por día o por mes,
+**Ganancia** (Vendido con costo, Costo de lo vendido), **Lo más vendido**, **Resumen contable** e
+**Inventario de hoy** (Unidades en bodega, A precio de venta, A costo, Agotadas).
+
+### 3.14 Usuarios, Seguridad, Soporte, Campanita [C17, C2, C16, C15]
+
+- **Usuarios** (dueño): columnas Nombre, Rol, Estado, Dos pasos, Último ingreso. «Invitar usuario»:
+  Nombre completo, Correo electrónico, Rol → «Enviar invitación» («Le enviaremos un correo para que
+  defina su propia contraseña. Usted nunca la conocerá.»). Editar: rol y activo o inactivo.
+- **Seguridad**: igual que en la plataforma (2.9). El dueño no puede desactivar los dos pasos.
+- **Soporte y quejas**: «Pida ayuda al equipo de Chapishopy y atienda las quejas y sugerencias que
+  le dejan sus compradores.» «Pedir ayuda»: Tema, Asunto, Detalle → «Enviar». En cada una:
+  «Responder al comprador» o «Responder al equipo de Chapishopy».
+- **Campanita**: pedido nuevo, comprobante por validar y contra entrega sin atender (a todo el
+  equipo); stock bajo y factura rechazada (dueño y administradores); respuesta de soporte (a quien
+  la abrió).
 
 ---
 
-## 5. Visitante
-
-Alguien que llega sin cuenta. Puede mirar todo y llenar el carrito.
+## 4. Visitante
 
 ```mermaid
 flowchart TD
-    G["Google, redes, WhatsApp"] --> V
-    I["/ Portal: qué es Chapishopy, precios, tiendas que ya venden"] --> R["/registro (si quiere vender)"]
-    I --> D["/tiendas Directorio: tiendas publicadas y al día, por rubro"]
-    D --> V["/tienda/{tienda} Portada"]
-    V --> CAT["Categoría (con subcategorías y filtros por dato)"]
-    V --> TOD["Todos los productos: orden y ofertas"]
-    V --> MAR["Marca"]
-    V --> BUS["Buscar"]
-    V --> PAG["Páginas: Sobre nosotros, Envíos…"]
-    V --> UBI["Nuestras ubicaciones: mapa y Cómo llegar"]
+    I["Portal /<br/>«Venda en línea sin vender lo que ya no tiene.»"] -->|«Crear mi tienda»| R["/registro"]
+    I --> D["/tiendas «Tiendas en Chapishopy» por rubro"]
+    D --> P["Portada de la tienda"]
+    P --> CAT["Categoría: subcategorías, filtros, «Filtrar»"]
+    P --> TOD["Todos los productos: «Ordenar por», ofertas"]
+    P --> BUS["Buscar: «Resultados para …»"]
+    P --> MAR["Marca"]
+    P --> PAG["Páginas de información"]
+    P --> UBI["«Nuestras ubicaciones»"]
     CAT --> F["Ficha del producto"]
     TOD --> F
-    MAR --> F
     BUS --> F
-    F --> SV{"¿Solo vitrina?"}
-    SV -- "Sí" --> DC["Dónde conseguirlo: sucursales, llamar, WhatsApp"]
-    SV -- "No" --> CAR["Agregar al carrito (variante y cantidad)"]
-    CAR --> C["Carrito (sobrevive a cerrar el navegador)"]
-    C --> CO["Finalizar compra → pide cuenta (6.1)"]
-    V --> Q["Quejas y sugerencias (pie de página)"]
+    MAR --> F
+    F -->|«Agregar al carrito»| C["«Su carrito»"]
+    F -->|solo vitrina| DC["«Dónde conseguirlo»: «Llamar a la tienda», WhatsApp"]
+    C -->|«Finalizar compra»| CU["«Ingrese para terminar su compra» (5.1)"]
+    P --> Q["Pie: «Quejas y sugerencias»"]
 ```
 
-- **Portal** [V1]: presentación de la plataforma, planes en quetzales, tiendas destacadas, botón para
-  abrir una tienda.
-- **Directorio** [V1]: solo tiendas activas con suscripción al día.
-- **Vitrina** [V2]: lo que se ve depende de la apariencia y del plan de cada tienda. Una tienda en
-  borrador o retirada da 404; una suspendida muestra una página de aviso.
-- **Ficha** [V2]: fotos, precio, oferta, variantes, existencias (hasta 99), especificaciones,
-  garantías, envíos y devoluciones, reseñas aprobadas, relacionados y «Preguntar por WhatsApp».
-- **Filtros por dato** [V2]: en las categorías, según los datos llenados en los productos.
-- **Carrito** [V3]: agregar, cambiar cantidad, quitar. No reserva stock: el stock se aparta al
-  confirmar el pedido.
-- **Quejas y sugerencias** [V4]: nombre, correo, tipo (queja, sugerencia, otro), número de pedido
-  opcional, asunto y mensaje. Se abre una conversación con enlace propio, que hay que guardar.
-- **Catálogo para canales** [V5]: `feed.xml` para Google Merchant y similares.
+**Portal** [V1]: «Venda en línea sin vender lo que ya no tiene.»; «Lo que un comercio necesita, sin
+hojas de cálculo.»; «De cero a vender, en una tarde.»; «Ya venden con Chapishopy» (tiendas
+publicadas); «Precios claros, en quetzales.» (los planes); «Su próxima venta puede ser en línea.»
+Botones: «Crear mi tienda», «Ver cómo funciona», «Empezar».
+
+**Directorio** [V1]: «Tiendas guatemaltecas que venden en línea con Chapishopy.», agrupadas por
+rubro. Solo tiendas abiertas y con la suscripción al día.
+
+**En cualquier tienda** [V2]:
+
+- **Encabezado**: logo, menú (categorías o los enlaces que eligió la tienda, y «Ubicaciones»),
+  buscador, ícono de **Mi cuenta** y **carrito** con el número de productos. Arriba puede haber una
+  franja de anuncio.
+- **Botones flotantes**: WhatsApp de la tienda y «Síganos» con sus redes, si los tiene.
+- **Pie**: datos de contacto, **Categorías**, **Información** (sus páginas), «Mi carrito», «Mi
+  cuenta», «Quejas y sugerencias», «Precios en quetzales, IVA incluido.» y, según el plan, «Tienda
+  creada con Chapishopy».
+- **Portada**: las secciones que armó la tienda. Sin productos: «Pronto habrá productos aquí».
+- **Ficha**: fotos, precio (y el de antes), opciones y «Cantidad», «Agregar al carrito» (o
+  «Agotado»), las garantías, «Preguntar por WhatsApp», y luego **Descripción**, **Especificaciones**,
+  **Detalles**, **Envíos y devoluciones** (en pestañas si la tienda lo eligió), **Opiniones de
+  compradores** y la fila de relacionados.
+- **Categoría**: subcategorías como botones y, si hay datos de productos llenos, filtros que se
+  aplican al elegir. «Quitar filtros»; sin resultados: «Ningún producto coincide con esos filtros».
+- **Carrito** [V3]: cantidad («Actualizar»), quitar, **Resumen** (Productos, Envío, Subtotal),
+  «Seguir comprando», «Finalizar compra». «Su carrito se guarda aunque cierre el navegador.»
+
+Si la tienda está suspendida o su suscripción se apagó: «Esta tienda no está disponible por el
+momento. Si tiene un pedido en curso, su información y su factura se conservan.» Si está en borrador
+o no existe: página de error 404 con «Ir al inicio».
+
+**Quejas y sugerencias** [V4]: «Presentar una queja o sugerencia»: Su nombre, Su correo, Tipo
+(queja, sugerencia, otro), Número de pedido, Asunto, «Qué pasó» → «Enviar». Lo lleva a «Su queja
+#N», donde ve las respuestas y puede «Enviar respuesta». **Tiene que guardar esa página**: no le
+llega por correo.
+
+**Para canales** [V5]: `feed.xml` con el catálogo para Google Merchant y similares (no es una
+pantalla).
 
 ---
 
-## 6. Comprador
+## 5. Comprador
 
-### 6.1 Su cuenta [B1]
-
-La cuenta es **de esa tienda**. La misma persona en otra tienda tiene otra cuenta.
+### 5.1 Su cuenta [B1]
 
 ```mermaid
 flowchart TD
-    A{"¿Cómo entra?"} --> R["Crear cuenta: nombre, correo, contraseña, ¿acepta promociones?"]
-    A --> G["Continuar con Google"]
-    A --> L["Ingresar"]
-    R --> X{"¿Ese correo ya tenía compras aquí?"}
-    X -- "No" --> OK["Entra de una vez<br/>correo para confirmar su dirección"]
-    X -- "Sí" --> RC["Correo con enlace para activar la cuenta (reclamar)"]
-    G --> GC["Si falta algo: completar datos"] --> OK
-    L -. "¿Olvidó su contraseña?" .-> REC["Correo con enlace"] --> NP["Nueva contraseña"]
-    OK --> VER["Confirmar correo (enlace firmado)<br/>sin eso no vuelve a entrar otro día ni recibe ofertas"]
-    VER --> MC["Mi cuenta"]
+    F["«Finalizar compra» sin sesión"] --> I["«Ingrese para terminar su compra»"]
+    I -->|«Ingresar y seguir con la compra»| CO["Checkout"]
+    I -->|«Crear mi cuenta»| R["«Crear su cuenta»: nombre, correo, contraseña,<br/>«Quiero recibir por correo las ofertas…»"]
+    I -->|si la plataforma lo activó| G["Continuar con Google"]
+    R -->|«Crear cuenta y seguir con la compra»| CO
+    G --> CO
+    R -.->|correo| V["Enlace para confirmar el correo"]
+    I -.->|«Olvidé mi contraseña»| RE["«Recuperar su contraseña» → correo → «Nueva contraseña»"]
 ```
 
-**Mi cuenta**: mis pedidos con seguimiento, ofertas para usted, mis datos (nombre, teléfono, NIT; el
-correo no cambia), hasta cinco direcciones con punto en el mapa, contraseña, promociones por correo
-(sí o no), reenviar el correo de confirmación y salir.
+Si su correo ya tenía compras en la tienda, le llega un enlace para activar la cuenta.
 
-### 6.2 Checkout [B2]
+**Mi cuenta**:
 
-```mermaid
-sequenceDiagram
-    actor C as Comprador
-    participant V as Vitrina
-    participant S as Servidor
-    participant DB as Base de datos
-    C->>V: Finalizar compra (con cuenta)
-    V->>S: Cotización: envío por departamento/municipio y cupón
-    S-->>V: totales calculados en el servidor
-    C->>V: NIT (o CF/CUI)
-    V->>S: consulta de NIT: dígito verificador y nombre
-    C->>V: Confirmar pedido (llave de idempotencia)
-    S->>DB: Transacción: bloquear variantes en orden, descontar stock si alcanza,<br/>número consecutivo, pedido con precios congelados, movimientos, pago pendiente
-    alt no alcanza el stock
-        S-->>C: aviso y el carrito se corrige
-    else doble clic o reintento
-        S-->>C: el mismo pedido, no uno nuevo
-    else listo
-        S-->>C: página del pedido (enlace firmado)
-        S->>S: correo «Pedido recibido» al comprador, aviso y campanita a la tienda
-    end
-```
+- Arriba, si no confirmó su correo: «Confirme su correo con el enlace que le enviamos. Sin eso no
+  podrá volver a entrar otro día ni recibirá las ofertas de la tienda.» con «Enviar el enlace otra
+  vez».
+- **Mis pedidos** (o «Aún no tiene pedidos en esta tienda.»).
+- **Ofertas para usted**.
+- **Mis datos**: Nombre completo, Teléfono, «NIT para sus facturas» → «Guardar mis datos».
+- **Direcciones de envío**: Quién recibe, Teléfono, Dirección, Referencia, Punto en el mapa, «Usar
+  como dirección principal» → «Guardar dirección» / «Borrar».
+- **Contraseña** → «Cambiar contraseña» («¿No la recuerda? Cierre sesión y use «Olvidé mi
+  contraseña».»).
+- **Promociones por correo**: «Quiero recibirlas» / «Dejar de recibirlas».
+- «Cerrar sesión».
 
-Entrega: **envío** (departamento, municipio, dirección, punto en el mapa opcional) o **retiro** en
-un punto de la tienda. Ningún monto que venga del navegador cuenta: el servidor recalcula todo.
+### 5.2 Finalizar compra [B2]
 
-### 6.3 Pago [B3]
+«Finalizar compra», en cuatro bloques y el resumen al lado:
 
-```mermaid
-sequenceDiagram
-    actor C as Comprador
-    participant T as Tienda
-    participant P as Pasarela
-    participant W as Webhook
-    Note over C,T: Tarjeta
-    C->>P: paga en la página de la pasarela (la tienda nunca ve la tarjeta)
-    P->>W: webhook a /webhooks/{proveedor}/{token}
-    W->>W: 1 token→tienda 2 firma HMAC 3 ventana de tiempo 4 evento no repetido<br/>5 pedido de esa tienda 6 confirmar con la API 7 monto y moneda
-    W->>T: pedido PAGADO → factura
-    Note over T: Si el webhook no llega, la conciliación pregunta a la pasarela cada 5 min
-    Note over C,T: ¿Falló o cerró la ventana? Desde su pedido, «Pagar con tarjeta» otra vez, mientras siga pendiente (60 min)
-    Note over C,T: Transferencia
-    C->>T: sube la foto del comprobante en su pedido
-    T->>T: Validar → PAGADO, o Rechazar con motivo (puede subir otro)
-    Note over C,T: Contra entrega
-    C->>T: paga al recibir; la tienda marca entregado y cobrado
-```
+1. **Sus datos**: Nombre completo, Teléfono (el correo es el de la cuenta).
+2. **Entrega**: envío (Departamento, Municipio, Dirección, Referencia, «Marque dónde le
+   entregamos») o retiro en una de las tiendas físicas (con su horario). El costo del envío se
+   recalcula al elegir.
+3. **Pago**: los métodos que la tienda activó, cada uno con su descripción. Si no activó ninguno:
+   «Esta tienda todavía no configuró cómo recibir pagos. Escríbale para coordinar.»
+4. **Factura**: NIT («Deje CF si no necesita factura a su nombre. Al escribirlo comprobamos que sea
+   válido.») y Nombre en la factura (se llena solo si se conoce el NIT).
 
-La **pasarela simulada** (`/pasarela-simulada/{referencia}`) reemplaza a la real mientras
-`PASARELA_SIMULADOR` está encendido, para la evaluación: aprueba o rechaza y manda el webhook firmado.
+Al lado, **Su pedido**: productos, «Cupón de descuento» → «Aplicar», Productos, Descuento, Envío,
+Total. «Notas para la tienda (opcional)». Botón **«Confirmar pedido»**.
 
-### 6.4 Después de comprar [B4]
+Lo que pasa al confirmar: el servidor vuelve a calcular todo, aparta el stock en ese momento (si ya
+no alcanza, lo dice y corrige el carrito), y un doble clic no crea dos pedidos. Con tarjeta, se va a
+la pasarela; si no, a la página de su pedido.
 
-En la página de su pedido (enlace firmado del correo o desde **Mis pedidos**):
+### 5.3 Pagar [B3]
 
-- **Seguimiento** por etapas, con la paquetería y la guía, o el punto y el **código de retiro**.
-- **Datos para transferir y subir comprobante** (transferencia). Si la tienda lo rechazó, ve el motivo
-  y sube otro.
-- **Factura** y **notas de crédito** para descargar.
-- **Calificar** lo que recibió, una vez entregado (la reseña queda pendiente hasta que la tienda la
-  apruebe).
-- **WhatsApp** de la tienda, si tiene.
-
-Correos que recibe: pedido recibido, en camino, listo para recoger, no se pudo entregar, entregado,
-factura y nota de crédito.
-
-**Devolución**: hoy el comprador la pide con una **queja** (con su número de pedido) o por WhatsApp;
-la tienda la registra (4.11). Ver anexo B, hueco 1.
-
-### 6.5 Promociones y carrito olvidado [B5]
-
-- **Campañas**: solo si aceptó promociones y confirmó su correo. Cada correo trae **darse de baja**
-  (enlace firmado, un clic y confirmar).
-- **Carrito olvidado**: si deja productos en el carrito con su cuenta (correo confirmado y avisos
-  aceptados) y no compra en 24 horas, le llega un recordatorio, una sola vez.
-
----
-
-## 7. Procesos que corren solos
-
-### 7.1 Tareas programadas (`routes/console.php`, hora UTC; Guatemala = UTC−6)
-
-| Cada | Comando | Qué hace |
-| --- | --- | --- |
-| 5 min | `pagos:conciliar` | Pregunta a la pasarela por pagos con tarjeta pendientes recientes y marca pagados los aprobados |
-| 10 min | `pedidos:liberar-vencidos` | Cancela y devuelve el stock de pedidos sin pagar: tarjeta 60 min, transferencia 48 h; contra entrega nunca |
-| Hora | `suscripciones:avisar` | Correos al dueño: 7 días, 1 día, vencida, suspendida (uno por aviso) |
-| Hora | `carritos:recordar-abandonados` | Recordatorio de carrito olvidado (24 h), solo a quien confirmó su correo y aceptó avisos |
-| 04:15 | `model:prune` de sesiones de acceso | Borra el registro de sesiones viejas |
-| 04:30 | `imagenes:huerfanas --confirmar` | Borra imágenes del editor que nunca se guardaron (más de 7 días) |
-| 06:05 | `suscripciones:actualizar-estados` | Prueba o activa con fecha cumplida → vencida; vencida con gracia agotada → suspendida |
-| 14:00 (8:00 GT) | `pedidos:avisar-contra-entrega` | Campanita por pedidos de contra entrega con 3 días en pendiente |
-
-Comandos a mano (no programados): `plataforma:crear-administrador`, `tiendas:retirar`,
-`inventario:verificar`, `comprobantes:privatizar` y los de demostración (`demo:*`).
-
-### 7.2 Trabajos en cola
-
-| Trabajo | Lo dispara | Qué hace |
-| --- | --- | --- |
-| `EmitirDocumentoFiscal` | Pedido cobrado; devolución aprobada | Arma el DTE (FACT, FPEQ o NCRE) |
-| `CertificarDocumentoFiscal` | La emisión | Certifica; si falla, campanita de factura rechazada |
-| `AnularFacturaDePedido` | Cancelar un pedido facturado | Anula y emite la nota de crédito |
-| `EnviarCorreoDeTienda` | Cada evento de 7.3 | Manda el correo con el nombre de la tienda |
-| `ProcesarCampana` | Enviar una campaña | Reparte la campaña por la cola, con topes |
-| `EnviarPruebaCampana` | Mandarme una prueba | Correo de prueba a quien la pidió |
-| `CargarDemostracion` | Demostración → Cargar | Crea las tres tiendas de ejemplo |
-| `EnviarWebhookSimulado` | Pasarela simulada | Manda el webhook firmado como lo haría la real |
-
-Todos son idempotentes: si se reintentan, un índice único impide el efecto doble.
-
-### 7.3 Correos
-
-| Correo | Para | Cuándo |
-| --- | --- | --- |
-| Pedido recibido | Comprador | Al confirmar el pedido, con el enlace a su pedido (ahí ve la cuenta para transferir) |
-| Pedido en camino | Comprador | EN CAMINO, con paquetería y guía |
-| Listo para recoger | Comprador | LISTO PARA RECOGER, con código de retiro |
-| No se pudo entregar | Comprador | NO SE PUDO ENTREGAR |
-| Pedido entregado | Comprador | ENTREGADO, con invitación a opinar |
-| Factura / nota de crédito | Comprador | Al certificarse, con el PDF |
-| Confirmar correo, activar cuenta, recuperar contraseña | Comprador | Registro, reclamo de cuenta, olvido |
-| Recordatorio de carrito | Comprador | Carrito olvidado 24 h |
-| Campaña | Comprador que aceptó | Al enviar una campaña |
-| Aviso de pedido nuevo | Tienda (correo de contacto) | Al confirmar el pedido |
-| Pago tardío | Tienda | Un pago llegó para un pedido ya cancelado (EN REVISIÓN) |
-| Aviso de suscripción | Dueño | 7 días, 1 día, vencida, suspendida |
-| Contraseña restablecida | Dueño o empleado | Rescate de cuenta por la plataforma |
-| Invitación / definir contraseña | Dueño o empleado | Tienda creada por la plataforma o usuario invitado |
-| Enlace de contraseña y aviso de cambio | Equipo de la plataforma | Olvido y cambio de contraseña |
-
-Los correos a dominios reservados (`.test`, `.example`, de las tiendas de demostración) se omiten.
-
----
-
-## 8. Ciclos de vida (estados)
-
-### 8.1 Tienda
-
-```mermaid
-stateDiagram-v2
-    [*] --> borrador: registro o alta
-    borrador --> activa: el dueño la abre (todo lo esencial listo)
-    activa --> borrador: el dueño la oculta
-    borrador --> suspendida: la plataforma, con motivo
-    activa --> suspendida: la plataforma, con motivo
-    suspendida --> activa: la plataforma la reactiva
-    suspendida --> [*]: tiendas:retirar (baja lógica)
-```
-
-### 8.2 Suscripción
-
-Ver 4.17: prueba → activa / vencida → suspendida, y cancelada.
-
-### 8.3 Pedido
-
-| Desde | Puede pasar a |
+| Método | Lo que ve |
 | --- | --- |
-| PENDIENTE | PAGADO, EN PREPARACIÓN (contra entrega), EN REVISIÓN, CANCELADO |
-| PAGADO | EN PREPARACIÓN, CANCELADO |
-| EN PREPARACIÓN | EN CAMINO, LISTO PARA RECOGER, CANCELADO |
-| EN CAMINO | ENTREGADO, NO SE PUDO ENTREGAR (no se cancela: el paquete está fuera) |
-| NO SE PUDO ENTREGAR | EN CAMINO (reenvío con guía nueva), CANCELADO |
-| LISTO PARA RECOGER | ENTREGADO, CANCELADO |
-| EN REVISIÓN | PAGADO, CANCELADO |
-| ENTREGADO | DEVUELTO (solo al aprobar la devolución de todo) |
-| CANCELADO, DEVUELTO | Final |
+| Tarjeta | La página de la pasarela (en la evaluación, «Pago seguro» del simulador con «Aprobar pago» / «Rechazar pago»). Vuelve a su pedido. Si no se completó, en su pedido está «Pagar con tarjeta» mientras siga pendiente (60 min) |
+| Transferencia | En su pedido: «Transfiera o deposite Q… a:» con las instrucciones de la tienda y «Escriba el número de pedido #N en la descripción.». «Foto del comprobante» → «Subir comprobante». Luego: «Recibimos su comprobante el … La tienda lo está revisando.» Si se rechaza: «La tienda no pudo validar su comprobante» con el motivo, y puede subir otro. Tiene 48 horas |
+| Contra entrega | Nada que hacer: paga al recibir o al recoger |
 
-Cancelar devuelve el stock (movimiento de liberación) y, si estaba facturado, emite la nota de
-crédito.
+### 5.4 Su pedido [B4]
 
-### 8.4 Los demás
+«Pedido #N» (desde el correo o **Mis pedidos**; el enlace es personal):
+
+- **Pago**: método y lo que falta (5.3).
+- **Seguimiento**: barra de etapas: Recibido → Pagado → En preparación → En camino o Listo para
+  recoger → Entregado. Contra entrega no muestra «Pagado». Si algo se sale del camino: «Estado:
+  Cancelado / En revisión / Devuelto / No se pudo entregar» («La tienda se comunicará con usted para
+  volver a enviarlo.»). Con la empresa de envío y la guía (con enlace de rastreo cuando se conoce).
+  **Historial** con las notas de la tienda.
+- **Productos** y totales.
+- **Envío a domicilio** o **Retiro en tienda** (punto, horario y código de retiro).
+- **Factura**: «Descargar factura» y las notas de crédito, cuando existan.
+- **Califique su compra** (cuando ya se entregó): estrellas y comentario por producto → «Enviar
+  opinión». Se publica cuando la tienda la aprueba.
+- «¿Dudas? Escriba a la tienda por WhatsApp», si la tienda tiene teléfono.
+
+**Correos que recibe**: pedido recibido, en camino, listo para recoger, no se pudo entregar,
+entregado, factura o nota de crédito, confirmar correo, activar cuenta, recuperar contraseña,
+carrito olvidado y campañas.
+
+### 5.5 Promociones [B5]
+
+Cada campaña trae «Dejar de recibir promociones» → «Ya no le enviaremos promociones» con «Volver a
+la tienda». También se cambia en **Mi cuenta**.
+
+---
+
+## 6. Lo que pasa sin que nadie toque nada
+
+### 6.1 Tareas programadas (hora UTC; Guatemala = UTC−6)
+
+| Cada | Comando | Qué hace | Quién lo nota |
+| --- | --- | --- | --- |
+| 5 min | `pagos:conciliar` | Pregunta a la pasarela por los pagos con tarjeta pendientes y marca pagados los aprobados | Comprador y tienda ven el pedido «Pagado» |
+| 10 min | `pedidos:liberar-vencidos` | Cancela y devuelve el stock: tarjeta a los 60 min, transferencia a las 48 h; contra entrega nunca | El pedido pasa a «Cancelado» (sin correo: anexo B) |
+| Hora | `suscripciones:avisar` | Correo al dueño 7 días y 1 día antes, al vencer y al suspenderse | Dueño |
+| Hora | `carritos:recordar-abandonados` | Un recordatorio por carrito con productos después de 24 h, solo a quien confirmó su correo y aceptó avisos | Comprador |
+| 04:15 | `model:prune` (sesiones) | Borra el historial de sesiones de más de 90 días | Nadie |
+| 04:30 | `imagenes:huerfanas --confirmar` | Borra imágenes subidas al editor y nunca guardadas (más de 7 días) | Nadie |
+| 06:05 | `suscripciones:actualizar-estados` | Prueba o activa con fecha cumplida → vencida; vencida con 7 días de gracia agotados → suspendida | Dueño (avisos arriba del panel); vitrina apagada si se suspende |
+| 14:00 (8:00 GT) | `pedidos:avisar-contra-entrega` | Campanita por pedidos de contra entrega con 3 días sin atender, una vez por pedido | Equipo de la tienda |
+
+A mano, en el servidor: `plataforma:crear-administrador`, `tiendas:retirar`,
+`inventario:verificar`, `comprobantes:privatizar` y los `demo:*`.
+
+### 6.2 En segundo plano (cola)
+
+| Trabajo | Lo dispara | Resultado visible |
+| --- | --- | --- |
+| Emitir y certificar documento fiscal | Pedido cobrado; devolución aprobada | Factura o nota de crédito en «Facturas» y por correo; si falla, campanita «factura rechazada» y «Reintentar emisión» |
+| Anular factura | Cancelar un pedido facturado | Nota de crédito |
+| Correo de la tienda | Cada correo de 5.4 y los avisos a la tienda | Llega con el nombre de la tienda |
+| Procesar campaña | «Enviar a mis compradores» | Los contadores de la campaña avanzan |
+| Prueba de campaña | «Enviarme una prueba» | Correo de prueba |
+| Cargar demostración | «Cargar tiendas de demostración» | Tres tiendas de ejemplo |
+| Webhook simulado | «Aprobar pago» / «Rechazar pago» del simulador | El pedido se marca pagado o no |
+
+Todos se pueden reintentar sin duplicar el efecto. Los correos a direcciones de prueba (`.test`,
+`.example`, `example.com`…) no salen.
+
+### 6.3 Correos a la tienda y a la plataforma
+
+| Correo | Para |
+| --- | --- |
+| Aviso de pedido nuevo | Correo de contacto de la tienda |
+| Pago tardío (pedido en revisión) | Correo de contacto de la tienda |
+| Aviso de suscripción (7 días, 1 día, vencida, suspendida) | Dueño |
+| Invitación / definir contraseña | Dueño creado por la plataforma, usuario invitado |
+| Contraseña restablecida (rescate) | Dueño o empleado rescatado |
+| Enlace de contraseña y aviso de cambio | Equipo de la plataforma |
+
+---
+
+## 7. Estados de cada cosa
+
+### 7.1 Pedido
+
+| Desde | Botones que ofrece el panel |
+| --- | --- |
+| Pendiente de pago | «Marcar como pagado», «Pasar a preparación» (contra entrega), «Enviar a revisión», «Cancelar pedido» |
+| Pagado | «Pasar a preparación», «Cancelar pedido» |
+| En preparación | «Marcar en camino», «Marcar listo para recoger», «Cancelar pedido» |
+| En camino | «Marcar entregado» (contra entrega: «Marcar entregado y cobrado (Q…)»), «No se pudo entregar» (en camino no se cancela) |
+| No se pudo entregar | «Marcar en camino» (reenvío con guía nueva), «Cancelar pedido» |
+| Listo para recoger | «Marcar entregado», «Cancelar pedido» |
+| En revisión | «Marcar como pagado», «Cancelar pedido» |
+| Entregado | Pasa a «Devuelto» solo al aprobar la devolución de todo |
+| Cancelado, Devuelto | Ninguno |
+
+Cancelar devuelve el stock y, si había factura, emite la nota de crédito.
+
+### 7.2 Los demás
 
 | Cosa | Estados |
 | --- | --- |
-| Pago | pendiente → aprobado / rechazado (con uno rechazado, el comprador puede reintentar la tarjeta). El estado «anulado» existe pero hoy nada lo usa |
-| Comprobante de transferencia | por validar → validado / rechazado (con motivo) |
-| Documento fiscal | pendiente → certificado / error; error → (reintentar) pendiente; certificado → anulado |
-| Devolución | solicitada → aprobada / rechazada; aprobada → completada (al registrar el reembolso) |
-| Reseña | pendiente → aprobada / rechazada (con respuesta opcional) |
-| Solicitud de soporte o queja | abierta → en proceso → esperando respuesta → resuelta → cerrada |
+| Tienda | borrador → activa (el dueño la abre o la plataforma la publica) ↔ borrador (el dueño la oculta); suspendida (la plataforma) → activa; retirada (`tiendas:retirar`, solo suspendidas) |
+| Suscripción | prueba (14 días) o activa → vencida (7 días de gracia) → suspendida; la plataforma la vuelve a activa o la cancela |
+| Pago | pendiente → aprobado / rechazado (con uno rechazado se puede reintentar la tarjeta) |
+| Comprobante | por revisar → validado / rechazado con motivo |
+| Factura | pendiente → certificada / error (→ reintentar) → anulada |
+| Devolución | solicitada → aprobada / rechazada; aprobada → completada al registrar el reembolso |
+| Reseña | pendiente → publicada / rechazada, con respuesta opcional |
+| Solicitud o queja | abierta, en proceso, esperando respuesta, resuelta, cerrada |
 | Campaña | borrador → enviando → enviada |
-| Envío de campaña (por destinatario) | pendiente → enviado / omitido / fallido |
-| Carrito | activo → convertido (pedido) / abandonado |
-| Impersonación | activa → finalizada / caducada / sesión de plataforma cerrada / inválida |
-| Movimiento de inventario | entrada, venta, devolución, ajuste, liberación (no cambian: se agregan) |
+| Carrito | activo → convertido en pedido / abandonado |
+| Sesión de soporte | activa → finalizada / caducada / cerrada / inválida |
 
 ---
 
-## 9. Recorridos de punta a punta
+## 8. Un pedido de punta a punta, visto por los cuatro
 
-**A. De cero a la primera venta.** Plataforma (o el registro) crea la tienda → el dueño activa el
-doble factor → recorrido de inicio → abre la tienda → aparece en el directorio → un visitante la
-encuentra → agrega al carrito → crea su cuenta → paga con tarjeta → el webhook la marca pagada → la
-factura le llega por correo → la tienda prepara, despacha con guía → el comprador recibe «En camino» →
-entregado → califica → la tienda aprueba la reseña → aparece en la ficha.
-
-**B. Transferencia.** Pedido → la página del pedido muestra la cuenta de la tienda → el comprador sube el comprobante → campanita →
-la tienda valida → pagado → factura → preparación… Si no sube nada en 48 horas, se cancela solo y el
-stock vuelve.
-
-**C. Contra entrega.** Pedido → la tienda lo prepara sin cobrar (si lo olvida 3 días, campanita) →
-en camino → **entregado y cobrado** → recién ahí cuenta como venta y se factura.
-
-**D. Pago que llega tarde.** Pedido con tarjeta sin pagar → a los 60 min se cancela y libera el stock
-→ el pago llega después → EN REVISIÓN y correo a la tienda → la tienda lo marca pagado (vuelve a
-apartar el stock) o lo cancela y reembolsa.
-
-**E. Devolución.** Entregado → el comprador avisa por queja o WhatsApp → la tienda registra la
-devolución → la aprueba al recibir la mercadería → stock de vuelta y nota de crédito por correo → la
-tienda devuelve el dinero y registra el reembolso.
-
-**F. Tienda que no paga.** Prueba de 14 días → avisos a 7 y 1 día → vencida (7 días de gracia,
-todo sigue) → suspendida (panel en solo lectura, vitrina con aviso) → paga: la plataforma registra el
-cobro y la reactiva; no paga: la plataforma la retira.
-
-**G. Soporte.** El dueño abre una solicitud → campanita a soporte → soporte entra como soporte con
-motivo → arregla → sale (o caduca a los 30 min) → responde → campanita al dueño → la cierra.
+| Momento | Comprador ve | Tienda ve | Plataforma ve | Automático |
+| --- | --- | --- | --- | --- |
+| Llena el carrito | «Su carrito» | Nada | Nada | Si lo deja 24 h con cuenta, recordatorio |
+| «Confirmar pedido» | «Pedido #N» y correo «Pedido recibido» | Campanita y correo de pedido nuevo; «Pedidos por despachar» o «Comprobantes por revisar» en Inicio | En Resumen, cifras de 30 días | Stock apartado |
+| Paga con tarjeta | La pasarela y vuelve a su pedido | Pedido «Pagado» | Nada | Webhook verificado o conciliación a los 5 min; factura en cola |
+| Transfiere | «Subir comprobante» → «La tienda lo está revisando» | Campanita; «Validar comprobante» | Nada | A las 48 h sin pago, se cancela |
+| Contra entrega | Nada que hacer | Lo prepara sin cobrar | Nada | A los 3 días sin atender, campanita |
+| Factura | Correo con el PDF; «Descargar factura» | En «Facturas» | En Resumen, «Facturas emitidas» | Si falla, campanita y «Reintentar emisión» |
+| Despacho | Correo «En camino» con guía; etapa «En camino» | «Marcar en camino» con empresa y guía | Nada | |
+| Entrega | Correo de agradecimiento; «Califique su compra» | «Marcar entregado» (contra entrega: aquí se cobra y se factura) | Nada | |
+| Reseña | Se publica al aprobarse | «Reseñas por moderar» → «Publicar» | Nada | |
+| Devolución | Avisa por queja o WhatsApp; recibe la nota de crédito por correo | «Registrar devolución» → «Aprobar» → «Registrar reembolso» | Ve la queja en Soporte y quejas | Nota de crédito en cola |
 
 ---
-
 ## Anexo A. Las 273 rutas, cada una en su paso
 
 Generado de `php artisan route:list --json` el 04/12/2026. Cada ruta lleva el código del paso de
-este documento donde se usa.
+este documento donde se usa, y quién puede usarla.
 
 | Código | Paso |
 | --- | --- |
-| P1 | Ingreso y seguridad de la plataforma (3.1) |
-| P2 | Equipo de la plataforma (3.3) |
-| P3 | Planes (3.4) |
-| P4 | Tiendas (3.5) |
-| P5 | Impersonación (3.6) |
-| P6 | Bandeja de soporte (3.6) |
-| P7 | Comunicados (3.7) |
-| P8 | Finanzas (3.8) |
-| P9 | Tablero, estadísticas y bitácora (3.2) |
-| P10 | Demostración (3.9) |
-| P11 | Campanita de la plataforma (3.2) |
-| C1 | Alta del comercio (4.1) |
-| C2 | Ingreso y seguridad del panel (4.2) |
-| C3 | Tablero y recorrido de inicio (4.3) |
-| C4 | Mi tienda (4.4) |
-| C5 | Catálogo (4.5) |
-| C6 | Editor, menú y páginas (4.6) |
-| C7 | Envíos y cupones (4.7) |
-| C8 | Cobros (4.8) |
-| C9 | Pedidos y comprobantes (4.9) |
-| C10 | Facturas (4.10) |
-| C11 | Devoluciones (4.11) |
-| C12 | Clientes y reseñas (4.12) |
-| C13 | Campañas (4.13) |
-| C14 | Estadísticas (4.14) |
-| C15 | Campanita del panel (4.15) |
-| C16 | Soporte y quejas del panel (4.15) |
-| C17 | Equipo de la tienda (4.16) |
-| V1 | Portal y directorio (5) |
-| V2 | Navegar la vitrina (5) |
-| V3 | Carrito (5) |
-| V4 | Quejas y sugerencias (5) |
-| V5 | Catálogo para canales (5) |
-| B1 | Cuenta del comprador (6.1) |
-| B2 | Checkout (6.2) |
-| B3 | Pago (6.3) |
-| B4 | Después de comprar (6.4) |
-| B5 | Promociones (6.5) |
+| P1 | Ingreso y seguridad de la plataforma (2.1) |
+| P2 | Equipo de la plataforma (2.9) |
+| P3 | Planes (2.7) |
+| P4 | Tiendas (2.4) |
+| P5 | Impersonación (2.5) |
+| P6 | Bandeja de soporte (2.6) |
+| P7 | Comunicados (2.9) |
+| P8 | Finanzas (2.8) |
+| P9 | Tablero, estadísticas y bitácora (2.3, 2.8 y 2.9) |
+| P10 | Demostración (2.10) |
+| P11 | Campanita de la plataforma (2.10) |
+| C1 | Alta del comercio (3.1) |
+| C2 | Ingreso y seguridad del panel (3.2 y 3.14) |
+| C3 | Tablero y recorrido de inicio (3.4 y 3.5) |
+| C4 | Mi tienda (3.6) |
+| C5 | Catálogo (3.7) |
+| C6 | Editor, menú y páginas (3.8) |
+| C7 | Envíos y cupones (3.9) |
+| C8 | Cobros (3.9) |
+| C9 | Pedidos y comprobantes (3.10) |
+| C10 | Facturas (3.11) |
+| C11 | Devoluciones (3.11) |
+| C12 | Clientes y reseñas (3.11) |
+| C13 | Campañas (3.12) |
+| C14 | Estadísticas (3.13) |
+| C15 | Campanita del panel (3.14) |
+| C16 | Soporte y quejas del panel (3.14) |
+| C17 | Equipo de la tienda (3.14) |
+| V1 | Portal y directorio (4) |
+| V2 | Navegar la vitrina (4) |
+| V3 | Carrito (4) |
+| V4 | Quejas y sugerencias (4) |
+| V5 | Catálogo para canales (4) |
+| B1 | Cuenta del comprador (5.1) |
+| B2 | Checkout (5.2) |
+| B3 | Pago (5.3) |
+| B4 | Después de comprar (5.4) |
+| B5 | Promociones (5.5) |
 
 Total: **273 rutas**, ninguna sin paso.
 
-### P1. Ingreso y seguridad de la plataforma (3.1)
+### P1. Ingreso y seguridad de la plataforma (2.1)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -906,7 +841,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/plataforma/seguridad/dos-factores/codigos` | `plataforma.dos-factores.codigos` | Equipo de la plataforma |
 | POST | `/plataforma/seguridad/dos-factores/reiniciar` | `plataforma.dos-factores.reiniciar` | Equipo de la plataforma |
 
-### P2. Equipo de la plataforma (3.3)
+### P2. Equipo de la plataforma (2.9)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -918,7 +853,7 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/plataforma/equipo/{administrador}/editar` | `plataforma.equipo.edit` | Superadmin |
 | PATCH | `/plataforma/equipo/{administrador}/estado` | `plataforma.equipo.estado` | Superadmin |
 
-### P3. Planes (3.4)
+### P3. Planes (2.7)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -928,7 +863,7 @@ Total: **273 rutas**, ninguna sin paso.
 | PUT | `/plataforma/planes/{plan}` | `plataforma.planes.update` | Superadmin |
 | GET | `/plataforma/planes/{plan}/editar` | `plataforma.planes.edit` | Superadmin |
 
-### P4. Tiendas (3.5)
+### P4. Tiendas (2.4)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -941,7 +876,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/plataforma/tiendas/{tienda}/suscripcion` | `plataforma.tiendas.suscripcion` | Superadmin |
 | PUT | `/plataforma/tiendas/{tienda}/usuarios/{usuario}/contrasena` | `plataforma.tiendas.usuarios.contrasena` | Superadmin |
 
-### P5. Impersonación (3.6)
+### P5. Impersonación (2.5)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -949,7 +884,7 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/plataforma/impersonaciones` | `plataforma.impersonaciones.index` | Equipo de la plataforma |
 | POST | `/plataforma/tiendas/{tienda}/impersonar` | `plataforma.tiendas.impersonar` | Superadmin, soporte |
 
-### P6. Bandeja de soporte (3.6)
+### P6. Bandeja de soporte (2.6)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -958,7 +893,7 @@ Total: **273 rutas**, ninguna sin paso.
 | PATCH | `/plataforma/soporte/{solicitud}` | `plataforma.soporte.update` | Superadmin, soporte |
 | POST | `/plataforma/soporte/{solicitud}/mensajes` | `plataforma.soporte.responder` | Superadmin, soporte |
 
-### P7. Comunicados (3.7)
+### P7. Comunicados (2.9)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -966,7 +901,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/plataforma/comunicados` | `plataforma.comunicados.store` | Superadmin |
 | PATCH | `/plataforma/comunicados/{comunicado}/retirar` | `plataforma.comunicados.retirar` | Superadmin |
 
-### P8. Finanzas (3.8)
+### P8. Finanzas (2.8)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -982,7 +917,7 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/plataforma/finanzas/reporte` | `plataforma.finanzas.reporte` | Superadmin |
 | GET | `/plataforma/finanzas/simulador` | `plataforma.finanzas.simulador` | Superadmin |
 
-### P9. Tablero, estadísticas y bitácora (3.2)
+### P9. Tablero, estadísticas y bitácora (2.3, 2.8 y 2.9)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -990,14 +925,14 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/plataforma/auditoria` | `plataforma.auditoria.index` | Equipo de la plataforma |
 | GET | `/plataforma/estadisticas` | `plataforma.estadisticas` | Superadmin |
 
-### P10. Demostración (3.9)
+### P10. Demostración (2.10)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
 | POST | `/plataforma/demostracion/cargar` | `plataforma.demostracion.cargar` | Superadmin |
 | PATCH | `/plataforma/demostracion/visibilidad` | `plataforma.demostracion.visibilidad` | Superadmin |
 
-### P11. Campanita de la plataforma (3.2)
+### P11. Campanita de la plataforma (2.10)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1006,14 +941,14 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/plataforma/notificaciones/recientes` | `plataforma.notificaciones.recientes` | Equipo de la plataforma |
 | POST | `/plataforma/notificaciones/{notificacion}/abrir` | `plataforma.notificaciones.abrir` | Equipo de la plataforma |
 
-### C1. Alta del comercio (4.1)
+### C1. Alta del comercio (3.1)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
 | GET | `/registro` | `registro.create` | Público |
 | POST | `/registro` | `registro.store` | Público |
 
-### C2. Ingreso y seguridad del panel (4.2)
+### C2. Ingreso y seguridad del panel (3.2 y 3.14)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1036,7 +971,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/panel/seguridad/dos-factores/codigos` | `panel.dos-factores.codigos` | Equipo de la tienda |
 | POST | `/panel/seguridad/dos-factores/reiniciar` | `panel.dos-factores.reiniciar` | Equipo de la tienda |
 
-### C3. Tablero y recorrido de inicio (4.3)
+### C3. Tablero y recorrido de inicio (3.4 y 3.5)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1052,7 +987,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/panel/asistente/tienda` | `panel.asistente.tienda` | Dueño |
 | GET | `/panel/asistente/{paso?}` | `panel.asistente.mostrar` | Dueño |
 
-### C4. Mi tienda (4.4)
+### C4. Mi tienda (3.6)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1063,7 +998,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/panel/tienda/publicar` | `panel.tienda.publicar` | Dueño |
 | PUT | `/panel/tienda/ubicaciones` | `panel.tienda.ubicaciones` | Dueño |
 
-### C5. Catálogo (4.5)
+### C5. Catálogo (3.7)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1098,7 +1033,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/panel/productos/{producto}/variantes/generar` | `panel.productos.variantes.generar` | Dueño, admin |
 | DELETE | `/panel/productos/{producto}/variantes/{variante}` | `panel.productos.variantes.destroy` | Dueño, admin |
 
-### C6. Editor, menú y páginas (4.6)
+### C6. Editor, menú y páginas (3.8)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1124,7 +1059,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/panel/paginas/{pagina}/secciones/imagenes` | `panel.paginas.secciones.imagenes` | Dueño, admin |
 | POST | `/panel/paginas/{pagina}/secciones/vista-previa` | `panel.paginas.secciones.vista-previa` | Dueño, admin |
 
-### C7. Envíos y cupones (4.7)
+### C7. Envíos y cupones (3.9)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1142,7 +1077,7 @@ Total: **273 rutas**, ninguna sin paso.
 | PUT | `/panel/envios/tarifas/{tarifa}` | `panel.tarifas.update` | Dueño, admin |
 | GET | `/panel/envios/tarifas/{tarifa}/editar` | `panel.tarifas.edit` | Dueño, admin |
 
-### C8. Cobros (4.8)
+### C8. Cobros (3.9)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1150,7 +1085,7 @@ Total: **273 rutas**, ninguna sin paso.
 | PUT | `/panel/pagos/credenciales` | `panel.pagos.credenciales` | Dueño |
 | PUT | `/panel/pagos/metodos` | `panel.pagos.metodos` | Dueño |
 
-### C9. Pedidos y comprobantes (4.9)
+### C9. Pedidos y comprobantes (3.10)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1163,7 +1098,7 @@ Total: **273 rutas**, ninguna sin paso.
 | PATCH | `/panel/pedidos/{pedido}/estado` | `panel.pedidos.estado` | Dueño, admin |
 | GET | `/panel/pedidos/{pedido}/hoja` | `panel.pedidos.hoja` | Equipo de la tienda |
 
-### C10. Facturas (4.10)
+### C10. Facturas (3.11)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1172,7 +1107,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/panel/documentos/{documento}/reintentar` | `panel.documentos.reintentar` | Dueño, admin |
 | GET | `/panel/documentos/{documento}/xml` | `panel.documentos.xml` | Equipo de la tienda |
 
-### C11. Devoluciones (4.11)
+### C11. Devoluciones (3.11)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1182,7 +1117,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/panel/devoluciones/{devolucion}/reembolso` | `panel.devoluciones.reembolso` | Dueño, admin |
 | POST | `/panel/pedidos/{pedido}/devoluciones` | `panel.devoluciones.store` | Dueño, admin |
 
-### C12. Clientes y reseñas (4.12)
+### C12. Clientes y reseñas (3.11)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1193,7 +1128,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/panel/resenas/{resena}/rechazar` | `panel.resenas.rechazar` | Dueño, admin |
 | POST | `/panel/resenas/{resena}/responder` | `panel.resenas.responder` | Dueño, admin |
 
-### C13. Campañas (4.13)
+### C13. Campañas (3.12)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1206,13 +1141,13 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/panel/campanas/{campana}/enviar` | `panel.campanas.enviar` | Dueño, admin |
 | POST | `/panel/campanas/{campana}/prueba` | `panel.campanas.prueba` | Dueño, admin |
 
-### C14. Estadísticas (4.14)
+### C14. Estadísticas (3.13)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
 | GET | `/panel/estadisticas` | `panel.estadisticas` | Dueño, admin |
 
-### C15. Campanita del panel (4.15)
+### C15. Campanita del panel (3.14)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1221,7 +1156,7 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/panel/notificaciones/recientes` | `panel.notificaciones.recientes` | Equipo de la tienda |
 | POST | `/panel/notificaciones/{notificacion}/abrir` | `panel.notificaciones.abrir` | Equipo de la tienda |
 
-### C16. Soporte y quejas del panel (4.15)
+### C16. Soporte y quejas del panel (3.14)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1231,7 +1166,7 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/panel/soporte/{solicitud}` | `panel.soporte.show` | Equipo de la tienda |
 | POST | `/panel/soporte/{solicitud}/mensajes` | `panel.soporte.responder` | Dueño, admin |
 
-### C17. Equipo de la tienda (4.16)
+### C17. Equipo de la tienda (3.14)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1241,14 +1176,14 @@ Total: **273 rutas**, ninguna sin paso.
 | PUT | `/panel/usuarios/{usuario}` | `panel.usuarios.update` | Dueño |
 | GET | `/panel/usuarios/{usuario}/editar` | `panel.usuarios.edit` | Dueño |
 
-### V1. Portal y directorio (5)
+### V1. Portal y directorio (4)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
 | GET | `/` | `inicio` | Público |
 | GET | `/tiendas` | `directorio` | Público |
 
-### V2. Navegar la vitrina (5)
+### V2. Navegar la vitrina (4)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1261,7 +1196,7 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/tienda/{tienda}/productos` | `vitrina.catalogo` | Visitante |
 | GET | `/tienda/{tienda}/ubicaciones` | `vitrina.ubicaciones` | Visitante |
 
-### V3. Carrito (5)
+### V3. Carrito (4)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1270,7 +1205,7 @@ Total: **273 rutas**, ninguna sin paso.
 | PATCH | `/tienda/{tienda}/carrito/items/{item}` | `vitrina.carrito.actualizar` | Visitante |
 | DELETE | `/tienda/{tienda}/carrito/items/{item}` | `vitrina.carrito.quitar` | Visitante |
 
-### V4. Quejas y sugerencias (5)
+### V4. Quejas y sugerencias (4)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1279,13 +1214,13 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/tienda/{tienda}/quejas/{solicitud}` | `vitrina.quejas.show` | Visitante o comprador |
 | POST | `/tienda/{tienda}/quejas/{solicitud}/mensajes` | `vitrina.quejas.responder` | Visitante o comprador |
 
-### V5. Catálogo para canales (5)
+### V5. Catálogo para canales (4)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
 | GET | `/tienda/{tienda}/feed.xml` | `vitrina.feed` | Google Merchant y otros canales |
 
-### B1. Cuenta del comprador (6.1)
+### B1. Cuenta del comprador (5.1)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1311,7 +1246,7 @@ Total: **273 rutas**, ninguna sin paso.
 | PUT | `/tienda/{tienda}/cuenta/seguridad` | `vitrina.cuenta.seguridad` | Comprador |
 | GET | `/tienda/{tienda}/cuenta/verificar/{cliente}/{huella}` | `vitrina.cuenta.verificar` | Comprador |
 
-### B2. Checkout (6.2)
+### B2. Checkout (5.2)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1320,7 +1255,7 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/tienda/{tienda}/checkout/cotizacion` | `vitrina.checkout.cotizar` | Comprador con cuenta |
 | GET | `/tienda/{tienda}/checkout/nit` | `vitrina.checkout.nit` | Comprador con cuenta |
 
-### B3. Pago (6.3)
+### B3. Pago (5.3)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1329,7 +1264,7 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/tienda/{tienda}/pedidos/{numero}/pagar` | `vitrina.pedido.pagar` | Comprador (enlace firmado) |
 | POST | `/webhooks/{proveedor}/{token}` | `webhooks.pasarela` | Pasarela de pago (firma HMAC) |
 
-### B4. Después de comprar (6.4)
+### B4. Después de comprar (5.4)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1339,7 +1274,7 @@ Total: **273 rutas**, ninguna sin paso.
 | GET | `/tienda/{tienda}/pedidos/{numero}/notas/{documento}` | `vitrina.pedido.nota` | Comprador (enlace firmado) |
 | POST | `/tienda/{tienda}/pedidos/{numero}/resenas` | `vitrina.pedido.resena` | Comprador (enlace firmado) |
 
-### B5. Promociones (6.5)
+### B5. Promociones (5.5)
 
 | Método | Dirección | Nombre | Quién |
 | --- | --- | --- | --- |
@@ -1363,5 +1298,5 @@ alguien no le llega el aviso. **Ninguno está corregido**: cada uno pide una dec
 | 6 | **El empleado no puede mover pedidos** | Solo consulta: no puede marcar «En preparación» ni «En camino» | Confirmar si es lo deseado o dejarle despachar (preparación, en camino, listo, entregado) sin cancelar ni tocar dinero |
 | 7 | **Una tienda que se queda en borrador para siempre no tiene salida** | `tiendas:retirar` solo toma suspendidas (pasó con `huerto-atitlan`) | Suspenderlas a mano con motivo, o que el comando tome borradores sin actividad en N días |
 | 8 | **El comprador no puede cerrar su cuenta** | Solo puede darse de baja de promociones | «Cerrar mi cuenta» con baja lógica y datos anonimizados, conservando los pedidos y facturas |
-| 9 | **Cambiar de plan no tiene autoservicio** | Se pide por soporte; la plataforma cambia la suscripción y registra el cobro a mano | Es manual por diseño mientras no haya cobro en línea de suscripciones; dejarlo así y documentado |
+| 9 | **Cambiar o renovar el plan no tiene botón propio** | El aviso «Su plan vence pronto… Renuévelo» no trae botón; «Pedir un cambio de plan» (en Datos de productos) lleva a Soporte. La plataforma cambia la suscripción y registra el cobro a mano | Que el aviso de vencimiento lleve a «Pedir ayuda» con el tema ya elegido; el cobro sigue manual mientras no haya pago en línea de suscripciones |
 | 10 | **Una queja respondida por la tienda vuelve a «abierta»** | El estado «esperando respuesta» solo lo pone la plataforma | Que la respuesta de la tienda a una queja de comprador también la deje esperando respuesta |
