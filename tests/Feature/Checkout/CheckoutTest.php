@@ -95,6 +95,8 @@ class CheckoutTest extends TestCase
 
     public function test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido(): void
     {
+        // Reloj fijo: los dos enlaces firmados llevan la misma caducidad aunque el segundo cambie entre envíos.
+        $this->freezeTime();
         $tienda = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
         $this->crearTiendaPublica(['slug' => 'otra']);
         $this->crearTarifa($tienda, $this->guatemala, null, '35.00');

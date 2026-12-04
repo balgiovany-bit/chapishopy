@@ -54,6 +54,8 @@ class InicioSesionTest extends TestCase
 
     public function test_tras_cinco_intentos_fallidos_se_bloquea(): void
     {
+        // Reloj fijo: si el segundo cambia a mitad de la prueba, el mensaje dice 59 y no 60.
+        $this->freezeTime();
         $empleado = $this->crearEmpleado($this->crearTienda());
 
         for ($i = 0; $i < 5; $i++) {
