@@ -11,7 +11,7 @@ actualización de Laravel puede subir sola y antes que el resto, también con su
 
 **Para retomar (04/12/2026). Empiece aquí.** Donde choque con lo de abajo, manda esto.
 
-1. **Estado del código.** `main` local está **51 commits por delante** del espejo (con este traspaso) (`espejo/main` =
+1. **Estado del código.** `main` local está **52 commits por delante** del espejo (con los dos de traspaso) (`espejo/main` =
    `09cbcf0`, lo que corre la VM). Árbol limpio. Suite completa: **850 en verde** (04/12, antes del
    último commit; `DemostracionTest` se volvió a correr después: 9 en verde). Pint limpio.
 2. **Hecho el 04/12** (el usuario: «has todo lo que me has dicho, creo que son las mejores
@@ -359,15 +359,16 @@ tarde; donde choque con los puntos de arriba, mandan los de arriba.
 Copie y pegue esto como primer mensaje:
 
 > Retomamos el proyecto Chapishopy (nombre técnico Tienda Universal) en `C:\dev\tienda-universal`.
-> Antes de hacer nada, lea en este orden: `CLAUDE.md`, `docs/traspaso.md` completo y los anexos al
-> final de `docs/diseno-logico-v2.md`. La aplicación ya está publicada en
-> https://chapishopy.duckdns.org, pero no la doy por terminada: quiero pulirla. Trabajamos **primero
-> en local** (http://localhost:8000) y después actualizamos internet. Encienda lo local (sección 3)
-> y siga la sección 7.1, empezando por «Qué revisar en local» (ya van del 1 al 37) y por los pedidos
-> pendientes (redes como botón flotante, imágenes y estadísticas del dueño): le voy a pasar lo que
-> encuentre al probar. Pruebas primero, un commit por
-> cambio, nada de push ni de cambios en el servidor sin mi autorización, y al final deme el reporte.
-
+> Antes de hacer nada, lea en este orden: `CLAUDE.md`, `docs/traspaso.md` (empiece por «Para retomar
+> (04/12/2026)») y los anexos al final de `docs/diseno-logico-v2.md`. La aplicación está publicada en
+> https://chapishopy.duckdns.org, pero no la doy por terminada: la seguimos puliendo **en local**
+> (http://localhost:8000) y nada sube a internet hasta que yo lo diga. Encienda lo local (sección 3).
+> Lo primero: recuérdeme que la actualización de seguridad de Laravel está lista para subir sola
+> (punto 3) y que espera mi frase de autorización. Después siga con lo pendiente del 04/12 (punto 5:
+> encabezado transparente sobre la portada y recorte de las imágenes de las secciones), preguntándome
+> con opciones lo que tenga duda, y con lo que yo le pase al revisar en local (punto 7). Pruebas
+> primero, un commit por cambio, nada de push ni de cambios en el servidor sin mi autorización, y al
+> final deme el reporte.
 ---
 
 ## 1. Resumen
