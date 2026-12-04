@@ -29,7 +29,8 @@
                     <x-enlace-nav oscuro :href="route('plataforma.planes.index')" icono="capas" :activo="request()->routeIs('plataforma.planes.*')">Planes</x-enlace-nav>
                     <x-enlace-nav oscuro :href="route('plataforma.soporte.index')" icono="correo" :activo="request()->routeIs('plataforma.soporte.*')">Soporte y quejas</x-enlace-nav>
                     @can(App\Enums\RolPlataforma::FINANZAS)
-                        <x-enlace-nav oscuro :href="route('plataforma.finanzas.index')" icono="grafica" :activo="request()->routeIs('plataforma.finanzas.*')">Finanzas</x-enlace-nav>
+                        <x-enlace-nav oscuro :href="route('plataforma.estadisticas')" icono="grafica" :activo="request()->routeIs('plataforma.estadisticas')">Estadísticas</x-enlace-nav>
+                        <x-enlace-nav oscuro :href="route('plataforma.finanzas.index')" icono="tarjeta" :activo="request()->routeIs('plataforma.finanzas.*')">Finanzas</x-enlace-nav>
                     @endcan
                 </div>
                 <div>

@@ -445,6 +445,8 @@ Route::prefix('plataforma')->name('plataforma.')->group(function () {
     Route::middleware(['auth:plataforma', 'plataforma.activa', 'auth.session', 'sesion.acceso:plataforma', 'dos.factores:plataforma', 'sin.cache'])->group(function () {
         Route::post('salir', [Plataforma\SesionController::class, 'destroy'])->name('salir');
         Route::get('/', Plataforma\TableroController::class)->name('inicio');
+        // Agregados de todas las tiendas, recorridas dentro de su ámbito: solo el superadministrador.
+        Route::get('estadisticas', Plataforma\EstadisticasController::class)->middleware('can:'.RolPlataforma::FINANZAS)->name('estadisticas');
 
         Route::prefix('notificaciones')->name('notificaciones.')->controller(Plataforma\NotificacionController::class)->group(function () {
             Route::get('/', 'index')->name('index');
