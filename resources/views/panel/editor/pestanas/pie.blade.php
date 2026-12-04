@@ -56,6 +56,15 @@
     </label>
 
     <label class="flex items-start gap-3 text-sm text-stone-700">
+        <input type="hidden" name="apariencia[vitrina][redes_flotantes]" value="0">
+        <input type="checkbox" name="apariencia[vitrina][redes_flotantes]" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked($p->redesFlotantes)>
+        <span>
+            <span class="font-medium text-stone-900">Botón flotante «Síganos» con sus redes</span>
+            <span class="block text-xs text-stone-500">Abajo a la izquierda; al tocarlo muestra los perfiles que registró arriba. Sin redes registradas no aparece.</span>
+        </span>
+    </label>
+
+    <label class="flex items-start gap-3 text-sm text-stone-700">
         <input type="hidden" name="apariencia[vitrina][mostrar_ubicaciones]" value="0">
         <input type="checkbox" name="apariencia[vitrina][mostrar_ubicaciones]" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked($p->mostrarUbicaciones)>
         <span>

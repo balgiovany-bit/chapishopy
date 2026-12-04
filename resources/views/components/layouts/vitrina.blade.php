@@ -65,6 +65,27 @@
         </a>
     @endif
 
+    @if ($personalizacion->redesFlotantes && $personalizacion->redes !== [])
+        {{-- A la izquierda, para no chocar con WhatsApp ni con el aviso del carrito. Sin JavaScript. --}}
+        <details data-redes-flotantes class="group fixed bottom-5 left-5 z-40 sm:bottom-6 sm:left-6">
+            <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-full bg-tienda py-3 pr-5 pl-4 text-sm font-semibold text-tienda-texto shadow-elevada transition hover:-translate-y-0.5 [&::-webkit-details-marker]:hidden">
+                <x-icono nombre="corazon" clase="size-5" />
+                <span>Síganos</span>
+            </summary>
+            <ul class="absolute bottom-full left-0 mb-3 flex flex-col gap-2" aria-label="Redes sociales de {{ $tiendaPublica->nombre }}">
+                @foreach ($personalizacion->redes as $red => $enlace)
+                    <li>
+                        <a href="{{ $enlace }}" target="_blank" rel="noopener noreferrer me"
+                            class="grid size-12 place-items-center rounded-full bg-white text-stone-800 shadow-elevada ring-1 ring-stone-200 transition hover:text-tienda-tinta hover:ring-tienda/40"
+                            aria-label="{{ App\Servicios\Vitrina\PersonalizacionVitrina::REDES[$red][0] }} de {{ $tiendaPublica->nombre }}">
+                            <x-icono :nombre="$red" clase="size-5" />
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </details>
+    @endif
+
     {{-- Aviso flotante del carrito (lo usa vitrina.js al agregar sin recargar). --}}
     <div data-aviso-carrito hidden role="status" aria-live="polite"
         class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-4 rounded-2xl bg-stone-900 px-5 py-4 text-sm text-white shadow-elevada animate-aparecer sm:inset-x-auto sm:right-6 sm:bottom-6">

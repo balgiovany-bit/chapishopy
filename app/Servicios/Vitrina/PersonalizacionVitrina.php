@@ -154,6 +154,7 @@ final class PersonalizacionVitrina
         // Activa por defecto: la página solo existe si la tienda tiene alguna ubicación.
         'mostrar_ubicaciones' => true,
         'nombre_con_logo' => false,
+        'redes_flotantes' => false,
     ];
 
     /**
@@ -308,6 +309,7 @@ final class PersonalizacionVitrina
         public readonly array $secciones,
         public readonly array $ventajas,
         public readonly array $redes,
+        public readonly bool $redesFlotantes,
     ) {}
 
     public static function porDefecto(): self
@@ -363,6 +365,7 @@ final class PersonalizacionVitrina
             self::secciones($datos['secciones'] ?? null),
             self::ventajas($datos['ventajas'] ?? null),
             self::redes($datos['redes'] ?? null),
+            self::bandera($datos, 'redes_flotantes'),
         );
     }
 
@@ -407,6 +410,7 @@ final class PersonalizacionVitrina
             'secciones' => $this->secciones,
             'ventajas' => $this->ventajas,
             'redes' => $this->redes,
+            'redes_flotantes' => $this->redesFlotantes,
         ];
     }
 
@@ -433,6 +437,7 @@ final class PersonalizacionVitrina
         if (! in_array(FuncionPlan::RedesYWhatsApp, $funciones, true)) {
             $datos['redes'] = [];
             $datos['whatsapp_flotante'] = false;
+            $datos['redes_flotantes'] = false;
         }
 
         return self::desdeArreglo($datos);
