@@ -1,17 +1,76 @@
 # Chapishopy (proyecto tienda-universal): traspaso de contexto
 
-Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **03/12/2026**
-(tiendas de ejemplo con la apariencia de local, cuenta nueva de plataforma y credenciales de internet;
-por la tarde, siete pedidos de pulido en local: ver «Hecho el 03/12/2026 (tarde)»; por la noche, el
-**editor único** y **más personalizaciones**: ver «Hecho el 03/12/2026 (noche)»; al cierre, retirar
-tiendas, botón de redes, **estadísticas**, logo de Tecno Kukulcán e imágenes huérfanas: ver «Cierre
-del 03/12/2026»).
+Documento para retomar el trabajo en un chat nuevo sin perder el rumbo. Actualizado al **04/12/2026**
+(el usuario aprobó todas las sugerencias pendientes: ver «Para retomar (04/12/2026)»). Debajo quedan,
+como antecedentes, los cierres del 03/12.
 
 **Regla vigente desde el 03/12/2026:** todo se trabaja **en local** (commits locales) hasta que el
 usuario dé la aplicación por pulida. Nada de push ni despliegue mientras tanto, y cuando llegue el
-momento, cada push pide su propia frase de autorización.
+momento, cada push pide su propia frase de autorización. **Excepción aprobada el 04/12:** la
+actualización de Laravel puede subir sola y antes que el resto, también con su frase (punto 3 de abajo).
 
-**Para retomar (cierre del 03/12/2026, noche). Empiece aquí:**
+**Para retomar (04/12/2026). Empiece aquí.** Donde choque con lo de abajo, manda esto.
+
+1. **Estado del código.** `main` local está **51 commits por delante** del espejo (con este traspaso) (`espejo/main` =
+   `09cbcf0`, lo que corre la VM). Árbol limpio. Suite completa: **850 en verde** (04/12, antes del
+   último commit; `DemostracionTest` se volvió a correr después: 9 en verde). Pint limpio.
+2. **Hecho el 04/12** (el usuario: «has todo lo que me has dicho, creo que son las mejores
+   decisiones»), un commit por cambio:
+
+   | Commit | Qué |
+   | --- | --- |
+   | `17434db` | La prueba del evaluador (7.0 y guía de despliegue) usa `tecno-kukulcan`: `cafe-antigua` está suspendida en la VM |
+   | `625734f` | `imagenes:huerfanas --confirmar` corre sola cada día a las 04:30 (las de más de 7 días). Ya no se decide a mano |
+   | `9cebeb0` | Reloj fijo (`freezeTime`) en las dos pruebas que fallaban según el segundo |
+   | `0d680b5` | **Aviso de contra entrega sin atender**: a los 3 días en PENDIENTE, la campanita avisa al equipo de su tienda, una vez por pedido (`pedidos:avisar-contra-entrega`, 14:00 UTC = 8:00 en Guatemala; `plataforma.dias_aviso_contra_entrega`). Sin correo, por decisión del usuario |
+   | `0eb7082` | **Pestaña «Ficha» del editor**: hasta 3 garantías propias bajo el botón de compra (sin ninguna, las de siempre), información en pestañas, texto «Envíos y devoluciones» para todos los productos, y relacionados ocultables o con otro título. En la personalización de la vitrina, sin tablas nuevas. La vista previa del editor no la muestra (es la portada): se guarda y se abre un producto |
+   | `c9e2202` | **Filtros por dato de producto** en la categoría (`f[campo]=valor`): salen de los datos llenados en productos visibles; uno que distingue a cada producto (número de parte) no aparece; valores inventados o de otra tienda no filtran |
+   | `437c94b` | Demostración: **«Entrar como dueño» abre otra pestaña** (pedido del usuario el 04/12) |
+
+   Además: borradas las ramas `arreglo-correos` y `respaldo-antes-de-limpiar-correo` (la del correo
+   personal); copiado y verificado (`sha256sum -c`) el respaldo de la VM del 04/12 (base e imágenes)
+   en `C:\Users\<usuario>\respaldos-chapishopy\`. **El anterior en la laptop era del 30/11**:
+   recordarle al usuario la copia semanal (7.2).
+3. **Actualización urgente de Laravel, lista para subir sola.** Rama local `seguridad-laravel-13-45`
+   = `espejo/main` + `ed6821a` (solo `composer.lock`, Laravel 13.45.0, CVE-2026-142610). Suite
+   completa sobre esa rama: **709 en verde**; `composer audit` limpio. Es avance rápido de lo que
+   corre la VM. **Falta la frase del usuario**, por ejemplo: «autorizo hacer push al espejo y
+   desplegar solo la actualización de Laravel». Pasos: `git push espejo seguridad-laravel-13-45:main`;
+   en la VM, `scripts/respaldar.sh` y `./scripts/desplegar.sh`; comprobar `/up`. **No poner
+   `REDIS_PASSWORD` antes de este despliegue**: esa versión no tiene Redis con contraseña y, con ella
+   puesta, Laravel falla (comprobado en el ensayo). Después, en local, `git merge espejo/main` en
+   `main` (sin conflictos: es el mismo cambio que `1271820`) antes del push completo.
+4. **Ensayo de restauración y despliegue (04/12, en un Docker local desechable, proyecto `ensayo`,
+   correo en modo registro, ya borrado con sus volúmenes):**
+   - `scripts/restaurar.sh` con el respaldo real del 04/12 (variable `CHAPISHOPY_COMPOSE`) y las
+     fotos: funcionó; inventario íntegro (116 variantes, 45 pedidos). Es el primer ensayo de
+     restauración con datos de producción.
+   - Luego los pasos de `desplegar.sh` con el código de `main`: corren las dos migraciones
+     (`sesiones_acceso` y costo), `comprobantes:privatizar` mueve **0** (la VM no tiene
+     comprobantes), `/up` 200, `icono-64.png` 200 en las tres vitrinas, programador con las tareas
+     nuevas, `demo:aplicar-apariencia` bien, `imagenes:huerfanas` 0, contra entrega 0.
+   - `tiendas:retirar --suspendidas --confirmar` retiró 9 y dejó solo las tres de ejemplo.
+     **`huerto-atitlan` está en borrador, no suspendida**: el comando no la toma. En la VM,
+     suspenderla antes desde la plataforma, con motivo.
+   - Para probar en local con el Nginx de producción sin Caddy: montar `produccion.conf` y mandar
+     `X-Forwarded-Proto: https` (sin eso, `ForzarHttps` responde 301).
+5. **Pendiente de lo aprobado el 04/12 (sin empezar, no hay código):** el **encabezado transparente
+   sobre la portada** (diseño pensado: el encabezado «De su color» con fondo transparente y letras
+   blancas sobre una portada con foto de borde a borde, solo en el inicio, que toma su color al
+   bajar; medir su alto con un script con nonce justo después del `<header>`) y **recortar en el
+   editor las imágenes de las secciones** (sacar la geometría de `catalogo/ajuste-fotos.js` a un
+   módulo común). Los dos piden revisarlos en el navegador.
+6. **Sigue igual:** nada sube ni se despliega sin la frase del usuario (cada push la suya); la cuenta
+   #1 sigue desactivada; apagar `PASARELA_SIMULADOR` al terminar la evaluación; siguen abiertas las
+   decisiones del usuario sobre `CLAUDE.md` (Cloudinary), los `credenciales-*.txt` fuera de la
+   carpeta, el `php.ini` local y `http.sslverify`; ideas ofrecidas sin respuesta: estilos de un
+   clic, modo oscuro, tamaño de letra, carrusel, asistente, exportar el resumen contable.
+7. **Qué revisar en local (nuevo del 04/12):** Editor → pestaña **Ficha** (garantías, pestañas,
+   envíos, relacionados) y luego un producto en la vitrina; una categoría de una tienda de
+   repuestos con datos llenos para ver los **filtros**; en la plataforma, «Entrar como dueño» desde
+   el botón de demostración. Para ver los cambios de JavaScript, `npm run dev` o `npm run build`.
+
+**Antecedente: para retomar (cierre del 03/12/2026, noche).**
 
 1. **Estado del código.** `main` local está **43 commits por delante** del espejo (`espejo/main` =
    `09cbcf0`, que es lo que corre la VM). Son: `bfc58ce` (íconos PNG en nginx, el push que quedó
@@ -1307,19 +1366,19 @@ Después el usuario autorizó las decisiones pendientes («tienes mi autorizaci�
 1. ~~Páginas con secciones~~ **Hecho el 01/12/2026.**
 2. **Editor del encabezado y del pie**: el menú propio ya está (01/12/2026) y el tamaño del logo
    también (03/12/2026). Faltan logo centrado y encabezado transparente sobre la portada.
-3. **Filtros por especificación en la vitrina** («Toyota 2015»): el índice ya existe en
-   `producto_especificaciones`.
-4. **Ficha de producto editable**: insignias de confianza, pestañas de descripción, productos
-   relacionados.
+3. ~~Filtros por especificación en la vitrina~~ **Hecho el 04/12/2026** (`c9e2202`).
+4. ~~Ficha de producto editable~~ **Hecho el 04/12/2026** (`0eb7082`).
 5. **Recortar en el editor** las imágenes de las secciones, reutilizando `ajuste-fotos.js`.
-6. **Imágenes que se suben al editor y nunca se publican** quedan huérfanas en el almacén: hace falta
+6. ~~Imágenes huérfanas del editor~~ **Hecho**: comando el 03/12 y limpieza diaria el 04/12 (`625734f`).
+   Antes: **Imágenes que se suben al editor y nunca se publican** quedan huérfanas en el almacén: hacía falta
    una limpieza programada.
 7. **IA** para la descripción del producto desde su foto, con la API de Gemini y una llave que crea el
    usuario. Antes se pregunta: es un servicio externo y en el plan gratis Google usa los datos.
 8. **Demostración con fotos reales** (en curso: el usuario corrió `demo:fotos` y falló por los
    certificados del PHP del host y una llave rechazada; ver «Para retomar», punto 5). Los datos de ejemplo usan el relleno neutro de
    `AlmacenSimulado`. Las fotos las sube el usuario, o se acuerda una fuente con licencia.
-9. **Aviso de contra entrega estancado.** Un pedido contra entrega que nadie atiende retiene su
+9. ~~Aviso de contra entrega estancado~~ **Hecho el 04/12/2026** (`0d680b5`), por la campanita.
+   Antes: **Aviso de contra entrega estancado.** Un pedido contra entrega que nadie atiende retiene su
    stock para siempre: un aviso a la tienda tras unos días (tarea programada y correo).
 10. **Datos de demostración al día.** El 02/12 se sumaron rubro, 12 productos por tienda y un
     comprador conocido. Faltan campos de producto, menú y páginas con secciones. Volver a sembrar la
