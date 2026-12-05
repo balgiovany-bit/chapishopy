@@ -6,7 +6,8 @@ servicios del código (`main`, 04/12/2026), no el manual.
 
 - Los textos entre comillas latinas («Nueva tienda») son literales de la pantalla.
 - El código entre corchetes (**[C9]**) remite al anexo A, donde está cada ruta de ese paso.
-- Al final, el anexo B lista los lugares donde a alguien le falta un aviso o un camino.
+- Al final, el anexo B lista los lugares donde a alguien le faltaba un aviso o un camino, y cuáles ya
+  se corrigieron.
 
 ## Índice
 
@@ -147,7 +148,8 @@ Al abrir una:
 
 - **Seguimiento**: la conversación.
 - **Responder** → «Enviar». Pone la solicitud en «esperando respuesta» y avisa por campanita a
-  quien la abrió en el comercio.
+  quien la abrió en el comercio. Si es la queja de un comprador, al comprador le llega por correo
+  «Respondieron su mensaje» con el texto y su enlace.
 - **Nota interna** («Solo la ve el equipo. No cambia el estado.»).
 - **Estado**, **Prioridad**, **Asignada a** → «Guardar».
 
@@ -390,9 +392,9 @@ cambios». Nada cambia para el comprador hasta guardar.
 
 | Pestaña | Qué tiene |
 | --- | --- |
-| **Secciones** | La portada: «Agregar sección», «Diseños listos», arrastrar para ordenar, ocultar, «Duplicar», «Eliminar sección», y los textos, imágenes, botones y colores de cada una |
+| **Secciones** | La portada: «Agregar sección», «Diseños listos», arrastrar para ordenar, ocultar, «Duplicar», «Eliminar sección», y los textos, imágenes, botones y colores de cada una. Al elegir una imagen se abre **«Recortar imagen»**: forma (Original, Panorámica, Ancha, Horizontal, Cuadrada, Vertical), «Acercar», arrastrar, «Girar», y «Recortar y subir», «Usar sin recortar» o «Cancelar» |
 | **Estilo** | Plantilla, **Colores**, tipografía, **Títulos e íconos**, **Botones y tarjetas**, «Mostrar la descripción corta» |
-| **Logo** | **Logo** («Subir un logo», «Ajustar el logo», «Quitar el fondo», «Quitar el logo», tamaño, «Mostrar el nombre junto al logo»), **Encabezado** y **Anuncio** (hasta tres mensajes y su color) |
+| **Logo** | **Logo** («Subir un logo», «Ajustar el logo», «Quitar el fondo», «Quitar el logo», tamaño, «Mostrar el nombre junto al logo»), **Encabezado** (estilo, «Al bajar por la página» y **«Sobre la portada del inicio»**: «Con su fondo» o «Transparente sobre la foto de la portada») y **Anuncio** (hasta tres mensajes y su color) |
 | **Menú** | «Sus enlaces, en orden»: texto y «Lleva a» de cada uno |
 | **Pie y redes** | **Redes sociales**, «Mostrar «Tienda creada con Chapishopy»» |
 | **Ficha** | «Garantías bajo el botón de compra» (ícono y texto, hasta 3), «Información en pestañas», «Envíos y devoluciones (opcional)», «Productos relacionados» y «Título de la fila» |
@@ -441,9 +443,9 @@ Lo que el plan no incluye se guarda pero no se ve en la vitrina.
 | --- | --- |
 | **Productos** | Renglones con precio y cantidad; Productos, Descuento (con el cupón), Envío, Total, «Comisión de la plataforma (informativa)» |
 | **Cliente** y **Envío a domicilio / Retiro en tienda** | Datos de contacto, dirección con «Abrir en el mapa» o el punto de retiro y su código; **Notas del cliente** |
-| **Pago** | Método y estado. En transferencia: la foto del comprobante con «Validar comprobante» o motivo y «Rechazar» |
+| **Pago** | Método y estado. En transferencia: la foto del comprobante con «Validar comprobante» o motivo y «Rechazar» (al comprador le llega el motivo por correo, con el enlace para subir otro) |
 | **Factura** | Estado, «PDF», «XML» y, si falló, «Reintentar emisión» |
-| **Cambiar estado** | Solo los pasos que siguen. Al despachar un envío, **Empresa de envío** y **Número de guía** (obligatorios). **Nota (la ve el comprador)** |
+| **Cambiar estado** | Solo los pasos que siguen. Al despachar un envío, **Empresa de envío** y **Número de guía** (obligatorios). **Nota (la ve el comprador)**; al cancelar, la nota va también en el correo «Su pedido #N fue cancelado» |
 | **Devoluciones** | En uno entregado: «Registrar devolución» (cuántas unidades «Devuelve», si «Reingresa al inventario», «Devolver también el envío», Motivo). Cada devolución con «Aprobar», «Rechazar» y «Registrar reembolso» («Reembolsó por», Monto) |
 | **Historial** | Cada cambio, quién y cuándo |
 | «Imprimir hoja» | La hoja para empacar y firmar |
@@ -512,10 +514,16 @@ flowchart LR
 - **Seguridad**: igual que en la plataforma (2.9). El dueño no puede desactivar los dos pasos.
 - **Soporte y quejas**: «Pida ayuda al equipo de Chapishopy y atienda las quejas y sugerencias que
   le dejan sus compradores.» «Pedir ayuda»: Tema, Asunto, Detalle → «Enviar». En cada una:
-  «Responder al comprador» o «Responder al equipo de Chapishopy».
+  «Responder al comprador» (le llega por correo y la queja queda «esperando respuesta») o «Responder
+  al equipo de Chapishopy». Se puede pedir ayuda aunque el panel esté en solo lectura.
+- **Renovar o cambiar el plan**: los avisos «Su plan vence pronto», «Su suscripción venció» y el de
+  solo lectura traen **«Renovar mi plan»**, y Datos de productos trae «Pedir un cambio de plan»;
+  los dos abren «Pedir ayuda» con el tema «Cambio en mi cuenta o plan» y el asunto ya puestos (dueño
+  y administrador). El cobro lo registra la plataforma a mano.
 - **Campanita**: pedido nuevo, comprobante por validar y contra entrega sin atender (a todo el
-  equipo); stock bajo y factura rechazada (dueño y administradores); respuesta de soporte (a quien
-  la abrió).
+  equipo); stock bajo, factura rechazada y **queja de un comprador** (nueva, cada respuesta suya y
+  «pidió una devolución del pedido #N») a dueño y administradores; respuesta de soporte (a quien la
+  abrió).
 
 ---
 
@@ -554,7 +562,8 @@ rubro. Solo tiendas abiertas y con la suscripción al día.
 
 - **Encabezado**: logo, menú (categorías o los enlaces que eligió la tienda, y «Ubicaciones»),
   buscador, ícono de **Mi cuenta** y **carrito** con el número de productos. Arriba puede haber una
-  franja de anuncio.
+  franja de anuncio. Si la tienda lo eligió y su portada empieza con una foto de borde a borde, en
+  el inicio el encabezado va transparente sobre la foto y toma su color al bajar.
 - **Botones flotantes**: WhatsApp de la tienda y «Síganos» con sus redes, si los tiene.
 - **Pie**: datos de contacto, **Categorías**, **Información** (sus páginas), «Mi carrito», «Mi
   cuenta», «Quejas y sugerencias», «Precios en quetzales, IVA incluido.» y, según el plan, «Tienda
@@ -574,9 +583,10 @@ momento. Si tiene un pedido en curso, su información y su factura se conservan.
 o no existe: página de error 404 con «Ir al inicio».
 
 **Quejas y sugerencias** [V4]: «Presentar una queja o sugerencia»: Su nombre, Su correo, Tipo
-(queja, sugerencia, otro), Número de pedido, Asunto, «Qué pasó» → «Enviar». Lo lleva a «Su queja
-#N», donde ve las respuestas y puede «Enviar respuesta». **Tiene que guardar esa página**: no le
-llega por correo.
+(queja, devolución o cambio, sugerencia, otro), Número de pedido, Asunto, «Qué pasó» → «Enviar». Lo
+lleva a «Su queja #N», donde ve las respuestas y puede «Enviar respuesta». La tienda recibe el aviso
+en la campanita. Cada respuesta de la tienda o de la plataforma le llega por correo con el enlace;
+si la presentó con su cuenta, el enlace le llega también al presentarla.
 
 **Para canales** [V5]: `feed.xml` con el catálogo para Google Merchant y similares (no es una
 pantalla).
@@ -659,10 +669,14 @@ la pasarela; si no, a la página de su pedido.
 - **Factura**: «Descargar factura» y las notas de crédito, cuando existan.
 - **Califique su compra** (cuando ya se entregó): estrellas y comentario por producto → «Enviar
   opinión». Se publica cuando la tienda la aprueba.
+- **¿Algo no está bien?** (cuando ya se entregó): «Pedir una devolución» abre el formulario de
+  quejas con el número de pedido y el tipo «Devolución o cambio» ya puestos (4, [V4]).
 - «¿Dudas? Escriba a la tienda por WhatsApp», si la tienda tiene teléfono.
 
 **Correos que recibe**: pedido recibido, en camino, listo para recoger, no se pudo entregar,
-entregado, factura o nota de crédito, confirmar correo, activar cuenta, recuperar contraseña,
+entregado, pedido cancelado (con el motivo y, si ya había pagado, que la tienda le devolverá el
+dinero), comprobante rechazado (con el motivo, para que suba otro), factura o nota de crédito,
+respuesta a su queja, confirmar correo, activar cuenta, recuperar contraseña,
 carrito olvidado y campañas.
 
 ### 5.5 Promociones [B5]
@@ -679,7 +693,7 @@ la tienda». También se cambia en **Mi cuenta**.
 | Cada | Comando | Qué hace | Quién lo nota |
 | --- | --- | --- | --- |
 | 5 min | `pagos:conciliar` | Pregunta a la pasarela por los pagos con tarjeta pendientes y marca pagados los aprobados | Comprador y tienda ven el pedido «Pagado» |
-| 10 min | `pedidos:liberar-vencidos` | Cancela y devuelve el stock: tarjeta a los 60 min, transferencia a las 48 h; contra entrega nunca | El pedido pasa a «Cancelado» (sin correo: anexo B) |
+| 10 min | `pedidos:liberar-vencidos` | Cancela y devuelve el stock: tarjeta a los 60 min, transferencia a las 48 h; contra entrega nunca | El pedido pasa a «Cancelado» y el comprador recibe el correo «Pedido cancelado» |
 | Hora | `suscripciones:avisar` | Correo al dueño 7 días y 1 día antes, al vencer y al suspenderse | Dueño |
 | Hora | `carritos:recordar-abandonados` | Un recordatorio por carrito con productos después de 24 h, solo a quien confirmó su correo y aceptó avisos | Comprador |
 | 04:15 | `model:prune` (sesiones) | Borra el historial de sesiones de más de 90 días | Nadie |
@@ -1286,17 +1300,18 @@ Total: **273 rutas**, ninguna sin paso.
 ## Anexo B. Huecos encontrados
 
 Al recorrer el flujo contra el código aparecieron estos puntos donde un paso no tiene proceso o a
-alguien no le llega el aviso. **Ninguno está corregido**: cada uno pide una decisión.
+alguien no le llega el aviso. Al 05/12/2026 están corregidos el 1, 2, 3, 4, 5, 9 y 10 (columna
+«Estado»); el 6, 7 y 8 esperan la decisión del responsable.
 
-| # | Hueco | Qué pasa hoy | Propuesta |
-| --- | --- | --- | --- |
-| 1 | **El comprador no tiene cómo pedir una devolución desde su pedido**, aunque el correo «Pedido entregado» dice que sí | Tiene que ir a «Quejas y sugerencias» (al pie) con su número de pedido, o escribir por WhatsApp | Botón «Pedir una devolución» en el pedido entregado que abra una queja ya ligada al pedido; o corregir el texto del correo |
-| 2 | **La tienda no se entera de las quejas de sus compradores** | La queja avisa solo al equipo de soporte de la plataforma; la tienda la ve si entra a Soporte | Campanita a dueño y administradores cuando llega una queja de su tienda |
-| 3 | **El comprador no se entera de que le respondieron su queja** | No hay correo; tiene que volver al enlace que debió guardar | Correo con el enlace firmado al crear la queja y en cada respuesta |
-| 4 | **El comprador no se entera de que su pedido se canceló** (por la tienda o vencido a 60 min / 48 h) | Ningún correo; lo ve solo si abre su pedido | Correo «Pedido cancelado», con el motivo y, si pagó, que el reembolso va por cuenta de la tienda |
-| 5 | **El comprador no se entera de que su comprobante fue rechazado** | Lo ve solo si abre su pedido | Correo con el motivo y el enlace para subir otro |
-| 6 | **El empleado no puede mover pedidos** | Solo consulta: no puede marcar «En preparación» ni «En camino» | Confirmar si es lo deseado o dejarle despachar (preparación, en camino, listo, entregado) sin cancelar ni tocar dinero |
-| 7 | **Una tienda que se queda en borrador para siempre no tiene salida** | `tiendas:retirar` solo toma suspendidas (pasó con `huerto-atitlan`) | Suspenderlas a mano con motivo, o que el comando tome borradores sin actividad en N días |
-| 8 | **El comprador no puede cerrar su cuenta** | Solo puede darse de baja de promociones | «Cerrar mi cuenta» con baja lógica y datos anonimizados, conservando los pedidos y facturas |
-| 9 | **Cambiar o renovar el plan no tiene botón propio** | El aviso «Su plan vence pronto… Renuévelo» no trae botón; «Pedir un cambio de plan» (en Datos de productos) lleva a Soporte. La plataforma cambia la suscripción y registra el cobro a mano | Que el aviso de vencimiento lleve a «Pedir ayuda» con el tema ya elegido; el cobro sigue manual mientras no haya pago en línea de suscripciones |
-| 10 | **Una queja respondida por la tienda vuelve a «abierta»** | El estado «esperando respuesta» solo lo pone la plataforma | Que la respuesta de la tienda a una queja de comprador también la deje esperando respuesta |
+| # | Hueco | Qué pasaba | Propuesta | Estado |
+| --- | --- | --- | --- | --- |
+| 1 | **El comprador no tiene cómo pedir una devolución desde su pedido**, aunque el correo «Pedido entregado» dice que sí | Tiene que ir a «Quejas y sugerencias» (al pie) con su número de pedido, o escribir por WhatsApp | Botón «Pedir una devolución» en el pedido entregado que abra una queja ya ligada al pedido; o corregir el texto del correo | Corregido: botón en el pedido entregado (`2559082`) |
+| 2 | **La tienda no se entera de las quejas de sus compradores** | La queja avisa solo al equipo de soporte de la plataforma; la tienda la ve si entra a Soporte | Campanita a dueño y administradores cuando llega una queja de su tienda | Corregido: campanita a dueño y administradores (`8c5614c`) |
+| 3 | **El comprador no se entera de que le respondieron su queja** | No hay correo; tiene que volver al enlace que debió guardar | Correo con el enlace firmado al crear la queja y en cada respuesta | Corregido: correo al presentarla con cuenta y en cada respuesta (`8c5614c`) |
+| 4 | **El comprador no se entera de que su pedido se canceló** (por la tienda o vencido a 60 min / 48 h) | Ningún correo; lo ve solo si abre su pedido | Correo «Pedido cancelado», con el motivo y, si pagó, que el reembolso va por cuenta de la tienda | Corregido (`5898abd`) |
+| 5 | **El comprador no se entera de que su comprobante fue rechazado** | Lo ve solo si abre su pedido | Correo con el motivo y el enlace para subir otro | Corregido (`5898abd`) |
+| 6 | **El empleado no puede mover pedidos** | Solo consulta: no puede marcar «En preparación» ni «En camino» | Confirmar si es lo deseado o dejarle despachar (preparación, en camino, listo, entregado) sin cancelar ni tocar dinero | Espera decisión |
+| 7 | **Una tienda que se queda en borrador para siempre no tiene salida** | `tiendas:retirar` solo toma suspendidas (pasó con `huerto-atitlan`) | Suspenderlas a mano con motivo, o que el comando tome borradores sin actividad en N días | Espera decisión |
+| 8 | **El comprador no puede cerrar su cuenta** | Solo puede darse de baja de promociones | «Cerrar mi cuenta» con baja lógica y datos anonimizados, conservando los pedidos y facturas | Espera decisión |
+| 9 | **Cambiar o renovar el plan no tiene botón propio** | El aviso «Su plan vence pronto… Renuévelo» no trae botón; «Pedir un cambio de plan» (en Datos de productos) lleva a Soporte. La plataforma cambia la suscripción y registra el cobro a mano | Que el aviso de vencimiento lleve a «Pedir ayuda» con el tema ya elegido; el cobro sigue manual mientras no haya pago en línea de suscripciones | Corregido: «Renovar mi plan» en el aviso; Soporte funciona en solo lectura (`fb7f8f7`) |
+| 10 | **Una queja respondida por la tienda vuelve a «abierta»** | El estado «esperando respuesta» solo lo pone la plataforma | Que la respuesta de la tienda a una queja de comprador también la deje esperando respuesta | Corregido (`8c5614c`) |
