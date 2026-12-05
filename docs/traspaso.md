@@ -8,9 +8,8 @@ historial.
 
 **Regla vigente desde el 03/12/2026:** todo se trabaja **en local** (commits locales) hasta que el
 usuario dé la aplicación por pulida. Nada de push ni despliegue mientras tanto, y cuando llegue el
-momento, cada push pide su propia frase de autorización, que nombre qué se sube. **Excepción aprobada
-el 04/12:** la actualización de Laravel puede subir sola y antes que el resto, también con su frase
-(7.1, paso 1).
+momento, cada push pide su propia frase de autorización, que nombre qué se sube. La única excepción,
+la actualización de Laravel, **ya subió y se desplegó el 05/12** con su frase (7.1, paso 1).
 
 ## Empiece aquí (05/12/2026)
 
@@ -22,8 +21,9 @@ consultan antes de tocar el servidor, el entorno o una decisión ya tomada.
 `git log --oneline -12`. Si los números no coinciden, alguien trabajó después de este traspaso:
 manda lo que diga git.
 
-1. **Código.** `main` local, árbol limpio. `espejo/main` = `09cbcf0` es lo que corre la VM. Suite
-   completa: **881 en verde**, 6 230 aserciones (05/12, con los huecos 6 y 7). Pint limpio; `composer audit`
+1. **Código.** `main` local, árbol limpio. `espejo/main` = `ed6821a` (03/12 + Laravel 13.45.0) es
+   lo que corre la VM desde el 05/12; `main` ya lo tiene unido (`624b257`). Suite
+   completa: **887 en verde**, 6 292 aserciones (05/12, con los huecos 6, 7 y 8). Pint limpio; `composer audit`
    y `npm audit` sin hallazgos (05/12).
 2. **Hecho el 05/12** (el usuario: «has lo que me dijiste, pon al día todo y que se vaya finalizando
    el proyecto»), en local, un commit por cambio y con sus pruebas:
@@ -39,21 +39,24 @@ manda lo que diga git.
    | `1212311`, `a5e3031` | Flujo de la aplicación (anexo B con el estado de cada hueco) y manual al día |
    | `c2a2d4d` | Este traspaso, corto, con la bitácora en `docs/traspaso-historial.md` |
    | `ae956fe` | **El empleado despacha** (hueco 6; el usuario: «ejecuta lo que puedas»): en preparación, en camino, listo para recoger, no se pudo entregar y entregado. No cancela, no marca pagado, no manda a revisión, no valida comprobantes ni marca «entregado y cobrado» la contra entrega (`PedidoPolicy::cambiarEstado`, revisado en el Form Request; el panel solo le muestra lo que puede elegir) |
+   | `ed6821a` en la VM | **Laravel 13.45.0 desplegado** (CVE-2026-142610), con la frase del usuario («Autorizo solo Laravel»): respaldo `chapishopy-20261205-173447` en la VM, push de la rama al espejo (avance rápido), `desplegar.sh`; `/up`, vitrinas, panel y plataforma en 200, sin migraciones pendientes ni errores. `REDIS_PASSWORD` en la VM vale `null` (sin contraseña), que es lo correcto para esa versión. Rama `seguridad-laravel-13-45` unida a `main` (`624b257`) y borrada |
+   | Fuera del código | Respaldo del 05/12 copiado a la laptop y verificado; `php.ini` local con los límites de fotos (8M y 32M, con copia del original); `http.sslverify false` de `git` limitado al GitLab institucional (antes valía para todos los servidores; GitHub probado con la verificación encendida) |
    | `4e55a65` | **Borradores abandonados** (hueco 7): `tiendas:retirar --borradores-inactivos=N` (30 o más) solo los lista: borrador, sin pedidos, sin cambios en la tienda ni en sus productos en N días. No retira nada: eso sigue siendo manual, con motivo |
 
-3. **Espera decisión del usuario: hueco 8**, «Cerrar mi cuenta» para el comprador (anexo B de
-   `docs/flujo-de-la-aplicacion.md`). No se hizo porque toca el modelo de datos: `clientes` no tiene
-   borrado lógico, así que hace falta una columna nueva (sección 10 de `CLAUDE.md`). Preguntar con
-   opciones: (a) baja lógica con `deleted_at` en `clientes` (y el correo en la llave única, para que
-   pueda volver a registrarse), anonimizando nombre, correo, teléfono y direcciones, y dejando los
-   pedidos y facturas como están (son documentos fiscales); (b) lo mismo, pero anonimizando también
-   el nombre y la dirección guardados en sus pedidos; (c) no por ahora.
+3. **«Cerrar mi cuenta» del comprador** (hueco 8; el usuario eligió la opción a): `21108dd`. Se
+   borran nombre, correo (queda en `.invalid`, que nunca recibe correo), teléfono, NIT, direcciones y
+   Google; la cuenta queda con borrado lógico. Pedidos y facturas no se tocan; la tienda los ve a
+   nombre de «Cuenta cerrada». Migración nueva `2026_12_18_000001_agregar_borrado_logico_a_clientes`
+   (`deleted_at` y `vigente`, con la llave única `(tienda_id, email, vigente)` como en las demás
+   tablas con borrado lógico); probada en la base de desarrollo, también al revertirla. **Ya no queda
+   ningún hueco del flujo por decidir.**
 4. **Qué revisar en local (nuevo del 05/12):** Editor → **Logo** → «Sobre la portada del inicio» →
    Transparente, y ver el inicio de la tienda arriba y al bajar; Editor → **Secciones** → elegir la
    imagen de una portada (sale el recorte); un pedido entregado en la vitrina («Pedir una
    devolución»); la campanita del dueño al presentar una queja; Mailpit (`http://localhost:8025`)
    con los correos de cancelación, comprobante rechazado y respuesta a una queja; entrar como
-   empleado y despachar un pedido. Para ver los
+   empleado y despachar un pedido; en **Mi cuenta** de un comprador de prueba, «Cerrar mi cuenta».
+   Para ver los
    cambios de JavaScript, `npm run dev` o `npm run build`.
 5. **Lo que no cambia:** nada sube ni se despliega sin la frase del usuario (cada push la suya); a
    `origin` (GitLab) nunca; la cuenta #1 de plataforma sigue desactivada; apagar
@@ -68,10 +71,8 @@ Copie y pegue esto como primer mensaje:
 > bastan; lo demás se consulta cuando haga falta. Compruebe el estado con git, como dice «Empiece
 > aquí». La aplicación está publicada en https://chapishopy.duckdns.org, pero la seguimos puliendo
 > **en local** (http://localhost:8000) y nada sube a internet hasta que yo lo diga. Encienda lo local
-> (sección 3). Lo primero: recuérdeme que la actualización de seguridad de Laravel está lista para
-> subir sola (7.1, paso 1) y espera mi frase de autorización. Después pregúnteme con opciones por el
-> hueco 8 del flujo («Empiece aquí», punto 3) y siga con lo que yo le pase al revisar en
-> local. Pruebas primero, un commit por cambio, nada de push ni de cambios en el servidor sin mi
+> (sección 3). Lo primero: recuérdeme que todo lo hecho desde el 03/12 sigue en local esperando que
+> yo dé la aplicación por pulida (7.1). Después siga con lo que yo le pase al revisar en local. Pruebas primero, un commit por cambio, nada de push ni de cambios en el servidor sin mi
 > autorización, y al final deme el reporte.
 
 ---
@@ -87,7 +88,8 @@ Copie y pegue esto como primer mensaje:
   `tienda_universal` y `tienda_universal_pruebas`. `MarcaPlataformaTest` falla si la marca anterior
   reaparece en el código.
 - **Dónde está.** Las diez fases están hechas; la 10 se cierra con la prueba del evaluador (7.0). La
-  VM corre `09cbcf0` (03/12); todo lo posterior está en local, esperando la autorización (7.1).
+  VM corre `ed6821a` (lo del 03/12 con Laravel 13.45.0); todo lo posterior está en local, esperando
+  la autorización (7.1).
 - **Pruebas.** La suite completa tarda más de seis minutos: córrala en segundo plano y no use la base
   de pruebas a la vez. Dos pruebas dependen del segundo del reloj y pueden fallar sueltas
   (`InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` y
@@ -131,7 +133,7 @@ Son instrucciones textuales del usuario. Aplican en cada sesión:
 | Credenciales de desarrollo | `credenciales-desarrollo.txt` en la raíz (fuera de Git) |
 | Sesión, caché, colas | `database` en desarrollo. Redis se usa en el `docker-compose` |
 | Fotos | Sin credenciales de Cloudinary se usa `AlmacenLocal`: `storage/app/public/imagenes`, servido por el enlace `public/storage` (`php artisan storage:link`, ya creado). Las fotos de los datos de ejemplo no tienen archivo y muestran el dibujo de relleno. Al 01/12 **nunca se había guardado una foto real en local** |
-| PHP del host | `C:\Users\<usuario>\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe\php.ini`. Trae `upload_max_filesize = 2M` y `post_max_size = 8M`: el usuario debe subirlos a `8M` y `32M` (la aplicación acepta 6 fotos de 5 MB). En Docker ya están en 6M y 32M |
+| PHP del host | `C:\Users\<usuario>\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe\php.ini`. Desde el 05/12 tiene `upload_max_filesize = 8M` y `post_max_size = 32M` (la aplicación acepta 6 fotos de 5 MB); el original quedó en `php.ini.respaldo-2026-12-05`. En Docker ya están en 6M y 32M |
 | Vite | Si `npm run dev` corre, `public/hot` apunta a él. Si se apaga, borre `public/hot`; `npm run build` se corrió el 01/12 |
 | Remoto | `https://gitlab.mindef.mil.gt/alumnos26/tienda-universal-bal.git` |
 
@@ -280,7 +282,7 @@ Hay **dos remotos**:
 | Remoto | URL | Estado al 30/11/2026 |
 | --- | --- | --- |
 | `origin` | GitLab institucional (`gitlab.mindef.mil.gt/alumnos26/tienda-universal-bal.git`) | Sigue en `29bedc5`. El usuario pidió el 28/11 que los commits **no** se suban ahí. No se toca sin que lo pida |
-| `espejo` | `https://github.com/balgiovany-bit/chapishopy` (**público**) | En `09cbcf0` (03/12/2026), lo que corre la VM, que clona de aquí. `main` local va por delante («Empiece aquí») |
+| `espejo` | `https://github.com/balgiovany-bit/chapishopy` (**público**) | En `ed6821a` (05/12/2026: lo del 03/12 con Laravel 13.45.0), lo que corre la VM, que clona de aquí. `main` local va por delante («Empiece aquí») |
 
 - **Cada push necesita su autorización expresa**, también al espejo (sección 2, regla 1).
 - Como el espejo es **público**, antes de cada push revise el **historial completo**, no solo lo pendiente: archivos de secretos, llaves con valor y datos personales. El 30/11 salió limpio.
@@ -307,16 +309,14 @@ Sin `--mostrar` quedan ocultas, como con el botón.
 
 | Qué | Quién | Desde | Bloquea a |
 | --- | --- | --- | --- |
-| Frase para subir y desplegar **solo** la actualización de Laravel (CVE-2026-142610, alta) | Usuario | 04/12 | Que la VM deje de tener la CVE (7.1, paso 1) |
-| Dar la aplicación por pulida y autorizar el push y el despliegue completos | Usuario | 03/12 | Todo lo hecho desde el 03/12 en internet (7.1, pasos 2 a 9) |
-| Decidir el hueco 8 del flujo («Cerrar mi cuenta»: columna nueva en `clientes`) | Usuario | 04/12 | Nada |
+| Dar la aplicación por pulida y autorizar el push y el despliegue completos | Usuario | 03/12 | Todo lo hecho desde el 03/12 en internet (7.1, pasos 3 a 9) |
 | Revisar en local lo nuevo del 05/12 («Empiece aquí», punto 4) | Usuario | 05/12 | Dar la aplicación por pulida |
 | Prueba del evaluador desde un teléfono (7.0) | Usuario | 30/11 | El cierre de la fase 10. Hacerla **después** del despliegue completo |
 | Apagar `PASARELA_SIMULADOR` en la VM | Asistente, con autorización | 03/12 | Nada; va al terminar la evaluación |
-| Copia semanal de los respaldos a la laptop (7.2). La última es la del 04/12 | Usuario | — | Poder restaurar si la VM se pierde |
+| Copia semanal de los respaldos a la laptop (7.2). La última copiada es `chapishopy-20261205-173447` (05/12, verificada con `sha256sum -c`); la próxima, hacia el 12/12 | Usuario | — | Poder restaurar si la VM se pierde |
 | Mudar la aplicación antes del **1/3/2027** (7.2) | Usuario y asistente | — | Que la aplicación siga en línea: ese día vence el crédito |
 | Regla de `CLAUDE.md` sobre Cloudinary (las fotos van al volumen `imagenes`) | Usuario | 02/12 | Nada; el asistente no tiene permiso para editarla |
-| Sacar `credenciales-*.txt` de la carpeta del proyecto; límites de fotos en el `php.ini` local; `http.sslverify` | Usuario | 02/12 y 03/12 | Nada |
+| Sacar `credenciales-*.txt` de la carpeta del proyecto (el asistente no los lee ni los mueve) | Usuario | 02/12 | Nada |
 | Ideas ofrecidas sin respuesta: estilos de un clic, modo oscuro, tamaño de letra, carrusel en la portada, asistente de configuración, exportar el resumen contable | Usuario | 03/12 | Nada |
 | Pasarela real, certificador FEL, Cloudinary, códigos INE, precios de los planes (7.5) | Terceros | — | Nada de la entrega |
 
@@ -340,27 +340,23 @@ Desde un **teléfono**, con datos móviles:
 Cada paso que sube algo o cambia la VM necesita la frase del usuario, que nombre qué se sube. Que
 autorice uno no autoriza el siguiente. `$C` es el compose de producción (3.1). A `origin` nunca.
 
-1. **Solo Laravel, primero** (con su frase, por ejemplo «autorizo hacer push al espejo y desplegar
-   solo la actualización de Laravel»). La rama local `seguridad-laravel-13-45` es `espejo/main` +
-   `ed6821a` (solo `composer.lock`, Laravel 13.45.0); suite completa sobre ella: 709 en verde.
-   - `git push espejo seguridad-laravel-13-45:main` (avance rápido de lo que corre la VM).
-   - En la VM: `scripts/respaldar.sh`, luego `./scripts/desplegar.sh`; comprobar `/up`.
-   - **No poner `REDIS_PASSWORD` antes de este despliegue**: esa versión no tiene Redis con
-     contraseña y, con ella puesta, Laravel falla (comprobado en el ensayo del 04/12).
-2. **En local, antes del push completo:** `git merge espejo/main` en `main` (sin conflictos: es el
-   mismo cambio que `1271820`). Suite completa, Pint, `composer audit` y `npm audit`.
+1. ~~**Solo Laravel, primero.**~~ **Hecho el 05/12** («Empiece aquí», punto 2). La VM corre `ed6821a`.
+2. ~~**En local, `git merge espejo/main` en `main`.**~~ **Hecho el 05/12** (`624b257`, sin conflictos).
+   Antes del push completo: suite completa, Pint, `composer audit` y `npm audit`.
 3. **Revisión de secretos del historial completo** (sección 6): el espejo es público.
 4. **`REDIS_PASSWORD` en `.env.docker` de la VM**, generada con `openssl rand -hex 32` sin mostrarla
-   (Redis la exige desde `c6bf8ca`; `desplegar.sh` se detiene si falta). Cierra las sesiones
+   (Redis la exige desde `c6bf8ca`; `desplegar.sh` se detiene si falta o si vale `null`, que es lo que
+   tiene hoy). Cierra las sesiones
    abiertas. Lo escribe el usuario o se genera en la VM; nunca por el chat.
 5. **Respaldo** en la VM: `scripts/respaldar.sh`, y copiarlo a la laptop.
 6. **Push completo** (con su frase): `git push espejo main`.
 7. **Desplegar** (con su frase): `./scripts/desplegar.sh`, y después `$C restart web` (la
-   configuración de nginx cambió en `bfc58ce`). Corren dos migraciones:
-   `2026_12_16_000001_create_sesiones_acceso_table` y
-   `2026_12_17_000001_agregar_costo_a_variantes_y_pedido_items` (columnas nulas, sin datos). El
+   configuración de nginx cambió en `bfc58ce`). Corren tres migraciones:
+   `2026_12_16_000001_create_sesiones_acceso_table`,
+   `2026_12_17_000001_agregar_costo_a_variantes_y_pedido_items` (columnas nulas, sin datos) y
+   `2026_12_18_000001_agregar_borrado_logico_a_clientes` (cambia la llave única de `clientes`). El
    script mueve los comprobantes al volumen privado (`comprobantes:privatizar --confirmar`). Los
-   cambios del 05/12 no traen migraciones ni dependencias nuevas.
+   cambios del 05/12 no traen dependencias nuevas.
 8. **Comprobar:** `/up` 200; `icono-64.png` 200 en las tres vitrinas; un comprobante viejo se ve en el
    panel y `/storage/imagenes/tiendas/N/comprobantes/...` da 404; el programador sigue vivo (poda de
    `sesiones_acceso` a las 04:15, `imagenes:huerfanas --confirmar` a las 04:30, aviso de contra
