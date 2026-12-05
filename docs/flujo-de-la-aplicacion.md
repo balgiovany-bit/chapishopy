@@ -705,7 +705,10 @@ la tienda». También se cambia en **Mi cuenta**.
 | 14:00 (8:00 GT) | `pedidos:avisar-contra-entrega` | Campanita por pedidos de contra entrega con 3 días sin atender, una vez por pedido | Equipo de la tienda |
 
 A mano, en el servidor: `plataforma:crear-administrador`, `tiendas:retirar`,
-`inventario:verificar`, `comprobantes:privatizar` y los `demo:*`.
+`inventario:verificar`, `comprobantes:privatizar` y los `demo:*`. `tiendas:retirar
+--borradores-inactivos=N` (N de 30 en adelante) solo lista las tiendas en borrador sin pedidos y sin
+cambios en la tienda ni en sus productos en N días; para retirarlas, la plataforma las suspende con
+motivo y después se retiran por su dirección.
 
 ### 6.2 En segundo plano (cola)
 
@@ -1303,8 +1306,8 @@ Total: **273 rutas**, ninguna sin paso.
 ## Anexo B. Huecos encontrados
 
 Al recorrer el flujo contra el código aparecieron estos puntos donde un paso no tiene proceso o a
-alguien no le llega el aviso. Al 05/12/2026 están corregidos el 1, 2, 3, 4, 5, 6, 9 y 10 (columna
-«Estado»); el 7 y el 8, en la columna «Estado».
+alguien no le llega el aviso. Al 05/12/2026 están corregidos el 1, 2, 3, 4, 5, 6, 9 y 10; el 7 quedó a
+medias a propósito (se encuentran, pero retirar sigue siendo manual) y el 8 espera decisión.
 
 | # | Hueco | Qué pasaba | Propuesta | Estado |
 | --- | --- | --- | --- | --- |
@@ -1314,7 +1317,7 @@ alguien no le llega el aviso. Al 05/12/2026 están corregidos el 1, 2, 3, 4, 5, 
 | 4 | **El comprador no se entera de que su pedido se canceló** (por la tienda o vencido a 60 min / 48 h) | Ningún correo; lo ve solo si abre su pedido | Correo «Pedido cancelado», con el motivo y, si pagó, que el reembolso va por cuenta de la tienda | Corregido (`5898abd`) |
 | 5 | **El comprador no se entera de que su comprobante fue rechazado** | Lo ve solo si abre su pedido | Correo con el motivo y el enlace para subir otro | Corregido (`5898abd`) |
 | 6 | **El empleado no puede mover pedidos** | Solo consultaba: no podía marcar «En preparación» ni «En camino» | Confirmar si es lo deseado o dejarle despachar (preparación, en camino, listo, entregado) sin cancelar ni tocar dinero | Corregido: despacha sin cancelar ni cobrar |
-| 7 | **Una tienda que se queda en borrador para siempre no tiene salida** | `tiendas:retirar` solo toma suspendidas (pasó con `huerto-atitlan`) | Suspenderlas a mano con motivo, o que el comando tome borradores sin actividad en N días | Espera decisión |
+| 7 | **Una tienda que se queda en borrador para siempre no tiene salida** | `tiendas:retirar` solo toma suspendidas (pasó con `huerto-atitlan`) | Suspenderlas a mano con motivo, o que el comando tome borradores sin actividad en N días | Se encuentran con `tiendas:retirar --borradores-inactivos=N`, que solo lista; retirarlas sigue siendo manual (suspender con motivo y retirar) |
 | 8 | **El comprador no puede cerrar su cuenta** | Solo puede darse de baja de promociones | «Cerrar mi cuenta» con baja lógica y datos anonimizados, conservando los pedidos y facturas | Espera decisión |
 | 9 | **Cambiar o renovar el plan no tiene botón propio** | El aviso «Su plan vence pronto… Renuévelo» no trae botón; «Pedir un cambio de plan» (en Datos de productos) lleva a Soporte. La plataforma cambia la suscripción y registra el cobro a mano | Que el aviso de vencimiento lleve a «Pedir ayuda» con el tema ya elegido; el cobro sigue manual mientras no haya pago en línea de suscripciones | Corregido: «Renovar mi plan» en el aviso; Soporte funciona en solo lectura (`fb7f8f7`) |
 | 10 | **Una queja respondida por la tienda vuelve a «abierta»** | El estado «esperando respuesta» solo lo pone la plataforma | Que la respuesta de la tienda a una queja de comprador también la deje esperando respuesta | Corregido (`8c5614c`) |

@@ -7,7 +7,9 @@ use App\Enums\EstadoTienda;
 use App\Enums\EventoAuditoria;
 use App\Enums\FuncionPlan;
 use App\Enums\RolUsuario;
+use App\Models\Pedido;
 use App\Models\Plan;
+use App\Models\Producto;
 use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Models\TiendaApariencia;
@@ -24,6 +26,7 @@ use App\Servicios\Panel\ServicioPuestaEnMarcha;
 use App\Servicios\ServicioContadores;
 use App\Servicios\ServicioLimitesPlan;
 use App\Servicios\Vitrina\CacheVitrina;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -155,6 +158,29 @@ class ServicioTiendas
             ['anterior' => $anterior, 'nuevo' => $estado, 'motivo' => $motivo],
             tiendaId: $tienda->id,
         );
+    }
+
+    /**
+     * Borradores abandonados: sin pedidos y sin cambios en la tienda ni en sus
+     * productos en los últimos $dias días. Solo los encuentra; retirarlos
+     * sigue siendo decisión de la plataforma (suspender con motivo y retirar).
+     * Pedidos y productos se consultan dentro del ámbito de cada tienda.
+     *
+     * @return Collection<int, Tienda>
+     */
+    public function borradoresInactivos(int $dias): Collection
+    {
+        $limite = now()->subDays($dias);
+
+        return Tienda::query()
+            ->where('estado', EstadoTienda::Borrador)
+            ->where('created_at', '<', $limite)
+            ->where('updated_at', '<', $limite)
+            ->orderBy('id')
+            ->get(['id', 'slug', 'nombre', 'estado', 'created_at', 'updated_at'])
+            ->filter(fn (Tienda $tienda) => $this->contexto->ejecutarEn($tienda, fn () => Pedido::doesntExist()
+                && Producto::withTrashed()->where('updated_at', '>=', $limite)->doesntExist()))
+            ->values();
     }
 
     /**
