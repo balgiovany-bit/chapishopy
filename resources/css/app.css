@@ -506,6 +506,38 @@
     padding-top: 0;
 }
 
+/* Encabezado transparente sobre la portada. Solo con JavaScript: el script que va
+   justo después del <header> lo activa y deja --alto-encabezado. Sin él, el
+   encabezado es el de su color y la portada empieza debajo, como siempre. */
+header[data-transparente-activo] {
+    transition:
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+header[data-transparente-activo]:not([data-solido]) {
+    --color-tienda-texto: #ffffff;
+    background-color: transparent;
+    box-shadow: none;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+#contenido > [data-bajo-encabezado] {
+    margin-top: calc(-1 * var(--alto-encabezado, 0px));
+}
+#contenido > [data-bajo-encabezado] [data-caja-foto] {
+    padding-top: var(--alto-encabezado, 0px);
+}
+/* Sombra arriba de la foto para que el menú blanco se lea también sobre una foto clara. */
+#contenido > [data-bajo-encabezado] [data-caja-foto]::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: -1;
+    height: calc(var(--alto-encabezado, 0px) + 3rem);
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent);
+    pointer-events: none;
+}
+
 /* Ventanas de confirmación y avisos flotantes (resources/js/comun/dialogos.js). */
 @layer components {
     .dialogo {

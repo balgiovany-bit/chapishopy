@@ -2,8 +2,10 @@
     $estilo = $tema->plantilla->value;
     $almacen = app(App\Servicios\Catalogo\Imagenes\AlmacenImagenes::class);
     $primeraEsPortada = isset($secciones[0]) && in_array($secciones[0]['bloque']->tipo, ['portada', 'carrusel'], true);
+    // Encabezado transparente: solo si la primera sección es una portada con foto de borde a borde.
+    $encabezadoTransparente = isset($secciones[0]) && $tema->personalizacion->encabezadoSobre($secciones[0]['bloque']);
 @endphp
-<x-layouts.vitrina :canonica="route('vitrina.portada')" :vista-previa="$vistaPrevia ?? false">
+<x-layouts.vitrina :canonica="route('vitrina.portada')" :vista-previa="$vistaPrevia ?? false" :encabezado-transparente="$encabezadoTransparente">
     @unless ($primeraEsPortada)
         <h1 class="sr-only">{{ $tiendaPublica->nombre }}</h1>
     @endunless
@@ -14,6 +16,7 @@
             'b' => $seccion['bloque'],
             'datos' => $seccion['datos'],
             'primero' => $indice === 0,
+            'bajoEncabezado' => $indice === 0 && $encabezadoTransparente,
         ])
 
         @if ($indice === 0 && ! $hayProductos)

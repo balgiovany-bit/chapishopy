@@ -100,7 +100,7 @@
             <h3 class="text-sm font-semibold text-stone-900">Encabezado</h3>
             <p class="mt-0.5 text-xs text-stone-500">La franja de arriba con el logo, el buscador, la cuenta y el carrito. Se puede usar cualquiera con cualquier plantilla.</p>
         </div>
-        @foreach (['encabezado' => ['Estilo', 'encabezado', 'grid-cols-2'], 'encabezado_al_bajar' => ['Al bajar por la página', 'encabezadoAlBajar', 'grid-cols-3']] as $campo => [$titulo, $propiedad, $rejilla])
+        @foreach (['encabezado' => ['Estilo', 'encabezado', 'grid-cols-2'], 'encabezado_al_bajar' => ['Al bajar por la página', 'encabezadoAlBajar', 'grid-cols-3'], 'encabezado_portada' => ['Sobre la portada del inicio', 'encabezadoPortada', 'grid-cols-2']] as $campo => [$titulo, $propiedad, $rejilla])
             <fieldset>
                 <legend class="text-xs font-semibold text-stone-700">{{ $titulo }}</legend>
                 <div class="mt-2 grid gap-2 {{ $rejilla }}">
@@ -113,6 +113,7 @@
                 </div>
             </fieldset>
         @endforeach
+        <p class="ayuda -mt-3">«Transparente» se ve en el inicio cuando la primera sección es una portada con la foto de fondo, de borde a borde: el encabezado va sobre la foto con letras blancas y toma su color al bajar.</p>
         <label class="flex items-start gap-3 text-sm text-stone-700">
             <input type="hidden" name="apariencia[vitrina][nombre_con_logo]" value="0">
             <input type="checkbox" name="apariencia[vitrina][nombre_con_logo]" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked($p->nombreConLogo)>

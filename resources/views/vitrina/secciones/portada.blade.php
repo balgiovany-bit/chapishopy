@@ -33,7 +33,8 @@
     $textos = fn (string $titulo) => ['centro' => $centro, 'titulo' => $titulo];
     $tituloNormal = 'text-3xl leading-[1.1] sm:text-5xl';
 @endphp
-<x-vitrina.seccion :bloque="$b" :esquema="$esquema" :espacio="false" :pegada="$primero && ! $caja" @class(['bg-transparent!' => $caja]) data-portada-estilo="{{ $estilo }}">
+<x-vitrina.seccion :bloque="$b" :esquema="$esquema" :espacio="false" :pegada="$primero && ! $caja" @class(['bg-transparent!' => $caja]) data-portada-estilo="{{ $estilo }}"
+    :data-bajo-encabezado="($bajoEncabezado ?? false) ? 'si' : null">
     <div @class(['mx-auto max-w-7xl px-5 pt-4 sm:px-8 sm:pt-6' => $caja])>
 
         @if ($estilo === 'dividida')
@@ -88,7 +89,7 @@
 
         @else
             {{-- Imagen de fondo (la de siempre), tarjeta y enmarcada: el texto va encima de la foto. --}}
-            <div @class([
+            <div data-caja-foto @class([
                 'relative isolate flex overflow-hidden', $altura,
                 'rounded-caja' => $caja,
                 'bg-stone-900 text-white' => $imagen,

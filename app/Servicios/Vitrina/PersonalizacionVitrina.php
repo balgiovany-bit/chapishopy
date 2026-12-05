@@ -4,6 +4,7 @@ namespace App\Servicios\Vitrina;
 
 use App\Enums\FuncionPlan;
 use App\Enums\PlantillaVitrina;
+use App\Servicios\Vitrina\Bloques\Bloque;
 
 /**
  * Personalización de la vitrina que no merece columna: tipografía, esquinas,
@@ -125,6 +126,11 @@ final class PersonalizacionVitrina
             'plantilla' => 'Según la plantilla',
             'fijo' => 'Se queda arriba',
             'normal' => 'Se va con la página',
+        ],
+        // Encabezado sobre la portada (04/12/2026). Solo cambia el inicio con una portada de foto de borde a borde.
+        'encabezado_portada' => [
+            'normal' => 'Con su fondo',
+            'transparente' => 'Transparente sobre la foto de la portada',
         ],
         // Botones y tarjetas (03/12/2026). Las primeras opciones son las de siempre.
         'botones' => [
@@ -298,6 +304,7 @@ final class PersonalizacionVitrina
         public readonly bool $mostrarUbicaciones,
         public readonly string $encabezado,
         public readonly string $encabezadoAlBajar,
+        public readonly string $encabezadoPortada,
         public readonly bool $nombreConLogo,
         public readonly string $botones,
         public readonly string $tarjeta,
@@ -359,6 +366,7 @@ final class PersonalizacionVitrina
             self::bandera($datos, 'mostrar_ubicaciones'),
             self::opcion($datos, 'encabezado'),
             self::opcion($datos, 'encabezado_al_bajar'),
+            self::opcion($datos, 'encabezado_portada'),
             self::bandera($datos, 'nombre_con_logo'),
             self::opcion($datos, 'botones'),
             self::opcion($datos, 'tarjeta'),
@@ -409,6 +417,7 @@ final class PersonalizacionVitrina
             'mostrar_ubicaciones' => $this->mostrarUbicaciones,
             'encabezado' => $this->encabezado,
             'encabezado_al_bajar' => $this->encabezadoAlBajar,
+            'encabezado_portada' => $this->encabezadoPortada,
             'nombre_con_logo' => $this->nombreConLogo,
             'botones' => $this->botones,
             'tarjeta' => $this->tarjeta,
@@ -560,6 +569,21 @@ final class PersonalizacionVitrina
             PlantillaVitrina::Minimalista => 'centrado',
             default => 'clasico',
         };
+    }
+
+    /**
+     * El encabezado va transparente sobre esta sección: la opción está
+     * encendida y la sección es una portada con la foto detrás del texto, de
+     * borde a borde («Imagen de fondo» o «Tarjeta»; la enmarcada no, su marco
+     * chocaría con el encabezado). Quien la llama decide que sea la primera.
+     */
+    public function encabezadoSobre(Bloque $bloque): bool
+    {
+        return $this->encabezadoPortada === 'transparente'
+            && $bloque->tipo === 'portada'
+            && $bloque->a('imagen') !== null
+            && in_array($bloque->a('estilo') ?? 'fondo', ['fondo', 'tarjeta'], true)
+            && $bloque->a('ancho') !== 'caja';
     }
 
     /** La minimalista siempre se desplazó con la página; las otras se quedan arriba. */

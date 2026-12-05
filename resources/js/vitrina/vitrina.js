@@ -557,6 +557,44 @@ function iniciarFiltrosCategoria() {
     window.addEventListener('pageshow', () => listas.forEach((lista) => (lista.disabled = false)));
 }
 
+/**
+ * Encabezado transparente sobre la portada. El script que va justo después
+ * del <header> ya lo activó y midió; aquí se mantiene el alto al día (fuentes,
+ * giro del teléfono) y el encabezado toma su color cuando la foto ya quedó
+ * atrás. Abrir el menú del teléfono también le da su color, para que se lea.
+ */
+function iniciarEncabezadoTransparente() {
+    const encabezado = document.querySelector('header[data-transparente-activo]');
+    const portada = document.querySelector('#contenido > [data-bajo-encabezado]');
+    if (!encabezado || !portada) return;
+
+    const raiz = document.documentElement;
+    let pendiente = false;
+
+    const actualizar = () => {
+        pendiente = false;
+        const alto = encabezado.offsetHeight;
+        raiz.style.setProperty('--alto-encabezado', `${alto}px`);
+        const fotoAtras = portada.getBoundingClientRect().bottom <= alto;
+        const menuAbierto = encabezado.querySelector('[data-desplegable-boton][aria-expanded="true"]') !== null;
+        encabezado.toggleAttribute('data-solido', fotoAtras || menuAbierto);
+    };
+    const pedir = () => {
+        if (!pendiente) {
+            pendiente = true;
+            requestAnimationFrame(actualizar);
+        }
+    };
+
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    // Los desplegables cambian con clic o Escape; se revisa después de que actúen.
+    document.addEventListener('click', pedir);
+    document.addEventListener('keydown', pedir);
+    new ResizeObserver(pedir).observe(encabezado);
+    actualizar();
+}
+
 iniciarAgregarAlCarrito();
 iniciarPestanasFicha();
 iniciarFiltrosCategoria();
@@ -573,3 +611,4 @@ iniciarSelectorVariantes();
 iniciarGaleria();
 iniciarCantidades();
 iniciarSecciones();
+iniciarEncabezadoTransparente();

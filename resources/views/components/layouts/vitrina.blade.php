@@ -1,4 +1,4 @@
-@props(['titulo' => null, 'descripcion' => null, 'canonica' => null, 'vistaPrevia' => false])
+@props(['titulo' => null, 'descripcion' => null, 'canonica' => null, 'vistaPrevia' => false, 'encabezadoTransparente' => false])
 {{--
     Layout de la vitrina pública. La apariencia de la tienda entra solo de tres
     formas: variables CSS con valores ya validados (en un <style> con nonce),
@@ -52,7 +52,8 @@
     @endif
 
     <x-dynamic-component :component="$tema->plantilla->componente()"
-        :tienda="$tiendaPublica" :tema="$tema" :categorias="$categoriasNav" :paginas="$paginasNav" :unidades="$unidadesCarrito" :menu="$menuNav">
+        :tienda="$tiendaPublica" :tema="$tema" :categorias="$categoriasNav" :paginas="$paginasNav" :unidades="$unidadesCarrito" :menu="$menuNav"
+        :transparente="$encabezadoTransparente">
         <x-alertas-sesion class="mx-auto mb-6 max-w-7xl px-5 sm:px-8" />
         {{ $slot }}
     </x-dynamic-component>

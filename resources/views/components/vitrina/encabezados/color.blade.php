@@ -1,8 +1,8 @@
-@props(['tienda', 'tema', 'categorias', 'unidades', 'menu'])
+@props(['tienda', 'tema', 'categorias', 'unidades', 'menu', 'transparente' => false])
 {{-- Encabezado de su color: logo, menú desplegable y buscador sobre el color principal. --}}
 @php($hayMenu = ($menu['propio'] ? $menu['elementos'] !== [] : $categorias->isNotEmpty()) || ($menu['extras'] ?? []) !== [])
 @php($fijo = $tema->personalizacion->encabezadoFijo($tema->plantilla))
-<header data-encabezado="color" @class(['bg-tienda text-tienda-texto shadow-suave', 'sticky top-0 z-30' => $fijo, 'relative z-30' => ! $fijo])>
+<header data-encabezado="color" @if ($transparente) data-transparente @endif @class(['bg-tienda text-tienda-texto shadow-suave', 'sticky top-0 z-30' => $fijo, 'relative z-30' => ! $fijo])>
     <div class="mx-auto flex min-h-18 max-w-7xl items-center gap-3 px-5 py-2 sm:px-8">
         <x-vitrina.logo :tienda="$tienda" :tema="$tema" claro class="mr-auto lg:mr-6" />
 
@@ -26,3 +26,8 @@
         <x-vitrina.buscador id="buscar-vitrina-movil" claro />
     </div>
 </header>
+@if ($transparente)
+    {{-- Sin JavaScript se queda de su color. Con él, se vuelve transparente aquí mismo, antes de pintar,
+         y deja su alto para que la portada suba debajo de él (vitrina.js lo actualiza). --}}
+    <script nonce="{{ Vite::cspNonce() }}">(function(){var e=document.currentScript.previousElementSibling;e.setAttribute('data-transparente-activo','');document.documentElement.style.setProperty('--alto-encabezado',e.offsetHeight+'px');})();</script>
+@endif
