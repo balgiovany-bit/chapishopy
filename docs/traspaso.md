@@ -17,7 +17,7 @@ la actualización de Laravel, **ya subió y se desplegó el 05/12** con su frase
 consultan antes de tocar el servidor, el entorno o una decisión ya tomada.
 
 **Compruebe el estado con git, no con este texto:** `git status --short` (debe salir limpio),
-`git rev-list --count espejo/main..main` (al 05/12: **69**, con el commit de este traspaso) y
+`git rev-list --count espejo/main..main` (al 05/12: **73**, con el commit de este traspaso) y
 `git log --oneline -12`. Si los números no coinciden, alguien trabajó después de este traspaso:
 manda lo que diga git.
 
