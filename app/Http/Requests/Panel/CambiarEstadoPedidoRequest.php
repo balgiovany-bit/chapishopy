@@ -9,13 +9,23 @@ use App\Models\Pedido;
 use Illuminate\Validation\Rule;
 
 /**
- * La transición permitida la valida ServicioEstadosPedido; aquí solo la forma.
+ * La transición permitida la valida ServicioEstadosPedido; aquí la forma y
+ * si quien pide el cambio puede elegir ese estado (PedidoPolicy::cambiarEstado:
+ * el empleado despacha, pero no cancela ni toca dinero).
  * Al despachar un envío (EN_RUTA) la empresa y la guía son obligatorias: la
  * empresa sale de plataforma.transportistas o se escribe en "otra".
  */
 class CambiarEstadoPedidoRequest extends Solicitud
 {
     public const OTRA = 'otra';
+
+    public function authorize(): bool
+    {
+        $pedido = $this->route('pedido');
+
+        return $pedido instanceof Pedido
+            && (bool) $this->user()?->can('cambiarEstado', [$pedido, EstadoPedido::tryFrom((string) $this->input('estado'))]);
+    }
 
     public function rules(): array
     {

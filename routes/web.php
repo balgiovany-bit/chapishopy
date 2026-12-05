@@ -231,7 +231,8 @@ Route::prefix('panel')->name('panel.')->group(function () {
                 // Antes de {pedido}: «hojas» no es un número de pedido.
                 Route::get('hojas', 'hojas')->middleware('can:viewAny,'.Pedido::class)->name('hojas');
                 Route::get('{pedido}', 'show')->middleware('can:view,pedido')->name('show');
-                Route::patch('{pedido}/estado', 'cambiarEstado')->middleware('can:update,pedido')->name('estado');
+                // Todo el equipo entra; qué estado puede elegir cada rol lo decide CambiarEstadoPedidoRequest.
+                Route::patch('{pedido}/estado', 'cambiarEstado')->middleware('can:despachar,pedido')->name('estado');
                 Route::get('{pedido}/hoja', 'hoja')->middleware('can:view,pedido')->name('hoja');
             });
             // La imagen del comprobante la ve quien ve el pedido; validarlo pide poder cambiarlo.

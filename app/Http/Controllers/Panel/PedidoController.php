@@ -16,6 +16,7 @@ use App\Servicios\Pedidos\ServicioEstadosPedido;
 use App\Servicios\Pedidos\TransicionesPedido;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /** Pedidos de la tienda activa: listado, detalle y cambio de estado validado. */
@@ -53,7 +54,7 @@ class PedidoController extends Controller
         ]);
     }
 
-    public function show(Pedido $pedido, TransicionesPedido $transiciones): View
+    public function show(Request $request, Pedido $pedido, TransicionesPedido $transiciones): View
     {
         $pedido->load([
             'cliente:id,tienda_id,nombre,email,telefono',
@@ -72,7 +73,11 @@ class PedidoController extends Controller
         return view('panel.pedidos.show', [
             'pedido' => $pedido,
             'envioDevolvible' => $this->devoluciones->envioDevolvible($pedido),
-            'siguientes' => $transiciones->siguientes($pedido),
+            // Solo los estados que este usuario puede elegir: el empleado no ve cancelar ni cobrar.
+            'siguientes' => array_values(array_filter(
+                $transiciones->siguientes($pedido),
+                fn (EstadoPedido $estado) => $request->user()->can('cambiarEstado', [$pedido, $estado]),
+            )),
             'cobraAlEntregar' => $transiciones->cobraAlEntregar($pedido),
         ]);
     }

@@ -185,8 +185,7 @@
         </div>
 
         <div class="space-y-6">
-            @can('update', $pedido)
-                @if ($siguientes !== [])
+            @if ($siguientes !== [])
                     <form method="POST" action="{{ route('panel.pedidos.estado', $pedido) }}" class="tarjeta p-6" data-envio-unico>
                         @csrf
                         @method('PATCH')
@@ -235,15 +234,16 @@
                             <textarea id="campo-nota" name="nota" rows="2" maxlength="500" class="entrada">{{ old('nota') }}</textarea>
                         </div>
                         <x-boton class="mt-4 w-full" data-texto-enviando="Guardando…">Guardar</x-boton>
-                        <p class="mt-2 text-xs text-stone-500">
-                            Cancelar devuelve las existencias al inventario.
-                            @if ($pedido->estado->fuePagado() && ! $cobraAlEntregar)
-                                Si el comprador ya pagó, devuélvale el dinero.
-                            @endif
-                        </p>
+                        @if (in_array(App\Enums\EstadoPedido::Cancelado, $siguientes, true))
+                            <p class="mt-2 text-xs text-stone-500">
+                                Cancelar devuelve las existencias al inventario.
+                                @if ($pedido->estado->fuePagado() && ! $cobraAlEntregar)
+                                    Si el comprador ya pagó, devuélvale el dinero.
+                                @endif
+                            </p>
+                        @endif
                     </form>
-                @endif
-            @endcan
+            @endif
 
             @foreach ($pedido->pagos as $pago)
                 <section class="tarjeta p-6 text-sm">

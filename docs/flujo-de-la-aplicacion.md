@@ -266,7 +266,8 @@ Arriba del menú, una tarjeta con el nombre de la tienda, su dirección, el plan
 | **Estadísticas** | ✔ | ✔ | |
 | **Recorrido de inicio** | ✔ | | |
 | *Comercio:* **Categorías**, **Productos**, **Marcas**, **Datos de productos** | ✔ | ✔ | ✔ solo ver |
-| **Pedidos**, **Facturas**, **Devoluciones** | ✔ | ✔ | ✔ solo ver |
+| **Pedidos** | ✔ | ✔ | ✔ despacha |
+| **Facturas**, **Devoluciones** | ✔ | ✔ | ✔ solo ver |
 | **Envíos**, **Cupones** | ✔ | ✔ | ✔ solo ver |
 | **Cobros** | ✔ | | |
 | **Clientes** | ✔ | ✔ | ✔ |
@@ -281,7 +282,9 @@ Arriba del menú, una tarjeta con el nombre de la tienda, su dirección, el plan
 | **Soporte y quejas** | ✔ | ✔ | ✔ solo ver |
 
 «Solo ver»: el empleado abre la pantalla pero no tiene los botones que cambian algo; si los forzara,
-el servidor lo rechaza.
+el servidor lo rechaza. «Despacha»: en un pedido, el empleado marca en preparación, en camino, listo
+para recoger, no se pudo entregar y entregado; no cancela, no marca pagado, no manda a revisión, no
+valida comprobantes y no marca «entregado y cobrado» un pedido de contra entrega.
 
 Avisos que pueden aparecer arriba de cualquier pantalla:
 
@@ -445,7 +448,7 @@ Lo que el plan no incluye se guarda pero no se ve en la vitrina.
 | **Cliente** y **Envío a domicilio / Retiro en tienda** | Datos de contacto, dirección con «Abrir en el mapa» o el punto de retiro y su código; **Notas del cliente** |
 | **Pago** | Método y estado. En transferencia: la foto del comprobante con «Validar comprobante» o motivo y «Rechazar» (al comprador le llega el motivo por correo, con el enlace para subir otro) |
 | **Factura** | Estado, «PDF», «XML» y, si falló, «Reintentar emisión» |
-| **Cambiar estado** | Solo los pasos que siguen. Al despachar un envío, **Empresa de envío** y **Número de guía** (obligatorios). **Nota (la ve el comprador)**; al cancelar, la nota va también en el correo «Su pedido #N fue cancelado» |
+| **Cambiar estado** | Solo los pasos que siguen y que su rol puede elegir (el empleado, solo los de despacho). Al despachar un envío, **Empresa de envío** y **Número de guía** (obligatorios). **Nota (la ve el comprador)**; al cancelar, la nota va también en el correo «Su pedido #N fue cancelado» |
 | **Devoluciones** | En uno entregado: «Registrar devolución» (cuántas unidades «Devuelve», si «Reingresa al inventario», «Devolver también el envío», Motivo). Cada devolución con «Aprobar», «Rechazar» y «Registrar reembolso» («Reembolsó por», Monto) |
 | **Historial** | Cada cambio, quién y cuándo |
 | «Imprimir hoja» | La hoja para empacar y firmar |
@@ -1300,8 +1303,8 @@ Total: **273 rutas**, ninguna sin paso.
 ## Anexo B. Huecos encontrados
 
 Al recorrer el flujo contra el código aparecieron estos puntos donde un paso no tiene proceso o a
-alguien no le llega el aviso. Al 05/12/2026 están corregidos el 1, 2, 3, 4, 5, 9 y 10 (columna
-«Estado»); el 6, 7 y 8 esperan la decisión del responsable.
+alguien no le llega el aviso. Al 05/12/2026 están corregidos el 1, 2, 3, 4, 5, 6, 9 y 10 (columna
+«Estado»); el 7 y el 8, en la columna «Estado».
 
 | # | Hueco | Qué pasaba | Propuesta | Estado |
 | --- | --- | --- | --- | --- |
@@ -1310,7 +1313,7 @@ alguien no le llega el aviso. Al 05/12/2026 están corregidos el 1, 2, 3, 4, 5, 
 | 3 | **El comprador no se entera de que le respondieron su queja** | No hay correo; tiene que volver al enlace que debió guardar | Correo con el enlace firmado al crear la queja y en cada respuesta | Corregido: correo al presentarla con cuenta y en cada respuesta (`8c5614c`) |
 | 4 | **El comprador no se entera de que su pedido se canceló** (por la tienda o vencido a 60 min / 48 h) | Ningún correo; lo ve solo si abre su pedido | Correo «Pedido cancelado», con el motivo y, si pagó, que el reembolso va por cuenta de la tienda | Corregido (`5898abd`) |
 | 5 | **El comprador no se entera de que su comprobante fue rechazado** | Lo ve solo si abre su pedido | Correo con el motivo y el enlace para subir otro | Corregido (`5898abd`) |
-| 6 | **El empleado no puede mover pedidos** | Solo consulta: no puede marcar «En preparación» ni «En camino» | Confirmar si es lo deseado o dejarle despachar (preparación, en camino, listo, entregado) sin cancelar ni tocar dinero | Espera decisión |
+| 6 | **El empleado no puede mover pedidos** | Solo consultaba: no podía marcar «En preparación» ni «En camino» | Confirmar si es lo deseado o dejarle despachar (preparación, en camino, listo, entregado) sin cancelar ni tocar dinero | Corregido: despacha sin cancelar ni cobrar |
 | 7 | **Una tienda que se queda en borrador para siempre no tiene salida** | `tiendas:retirar` solo toma suspendidas (pasó con `huerto-atitlan`) | Suspenderlas a mano con motivo, o que el comando tome borradores sin actividad en N días | Espera decisión |
 | 8 | **El comprador no puede cerrar su cuenta** | Solo puede darse de baja de promociones | «Cerrar mi cuenta» con baja lógica y datos anonimizados, conservando los pedidos y facturas | Espera decisión |
 | 9 | **Cambiar o renovar el plan no tiene botón propio** | El aviso «Su plan vence pronto… Renuévelo» no trae botón; «Pedir un cambio de plan» (en Datos de productos) lleva a Soporte. La plataforma cambia la suscripción y registra el cobro a mano | Que el aviso de vencimiento lleve a «Pedir ayuda» con el tema ya elegido; el cobro sigue manual mientras no haya pago en línea de suscripciones | Corregido: «Renovar mi plan» en el aviso; Soporte funciona en solo lectura (`fb7f8f7`) |

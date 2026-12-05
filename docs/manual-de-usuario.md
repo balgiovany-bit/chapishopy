@@ -70,7 +70,7 @@ En **Usuarios**, el dueño invita a su equipo:
 | --- | --- |
 | Dueño | Todo, incluidos los datos de la tienda, la apariencia, los cobros y el equipo |
 | Administrador | Catálogo, páginas, pedidos, devoluciones y reseñas |
-| Empleado | Consultar |
+| Empleado | Consultar, y despachar pedidos: marcarlos en preparación, en camino, listos para recoger, no entregados o entregados. No cancela, no marca pagado, no valida comprobantes y no cobra un pedido de contra entrega |
 
 ### Seguridad de su cuenta
 
