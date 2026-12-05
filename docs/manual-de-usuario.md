@@ -144,6 +144,11 @@ devuelve y la preferencia se recuerda.
     **duplican** y se eliminan. Cada una tiene sus textos, imágenes, botones con su destino (todos los
     productos, ofertas, una categoría, una página, un producto, WhatsApp u otra dirección `https://`)
     y sus colores.
+  - **Recortar la imagen**: al elegir la imagen de una sección se abre un recuadro para encuadrarla
+    antes de subirla: forma (original, panorámica, ancha, horizontal, cuadrada o vertical),
+    **Acercar**, arrastrar para moverla y **Girar**. **Recortar y subir** sube lo que queda dentro
+    del marco; **Usar sin recortar** la sube como viene. La portada y el carrusel empiezan en
+    «Ancha». Un PNG o WebP con fondo transparente lo conserva.
   - La **vista previa** de la derecha es la vitrina real con el borrador, en computadora o teléfono.
     Un clic en una sección de la vista previa abre sus ajustes.
   - La **portada** tiene cuatro alturas (baja, mediana, alta o pantalla completa) y nace mediana,
@@ -179,7 +184,10 @@ devuelve y la preferencia se recuerda.
     segundos (se detienen bajo el puntero), con la franja del color principal, secundario, oscura o
     clara. El encabezado puede ser claro con buscador,
     de su color o con el logo al centro, con cualquier plantilla; se elige si se queda arriba al
-    bajar por la página y si el nombre de la tienda acompaña al logo (en computadora).
+    bajar por la página y si el nombre de la tienda acompaña al logo (en computadora). **Sobre la
+    portada del inicio**: «Transparente» pone el encabezado sobre la foto de la portada, con letras
+    blancas, y le devuelve su color al bajar. Solo aplica si la página de inicio empieza con una
+    portada con imagen de fondo o en tarjeta, de borde a borde; si no, el encabezado se ve normal.
   - **Menú**: ver más abajo, «Menú de la tienda».
   - **Pie y redes**: color del pie, «Tienda creada con Chapishopy», enlaces a Facebook, Instagram,
     TikTok y YouTube, el botón flotante de WhatsApp (necesita un teléfono de Guatemala en **Mi
@@ -251,7 +259,7 @@ En **Cobros** el dueño elige qué métodos ofrece:
   vuelven a mostrar, solo sus últimos cuatro caracteres. No se pueden cambiar durante una sesión de
   soporte.
 - **Transferencia.** Usted escribe el banco y la cuenta. El comprador sube la foto del comprobante y
-  usted lo valida o lo rechaza con un motivo desde el pedido.
+  usted lo valida o lo rechaza con un motivo desde el pedido (el comprador recibe el motivo por correo y puede subir otro).
 - **Contra entrega.** Se cobra al entregar. Marque el pedido como **Pagado** cuando reciba el dinero.
 
 ### Pedidos
@@ -269,8 +277,9 @@ Cada pedido pasa por estos estados, y el panel solo ofrece los que corresponden 
 | Contra entrega, con envío | Pendiente → En preparación → En camino → **Entregado y cobrado** |
 | Contra entrega, retiro en tienda | Pendiente → En preparación → Listo para recoger → **Entregado y cobrado** |
 
-Cancelar un pedido devuelve su stock y anula su factura. Un pedido en camino no se cancela: el paquete
-está fuera.
+Cancelar un pedido devuelve su stock y anula su factura, y el comprador recibe un correo con el
+motivo que usted escriba (si ya había pagado, el correo le dice que usted le devolverá el dinero). Un
+pedido en camino no se cancela: el paquete está fuera.
 
 - **Contra entrega.** Se prepara y se despacha sin cobrar. Al marcarlo **Entregado y cobrado** el pago
   queda registrado y se emite la factura. Hasta entonces no cuenta como venta en el tablero.
@@ -285,14 +294,16 @@ está fuera.
   dirección, el horario y un **código de retiro** de seis cifras. Entregue el pedido solo a quien
   muestre ese código: lo ve en el pedido del panel. Si nadie lo recoge, cancélelo.
 - **Entregado.** El comprador recibe un correo de agradecimiento, con el enlace para opinar o pedir
-  una devolución.
+  una devolución. En su pedido aparece el botón **Pedir una devolución**, que le abre el formulario de
+  quejas con el pedido ya puesto; usted lo ve en **Soporte y quejas** y en la campanita.
 - **Hoja de pedido.** **Imprimir hoja** en cada pedido, o **Imprimir hojas por despachar** en la lista,
   saca una hoja por pedido con los productos para marcar al empacar, la dirección, el teléfono, el
   código de retiro, la guía, el monto a cobrar si es contra entrega y las firmas de quien empacó y de
   quien recibió.
 
 - **Pedidos sin pagar.** Los de tarjeta se cancelan solos a los 60 minutos y los de transferencia a
-  las 48 horas. Los de contra entrega no vencen.
+  las 48 horas, y al comprador le llega el correo de pedido cancelado. Los de contra entrega no
+  vencen.
 - **En revisión.** Si un pago llega después de que el pedido se canceló, el pedido queda **En
   revisión** y usted recibe un correo. Márquelo pagado para volver a apartar el stock y despacharlo,
   o cancélelo y reembolse al comprador.
@@ -398,6 +409,8 @@ La campana del menú (en el teléfono, arriba a la derecha) muestra cuántos avi
   pedido, cada mañana a las 8:00).
 - Stock bajo de un producto y factura rechazada por el certificador (a quien maneja el catálogo).
 - Respuesta de la plataforma a su solicitud de soporte.
+- Queja, sugerencia o pedido de devolución de un comprador, y cada respuesta suya (al dueño y a los
+  administradores).
 
 Al tocar la campana se despliegan los últimos avisos sin salir de la pantalla. Cuando llega uno nuevo,
 aparece un aviso emergente y la campana se sacude; el número se actualiza solo mientras la pestaña
@@ -408,7 +421,13 @@ todas como leídas** limpia la lista.
 
 - **Soporte y quejas** (menú del panel): pida ayuda al equipo de la plataforma y responda aquí mismo.
   Las quejas y sugerencias que dejan sus compradores desde la vitrina («Quejas y sugerencias», al pie)
-  también llegan aquí, y su respuesta la ve el comprador en su enlace. El empleado solo consulta.
+  también llegan aquí, con aviso en la campanita. Su respuesta le llega al comprador por correo y la
+  ve en su enlace; la queja queda «esperando respuesta» hasta que él conteste. El empleado solo
+  consulta.
+- **Renovar o cambiar el plan**: el aviso de vencimiento trae **Renovar mi plan**, que abre una
+  solicitud a la plataforma con el tema ya puesto; en **Datos de productos**, **Pedir un cambio de
+  plan** hace lo mismo. Funciona aunque la tienda esté en solo lectura. El cobro lo registra la
+  plataforma.
 - **Directorio**: en **Mi tienda** escriba de qué se trata su tienda y elija su rubro. Así aparece en
   `/tiendas`, el directorio público de la plataforma (solo tiendas publicadas y al día).
 - **Avisos de la plataforma**: los comunicados de mantenimiento o novedades aparecen arriba del panel.
@@ -460,8 +479,13 @@ todas como leídas** limpia la lista.
    - La factura, para descargar.
    - Sus notas de crédito.
    - El formulario para calificar los productos cuando los reciba.
+   - **Pedir una devolución**, cuando ya lo recibió.
 
-   No comparta ese enlace.
+   No comparta ese enlace. Si el pedido se cancela o la tienda rechaza su comprobante de
+   transferencia, le llega un correo con el motivo.
+9. **Quejas y sugerencias** (al pie de la tienda): escriba su queja, sugerencia o pedido de
+   devolución o cambio. Cada respuesta de la tienda le llega por correo con el enlace para seguir la
+   conversación.
 
 ---
 
