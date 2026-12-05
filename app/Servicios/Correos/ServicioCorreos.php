@@ -3,14 +3,18 @@
 namespace App\Servicios\Correos;
 
 use App\Enums\AvisoSuscripcion as AvisoSuscripcionEnum;
+use App\Enums\EstadoPago;
+use App\Enums\EstadoPedido;
 use App\Enums\TipoCorreo;
 use App\Jobs\EnviarCorreoDeTienda;
 use App\Mail\AvisoContrasenaRestablecida;
 use App\Mail\AvisoNuevoPedido;
 use App\Mail\AvisoPagoTardio;
 use App\Mail\AvisoSuscripcion;
+use App\Mail\ComprobanteRechazado;
 use App\Mail\DocumentoFiscalEmitido;
 use App\Mail\EnlaceCuentaCliente;
+use App\Mail\PedidoCancelado;
 use App\Mail\PedidoEnRuta;
 use App\Mail\PedidoEntregado;
 use App\Mail\PedidoListoRetiro;
@@ -21,6 +25,7 @@ use App\Mail\QuejaRespondida;
 use App\Mail\RecordatorioCarrito;
 use App\Models\Carrito;
 use App\Models\Cliente;
+use App\Models\ComprobanteTransferencia;
 use App\Models\DocumentoFiscal;
 use App\Models\MensajeSoporte;
 use App\Models\Pedido;
@@ -61,6 +66,8 @@ class ServicioCorreos
             TipoCorreo::PedidoListoRetiro => $this->paraComprador($id, fn (Pedido $pedido) => new PedidoListoRetiro($tienda, $pedido, $this->enlacePedido($tienda, $pedido))),
             TipoCorreo::PedidoNoEntregado => $this->paraComprador($id, fn (Pedido $pedido) => new PedidoNoEntregado($tienda, $pedido, $this->enlacePedido($tienda, $pedido))),
             TipoCorreo::PedidoEntregado => $this->paraComprador($id, fn (Pedido $pedido) => new PedidoEntregado($tienda, $pedido, $this->enlacePedido($tienda, $pedido))),
+            TipoCorreo::PedidoCancelado => $this->paraComprador($id, fn (Pedido $pedido) => $this->cancelado($tienda, $pedido)),
+            TipoCorreo::ComprobanteRechazado => $this->comprobanteRechazado($tienda, $id),
             TipoCorreo::DocumentoFiscal => $this->documento($tienda, $id),
             TipoCorreo::AvisoNuevoPedido => $this->paraTienda($tienda, $id, fn (Pedido $pedido) => new AvisoNuevoPedido($tienda, $pedido, route('panel.pedidos.show', $pedido))),
             TipoCorreo::AvisoPagoTardio => $this->paraTienda($tienda, $id, fn (Pedido $pedido) => new AvisoPagoTardio($tienda, $pedido, route('panel.pedidos.show', $pedido))),
@@ -110,6 +117,36 @@ class ServicioCorreos
         }
 
         return [$usuario->email, new AvisoContrasenaRestablecida($tienda, $usuario, route('panel.ingresar'))];
+    }
+
+    /**
+     * El motivo es la nota del último cambio a cancelado, la misma que el
+     * comprador ve en su pedido. «Pagado» se lee de los pagos aprobados, no
+     * del estado anterior: un pago tardío deja el pedido en revisión.
+     */
+    private function cancelado(Tienda $tienda, Pedido $pedido): ?PedidoCancelado
+    {
+        if ($pedido->estado !== EstadoPedido::Cancelado) {
+            return null;
+        }
+
+        $motivo = $pedido->estados()->where('estado_nuevo', EstadoPedido::Cancelado)->latest('id')->value('nota');
+        $pagado = $pedido->pagos()->where('estado', EstadoPago::Aprobado)->exists();
+
+        return new PedidoCancelado($tienda, $pedido, $motivo, $pagado, $this->enlacePedido($tienda, $pedido));
+    }
+
+    /** @return array{0: ?string, 1: ?Mailable} */
+    private function comprobanteRechazado(Tienda $tienda, int $comprobanteId): array
+    {
+        $comprobante = ComprobanteTransferencia::with('pago.pedido.cliente')->find($comprobanteId);
+        $pedido = $comprobante?->pago?->pedido;
+
+        if ($pedido === null || blank($comprobante->rechazado_motivo)) {
+            return [null, null];
+        }
+
+        return [$pedido->cliente?->email, new ComprobanteRechazado($tienda, $pedido, $comprobante->rechazado_motivo, $this->enlacePedido($tienda, $pedido))];
     }
 
     /**

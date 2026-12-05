@@ -10,6 +10,8 @@ enum TipoCorreo: string
     case PedidoListoRetiro = 'pedido_listo_retiro';
     case PedidoNoEntregado = 'pedido_no_entregado';
     case PedidoEntregado = 'pedido_entregado';
+    case PedidoCancelado = 'pedido_cancelado';
+    case ComprobanteRechazado = 'comprobante_rechazado';
     case DocumentoFiscal = 'documento_fiscal';
     case AvisoNuevoPedido = 'aviso_nuevo_pedido';
     case AvisoPagoTardio = 'aviso_pago_tardio';

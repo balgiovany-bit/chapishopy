@@ -140,6 +140,7 @@ class ServicioPagos
 
             $bloqueado->forceFill(['validado_por' => $usuario->id, 'rechazado_motivo' => $motivo])->save();
             $this->auditoria->registrar(EventoAuditoria::ComprobanteRechazado, $bloqueado, ['motivo' => $motivo]);
+            ServicioCorreos::encolar(TipoCorreo::ComprobanteRechazado, $bloqueado->tienda_id, $bloqueado->id);
         });
     }
 

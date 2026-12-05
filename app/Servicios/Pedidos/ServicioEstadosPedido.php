@@ -132,6 +132,7 @@ class ServicioEstadosPedido
             EstadoPedido::ListoRetiro => TipoCorreo::PedidoListoRetiro,
             EstadoPedido::NoEntregado => TipoCorreo::PedidoNoEntregado,
             EstadoPedido::Entregado => TipoCorreo::PedidoEntregado,
+            EstadoPedido::Cancelado => TipoCorreo::PedidoCancelado,
             default => null,
         };
         if ($correo !== null) {
