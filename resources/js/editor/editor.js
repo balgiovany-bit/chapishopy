@@ -2,6 +2,7 @@
 import '../panel/panel.js';
 import { confirmar } from '../comun/dialogos.js';
 import { iniciarAjustesTienda } from './ajustes-tienda.js';
+import { recortarImagen } from './recorte-imagen.js';
 
 /**
  * Editor de la página de inicio de la tienda, al estilo de un editor de temas:
@@ -508,7 +509,7 @@ function iniciarEditor(datos) {
                 return el('div', { class: 'flex items-center gap-3' }, rango, salida);
             }
             case 'imagen':
-                return controlImagen(valor, alCambiar, id);
+                return controlImagen(valor, alCambiar, id, tipoBloque);
             case 'enlace':
                 return controlEnlace(valor, alCambiar, id);
             case 'icono':
@@ -561,15 +562,20 @@ function iniciarEditor(datos) {
         return `rgb(${canal(1)}, ${canal(3)}, ${canal(5)})`;
     }
 
-    function controlImagen(valor, alCambiar, id) {
+    function controlImagen(valor, alCambiar, id, tipoBloque) {
         const archivo = el('input', { type: 'file', id, accept: 'image/jpeg,image/png,image/webp', class: 'sr-only' });
         const estadoSubida = el('p', { class: 'text-xs text-stone-500', 'aria-live': 'polite' });
         archivo.addEventListener('change', async () => {
             const elegido = archivo.files?.[0];
+            // Vaciar el campo deja volver a elegir el mismo archivo después de cancelar.
+            archivo.value = '';
             if (!elegido) return;
+            // Antes de subir, el recorte. Portada y carrusel son anchos; lo demás, como venga.
+            const recortado = await recortarImagen(elegido, ['portada', 'carrusel'].includes(tipoBloque) ? 'ancha' : 'original');
+            if (!recortado) return;
             estadoSubida.textContent = 'Subiendo…';
             try {
-                const publicId = await subirImagen(elegido);
+                const publicId = await subirImagen(recortado);
                 estadoSubida.textContent = '';
                 alCambiar(publicId, { repintar: true });
             } catch (error) {
@@ -724,7 +730,7 @@ function iniciarEditor(datos) {
                     const nuevos = copiar(elementos);
                     nuevos[i][sub] = valor;
                     actualizar(nuevos, opciones);
-                }),
+                }, tipoBloque),
             );
             return el(
                 'details',
