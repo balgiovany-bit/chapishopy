@@ -10,6 +10,7 @@ use App\Models\SolicitudSoporte;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Plataforma\ServicioSoporte;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -34,11 +35,22 @@ class SoporteController extends Controller
         ]);
     }
 
-    public function create(): View
+    /** Temas que llegan de los botones del panel (?tema=...). Lo demás se ignora: nada de texto libre desde la URL. */
+    private const TEMAS = [
+        'renovar' => [CategoriaSolicitud::CambioCuenta, 'Quiero renovar mi plan'],
+        'cambiar-plan' => [CategoriaSolicitud::CambioCuenta, 'Quiero cambiar de plan'],
+    ];
+
+    public function create(Request $request): View
     {
         $this->authorize('create', SolicitudSoporte::class);
+        [$categoria, $asunto] = self::TEMAS[(string) $request->query('tema')] ?? [null, null];
 
-        return view('panel.soporte.create', ['categorias' => CategoriaSolicitud::deComercio()]);
+        return view('panel.soporte.create', [
+            'categorias' => CategoriaSolicitud::deComercio(),
+            'categoriaElegida' => $categoria?->value,
+            'asuntoElegido' => $asunto,
+        ]);
     }
 
     public function store(SolicitudSoporteRequest $request): RedirectResponse

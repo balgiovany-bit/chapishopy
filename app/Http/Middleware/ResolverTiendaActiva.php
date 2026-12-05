@@ -24,8 +24,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ResolverTiendaActiva
 {
-    /** Lo que se permite escribir en solo lectura: las credenciales propias. */
-    private const RUTAS_PERMITIDAS_EN_SOLO_LECTURA = ['panel.perfil.*', 'panel.dos-factores.*'];
+    /**
+     * Lo que se permite escribir en solo lectura: las credenciales propias y
+     * escribirle a soporte, que es lo que el aviso pide para regularizar.
+     */
+    private const RUTAS_PERMITIDAS_EN_SOLO_LECTURA = ['panel.perfil.*', 'panel.dos-factores.*', 'panel.soporte.store', 'panel.soporte.responder'];
 
     public function __construct(
         private readonly ContextoTienda $contexto,

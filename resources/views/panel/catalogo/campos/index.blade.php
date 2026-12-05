@@ -92,7 +92,7 @@
                         <h2 class="text-sm font-semibold text-stone-900">¿Necesita otro dato?</h2>
                         <p class="text-sm text-stone-600">Su plan incluye los datos básicos de su tipo de tienda. Con un plan de pago puede agregar los suyos, por ejemplo «Temporada» o «Garantía».</p>
                         @if (auth()->user()->esDueno())
-                            <x-boton variante="secundario" chico :href="route('panel.soporte.index')">Pedir un cambio de plan</x-boton>
+                            <x-boton variante="secundario" chico :href="route('panel.soporte.create', ['tema' => 'cambiar-plan'])">Pedir un cambio de plan</x-boton>
                         @endif
                     </div>
                 @else

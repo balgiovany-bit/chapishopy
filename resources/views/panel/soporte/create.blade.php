@@ -10,12 +10,12 @@
             <label for="campo-categoria" class="etiqueta">Tema</label>
             <select id="campo-categoria" name="categoria" class="entrada" required>
                 @foreach ($categorias as $categoria)
-                    <option value="{{ $categoria->value }}" @selected(old('categoria') === $categoria->value)>{{ $categoria->etiqueta() }}</option>
+                    <option value="{{ $categoria->value }}" @selected(old('categoria', $categoriaElegida) === $categoria->value)>{{ $categoria->etiqueta() }}</option>
                 @endforeach
             </select>
             @error('categoria')<p class="error-campo">{{ $message }}</p>@enderror
         </div>
-        <x-campo nombre="asunto" etiqueta="Asunto" requerido maxlength="150" />
+        <x-campo nombre="asunto" etiqueta="Asunto" requerido maxlength="150" :valor="$asuntoElegido" />
         <div>
             <label for="campo-mensaje" class="etiqueta">Detalle</label>
             <textarea id="campo-mensaje" name="mensaje" rows="7" maxlength="5000" required class="entrada {{ $errors->has('mensaje') ? 'entrada-error' : '' }}"

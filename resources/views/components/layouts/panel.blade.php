@@ -157,14 +157,23 @@
                         @else
                             La suscripción está {{ mb_strtolower($estadoSuscripcion?->etiqueta() ?? 'inactiva') }}. Puede consultar su información; para volver a operar, regularice el pago.
                         @endif
+                        @can('create', App\Models\SolicitudSoporte::class)
+                            <a href="{{ $tienda?->estaSuspendida() ? route('panel.soporte.create') : route('panel.soporte.create', ['tema' => 'renovar']) }}" class="mt-2 block font-semibold underline underline-offset-2">{{ $tienda?->estaSuspendida() ? 'Escribir a soporte' : 'Renovar mi plan' }}</a>
+                        @endcan
                     </x-alerta>
                 @elseif (($estadoSuscripcion ?? null) === App\Enums\EstadoSuscripcion::Vencida)
                     <x-alerta tipo="aviso" titulo="Su suscripción venció" class="mb-6">
                         Está en periodo de gracia hasta el <x-fecha :valor="$tienda->suscripcionVigente->finDeGracia()" formato="j \d\e F" />. Después el panel quedará en solo lectura y la vitrina se apagará.
+                        @can('create', App\Models\SolicitudSoporte::class)
+                            <a href="{{ route('panel.soporte.create', ['tema' => 'renovar']) }}" class="mt-2 block font-semibold underline underline-offset-2">Renovar mi plan</a>
+                        @endcan
                     </x-alerta>
                 @elseif ($tienda?->suscripcionVigente?->finVigencia()?->between(now(), now()->addDays(7)))
                     <x-alerta tipo="aviso" titulo="Su plan vence pronto" class="mb-6">
                         Su plan {{ $tienda->suscripcionVigente->plan->nombre }} vence el <x-fecha :valor="$tienda->suscripcionVigente->finVigencia()" formato="j \d\e F" />. Renuévelo para que su tienda siga vendiendo sin interrupción.
+                        @can('create', App\Models\SolicitudSoporte::class)
+                            <a href="{{ route('panel.soporte.create', ['tema' => 'renovar']) }}" class="mt-2 block font-semibold underline underline-offset-2">Renovar mi plan</a>
+                        @endcan
                     </x-alerta>
                 @endif
                 @foreach ($comunicadosPlataforma ?? [] as $comunicado)
