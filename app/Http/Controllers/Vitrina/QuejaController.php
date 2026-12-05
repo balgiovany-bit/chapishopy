@@ -11,6 +11,7 @@ use App\Multitienda\ContextoTienda;
 use App\Servicios\Plataforma\ServicioSoporte;
 use App\Servicios\Vitrina\ServicioCuentaCliente;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 
@@ -27,11 +28,22 @@ class QuejaController extends Controller
         private readonly ServicioCuentaCliente $cuentas,
     ) {}
 
-    public function create(): View
+    /**
+     * El botón «Pedir una devolución» del pedido llega con ?pedido=N&tipo=devolucion.
+     * Solo se usan para preseleccionar: lo que no es un número o un tipo de
+     * comprador se ignora, y nunca se llenan datos del comprador a partir de
+     * un número en la URL.
+     */
+    public function create(Request $request): View
     {
+        $pedido = $request->query('pedido');
+        $tipo = CategoriaSolicitud::tryFrom((string) $request->query('tipo'));
+
         return view('vitrina.quejas.create', [
             'categorias' => CategoriaSolicitud::deComprador(),
             'cliente' => $this->cuentas->actual(),
+            'pedidoElegido' => is_string($pedido) && preg_match('/^\d{1,12}\z/', $pedido) ? $pedido : null,
+            'categoriaElegida' => in_array($tipo, CategoriaSolicitud::deComprador(), true) ? $tipo->value : null,
         ]);
     }
 

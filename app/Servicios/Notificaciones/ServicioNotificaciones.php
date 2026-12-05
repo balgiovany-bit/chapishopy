@@ -2,6 +2,7 @@
 
 namespace App\Servicios\Notificaciones;
 
+use App\Enums\CategoriaSolicitud;
 use App\Enums\RolPlataforma;
 use App\Enums\TipoNotificacion;
 use App\Models\AdministradorPlataforma;
@@ -133,9 +134,16 @@ class ServicioNotificaciones
             return;
         }
 
+        $numero = $solicitud->pedido_id ? Pedido::whereKey($solicitud->pedido_id)->where('tienda_id', $solicitud->tienda_id)->value('numero') : null;
+        $texto = match (true) {
+            ! $nueva => "{$solicitud->nombre_contacto} respondió en «{$solicitud->asunto}».",
+            $solicitud->categoria === CategoriaSolicitud::Devolucion && $numero !== null => "{$solicitud->nombre_contacto} pidió una devolución del pedido #{$numero}: «{$solicitud->asunto}».",
+            default => "{$solicitud->nombre_contacto} presentó una queja: «{$solicitud->asunto}».",
+        };
+
         $this->avisarTienda($solicitud->tienda_id, fn (User $usuario) => $usuario->gestionaCatalogo(), new AvisoInterno(
             TipoNotificacion::QuejaComprador,
-            ($nueva ? "{$solicitud->nombre_contacto} presentó una queja" : "{$solicitud->nombre_contacto} respondió")." en «{$solicitud->asunto}».",
+            $texto,
             'panel.soporte.show',
             ['solicitud' => $solicitud->id],
         ));

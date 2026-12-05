@@ -17,12 +17,12 @@
                     <label for="campo-categoria" class="etiqueta">Tipo</label>
                     <select id="campo-categoria" name="categoria" class="entrada-tienda mt-1.5" required>
                         @foreach ($categorias as $categoria)
-                            <option value="{{ $categoria->value }}" @selected(old('categoria') === $categoria->value)>{{ $categoria->etiqueta() }}</option>
+                            <option value="{{ $categoria->value }}" @selected(old('categoria', $categoriaElegida) === $categoria->value)>{{ $categoria->etiqueta() }}</option>
                         @endforeach
                     </select>
                     @error('categoria')<p class="error-campo">{{ $message }}</p>@enderror
                 </div>
-                <x-campo nombre="pedido_numero" etiqueta="Número de pedido" inputmode="numeric" maxlength="12" placeholder="Si es sobre un pedido" />
+                <x-campo nombre="pedido_numero" etiqueta="Número de pedido" inputmode="numeric" maxlength="12" placeholder="Si es sobre un pedido" :valor="$pedidoElegido" />
             </div>
             <x-campo nombre="asunto" etiqueta="Asunto" requerido maxlength="150" />
             <div>

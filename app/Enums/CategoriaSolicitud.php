@@ -10,6 +10,7 @@ enum CategoriaSolicitud: string
     case Pagos = 'pagos';
     case CambioCuenta = 'cambio_cuenta';
     case Queja = 'queja';
+    case Devolucion = 'devolucion';
     case Sugerencia = 'sugerencia';
     case Otro = 'otro';
 
@@ -21,6 +22,7 @@ enum CategoriaSolicitud: string
             self::Pagos => 'Cobros y pagos',
             self::CambioCuenta => 'Cambio en mi cuenta o plan',
             self::Queja => 'Queja',
+            self::Devolucion => 'Devolución o cambio',
             self::Sugerencia => 'Sugerencia',
             self::Otro => 'Otro',
         };
@@ -35,6 +37,6 @@ enum CategoriaSolicitud: string
     /** @return list<self> */
     public static function deComprador(): array
     {
-        return [self::Queja, self::Sugerencia, self::Otro];
+        return [self::Queja, self::Devolucion, self::Sugerencia, self::Otro];
     }
 }

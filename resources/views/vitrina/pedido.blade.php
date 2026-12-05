@@ -181,6 +181,14 @@
             </section>
         @endif
 
+        @if ($pedido->estado === App\Enums\EstadoPedido::Entregado)
+            <section class="mt-6 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-devolucion">
+                <h2 id="titulo-devolucion" class="text-base font-semibold text-stone-900">¿Algo no está bien?</h2>
+                <p class="mt-1 text-sm text-stone-600">Si un producto llegó dañado o no es lo que pidió, cuéntele a la tienda. Le responderán por correo para coordinar la devolución o el cambio.</p>
+                <a href="{{ route('vitrina.quejas.create', ['pedido' => $pedido->numero, 'tipo' => App\Enums\CategoriaSolicitud::Devolucion->value]) }}" class="boton boton-tienda-contorno mt-4">Pedir una devolución</a>
+            </section>
+        @endif
+
         @if ($whatsapp)
             <p class="mt-6 text-center text-sm">
                 <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="font-medium text-tienda-tinta underline-offset-2 hover:underline">¿Dudas? Escriba a la tienda por WhatsApp</a>
