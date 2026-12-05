@@ -179,5 +179,25 @@
             </form>
             <p class="mt-3 text-xs text-stone-500">Los correos de sus pedidos y facturas le llegan siempre.</p>
         </section>
+
+        {{-- Cerrar la cuenta --}}
+        <section id="cerrar" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-cerrar">
+            <details @if ($errors->has('confirmacion')) open @endif>
+                <summary id="titulo-cerrar" class="cursor-pointer text-base font-semibold text-stone-900">Cerrar mi cuenta</summary>
+                <p class="mt-3 text-sm text-stone-600">
+                    Se borran su nombre, su correo, su teléfono, su NIT y sus direcciones, y ya no podrá entrar con esta
+                    cuenta. Sus pedidos y facturas se conservan en la tienda, como lo pide la ley; si después vuelve, puede
+                    crear una cuenta nueva con el mismo correo. Esto no se puede deshacer.
+                </p>
+                <form method="POST" action="{{ route('vitrina.cuenta.cerrar') }}" class="mt-4 grid gap-4 sm:max-w-md" data-envio-unico>
+                    @csrf
+                    @method('DELETE')
+                    <x-campo nombre="confirmacion" etiqueta="Para confirmar, escriba su correo" tipo="email" requerido autocomplete="off" :ayuda="$cliente->email" />
+                    <div>
+                        <button type="submit" class="boton border border-red-300 bg-white text-red-700 hover:bg-red-50" data-texto-enviando="Cerrando…">Cerrar mi cuenta</button>
+                    </div>
+                </form>
+            </details>
+        </section>
     </div>
 </x-layouts.vitrina>

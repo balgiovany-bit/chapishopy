@@ -104,6 +104,7 @@ $rutasVitrina = function () {
                 Route::put('direcciones/{direccion}', [Vitrina\PerfilController::class, 'actualizarDireccion'])->whereNumber('direccion')->name('direcciones.update');
                 Route::delete('direcciones/{direccion}', [Vitrina\PerfilController::class, 'eliminarDireccion'])->whereNumber('direccion')->name('direcciones.destroy');
                 Route::put('seguridad', [Vitrina\PerfilController::class, 'contrasena'])->middleware('throttle:contrasena')->name('seguridad');
+                Route::delete('/', [Vitrina\PerfilController::class, 'cerrar'])->middleware('throttle:contrasena')->name('cerrar');
             });
         });
 

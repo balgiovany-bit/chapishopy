@@ -7,6 +7,7 @@ enum EventoAuditoria: string
     case InicioSesionExitoso = 'inicio_sesion_exitoso';
     case InicioSesionFallido = 'inicio_sesion_fallido';
     case CierreSesion = 'cierre_sesion';
+    case CuentaClienteCerrada = 'cuenta_cliente_cerrada';
     case DosFactoresFallido = 'dos_factores_fallido';
     case DosFactoresActivado = 'dos_factores_activado';
     case DosFactoresDesactivado = 'dos_factores_desactivado';
@@ -61,6 +62,7 @@ enum EventoAuditoria: string
             self::InicioSesionExitoso => 'Inicio de sesión',
             self::InicioSesionFallido => 'Inicio de sesión fallido',
             self::CierreSesion => 'Cierre de sesión',
+            self::CuentaClienteCerrada => 'Cuenta de comprador cerrada',
             self::DosFactoresFallido => 'Código de doble factor incorrecto',
             self::DosFactoresActivado => 'Doble factor activado',
             self::DosFactoresDesactivado => 'Doble factor desactivado',

@@ -361,7 +361,7 @@ un pedido ya facturado también emite su nota de crédito.
 
 ### Clientes
 
-En **Clientes** ve a quienes tienen cuenta en su tienda: cuántos pedidos pagaron, cuánto compraron y su último pedido, con búsqueda por nombre o correo. Desde el detalle llega a cada pedido. Los datos del comprador son suyos: el panel no los edita.
+En **Clientes** ve a quienes tienen cuenta en su tienda: cuántos pedidos pagaron, cuánto compraron y su último pedido, con búsqueda por nombre o correo. Desde el detalle llega a cada pedido. Los datos del comprador son suyos: el panel no los edita. Si un comprador cierra su cuenta, deja de aparecer aquí y sus pedidos quedan a nombre de «Cuenta cerrada».
 
 La columna **Promociones** y la casilla **Solo quienes aceptan promociones** muestran a quién puede escribirle con ofertas: solo cuentan quienes las aceptaron **y** confirmaron su correo. Arriba de la lista está cuántos son.
 
@@ -470,6 +470,9 @@ todas como leídas** limpia la lista.
      con «¿Olvidó su contraseña?».
    - **Promociones por correo**: si quiere recibir las ofertas, descuentos y novedades de la tienda
      (lo elige al crear la cuenta y lo cambia aquí cuando quiera).
+   - **Cerrar mi cuenta**: escribe su correo para confirmar y se borran su nombre, correo,
+     teléfono, NIT y direcciones. Sus pedidos y facturas se quedan en la tienda. No se puede
+     deshacer, pero puede crear una cuenta nueva con el mismo correo.
 7. **Lo que solo está en vitrina** (por ejemplo armas y municiones en una armería) no se compra en
    línea: la ficha muestra el precio y, en «Dónde conseguirlo», las sucursales en el mapa, con botones
    para llamar o escribir por WhatsApp. Las existencias se consultan en la tienda, y se compra allá

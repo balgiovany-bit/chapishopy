@@ -19,7 +19,7 @@ servicios del código (`main`, 04/12/2026), no el manual.
 6. [Lo que pasa sin que nadie toque nada](#6-lo-que-pasa-sin-que-nadie-toque-nada)
 7. [Estados de cada cosa](#7-estados-de-cada-cosa)
 8. [Un pedido de punta a punta, visto por los cuatro](#8-un-pedido-de-punta-a-punta-visto-por-los-cuatro)
-- [Anexo A. Las 273 rutas, cada una en su paso](#anexo-a-las-273-rutas-cada-una-en-su-paso)
+- [Anexo A. Las 274 rutas, cada una en su paso](#anexo-a-las-274-rutas-cada-una-en-su-paso)
 - [Anexo B. Huecos encontrados](#anexo-b-huecos-encontrados)
 
 ---
@@ -627,6 +627,11 @@ Si su correo ya tenía compras en la tienda, le llega un enlace para activar la 
 - **Contraseña** → «Cambiar contraseña» («¿No la recuerda? Cierre sesión y use «Olvidé mi
   contraseña».»).
 - **Promociones por correo**: «Quiero recibirlas» / «Dejar de recibirlas».
+- **Cerrar mi cuenta** (plegado): «Para confirmar, escriba su correo» → «Cerrar mi cuenta». Se borran
+  nombre, correo, teléfono, NIT, direcciones y Google; la cuenta queda cerrada (borrado lógico) y
+  vuelve a la portada con «Su cuenta quedó cerrada…». Sus pedidos y facturas quedan en la tienda, que
+  los ve a nombre de «Cuenta cerrada»; ya no le llega ningún correo. Puede volver a registrarse con
+  el mismo correo.
 - «Cerrar sesión».
 
 ### 5.2 Finalizar compra [B2]
@@ -790,9 +795,10 @@ Cancelar devuelve el stock y, si había factura, emite la nota de crédito.
 | Devolución | Avisa por queja o WhatsApp; recibe la nota de crédito por correo | «Registrar devolución» → «Aprobar» → «Registrar reembolso» | Ve la queja en Soporte y quejas | Nota de crédito en cola |
 
 ---
-## Anexo A. Las 273 rutas, cada una en su paso
+## Anexo A. Las 274 rutas, cada una en su paso
 
-Generado de `php artisan route:list --json` el 04/12/2026. Cada ruta lleva el código del paso de
+Generado de `php artisan route:list --json` el 04/12/2026; el 05/12 se sumó `vitrina.cuenta.cerrar`
+(sin contar `/up`, la ruta de salud del servidor). Cada ruta lleva el código del paso de
 este documento donde se usa, y quién puede usarla.
 
 | Código | Paso |
@@ -836,7 +842,7 @@ este documento donde se usa, y quién puede usarla.
 | B4 | Después de comprar (5.4) |
 | B5 | Promociones (5.5) |
 
-Total: **273 rutas**, ninguna sin paso.
+Total: **274 rutas**, ninguna sin paso.
 
 ### P1. Ingreso y seguridad de la plataforma (2.1)
 
@@ -1264,6 +1270,7 @@ Total: **273 rutas**, ninguna sin paso.
 | POST | `/tienda/{tienda}/cuenta/registro` | `vitrina.cuenta.registro.store` | Comprador |
 | POST | `/tienda/{tienda}/cuenta/salir` | `vitrina.cuenta.salir` | Comprador |
 | PUT | `/tienda/{tienda}/cuenta/seguridad` | `vitrina.cuenta.seguridad` | Comprador |
+| DELETE | `/tienda/{tienda}/cuenta` | `vitrina.cuenta.cerrar` | Comprador |
 | GET | `/tienda/{tienda}/cuenta/verificar/{cliente}/{huella}` | `vitrina.cuenta.verificar` | Comprador |
 
 ### B2. Checkout (5.2)
@@ -1306,8 +1313,8 @@ Total: **273 rutas**, ninguna sin paso.
 ## Anexo B. Huecos encontrados
 
 Al recorrer el flujo contra el código aparecieron estos puntos donde un paso no tiene proceso o a
-alguien no le llega el aviso. Al 05/12/2026 están corregidos el 1, 2, 3, 4, 5, 6, 9 y 10; el 7 quedó a
-medias a propósito (se encuentran, pero retirar sigue siendo manual) y el 8 espera decisión.
+alguien no le llega el aviso. Al 05/12/2026 están corregidos todos; el 7 quedó a medias a propósito (se
+encuentran, pero retirar sigue siendo manual).
 
 | # | Hueco | Qué pasaba | Propuesta | Estado |
 | --- | --- | --- | --- | --- |
@@ -1318,6 +1325,6 @@ medias a propósito (se encuentran, pero retirar sigue siendo manual) y el 8 esp
 | 5 | **El comprador no se entera de que su comprobante fue rechazado** | Lo ve solo si abre su pedido | Correo con el motivo y el enlace para subir otro | Corregido (`5898abd`) |
 | 6 | **El empleado no puede mover pedidos** | Solo consultaba: no podía marcar «En preparación» ni «En camino» | Confirmar si es lo deseado o dejarle despachar (preparación, en camino, listo, entregado) sin cancelar ni tocar dinero | Corregido: despacha sin cancelar ni cobrar |
 | 7 | **Una tienda que se queda en borrador para siempre no tiene salida** | `tiendas:retirar` solo toma suspendidas (pasó con `huerto-atitlan`) | Suspenderlas a mano con motivo, o que el comando tome borradores sin actividad en N días | Se encuentran con `tiendas:retirar --borradores-inactivos=N`, que solo lista; retirarlas sigue siendo manual (suspender con motivo y retirar) |
-| 8 | **El comprador no puede cerrar su cuenta** | Solo puede darse de baja de promociones | «Cerrar mi cuenta» con baja lógica y datos anonimizados, conservando los pedidos y facturas | Espera decisión |
+| 8 | **El comprador no puede cerrar su cuenta** | Solo puede darse de baja de promociones | «Cerrar mi cuenta» con baja lógica y datos anonimizados, conservando los pedidos y facturas | Corregido: «Cerrar mi cuenta» borra sus datos y conserva pedidos y facturas (opción a del usuario) |
 | 9 | **Cambiar o renovar el plan no tiene botón propio** | El aviso «Su plan vence pronto… Renuévelo» no trae botón; «Pedir un cambio de plan» (en Datos de productos) lleva a Soporte. La plataforma cambia la suscripción y registra el cobro a mano | Que el aviso de vencimiento lleve a «Pedir ayuda» con el tema ya elegido; el cobro sigue manual mientras no haya pago en línea de suscripciones | Corregido: «Renovar mi plan» en el aviso; Soporte funciona en solo lectura (`fb7f8f7`) |
 | 10 | **Una queja respondida por la tienda vuelve a «abierta»** | El estado «esperando respuesta» solo lo pone la plataforma | Que la respuesta de la tienda a una queja de comprador también la deje esperando respuesta | Corregido (`8c5614c`) |

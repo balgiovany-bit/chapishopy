@@ -7,16 +7,21 @@ use Database\Factories\ClienteFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
  * Comprador (guard "cliente"). Una cuenta por tienda: el ámbito viene de la
  * tienda resuelta por la URL, así que el guard solo encuentra clientes de ella.
+ *
+ * Una cuenta cerrada queda con borrado lógico y sin datos personales
+ * (ServicioPerfilCliente::cerrarCuenta). Sus pedidos, reseñas y envíos la
+ * siguen viendo (withTrashed en sus relaciones): figura como «Cuenta cerrada».
  */
 class Cliente extends Authenticatable
 {
     /** @use HasFactory<ClienteFactory> */
-    use HasFactory, PerteneceATienda;
+    use HasFactory, PerteneceATienda, SoftDeletes;
 
     protected $table = 'clientes';
 

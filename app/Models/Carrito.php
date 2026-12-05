@@ -42,6 +42,7 @@ class Carrito extends Model
 
     public function cliente(): BelongsTo
     {
-        return $this->belongsTo(Cliente::class);
+        // Una cuenta cerrada sigue apareciendo, como «Cuenta cerrada».
+        return $this->belongsTo(Cliente::class)->withTrashed();
     }
 }

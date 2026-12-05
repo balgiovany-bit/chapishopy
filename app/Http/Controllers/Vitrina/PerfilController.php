@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vitrina;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vitrina\CambiarContrasenaClienteRequest;
+use App\Http\Requests\Vitrina\CerrarCuentaClienteRequest;
 use App\Http\Requests\Vitrina\DatosClienteRequest;
 use App\Http\Requests\Vitrina\DireccionClienteRequest;
 use App\Servicios\Vitrina\ServicioCuentaCliente;
@@ -54,6 +55,14 @@ class PerfilController extends Controller
         $this->perfil->cambiarContrasena($this->cuentas->actual(), $request->validated('password_actual'), $request->validated('password'), $request);
 
         return $this->volver('seguridad', 'Contraseña cambiada.');
+    }
+
+    public function cerrar(CerrarCuentaClienteRequest $request): RedirectResponse
+    {
+        $this->perfil->cerrarCuenta($this->cuentas->actual(), $request->validated('confirmacion'));
+        $this->cuentas->cerrarSesion($request);
+
+        return redirect()->route('vitrina.portada')->with('exito', 'Su cuenta quedó cerrada y sus datos se borraron. Sus pedidos se conservan en la tienda.');
     }
 
     private function volver(string $seccion, string $mensaje): RedirectResponse

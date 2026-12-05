@@ -9,6 +9,7 @@ use App\Servicios\Auditoria\ServicioAuditoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -105,6 +106,43 @@ class ServicioPerfilCliente
 
         // Rotación de sesión al cambiar la contraseña.
         $request->session()->regenerate();
+    }
+
+    /**
+     * «Cerrar mi cuenta» (hueco 8 del flujo, opción a del 05/12/2026): se
+     * borran nombre, correo, teléfono, NIT, direcciones y Google, y la cuenta
+     * queda con borrado lógico. Pedidos y facturas no se tocan: son documentos
+     * fiscales y la tienda los necesita. El correo queda en .invalid, que el
+     * correo nunca envía (OmitirDominiosReservados), así que el mismo correo
+     * puede volver a registrarse. Confirma escribiendo su correo.
+     *
+     * @throws ValidationException si la confirmación no es su correo
+     */
+    public function cerrarCuenta(Cliente $cliente, string $confirmacion): void
+    {
+        if (! hash_equals(mb_strtolower($cliente->email), $confirmacion)) {
+            throw ValidationException::withMessages(['confirmacion' => 'Escriba el correo de su cuenta para confirmar.']);
+        }
+
+        DB::transaction(function () use ($cliente) {
+            $bloqueado = Cliente::whereKey($cliente->id)->lockForUpdate()->firstOrFail();
+            $bloqueado->direcciones()->delete();
+            $bloqueado->forceFill([
+                'nombre' => 'Cuenta cerrada',
+                'email' => 'cerrada-'.$bloqueado->id.'@cuenta-cerrada.invalid',
+                'password' => Str::password(40),
+                'telefono' => null,
+                'nit' => null,
+                'google_id' => null,
+                'acepta_marketing' => false,
+                'email_verified_at' => null,
+                'remember_token' => null,
+            ])->save();
+            $bloqueado->delete();
+
+            // Sin datos personales: el id basta para saber de quién fue.
+            $this->auditoria->registrar(EventoAuditoria::CuentaClienteCerrada, $bloqueado, actor: $bloqueado, guard: 'cliente');
+        });
     }
 
     /** @return array<string, mixed> */
