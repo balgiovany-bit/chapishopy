@@ -18,12 +18,12 @@ el 04/12:** la actualización de Laravel puede subir sola y antes que el resto, 
 consultan antes de tocar el servidor, el entorno o una decisión ya tomada.
 
 **Compruebe el estado con git, no con este texto:** `git status --short` (debe salir limpio),
-`git rev-list --count espejo/main..main` (al 05/12: **66**, con el commit de este traspaso) y
+`git rev-list --count espejo/main..main` (al 05/12: **69**, con el commit de este traspaso) y
 `git log --oneline -12`. Si los números no coinciden, alguien trabajó después de este traspaso:
 manda lo que diga git.
 
 1. **Código.** `main` local, árbol limpio. `espejo/main` = `09cbcf0` es lo que corre la VM. Suite
-   completa: **873 en verde**, 6 180 aserciones (05/12, antes de los commits de documentación). Pint limpio; `composer audit`
+   completa: **881 en verde**, 6 230 aserciones (05/12, con los huecos 6 y 7). Pint limpio; `composer audit`
    y `npm audit` sin hallazgos (05/12).
 2. **Hecho el 05/12** (el usuario: «has lo que me dijiste, pon al día todo y que se vaya finalizando
    el proyecto»), en local, un commit por cambio y con sus pruebas:
@@ -37,19 +37,23 @@ manda lo que diga git.
    | `5b3886e` | **Encabezado transparente sobre la portada** (aprobado el 04/12): opción «Sobre la portada del inicio» en Editor → Logo. Solo en el inicio, si la primera sección es una portada con imagen de fondo o en tarjeta, de borde a borde; toma su color al bajar o al abrir un menú. Revisado en Edge, computadora y teléfono |
    | `242494e` | **Recorte de las imágenes de las secciones** (aprobado el 04/12): diálogo de encuadre antes de subir (seis formas, acercar, mover, girar, «Usar sin recortar»); la geometría pasó a `resources/js/comun/encuadre.js`, compartida con las fotos de producto. PNG o WebP conserva la transparencia. Revisado en Edge |
    | `1212311`, `a5e3031` | Flujo de la aplicación (anexo B con el estado de cada hueco) y manual al día |
+   | `c2a2d4d` | Este traspaso, corto, con la bitácora en `docs/traspaso-historial.md` |
+   | `ae956fe` | **El empleado despacha** (hueco 6; el usuario: «ejecuta lo que puedas»): en preparación, en camino, listo para recoger, no se pudo entregar y entregado. No cancela, no marca pagado, no manda a revisión, no valida comprobantes ni marca «entregado y cobrado» la contra entrega (`PedidoPolicy::cambiarEstado`, revisado en el Form Request; el panel solo le muestra lo que puede elegir) |
+   | `4e55a65` | **Borradores abandonados** (hueco 7): `tiendas:retirar --borradores-inactivos=N` (30 o más) solo los lista: borrador, sin pedidos, sin cambios en la tienda ni en sus productos en N días. No retira nada: eso sigue siendo manual, con motivo |
 
-3. **Esperan decisión del usuario** (preguntar con opciones; anexo B de `docs/flujo-de-la-aplicacion.md`):
-   - **Hueco 6:** ¿el empleado puede despachar pedidos (preparación, en camino, listo, entregado) sin
-     cancelar ni tocar dinero, o se queda solo consultando?
-   - **Hueco 7:** ¿`tiendas:retirar` toma también borradores sin actividad en N días, o se siguen
-     suspendiendo a mano con motivo?
-   - **Hueco 8:** ¿«Cerrar mi cuenta» para el comprador, con baja lógica y datos anonimizados,
-     conservando pedidos y facturas?
+3. **Espera decisión del usuario: hueco 8**, «Cerrar mi cuenta» para el comprador (anexo B de
+   `docs/flujo-de-la-aplicacion.md`). No se hizo porque toca el modelo de datos: `clientes` no tiene
+   borrado lógico, así que hace falta una columna nueva (sección 10 de `CLAUDE.md`). Preguntar con
+   opciones: (a) baja lógica con `deleted_at` en `clientes` (y el correo en la llave única, para que
+   pueda volver a registrarse), anonimizando nombre, correo, teléfono y direcciones, y dejando los
+   pedidos y facturas como están (son documentos fiscales); (b) lo mismo, pero anonimizando también
+   el nombre y la dirección guardados en sus pedidos; (c) no por ahora.
 4. **Qué revisar en local (nuevo del 05/12):** Editor → **Logo** → «Sobre la portada del inicio» →
    Transparente, y ver el inicio de la tienda arriba y al bajar; Editor → **Secciones** → elegir la
    imagen de una portada (sale el recorte); un pedido entregado en la vitrina («Pedir una
    devolución»); la campanita del dueño al presentar una queja; Mailpit (`http://localhost:8025`)
-   con los correos de cancelación, comprobante rechazado y respuesta a una queja. Para ver los
+   con los correos de cancelación, comprobante rechazado y respuesta a una queja; entrar como
+   empleado y despachar un pedido. Para ver los
    cambios de JavaScript, `npm run dev` o `npm run build`.
 5. **Lo que no cambia:** nada sube ni se despliega sin la frase del usuario (cada push la suya); a
    `origin` (GitLab) nunca; la cuenta #1 de plataforma sigue desactivada; apagar
@@ -65,8 +69,8 @@ Copie y pegue esto como primer mensaje:
 > aquí». La aplicación está publicada en https://chapishopy.duckdns.org, pero la seguimos puliendo
 > **en local** (http://localhost:8000) y nada sube a internet hasta que yo lo diga. Encienda lo local
 > (sección 3). Lo primero: recuérdeme que la actualización de seguridad de Laravel está lista para
-> subir sola (7.1, paso 1) y espera mi frase de autorización. Después pregúnteme con opciones por los
-> huecos 6, 7 y 8 del flujo («Empiece aquí», punto 3) y siga con lo que yo le pase al revisar en
+> subir sola (7.1, paso 1) y espera mi frase de autorización. Después pregúnteme con opciones por el
+> hueco 8 del flujo («Empiece aquí», punto 3) y siga con lo que yo le pase al revisar en
 > local. Pruebas primero, un commit por cambio, nada de push ni de cambios en el servidor sin mi
 > autorización, y al final deme el reporte.
 
@@ -305,7 +309,7 @@ Sin `--mostrar` quedan ocultas, como con el botón.
 | --- | --- | --- | --- |
 | Frase para subir y desplegar **solo** la actualización de Laravel (CVE-2026-142610, alta) | Usuario | 04/12 | Que la VM deje de tener la CVE (7.1, paso 1) |
 | Dar la aplicación por pulida y autorizar el push y el despliegue completos | Usuario | 03/12 | Todo lo hecho desde el 03/12 en internet (7.1, pasos 2 a 9) |
-| Decidir los huecos 6, 7 y 8 del flujo | Usuario | 04/12 | Nada; cada uno es un cambio pequeño |
+| Decidir el hueco 8 del flujo («Cerrar mi cuenta»: columna nueva en `clientes`) | Usuario | 04/12 | Nada |
 | Revisar en local lo nuevo del 05/12 («Empiece aquí», punto 4) | Usuario | 05/12 | Dar la aplicación por pulida |
 | Prueba del evaluador desde un teléfono (7.0) | Usuario | 30/11 | El cierre de la fase 10. Hacerla **después** del despliegue completo |
 | Apagar `PASARELA_SIMULADOR` en la VM | Asistente, con autorización | 03/12 | Nada; va al terminar la evaluación |
@@ -369,6 +373,9 @@ autorice uno no autoriza el siguiente. `$C` es el compose de producción (3.1). 
    - `php artisan tiendas:retirar --suspendidas`, que solo muestra la lista: deben ser las antiguas
      (diez con `huerto-atitlan`), ninguna de las tres de ejemplo.
    - `php artisan tiendas:retirar --suspendidas --confirmar --motivo="Tiendas de prueba antiguas"`.
+   - Para ver si quedan otros borradores abandonados: `php artisan tiendas:retirar
+     --borradores-inactivos=30` (solo lista; las que deban irse se suspenden con motivo y se retiran
+     por `--slug`).
    - Después, la prueba del evaluador (7.0).
 
 ### 7.2 Operación del servidor (rutina)
