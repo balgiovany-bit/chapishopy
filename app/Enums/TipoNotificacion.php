@@ -13,6 +13,7 @@ enum TipoNotificacion: string
     case TiendaNueva = 'tienda_nueva';
     case SolicitudSoporte = 'solicitud_soporte';
     case ContraEntregaSinAtender = 'contra_entrega_sin_atender';
+    case QuejaComprador = 'queja_comprador';
 
     public function etiqueta(): string
     {
@@ -25,6 +26,7 @@ enum TipoNotificacion: string
             self::TiendaNueva => 'Tienda nueva',
             self::SolicitudSoporte => 'Solicitud de soporte',
             self::ContraEntregaSinAtender => 'Contra entrega sin atender',
+            self::QuejaComprador => 'Queja de un comprador',
         };
     }
 
@@ -35,7 +37,7 @@ enum TipoNotificacion: string
             self::ComprobantePorValidar => 'documento',
             self::StockBajo => 'etiqueta',
             self::FacturaRechazada => 'alerta',
-            self::RespuestaSoporte, self::SolicitudSoporte => 'soporte',
+            self::RespuestaSoporte, self::SolicitudSoporte, self::QuejaComprador => 'soporte',
             self::TiendaNueva => 'tienda',
         };
     }
@@ -44,7 +46,7 @@ enum TipoNotificacion: string
     {
         return match ($this) {
             self::FacturaRechazada => 'peligro',
-            self::StockBajo, self::ComprobantePorValidar, self::ContraEntregaSinAtender => 'aviso',
+            self::StockBajo, self::ComprobantePorValidar, self::ContraEntregaSinAtender, self::QuejaComprador => 'aviso',
             default => 'info',
         };
     }

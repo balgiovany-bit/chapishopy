@@ -19,4 +19,6 @@ enum TipoCorreo: string
     case CuentaRecuperar = 'cuenta_recuperar';
     case AvisoSuscripcion = 'aviso_suscripcion';
     case ContrasenaRestablecida = 'contrasena_restablecida';
+    case QuejaRecibida = 'queja_recibida';
+    case QuejaRespondida = 'queja_respondida';
 }

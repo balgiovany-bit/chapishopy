@@ -126,6 +126,21 @@ class ServicioNotificaciones
         ));
     }
 
+    /** Queja nueva o mensaje de un comprador: a quienes pueden responderla en su tienda (dueño y administradores). */
+    public function quejaComprador(SolicitudSoporte $solicitud, bool $nueva): void
+    {
+        if ($solicitud->origen !== 'comprador') {
+            return;
+        }
+
+        $this->avisarTienda($solicitud->tienda_id, fn (User $usuario) => $usuario->gestionaCatalogo(), new AvisoInterno(
+            TipoNotificacion::QuejaComprador,
+            ($nueva ? "{$solicitud->nombre_contacto} presentó una queja" : "{$solicitud->nombre_contacto} respondió")." en «{$solicitud->asunto}».",
+            'panel.soporte.show',
+            ['solicitud' => $solicitud->id],
+        ));
+    }
+
     public function tiendaNueva(Tienda $tienda): void
     {
         Notification::send($this->equipoCon(RolPlataforma::TIENDAS), new AvisoInterno(

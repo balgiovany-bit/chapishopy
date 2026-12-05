@@ -16,11 +16,15 @@ use App\Mail\PedidoEntregado;
 use App\Mail\PedidoListoRetiro;
 use App\Mail\PedidoNoEntregado;
 use App\Mail\PedidoRecibido;
+use App\Mail\QuejaRecibida;
+use App\Mail\QuejaRespondida;
 use App\Mail\RecordatorioCarrito;
 use App\Models\Carrito;
 use App\Models\Cliente;
 use App\Models\DocumentoFiscal;
+use App\Models\MensajeSoporte;
 use App\Models\Pedido;
+use App\Models\SolicitudSoporte;
 use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Multitienda\ContextoTienda;
@@ -64,6 +68,8 @@ class ServicioCorreos
             TipoCorreo::CuentaVerificar, TipoCorreo::CuentaReclamar, TipoCorreo::CuentaRecuperar => $this->enlaceCuenta($tienda, $tipo, $id),
             TipoCorreo::AvisoSuscripcion => $this->avisoSuscripcion($tienda, $id),
             TipoCorreo::ContrasenaRestablecida => $this->avisoContrasena($tienda, $id),
+            TipoCorreo::QuejaRecibida => $this->quejaRecibida($tienda, $id),
+            TipoCorreo::QuejaRespondida => $this->quejaRespondida($tienda, $id),
         };
 
         if (filled($destinatario) && $correo !== null) {
@@ -104,6 +110,48 @@ class ServicioCorreos
         }
 
         return [$usuario->email, new AvisoContrasenaRestablecida($tienda, $usuario, route('panel.ingresar'))];
+    }
+
+    /**
+     * Al comprador que presentó la queja. La solicitud no lleva ámbito de
+     * tienda, así que aquí se exige que sea de esta tienda y de comprador.
+     *
+     * @return array{0: ?string, 1: ?Mailable}
+     */
+    private function quejaRecibida(Tienda $tienda, int $solicitudId): array
+    {
+        $solicitud = $this->quejaDe($tienda, $solicitudId);
+
+        return $solicitud === null ? [null, null] : [$solicitud->email_contacto, new QuejaRecibida($tienda, $solicitud, $this->enlaceQueja($tienda, $solicitud))];
+    }
+
+    /**
+     * Al comprador, con la respuesta pública de la tienda o de la plataforma.
+     * Una nota interna o un mensaje del propio comprador no se envían nunca.
+     *
+     * @return array{0: ?string, 1: ?Mailable}
+     */
+    private function quejaRespondida(Tienda $tienda, int $mensajeId): array
+    {
+        $mensaje = MensajeSoporte::find($mensajeId);
+        $solicitud = $mensaje === null ? null : $this->quejaDe($tienda, $mensaje->solicitud_id);
+
+        if ($solicitud === null || $mensaje->interno || $mensaje->autor_tipo === 'comprador') {
+            return [null, null];
+        }
+
+        return [$solicitud->email_contacto, new QuejaRespondida($tienda, $solicitud, $mensaje, $this->enlaceQueja($tienda, $solicitud))];
+    }
+
+    private function quejaDe(Tienda $tienda, int $solicitudId): ?SolicitudSoporte
+    {
+        return SolicitudSoporte::whereKey($solicitudId)->where('tienda_id', $tienda->id)->where('origen', 'comprador')->first();
+    }
+
+    /** Sin caducidad, como el que se muestra al presentarla: es el único acceso del comprador sin cuenta. */
+    private function enlaceQueja(Tienda $tienda, SolicitudSoporte $solicitud): string
+    {
+        return URL::signedRoute('vitrina.quejas.show', ['tienda' => $tienda->slug, 'solicitud' => $solicitud->id]);
     }
 
     /** @return array{0: ?string, 1: ?Mailable} */

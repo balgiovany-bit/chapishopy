@@ -7,6 +7,7 @@ use App\Enums\EstadoSolicitud;
 use App\Enums\EventoAuditoria;
 use App\Enums\PrioridadSolicitud;
 use App\Enums\RolPlataforma;
+use App\Enums\TipoCorreo;
 use App\Models\AdministradorPlataforma;
 use App\Models\Cliente;
 use App\Models\MensajeSoporte;
@@ -15,6 +16,7 @@ use App\Models\SolicitudSoporte;
 use App\Models\Tienda;
 use App\Models\User;
 use App\Servicios\Auditoria\ServicioAuditoria;
+use App\Servicios\Correos\ServicioCorreos;
 use App\Servicios\Notificaciones\ServicioNotificaciones;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -25,8 +27,11 @@ use Illuminate\Validation\ValidationException;
  * - La tienda de una solicitud la fija quien la crea desde su contexto, nunca
  *   la petición.
  * - Un mensaje público del equipo deja la solicitud "esperando respuesta"; uno
- *   de la tienda o del comprador la reabre. Las notas internas no cambian nada
- *   y no las ve nadie fuera del equipo.
+ *   de la tienda o del comprador la reabre. En una queja de comprador, la
+ *   tienda también responde: su mensaje la deja esperando al comprador. Las
+ *   notas internas no cambian nada y no las ve nadie fuera del equipo.
+ * - En una queja de comprador, la tienda recibe aviso de cada mensaje del
+ *   comprador, y el comprador recibe por correo cada respuesta pública.
  * - Una solicitud cerrada no recibe más mensajes.
  * - Solo se asigna a miembros activos que pueden atender soporte.
  */
@@ -82,10 +87,13 @@ class ServicioSoporte
                 throw ValidationException::withMessages(['mensaje' => 'Esta solicitud está cerrada y ya no recibe mensajes.']);
             }
 
-            $this->agregarMensaje($solicitud, $autorTipo, $autorId, $autorNombre, $cuerpo, $interno && $autorTipo === 'plataforma');
+            $interno = $interno && $autorTipo === 'plataforma';
+            $mensaje = $this->agregarMensaje($solicitud, $autorTipo, $autorId, $autorNombre, $cuerpo, $interno);
 
             if (! $interno) {
-                $solicitud->estado = $autorTipo === 'plataforma' ? EstadoSolicitud::EsperandoRespuesta : EstadoSolicitud::Abierta;
+                $respondeAlComprador = $solicitud->origen === 'comprador' && $autorTipo !== 'comprador';
+
+                $solicitud->estado = $autorTipo === 'plataforma' || $respondeAlComprador ? EstadoSolicitud::EsperandoRespuesta : EstadoSolicitud::Abierta;
                 $solicitud->ultima_actividad_at = now();
                 $solicitud->save();
 
@@ -93,6 +101,14 @@ class ServicioSoporte
                     $this->notificaciones->respuestaSoporte($solicitud);
                 } else {
                     $this->notificaciones->solicitudSoporte($solicitud, nueva: false);
+                }
+
+                if ($autorTipo === 'comprador') {
+                    $this->notificaciones->quejaComprador($solicitud, nueva: false);
+                }
+
+                if ($respondeAlComprador) {
+                    ServicioCorreos::encolar(TipoCorreo::QuejaRespondida, $solicitud->tienda_id, $mensaje->id);
                 }
             }
 
@@ -189,12 +205,19 @@ class ServicioSoporte
             ], tiendaId: $tienda->id);
 
             $this->notificaciones->solicitudSoporte($solicitud, nueva: true);
+            $this->notificaciones->quejaComprador($solicitud, nueva: true);
+
+            // El enlace por correo solo a una cuenta con ese mismo correo: el formulario
+            // es público y no debe servir para escribirle a cualquier dirección.
+            if ($origen === 'comprador' && $cliente !== null && mb_strtolower((string) $cliente->email) === mb_strtolower($campos['email_contacto'])) {
+                ServicioCorreos::encolar(TipoCorreo::QuejaRecibida, $tienda->id, $solicitud->id);
+            }
 
             return $solicitud;
         });
     }
 
-    private function agregarMensaje(SolicitudSoporte $solicitud, string $autorTipo, ?int $autorId, string $autorNombre, string $cuerpo, bool $interno): void
+    private function agregarMensaje(SolicitudSoporte $solicitud, string $autorTipo, ?int $autorId, string $autorNombre, string $cuerpo, bool $interno): MensajeSoporte
     {
         $mensaje = new MensajeSoporte(['cuerpo' => $cuerpo]);
         $mensaje->forceFill([
@@ -204,5 +227,7 @@ class ServicioSoporte
             'autor_nombre' => mb_substr($autorNombre, 0, 120),
             'interno' => $interno,
         ])->save();
+
+        return $mensaje;
     }
 }
