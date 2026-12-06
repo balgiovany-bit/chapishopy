@@ -237,7 +237,7 @@
                         <span class="text-sm text-stone-600">unidades o menos</span>
                     </div>
                     <p id="minimo-ayuda" class="mt-1 text-xs text-stone-500">Con 0, solo cuando un producto se agote.</p>
-                    @error('minimo')<p class="mt-1 text-xs text-peligro-700">{{ $message }}</p>@enderror
+                    @error('minimo')<p class="error-campo">{{ $message }}</p>@enderror
                 </div>
                 <label class="flex items-start gap-2 text-sm text-stone-700">
                     <input type="hidden" name="correo" value="0">
