@@ -7,11 +7,15 @@ una prueba de penetración. Después, con autorización del usuario («tienes mi
 decisiones»), se corrigieron los hallazgos y se hizo una **prueba dinámica de solo lectura** contra la
 VM (al final).
 
+**Estado al 05/12/2026:** el hallazgo 1 ya está corregido también en la VM (Laravel 13.45.0
+desplegado solo, con autorización del usuario). Los arreglos 2, 4, 5, 7 y 8 siguen **solo en local**
+y suben con el despliegue completo (`docs/traspaso.md`, 7.1).
+
 ## Resumen
 
 | # | Severidad | Hallazgo | Estado |
 | --- | --- | --- | --- |
-| 1 | **Alta** | Laravel 13.43.0 tiene la CVE-2026-142610: una validación numérica con un exponente extremo agota CPU y memoria (negación de servicio) | **Corregido en local** (`1271820`): Laravel 13.45.0. **La VM sigue vulnerable hasta el próximo despliegue** |
+| 1 | **Alta** | Laravel 13.43.0 tiene la CVE-2026-142610: una validación numérica con un exponente extremo agota CPU y memoria (negación de servicio) | **Corregido y desplegado**: Laravel 13.45.0, en local (`1271820`) y en la VM desde el 05/12/2026 (`ed6821a`, desplegado solo) |
 | 2 | Media | Los comprobantes de transferencia se guardan en el volumen público de imágenes y Nginx los entrega a quien tenga la dirección | **Corregido en local** (`70ad5fe`): disco y volumen privados |
 | 3 | Media | La pasarela simulada está activa en producción (`PASARELA_SIMULADOR=true`) | **Se mantiene durante la evaluación**; se apaga al terminarla |
 | 4 | Baja | Rutas `storage/{path}` (GET y PUT) del disco `local` encendidas y sin uso | **Corregido en local** (`ecedf3f`) |
