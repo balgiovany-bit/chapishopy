@@ -45,6 +45,7 @@ export function iniciarAjustesTienda({ formulario, csrf, urlLogo, alCambiar, avi
     /** Lo que depende de los valores: colores, paletas, menú y logo. */
     function refrescar() {
         refrescarColores();
+        refrescarEstilos();
         todos('[data-destino]').forEach(mostrarUrl);
         refrescarMenu();
         pintarLogo();
@@ -73,6 +74,7 @@ export function iniciarAjustesTienda({ formulario, csrf, urlLogo, alCambiar, avi
             if (selector) selector.value = campo.value.toLowerCase();
         }
         refrescarColores();
+        refrescarEstilos();
         notificar(true);
     });
     formulario.addEventListener('change', (evento) => {
@@ -80,6 +82,7 @@ export function iniciarAjustesTienda({ formulario, csrf, urlLogo, alCambiar, avi
         if (!campo.name || campo.type === 'file') return;
         if (campo.matches('[data-destino]')) mostrarUrl(campo);
         if (campo.matches('[data-modo-menu]')) refrescarMenu();
+        refrescarEstilos();
         notificar(false);
     });
     formulario.addEventListener('submit', (evento) => evento.preventDefault());
@@ -133,7 +136,43 @@ export function iniciarAjustesTienda({ formulario, csrf, urlLogo, alCambiar, avi
         campoColor('color_primario').value = boton.dataset.primario;
         campoColor('color_secundario').value = boton.dataset.secundario;
         refrescarColores();
+        refrescarEstilos();
         notificar(false);
+    });
+
+    // ---------- Estilos de un clic ----------
+    /** { nombre del campo: valor } de un botón de estilo; nada si el atributo no es lo esperado. */
+    function camposDeEstilo(boton) {
+        try {
+            const campos = JSON.parse(boton.dataset.estilo);
+            return campos && typeof campos === 'object' ? Object.entries(campos) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    /** Marca el estilo cuyos campos coinciden todos con el formulario. */
+    function refrescarEstilos() {
+        const datos = leer();
+        todos('[data-estilo]').forEach((boton) => {
+            const campos = camposDeEstilo(boton);
+            const igual = campos.length > 0 && campos.every(([nombre, valor]) => (datos[nombre] ?? '').toUpperCase() === String(valor).toUpperCase());
+            boton.setAttribute('aria-pressed', igual ? 'true' : 'false');
+        });
+    }
+
+    q('[data-estilos]')?.addEventListener('click', (evento) => {
+        const boton = evento.target.closest('[data-estilo]');
+        if (!boton) return;
+        for (const [nombre, valor] of camposDeEstilo(boton)) {
+            for (const campo of formulario.querySelectorAll(`[name="${CSS.escape(nombre)}"]`)) {
+                if (campo.type === 'radio') campo.checked = campo.value === valor;
+                else if (campo.type !== 'checkbox' && campo.type !== 'file') campo.value = valor;
+            }
+        }
+        refrescar();
+        notificar(false);
+        avisar(`Estilo «${boton.dataset.nombreEstilo}» aplicado. Puede ajustarlo o deshacerlo; se guarda al aplicar los cambios.`);
     });
 
     // ---------- Menú ----------

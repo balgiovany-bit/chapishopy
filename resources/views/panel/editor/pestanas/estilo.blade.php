@@ -8,6 +8,28 @@
 @endphp
 {{-- data-colores-tienda: el editor le pone los colores elegidos, así las muestras usan los de la tienda. --}}
 <div class="space-y-7 p-4" data-colores-tienda>
+    <section>
+        <h3 class="text-sm font-semibold text-stone-900">Estilos de un clic</h3>
+        <p class="mt-0.5 text-xs text-stone-500">Plantilla, colores, letra y detalles que combinan. Véalo en la vista previa y ajuste lo que quiera abajo.</p>
+        <div class="mt-3 grid grid-cols-2 gap-2" data-estilos>
+            @foreach (App\Servicios\Vitrina\EstilosVitrina::ESTILOS as $estilo)
+                <button type="button" data-estilo="{{ json_encode(App\Servicios\Vitrina\EstilosVitrina::campos($estilo, $ajustesTienda['funciones']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}"
+                    data-nombre-estilo="{{ $estilo['nombre'] }}" aria-pressed="false"
+                    class="flex flex-col gap-1.5 rounded-lg bg-white px-2.5 py-2 text-left ring-1 ring-stone-200 transition hover:ring-stone-400 aria-pressed:ring-2 aria-pressed:ring-marca-600">
+                    <span class="flex items-center gap-2">
+                        <span class="flex shrink-0 -space-x-1.5" aria-hidden="true">
+                            <span class="size-4.5 rounded-full ring-2 ring-white" data-muestra-color="{{ $estilo['color_primario'] }}"></span>
+                            <span class="size-4.5 rounded-full ring-2 ring-white" data-muestra-color="{{ $estilo['color_secundario'] }}"></span>
+                        </span>
+                        {{-- La letra de muestra solo si el plan la incluye: sin ella, el estilo no cambia la letra. --}}
+                        <span @if (in_array(App\Enums\FuncionPlan::TipografiasExtra, $ajustesTienda['funciones'], true)) data-tipografia="{{ $estilo['vitrina']['tipografia'] }}" @endif class="font-titulos truncate text-sm font-semibold text-stone-900">{{ $estilo['nombre'] }}</span>
+                    </span>
+                    <span class="text-[11px] leading-snug text-stone-500">{{ $estilo['descripcion'] }}</span>
+                </button>
+            @endforeach
+        </div>
+    </section>
+
     <fieldset>
         <legend class="text-sm font-semibold text-stone-900">Plantilla</legend>
         <p class="mt-0.5 text-xs text-stone-500">La forma general de su tienda. Sus productos no se tocan.</p>

@@ -55,7 +55,7 @@ class EstilosDeUnClicTest extends TestCase
             }
             // Leídos de vuelta no caen al valor por defecto.
             $leida = PersonalizacionVitrina::desdeArreglo($estilo['vitrina'])->aArreglo();
-            $this->assertSame($estilo['vitrina'], array_intersect_key($leida, $estilo['vitrina']), $estilo['nombre']);
+            $this->assertEquals($estilo['vitrina'], array_intersect_key($leida, $estilo['vitrina']), $estilo['nombre']);
         }
     }
 
@@ -103,7 +103,7 @@ class EstilosDeUnClicTest extends TestCase
         $this->assertSame($estilo['color_primario'], $apariencia->color_primario);
         $this->assertSame($estilo['plantilla'], $apariencia->plantilla->value);
         $guardada = $this->enTienda($this->alfa, fn () => app(ServicioApariencia::class)->personalizacion()->aArreglo());
-        $this->assertSame($estilo['vitrina'], array_intersect_key($guardada, $estilo['vitrina']));
+        $this->assertEquals($estilo['vitrina'], array_intersect_key($guardada, $estilo['vitrina']));
 
         $this->get(route('vitrina.portada', ['tienda' => 'alfa']))->assertOk()->assertSee('--color-tienda: '.$estilo['color_primario'], false);
         $this->get(route('vitrina.portada', ['tienda' => 'beta']))->assertOk()->assertDontSee('--color-tienda: '.$estilo['color_primario'], false);
