@@ -1434,3 +1434,56 @@ lista blanca):
 - **Recorte de las imágenes de las secciones** (aprobado el 04/12) antes de subirlas. La geometría pasó
   a `resources/js/comun/encuadre.js`, compartida con las fotos de producto. PNG o WebP conservan la
   transparencia.
+
+## Anexo: ideas nuevas del 05/12/2026
+
+Siete ideas elegidas por el usuario. Solo las dos últimas cambian el modelo de datos, con las tablas
+que el usuario aprobó.
+
+**Para el comercio** (sin tablas nuevas):
+
+- **Exportar a Excel**: pedidos, clientes, productos y resumen contable en CSV (UTF-8 con BOM). Cada
+  celda que empieza con `=`, `+`, `-`, `@`, tabulador o retorno lleva un apóstrofo delante, para que
+  Excel no la ejecute como fórmula. Permiso `TiendaPolicy::exportar`, límite de 10 por minuto y
+  registro `datos_exportados` en la bitácora.
+- **Aviso de poco stock**: en «Mi tienda», cada tienda elige su mínimo (0 = solo al agotarse) y si
+  quiere un resumen diario por correo. Se guarda en `tienda_configuraciones` (clave `aviso_stock`). La
+  campanita, el inicio del panel y las estadísticas usan ese mismo mínimo. La tarea
+  `inventario:resumen-stock-bajo` corre a las 14:05 UTC y manda un correo por tienda y día como máximo.
+- **Estilos de un clic** en la pestaña Estilo del editor: ocho combinaciones de plantilla, paleta,
+  letra, esquinas, fondo, pie, títulos, botones y tarjeta (`EstilosVitrina`). Solo llenan el
+  formulario: se ven en la vista previa, se deshacen y se guardan con las validaciones de siempre. Si
+  el plan no incluye tipografías, el estilo no cambia la letra.
+- **Panel oscuro y letra grande**: preferencia de cada persona en su navegador (cookies `panel_tema` y
+  `panel_letra`, sin cifrar y con lista blanca). El servidor la pone en el `<html>`, así que la página
+  aparece ya con el tema, sin parpadeo. El modo oscuro redefine las escalas de color del tema. La vitrina
+  y el editor de la tienda no cambian.
+
+**Para el comprador:**
+
+- **Volver a comprar** desde un pedido entregado: llena el carrito con lo que hay. Recorta a lo
+  disponible y omite lo que ya no se vende.
+- **Lista de deseos**: tabla nueva `favoritos` (`id`, `tienda_id`, `cliente_id`, `producto_id`,
+  `created_at`; única `(tienda_id, cliente_id, producto_id)`).
+  - Desde el corazón de la ficha se guarda o se quita.
+  - «Mis favoritos» muestra solo lo que sigue a la venta.
+  - Máximo 200 por comprador.
+- **Avísame cuando haya**: tabla nueva `avisos_existencia` (`id`, `tienda_id`, `cliente_id`,
+  `variante_id`, `created_at`, `avisado_at`; única `(tienda_id, cliente_id, variante_id)`).
+  - Se pide solo sobre una variante agotada de un producto a la venta.
+  - La tarea `inventario:avisar-existencias` corre cada 10 minutos. Reclama cada aviso con una
+    actualización condicional antes de encolar el correo, así que sale una sola vez, sin importar por
+    dónde volvió el stock.
+  - Si al enviar ya no hay stock, el aviso vuelve a quedar pendiente.
+  - Pedirlo otra vez, después de un aviso, lo deja pendiente de nuevo.
+  - Máximo 50 pendientes por comprador.
+
+Las dos tablas llevan el ámbito de tienda y una policy con el comprador como actor
+(`FavoritoPolicy`, `AvisoExistenciaPolicy`). El ámbito separa las tiendas: otra tienda recibe 404. La
+policy separa a los compradores de una misma tienda: otro comprador recibe 403.
+
+Son marcas del comprador, no documentos, así que al quitarlas se borra la fila. «Cerrar mi cuenta»
+también borra las suyas.
+
+Sin cuenta, el corazón y «Avísame» llevan a ingresar con `volver=producto`. El regreso sale de una
+lista cerrada: solo vuelve a la ficha si el producto está a la venta en esa tienda.

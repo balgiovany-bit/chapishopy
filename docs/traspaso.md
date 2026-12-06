@@ -23,7 +23,7 @@ manda lo que diga git.
 
 1. **Código.** `main` local, árbol limpio. `espejo/main` = `ed6821a` (03/12 + Laravel 13.45.0) es
    lo que corre la VM desde el 05/12; `main` ya lo tiene unido (`624b257`). Suite
-   completa: **887 en verde**, 6 292 aserciones (05/12, con los huecos 6, 7 y 8; vuelta a correr al cierre: 7 min 44 s). Pint limpio; `composer audit`
+   completa: **931 en verde**, 7 027 aserciones (05/12, al cerrar las ideas nuevas: 9 min 55 s). Pint limpio; `composer audit`
    y `npm audit` sin hallazgos (05/12).
 2. **Hecho el 05/12** (el usuario: «has lo que me dijiste, pon al día todo y que se vaya finalizando
    el proyecto»), en local, un commit por cambio y con sus pruebas:
@@ -50,6 +50,27 @@ manda lo que diga git.
    (`deleted_at` y `vigente`, con la llave única `(tienda_id, email, vigente)` como en las demás
    tablas con borrado lógico); probada en la base de desarrollo, también al revertirla. **Ya no queda
    ningún hueco del flujo por decidir.**
+
+   **Después, el mismo 05/12** (el usuario: «quiero que la aplicación esté sin fallas y con nuevas
+   ideas»; eligió las siete y aprobó las dos tablas). Cada cambio tiene primero sus pruebas en un commit
+   «(aún fallan)». El detalle está en el anexo del 05/12 de `diseno-logico-v2.md`:
+
+   | Commit | Qué |
+   | --- | --- |
+   | `2297a68` | **Falla corregida:** las estadísticas de plataforma daban 500 en la segunda visita (la caché guardaba fechas que la lista blanca de deserialización rechaza) |
+   | `b6f38d1` | Prueba que recorre todas las pantallas GET como dueño, administrador, empleado, plataforma, visitante y comprador, y falla con cualquier 5xx (unas 630 visitas) |
+   | `014f695` | **Exportar a Excel** (CSV): pedidos, clientes, productos y resumen contable, sin fórmulas ejecutables, con límite y bitácora |
+   | `d7955da` | **Volver a comprar** desde un pedido entregado |
+   | `c71eb70`, `b156bd7` | **Aviso de poco stock**: mínimo por tienda en Mi tienda y resumen diario opcional por correo |
+   | `65bdf87` | **Estilos de un clic** en Editor → Estilo |
+   | `62120f9` | **Modo oscuro y letra grande** en el panel, por persona (botones del menú lateral) |
+   | `ee6818b` | **Lista de deseos**: tabla `favoritos`, corazón en la ficha y «Mis favoritos» |
+   | (este commit y el anterior) | **Avísame cuando haya**: tabla `avisos_existencia` y tarea `inventario:avisar-existencias` cada 10 minutos; «Cerrar mi cuenta» borra favoritos y avisos |
+
+   Las dos migraciones nuevas ya corrieron en la base de desarrollo. Para verlo en local: en la
+   vitrina, con un comprador de correo normal, guarde un favorito y pida aviso de un producto agotado.
+   Después, en el panel, déle entrada de stock y corra `php artisan inventario:avisar-existencias` (o
+   deje corriendo `schedule:work`).
 4. **Qué revisar en local (nuevo del 05/12):** Editor → **Logo** → «Sobre la portada del inicio» →
    Transparente, y ver el inicio de la tienda arriba y al bajar; Editor → **Secciones** → elegir la
    imagen de una portada (sale el recorte); un pedido entregado en la vitrina («Pedir una
@@ -178,7 +199,7 @@ asistente ya está apagado.
 **Comandos frecuentes:**
 
 ```bash
-php artisan test                      # 887 pruebas; tarda unos 8 minutos
+php artisan test                      # 931 pruebas; tarda unos 10 minutos
 vendor/bin/pint                       # formato
 composer audit && npm audit           # antes de cada entrega
 npm run build                         # recursos (las pruebas no lo necesitan)
@@ -358,16 +379,19 @@ autorice uno no autoriza el siguiente. `$C` es el compose de producción (3.1). 
 5. **Respaldo** en la VM: `scripts/respaldar.sh`, y copiarlo a la laptop.
 6. **Push completo** (con su frase): `git push espejo main`.
 7. **Desplegar** (con su frase): `./scripts/desplegar.sh`, y después `$C restart web` (la
-   configuración de nginx cambió en `bfc58ce`). Corren tres migraciones:
+   configuración de nginx cambió en `bfc58ce`). Corren cinco migraciones:
    `2026_12_16_000001_create_sesiones_acceso_table`,
-   `2026_12_17_000001_agregar_costo_a_variantes_y_pedido_items` (columnas nulas, sin datos) y
-   `2026_12_18_000001_agregar_borrado_logico_a_clientes` (cambia la llave única de `clientes`). El
+   `2026_12_17_000001_agregar_costo_a_variantes_y_pedido_items` (columnas nulas, sin datos),
+   `2026_12_18_000001_agregar_borrado_logico_a_clientes` (cambia la llave única de `clientes`) y las
+   dos tablas nuevas del 05/12, `2026_12_19_000001_create_favoritos_table` y
+   `2026_12_19_000002_create_avisos_existencia_table` (vacías). El
    script mueve los comprobantes al volumen privado (`comprobantes:privatizar --confirmar`). Los
    cambios del 05/12 no traen dependencias nuevas.
 8. **Comprobar:** `/up` 200; `icono-64.png` 200 en las tres vitrinas; un comprobante viejo se ve en el
    panel y `/storage/imagenes/tiendas/N/comprobantes/...` da 404; el programador sigue vivo (poda de
    `sesiones_acceso` a las 04:15, `imagenes:huerfanas --confirmar` a las 04:30, aviso de contra
-   entrega a las 14:00 UTC); `$C logs --since 10m app1 app2 worker scheduler` sin errores. Luego
+   entrega a las 14:00 UTC, resumen de poco stock a las 14:05 y `inventario:avisar-existencias` cada
+   10 minutos); `$C logs --since 10m app1 app2 worker scheduler` sin errores. Luego
    `php artisan demo:aplicar-apariencia` (logo nuevo de Tecno Kukulcán).
 9. **Retirar las tiendas antiguas** (el usuario, 03/12: «las tiendas quítalas, pendiente al
    despliegue»):
