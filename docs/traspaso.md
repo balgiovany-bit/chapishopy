@@ -23,7 +23,7 @@ manda lo que diga git.
 
 1. **Código.** `main` local, árbol limpio. `espejo/main` = `ed6821a` (03/12 + Laravel 13.45.0) es
    lo que corre la VM desde el 05/12; `main` ya lo tiene unido (`624b257`). Suite
-   completa: **887 en verde**, 6 292 aserciones (05/12, con los huecos 6, 7 y 8). Pint limpio; `composer audit`
+   completa: **887 en verde**, 6 292 aserciones (05/12, con los huecos 6, 7 y 8; vuelta a correr al cierre: 7 min 44 s). Pint limpio; `composer audit`
    y `npm audit` sin hallazgos (05/12).
 2. **Hecho el 05/12** (el usuario: «has lo que me dijiste, pon al día todo y que se vaya finalizando
    el proyecto»), en local, un commit por cambio y con sus pruebas:
@@ -53,11 +53,17 @@ manda lo que diga git.
 4. **Qué revisar en local (nuevo del 05/12):** Editor → **Logo** → «Sobre la portada del inicio» →
    Transparente, y ver el inicio de la tienda arriba y al bajar; Editor → **Secciones** → elegir la
    imagen de una portada (sale el recorte); un pedido entregado en la vitrina («Pedir una
-   devolución»); la campanita del dueño al presentar una queja; Mailpit (`http://localhost:8025`)
-   con los correos de cancelación, comprobante rechazado y respuesta a una queja; entrar como
+   devolución»); la campanita del dueño al presentar una queja; los correos de cancelación,
+   comprobante rechazado y respuesta a una queja; entrar como
    empleado y despachar un pedido; en **Mi cuenta** de un comprador de prueba, «Cerrar mi cuenta».
-   Para ver los
-   cambios de JavaScript, `npm run dev` o `npm run build`.
+   **Ojo con los correos** (comprobado el 05/12): el comprador de los datos de ejemplo
+   (`comprador@{slug}.test`) **no recibe ningún correo**, ni por Gmail ni en Mailpit:
+   `OmitirDominiosReservados` descarta siempre `.test`, `.example` e `.invalid`. Para verlos, cree en
+   la vitrina un comprador con un correo normal. Con el `.env` de hoy (**Gmail real**, sección 3) le
+   llegan de verdad; para no enviarlos, cambie en `.env` `MAIL_HOST=127.0.0.1` y `MAIL_PORT=1025`,
+   reinicie el worker y véalos en Mailpit (`http://localhost:8025`), que los atrapa todos. Para volver
+   a Gmail: `smtp.gmail.com` y `587`. Para ver los cambios de JavaScript, `npm run dev` o
+   `npm run build`.
 5. **Lo que no cambia:** nada sube ni se despliega sin la frase del usuario (cada push la suya); a
    `origin` (GitLab) nunca; la cuenta #1 de plataforma sigue desactivada; apagar
    `PASARELA_SIMULADOR` al terminar la evaluación.
@@ -91,9 +97,10 @@ Copie y pegue esto como primer mensaje:
   VM corre `ed6821a` (lo del 03/12 con Laravel 13.45.0); todo lo posterior está en local, esperando
   la autorización (7.1).
 - **Pruebas.** La suite completa tarda más de seis minutos: córrala en segundo plano y no use la base
-  de pruebas a la vez. Dos pruebas dependen del segundo del reloj y pueden fallar sueltas
+  de pruebas a la vez. Las dos pruebas que fallaban según el segundo del reloj
   (`InicioSesionTest::test_tras_cinco_intentos_fallidos_se_bloquea` y
-  `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido`): corren bien solas.
+  `CheckoutTest::test_el_doble_envio_con_la_misma_llave_no_duplica_el_pedido`) usan reloj fijo desde
+  el 04/12 (`9cebeb0`).
 
 **Lea antes de escribir código:**
 
@@ -134,7 +141,7 @@ Son instrucciones textuales del usuario. Aplican en cada sesión:
 | Sesión, caché, colas | `database` en desarrollo. Redis se usa en el `docker-compose` |
 | Fotos | Sin credenciales de Cloudinary se usa `AlmacenLocal`: `storage/app/public/imagenes`, servido por el enlace `public/storage` (`php artisan storage:link`, ya creado). Las fotos de los datos de ejemplo no tienen archivo y muestran el dibujo de relleno. Al 01/12 **nunca se había guardado una foto real en local** |
 | PHP del host | `C:\Users\<usuario>\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe\php.ini`. Desde el 05/12 tiene `upload_max_filesize = 8M` y `post_max_size = 32M` (la aplicación acepta 6 fotos de 5 MB); el original quedó en `php.ini.respaldo-2026-12-05`. En Docker ya están en 6M y 32M |
-| Vite | Si `npm run dev` corre, `public/hot` apunta a él. Si se apaga, borre `public/hot`; `npm run build` se corrió el 01/12 |
+| Vite | Si `npm run dev` corre, `public/hot` apunta a él. Si se apaga, borre `public/hot`; `npm run build` se corrió el 05/12, con todo lo de ese día |
 | Remoto | `https://gitlab.mindef.mil.gt/alumnos26/tienda-universal-bal.git` |
 
 **Si las pruebas fallan con "conexión rechazada"**, Docker Desktop está apagado. Enciéndalo y luego:
@@ -160,7 +167,7 @@ Después de cambiar código o `.env`, **reinicie el worker**.
 
 **Estilos y JavaScript.** Si existe `public/hot`, las páginas cargan los recursos desde `npm run dev`
 (puerto 5173): enciéndalo, o borre `public/hot` y use lo compilado. `npm run build` se corrió por
-última vez el 01/12/2026, con todo lo de ese día. Cambiar un `.js` o una clase de Tailwind sin
+última vez el 05/12/2026, con todo lo de ese día. Cambiar un `.js` o una clase de Tailwind sin
 `npm run dev` encendido obliga a volver a compilar.
 
 **Al empezar una sesión nueva**, compruebe en este orden (un comando por mensaje si se lo pide al
@@ -171,7 +178,7 @@ asistente ya está apagado.
 **Comandos frecuentes:**
 
 ```bash
-php artisan test                      # 575 pruebas; tarda unos 4 minutos
+php artisan test                      # 887 pruebas; tarda unos 8 minutos
 vendor/bin/pint                       # formato
 composer audit && npm audit           # antes de cada entrega
 npm run build                         # recursos (las pruebas no lo necesitan)
@@ -411,7 +418,8 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 1. El correo de `users` es **único global**, no por tienda.
 2. Roles:
    - `administrador`: gestiona catálogo y páginas igual que el dueño, pero no usuarios, datos de la tienda, apariencia ni credenciales;
-   - `empleado`: solo consulta.
+   - `empleado`: consulta, y desde el 05/12 despacha pedidos (en preparación, en camino, listo para
+     recoger, no entregado y entregado), sin cancelar, cobrar ni validar comprobantes.
 3. Plantillas de vitrina: `clasica`, `moderna` y `minimalista` (enum `PlantillaVitrina`).
 4. Doble factor con QR generado en el servidor (`bacon/bacon-qr-code`), con `Cache-Control: no-store`.
 5. **Borrado lógico en llaves únicas** con la columna generada `vigente`. Toda tabla nueva con borrado lógico y llave única usa ese patrón.
@@ -460,7 +468,7 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 35. **Stock visible** (02/12/2026, pedido del usuario): la ficha dice cuántas unidades hay, con tope de
     99. Reemplaza la regla de no publicar el stock alto.
 36. **Promociones solo a correos confirmados** que las aceptaron; la casilla del registro no viene
-    marcada. El envío de campañas está pendiente de decidir (7.1).
+    marcada. El envío de campañas se decidió en la decisión 40.
 37. **Tiendas de ejemplo: armería, ropa y tecnología** (02/12/2026, noche, decisión del usuario), una por
     plan. Reemplazan a Café, Textiles y Cerámica en local. En la armería, armas y municiones **solo
     están en vitrina** (decisión 39).
@@ -490,20 +498,26 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 46. **Fotos de la demostración: Pixabay** (03/12/2026). La llave del usuario es de Pixabay; el comando
     acepta las dos fuentes y usa Pixabay si tiene llave. Para tiendas ya cargadas, **se cambia solo el
     relleno** (`demo:aplicar-fotos`), no se vuelve a sembrar (elección del usuario).
+47. **Editor de logo en el navegador, sin dependencias** (03/12/2026). El logo sale en **PNG** (el JPEG
+    pierde la transparencia) y su tamaño en el encabezado es una opción más de la personalización de
+    la vitrina (lista blanca, sin tabla ni columna nueva). La posición al centro es el estilo de
+    encabezado «Logo al centro» (Editor → Logo → Encabezado).
 48. **Nuestras ubicaciones** (03/12/2026): una página por tienda, activa por defecto y desactivable,
     con la ubicación de Mi tienda y las tiendas físicas (`puntos_retiro`, sin tabla nueva). Enlace en
     el menú de arriba, no solo en el pie (pedido del usuario).
+49. **Un solo editor** (03/12/2026, elegido por el usuario): Secciones, Estilo, Logo y Menú en una
+    pantalla con un solo «Guardar y aplicar cambios» y Deshacer/Rehacer para todo. Hecha la primera
+    etapa y, el mismo 03/12 por la noche, la segunda (`7adf868`).
 50. **Armas y municiones, regla por categoría** (03/12/2026, elegida por el usuario entre: por
     categoría, toda armería nace en vitrina, o las dos). La categoría marcada «solo vitrina» manda
     sobre sus productos y subcategorías; desmarcarla no libera nada. El pedido revisa también la
     categoría. Cambio al modelo de datos autorizado con esa elección (`categorias.solo_vitrina`).
-49. **Un solo editor** (03/12/2026, elegido por el usuario): Secciones, Estilo, Logo y Menú en una
-    pantalla con un solo «Guardar y aplicar cambios» y Deshacer/Rehacer para todo. Hecha la primera
-    etapa; la segunda está planeada en 7.1, pedido 7.
-47. **Editor de logo en el navegador, sin dependencias** (03/12/2026). El logo sale en **PNG** (el JPEG
-    pierde la transparencia) y su tamaño en el encabezado es una opción más de la personalización de
-    la vitrina (lista blanca, sin tabla ni columna nueva). La posición (izquierda o centro) queda para
-    la idea 2 del editor.
+51. **El empleado despacha** (05/12/2026, «ejecuta lo que puedas»): mueve el pedido por la entrega,
+    pero no cancela, no marca pagado, no manda a revisión, no valida comprobantes ni cobra la contra
+    entrega (`PedidoPolicy::cambiarEstado`). Reemplaza al «solo consulta» de la decisión 2 en pedidos.
+52. **«Cerrar mi cuenta» del comprador** (05/12/2026, opción a del usuario): borrado lógico de
+    `clientes` con sus datos personales borrados; pedidos y facturas se conservan a nombre de «Cuenta
+    cerrada». Cambio al modelo autorizado con esa elección (`clientes.deleted_at` y `vigente`).
 
 ## 9. Trampas aprendidas (evitan horas de depuración)
 
@@ -536,7 +550,6 @@ Lo que quedó sin confirmar del esquema FEL está en los anexos de las fases 6 y
 - **Prohibido:** `DB::table`, `DB::raw`, `whereRaw`, `orderByRaw` y `withoutGlobalScopes`. Un `grep` lo verifica antes de cada commit.
 - **Dinero.** Siempre como cadena con `bcmath`; para mostrarlo, `<x-dinero>` o `Dinero::formatear`.
 - **CSP.** Nada de `style=""` ni `on*` en línea. Colores dinámicos con variables CSS en `<style nonce>`.
-- **Blade.** Un `@php(...)` corto antes de un bloque `@php ... @endphp` rompe la compilación.
 - **Transacciones.** No calcule bcrypt ni nada lento dentro de una transacción con bloqueos: la prueba de carga lo encontró.
 - **`<x-fecha>`.** Sin espacios dentro de `<time>`.
 
