@@ -61,7 +61,7 @@ manda lo que diga git.
    | `b6f38d1` | Prueba que recorre todas las pantallas GET como dueño, administrador, empleado, plataforma, visitante y comprador, y falla con cualquier 5xx (unas 630 visitas) |
    | `014f695` | **Exportar a Excel** (CSV): pedidos, clientes, productos y resumen contable, sin fórmulas ejecutables, con límite y bitácora |
    | `d7955da` | **Volver a comprar** desde un pedido entregado |
-   | `c71eb70`, `b156bd7` | **Aviso de poco stock**: mínimo por tienda en Mi tienda y resumen diario opcional por correo |
+   | `c71eb70`, `b156bd7` | **Aviso de poco stock**: lo elige el dueño en Mi tienda → «Aviso de poco stock», de 0 a 999 unidades (0 = solo al agotarse). Si nunca lo cambia, vale 3 (`PLATAFORMA_STOCK_BAJO`). La campanita avisa una sola vez, cuando una variante cruza el mínimo hacia abajo; el inicio y las estadísticas usan el mismo mínimo. Un solo mínimo por tienda, no por producto. Resumen por correo opcional (apagado por defecto): uno al día a las 14:05 UTC (8:05 de Guatemala), solo si hay algo que reponer |
    | `65bdf87` | **Estilos de un clic** en Editor → Estilo |
    | `62120f9` | **Modo oscuro y letra grande** en el panel, por persona (botones del menú lateral) |
    | `ee6818b` | **Lista de deseos**: tabla `favoritos`, corazón en la ficha y «Mis favoritos» |
