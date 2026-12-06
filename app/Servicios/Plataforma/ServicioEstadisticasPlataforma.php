@@ -31,7 +31,40 @@ class ServicioEstadisticasPlataforma
     {
         $llave = 'plataforma:estadisticas:'.$periodo->value.($conEjemplo ? ':con-ejemplo' : '');
 
-        return Cache::remember($llave, now()->addMinutes(10), fn () => $this->calcular($periodo, $conEjemplo));
+        $guardado = Cache::remember($llave, now()->addMinutes(10), fn () => $this->paraCache($this->calcular($periodo, $conEjemplo)));
+
+        return $this->desdeCache($guardado, $periodo);
+    }
+
+    /**
+     * La caché solo deja volver las clases de cache.serializable_classes: las
+     * fechas viajan como texto y el periodo no se guarda (es el de la llave).
+     *
+     * @param  array<string, mixed>  $datos
+     * @return array<string, mixed>
+     */
+    private function paraCache(array $datos): array
+    {
+        unset($datos['periodo']);
+        $datos['desde'] = $datos['desde']->toIso8601String();
+        $datos['hasta'] = $datos['hasta']->toIso8601String();
+
+        return $datos;
+    }
+
+    /**
+     * @param  array<string, mixed>  $guardado
+     * @return array<string, mixed>
+     */
+    private function desdeCache(array $guardado, PeriodoEstadisticas $periodo): array
+    {
+        $zona = (string) config('app.zona_horaria_visual');
+
+        return [
+            'periodo' => $periodo,
+            'desde' => CarbonImmutable::parse($guardado['desde'])->setTimezone($zona),
+            'hasta' => CarbonImmutable::parse($guardado['hasta'])->setTimezone($zona),
+        ] + $guardado;
     }
 
     /** @return array<string, mixed> */
