@@ -65,7 +65,7 @@ manda lo que diga git.
    | `65bdf87` | **Estilos de un clic** en Editor → Estilo |
    | `62120f9` | **Modo oscuro y letra grande** en el panel, por persona (botones del menú lateral) |
    | `ee6818b` | **Lista de deseos**: tabla `favoritos`, corazón en la ficha y «Mis favoritos» |
-   | (este commit y el anterior) | **Avísame cuando haya**: tabla `avisos_existencia` y tarea `inventario:avisar-existencias` cada 10 minutos; «Cerrar mi cuenta» borra favoritos y avisos |
+   | `afdbf84` | **Avísame cuando haya**: tabla `avisos_existencia` y tarea `inventario:avisar-existencias` cada 10 minutos; «Cerrar mi cuenta» borra favoritos y avisos |
 
    Las dos migraciones nuevas ya corrieron en la base de desarrollo. Para verlo en local: en la
    vitrina, con un comprador de correo normal, guarde un favorito y pida aviso de un producto agotado.
