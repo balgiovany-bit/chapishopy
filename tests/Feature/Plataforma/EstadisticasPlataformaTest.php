@@ -80,6 +80,27 @@ class EstadisticasPlataformaTest extends TestCase
             ->assertSee(route('plataforma.estadisticas'), false);
     }
 
+    /**
+     * La segunda visita lee de la caché. Las fechas del periodo guardadas como
+     * CarbonImmutable no están en cache.serializable_classes y volvían como
+     * objeto incompleto: la página daba error 500 desde la segunda visita.
+     */
+    public function test_la_segunda_visita_sale_de_la_cache_sin_error(): void
+    {
+        $this->pedidoPagado($this->alfa, '85.00', 2);
+        $administrador = $this->crearAdministrador();
+
+        foreach ([1, 2] as $visita) {
+            $this->actingAs($administrador, 'plataforma')->get(route('plataforma.estadisticas'))
+                ->assertOk()
+                ->assertSee('Q205.00');
+        }
+
+        $datos = app(ServicioEstadisticasPlataforma::class)->para(PeriodoEstadisticas::TreintaDias);
+        $this->assertSame(PeriodoEstadisticas::TreintaDias, $datos['periodo']);
+        $this->assertSame((string) config('app.zona_horaria_visual'), $datos['desde']->getTimezone()->getName());
+    }
+
     public function test_soporte_y_monitoreo_no_entran(): void
     {
         foreach ([RolPlataforma::Soporte, RolPlataforma::Monitoreo] as $rol) {
