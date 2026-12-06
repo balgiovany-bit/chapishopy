@@ -18,6 +18,7 @@ use App\Http\Middleware\ResolverTiendaPublica;
 use App\Http\Middleware\VerificarSesionAcceso;
 use App\Multitienda\PerteneceATienda;
 use App\Servicios\Auditoria\ServicioAuditoria;
+use App\Servicios\Panel\PreferenciasPanel;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -42,9 +43,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(CabecerasSeguridad::class);
         $middleware->append(ExigirUtf8Valido::class);
 
-        // Preferencia de interfaz que escribe el navegador (menú lateral oculto o no).
-        // No es un secreto y la vista solo acepta el valor 'oculto'.
-        $middleware->encryptCookies(except: ['menu_lateral']);
+        // Preferencias de interfaz que escribe el navegador: menú lateral oculto o no,
+        // panel oscuro y letra grande. No son secretos y solo se acepta un valor de cada una.
+        $middleware->encryptCookies(except: ['menu_lateral', PreferenciasPanel::COOKIE_TEMA, PreferenciasPanel::COOKIE_LETRA]);
 
         $middleware->alias([
             'impersonacion' => ControlarImpersonacion::class,

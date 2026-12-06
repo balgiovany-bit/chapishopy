@@ -1,6 +1,10 @@
-@props(['titulo' => null, 'modulo', 'indexable' => false, 'descripcion' => null, 'sufijo' => null, 'colorTema' => '#17644e', 'fuentes' => ['instrument-sans'], 'icono' => null, 'iconoTactil' => null])
+@props(['titulo' => null, 'modulo', 'indexable' => false, 'descripcion' => null, 'sufijo' => null, 'colorTema' => '#17644e', 'fuentes' => ['instrument-sans'], 'icono' => null, 'iconoTactil' => null, 'temaPanel' => null, 'letraPanel' => null])
+@php
+    // Panel oscuro y letra grande (PreferenciasPanel): solo el panel los pasa, la vitrina nunca.
+    $atributosHtml = new Illuminate\View\ComponentAttributeBag(['lang' => 'es', 'class' => 'h-full scroll-smooth'] + array_filter(['data-tema' => $temaPanel, 'data-letra' => $letraPanel]));
+@endphp
 <!DOCTYPE html>
-<html lang="es" class="h-full scroll-smooth">
+<html {{ $atributosHtml }}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

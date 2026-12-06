@@ -84,6 +84,103 @@
         font-feature-settings: 'ss01', 'cv11';
     }
 
+    /*
+     * Panel oscuro y letra grande (PreferenciasPanel). Solo el <html> del panel
+     * lleva estos atributos; la vitrina nunca. El panel pinta todo con las
+     * escalas del tema, así que el modo oscuro solo las redefine: lo claro pasa
+     * a oscuro y al revés, con tonos ajustados para que el texto se lea.
+     * Va en la capa base, que gana a la del tema.
+     */
+    html[data-letra='grande'] {
+        font-size: 112.5%;
+    }
+
+    html[data-tema='oscuro'] {
+        color-scheme: dark;
+
+        --color-white: #1d1a18;
+        --color-black: #faf9f8;
+
+        --color-stone-50: #141211;
+        --color-stone-100: #26221f;
+        --color-stone-200: #36312d;
+        --color-stone-300: #4a4440;
+        --color-stone-400: #7d7671;
+        --color-stone-500: #a29b95;
+        --color-stone-600: #bdb7b2;
+        --color-stone-700: #d3cfcb;
+        --color-stone-800: #e5e2df;
+        --color-stone-900: #f2f0ee;
+        --color-stone-950: #faf9f8;
+
+        --color-marca-50: #0d221c;
+        --color-marca-100: #12342b;
+        --color-marca-200: #1a4d3f;
+        --color-marca-300: #23705a;
+        --color-marca-400: #2f9473;
+        --color-marca-500: #45b38c;
+        --color-marca-600: #64c7a2;
+        --color-marca-700: #86d6b8;
+        --color-marca-800: #b2e7d1;
+        --color-marca-900: #d6f3e6;
+        --color-marca-950: #eefaf4;
+
+        --color-acento-50: #2a1d07;
+        --color-acento-100: #3d2a0a;
+        --color-acento-200: #5e3f0c;
+        --color-acento-300: #8a5a0d;
+        --color-acento-400: #c27c0a;
+        --color-acento-500: #f5930b;
+        --color-acento-600: #f9ab3a;
+        --color-acento-700: #fcc461;
+        --color-acento-800: #fdd98e;
+        --color-acento-900: #feecc4;
+        --color-acento-950: #fff8e6;
+
+        --color-red-50: #2b1111;
+        --color-red-100: #3d1616;
+        --color-red-200: #5c1d1d;
+        --color-red-300: #8a2323;
+        --color-red-400: #c53030;
+        --color-red-500: #ef4444;
+        --color-red-600: #f87171;
+        --color-red-700: #fca5a5;
+        --color-red-800: #fecaca;
+        --color-red-900: #fee2e2;
+        --color-red-950: #fef2f2;
+
+        --color-sky-50: #0b2130;
+        --color-sky-100: #0f2e42;
+        --color-sky-200: #134560;
+        --color-sky-300: #17648a;
+        --color-sky-400: #0ea5e9;
+        --color-sky-500: #38bdf8;
+        --color-sky-600: #7dd3fc;
+        --color-sky-700: #a5e1fd;
+        --color-sky-800: #c9eefe;
+        --color-sky-900: #e0f5ff;
+        --color-sky-950: #f0faff;
+
+        --color-emerald-50: #072a1f;
+        --color-emerald-100: #0a3a2b;
+        --color-emerald-200: #0f5a42;
+        --color-emerald-300: #13795a;
+        --color-emerald-400: #10b981;
+        --color-emerald-500: #34d399;
+        --color-emerald-600: #6ee7b7;
+        --color-emerald-700: #a7f3d0;
+        --color-emerald-800: #d1fae5;
+        --color-emerald-900: #ecfdf5;
+        --color-emerald-950: #f5fffa;
+
+        /* Solo los tonos de ámbar que usa el editor. */
+        --color-amber-50: #2a1f06;
+        --color-amber-200: #5a430b;
+        --color-amber-600: #fbbf24;
+        --color-amber-700: #fcd34d;
+        --color-amber-900: #fef3c7;
+    }
+
     ::selection {
         @apply bg-marca-200 text-marca-950;
     }

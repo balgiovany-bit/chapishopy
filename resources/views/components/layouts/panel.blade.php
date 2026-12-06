@@ -5,8 +5,9 @@
     $soporte = $impersonacion ?? null;
     $candado = fn (string $grupo) => ($bloqueosPanel ?? [])[$grupo] ?? null;
     $menuLateral = request()->cookie('menu_lateral') === 'oculto' ? 'oculto' : 'visible';
+    $preferencias = App\Servicios\Panel\PreferenciasPanel::desde(request());
 @endphp
-<x-layouts.base :titulo="$titulo" :modulo="$modulo" :fuentes="$fuentes" class="bg-stone-50">
+<x-layouts.base :titulo="$titulo" :modulo="$modulo" :fuentes="$fuentes" :tema-panel="$preferencias['tema']" :letra-panel="$preferencias['letra']" class="bg-stone-50">
     <x-slot:cabeza>{{ $cabeza ?? '' }}</x-slot:cabeza>
     @if ($soporte)
         <x-barra-impersonacion :soporte="$soporte" />
@@ -120,6 +121,17 @@
             </nav>
 
             <div class="border-t border-stone-200 p-3">
+                {{-- Preferencias de esta persona en este navegador: las guarda el JS en una cookie. --}}
+                <div class="mb-1 grid grid-cols-2 gap-1.5 px-2 pt-1" role="group" aria-label="Cómo ve el panel">
+                    <button type="button" data-preferencia-panel="tema" data-valor="oscuro" aria-pressed="{{ $preferencias['tema'] ? 'true' : 'false' }}"
+                        class="flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-100 aria-pressed:bg-stone-900 aria-pressed:text-white aria-pressed:ring-stone-900">
+                        <x-icono nombre="luna" clase="size-4" /> Modo oscuro
+                    </button>
+                    <button type="button" data-preferencia-panel="letra" data-valor="grande" aria-pressed="{{ $preferencias['letra'] ? 'true' : 'false' }}"
+                        class="flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-100 aria-pressed:bg-stone-900 aria-pressed:text-white aria-pressed:ring-stone-900">
+                        <span class="text-sm leading-none font-semibold" aria-hidden="true">Aa</span> Letra grande
+                    </button>
+                </div>
                 <div class="flex items-center gap-3 rounded-lg px-2 py-2">
                     <x-avatar :nombre="$usuario->nombre" />
                     <div class="min-w-0 flex-1">

@@ -474,7 +474,32 @@ export function iniciarMapasSiHay() {
     }
 }
 
+/**
+ * Panel oscuro y letra grande: preferencia de esta persona en este navegador.
+ * Se aplica al momento en el <html> y se recuerda en una cookie que el
+ * servidor lee para que la página siguiente nazca igual (PreferenciasPanel).
+ */
+function iniciarPreferenciasPanel() {
+    const cookies = { tema: 'panel_tema', letra: 'panel_letra' };
+    document.querySelectorAll('[data-preferencia-panel]').forEach((boton) => {
+        boton.addEventListener('click', () => {
+            const clave = boton.dataset.preferenciaPanel;
+            const valor = boton.dataset.valor;
+            if (!Object.hasOwn(cookies, clave) || !valor) return;
+            const activa = boton.getAttribute('aria-pressed') !== 'true';
+            if (activa) document.documentElement.dataset[clave] = valor;
+            else delete document.documentElement.dataset[clave];
+            boton.setAttribute('aria-pressed', activa ? 'true' : 'false');
+            const segura = window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = activa
+                ? `${cookies[clave]}=${encodeURIComponent(valor)}; path=/; max-age=31536000; SameSite=Lax${segura}`
+                : `${cookies[clave]}=; path=/; max-age=0; SameSite=Lax${segura}`;
+        });
+    });
+}
+
 export function iniciarInterfazComun() {
+    iniciarPreferenciasPanel();
     iniciarMapasSiHay();
     iniciarMemoriaNavegacion();
     iniciarImprimir();
