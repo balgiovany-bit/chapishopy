@@ -13,6 +13,7 @@ use App\Models\Tienda;
 use App\Models\User;
 use App\Models\Variante;
 use App\Notifications\AvisoInterno;
+use App\Servicios\Catalogo\ServicioAvisoStock;
 use App\Servicios\Dinero;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
@@ -24,6 +25,8 @@ use Illuminate\Support\Facades\Notification;
  */
 class ServicioNotificaciones
 {
+    public function __construct(private readonly ServicioAvisoStock $avisoStock) {}
+
     public function pedidoNuevo(Pedido $pedido): void
     {
         $pedido->loadMissing('cliente:id,nombre');
@@ -75,10 +78,13 @@ class ServicioNotificaciones
         return true;
     }
 
-    /** Solo al cruzar el umbral hacia abajo: no se repite con cada venta posterior. */
+    /**
+     * Solo al cruzar hacia abajo el mínimo de la tienda (con 0, al agotarse):
+     * no se repite con cada venta posterior.
+     */
     public function stockBajo(Variante $variante, int $antes, int $despues): void
     {
-        $umbral = (int) config('plataforma.stock_bajo', 3);
+        $umbral = $this->avisoStock->minimo();
 
         if ($despues > $umbral || $antes <= $umbral) {
             return;

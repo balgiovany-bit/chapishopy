@@ -30,3 +30,6 @@ Schedule::command('imagenes:huerfanas', ['--confirmar'])->dailyAt('04:30')->with
 
 // Pedidos contra entrega que siguen pendientes tras unos días: un aviso a la tienda (8:00 en Guatemala).
 Schedule::command('pedidos:avisar-contra-entrega')->dailyAt('14:00')->withoutOverlapping();
+
+// Resumen de poco stock al dueño que lo pidió (8:05 en Guatemala), una vez al día.
+Schedule::command('inventario:resumen-stock-bajo')->dailyAt('14:05')->withoutOverlapping();

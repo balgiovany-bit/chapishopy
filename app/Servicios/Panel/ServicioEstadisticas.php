@@ -11,6 +11,7 @@ use App\Models\DocumentoFiscal;
 use App\Models\Pedido;
 use App\Models\PedidoItem;
 use App\Models\Variante;
+use App\Servicios\Catalogo\ServicioAvisoStock;
 use App\Servicios\Dinero;
 use Carbon\CarbonImmutable;
 
@@ -22,6 +23,8 @@ use Carbon\CarbonImmutable;
  */
 class ServicioEstadisticas
 {
+    public function __construct(private readonly ServicioAvisoStock $avisoStock) {}
+
     private const PRODUCTOS_DESTACADOS = 5;
 
     /** @return array<string, mixed> */
@@ -233,7 +236,7 @@ class ServicioEstadisticas
     private function inventario(): array
     {
         $resumen = ['unidades' => 0, 'valor' => '0.00', 'valorCosto' => '0.00', 'sinCosto' => 0, 'variantes' => 0, 'agotadas' => 0, 'stockBajo' => 0];
-        $umbral = (int) config('plataforma.stock_bajo');
+        $umbral = $this->avisoStock->minimo();
 
         Variante::where('activa', true)->whereHas('producto')
             ->select(['id', 'tienda_id', 'stock', 'precio', 'costo'])

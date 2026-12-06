@@ -220,6 +220,33 @@
                 @endif
             </div>
         </section>
+
+        <section id="aviso-stock" class="tarjeta scroll-mt-24 self-start">
+            <div class="border-b border-stone-100 px-6 py-4">
+                <h2 class="text-sm font-semibold text-stone-900">Aviso de poco stock</h2>
+                <p class="mt-1 text-xs leading-relaxed text-stone-500">La campanita le avisa cuando un producto baja de este mínimo, y el inicio del panel le muestra cuáles son.</p>
+            </div>
+            <form method="POST" action="{{ route('panel.tienda.aviso-stock') }}" class="space-y-4 px-6 py-5" data-envio-unico>
+                @csrf
+                @method('PUT')
+                <div>
+                    <label for="minimo" class="etiqueta">Avisarme cuando queden</label>
+                    <div class="mt-1.5 flex items-center gap-2">
+                        <input id="minimo" name="minimo" type="number" inputmode="numeric" min="0" max="{{ App\Servicios\Catalogo\ServicioAvisoStock::MINIMO_MAXIMO }}" required
+                            value="{{ old('minimo', $avisoStock['minimo']) }}" class="entrada mt-0 w-24" aria-describedby="minimo-ayuda">
+                        <span class="text-sm text-stone-600">unidades o menos</span>
+                    </div>
+                    <p id="minimo-ayuda" class="mt-1 text-xs text-stone-500">Con 0, solo cuando un producto se agote.</p>
+                    @error('minimo')<p class="mt-1 text-xs text-peligro-700">{{ $message }}</p>@enderror
+                </div>
+                <label class="flex items-start gap-2 text-sm text-stone-700">
+                    <input type="hidden" name="correo" value="0">
+                    <input type="checkbox" name="correo" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked(old('correo', $avisoStock['correo']))>
+                    <span>También por correo: un resumen al día, solo si hay algo que reponer.</span>
+                </label>
+                <x-boton variante="secundario" chico data-texto-enviando="Guardando…">Guardar</x-boton>
+            </form>
+        </section>
     </div>
 
     @if ($puedeCambiarEnlace)

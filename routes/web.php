@@ -210,6 +210,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
             Route::put('tienda', [Panel\TiendaController::class, 'update'])->name('tienda.update');
             Route::put('tienda/enlace', [Panel\TiendaController::class, 'enlace'])->name('tienda.enlace');
             Route::put('tienda/ubicaciones', [Panel\TiendaController::class, 'ubicaciones'])->name('tienda.ubicaciones');
+            Route::put('tienda/aviso-stock', [Panel\TiendaController::class, 'avisoStock'])->name('tienda.aviso-stock');
             Route::post('tienda/publicar', [Panel\TiendaController::class, 'publicar'])->name('tienda.publicar');
             Route::post('tienda/ocultar', [Panel\TiendaController::class, 'ocultar'])->name('tienda.ocultar');
 

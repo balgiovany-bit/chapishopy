@@ -8,10 +8,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\ActualizarTiendaRequest;
 use App\Http\Requests\Panel\CambiarEnlaceTiendaRequest;
 use App\Http\Requests\Panel\CambiarPaginaUbicacionesRequest;
+use App\Http\Requests\Panel\GuardarAvisoStockRequest;
 use App\Models\Departamento;
 use App\Models\Municipio;
 use App\Models\PuntoRetiro;
 use App\Multitienda\ContextoTienda;
+use App\Servicios\Catalogo\ServicioAvisoStock;
 use App\Servicios\Contenido\ServicioApariencia;
 use App\Servicios\Excepciones\ReglaContenido;
 use App\Servicios\Fiscal\FrasesFel;
@@ -32,7 +34,7 @@ class TiendaController extends Controller
         private readonly ServicioDatosFiscales $datosFiscales,
     ) {}
 
-    public function edit(ServicioLimitesPlan $limites, ServicioApariencia $apariencia, ServicioDesbloqueo $desbloqueo, UbicacionesVitrina $ubicaciones): View
+    public function edit(ServicioLimitesPlan $limites, ServicioApariencia $apariencia, ServicioDesbloqueo $desbloqueo, UbicacionesVitrina $ubicaciones, ServicioAvisoStock $avisoStock): View
     {
         $tienda = $this->contexto->tienda();
         $this->authorize('update', $tienda);
@@ -40,6 +42,7 @@ class TiendaController extends Controller
         return view('panel.tienda.edit', [
             'tienda' => $tienda,
             'regimenes' => RegimenFiscal::cases(),
+            'avisoStock' => $avisoStock->ajustes(),
             'escenariosIsr' => FrasesFel::ESCENARIOS_ISR,
             'escenarioIsr' => $this->datosFiscales->escenarioIsr(),
             'departamentos' => Departamento::orderBy('codigo')->get(['id', 'nombre']),
@@ -63,6 +66,16 @@ class TiendaController extends Controller
         }
 
         return redirect()->route('panel.tienda.edit')->with('exito', 'Listo: su tienda ya usa el enlace nuevo.');
+    }
+
+    public function avisoStock(GuardarAvisoStockRequest $request, ServicioAvisoStock $avisoStock): RedirectResponse
+    {
+        $minimo = (int) $request->validated('minimo');
+        $avisoStock->guardar($minimo, $request->boolean('correo'));
+
+        return redirect()->to(route('panel.tienda.edit').'#aviso-stock')->with('exito', $minimo === 0
+            ? 'Listo: le avisaremos cuando un producto se agote.'
+            : "Listo: le avisaremos cuando un producto tenga {$minimo} o menos.");
     }
 
     public function ubicaciones(CambiarPaginaUbicacionesRequest $request, ServicioApariencia $apariencia): RedirectResponse

@@ -14,6 +14,7 @@ use App\Models\DocumentoFiscal;
 use App\Models\Pedido;
 use App\Models\Resena;
 use App\Models\Variante;
+use App\Servicios\Catalogo\ServicioAvisoStock;
 use App\Servicios\Dinero;
 use Illuminate\Support\Collection;
 
@@ -23,6 +24,8 @@ use Illuminate\Support\Collection;
  */
 class ServicioResumenTienda
 {
+    public function __construct(private readonly ServicioAvisoStock $avisoStock) {}
+
     /** @return array{ventas: string, pedidosPagados: int, pendientes: array<string, array{cantidad: int, ruta: string}>, stockBajo: Collection<int, Variante>} */
     public function resumen(): array
     {
@@ -45,15 +48,7 @@ class ServicioResumenTienda
                 'Reseñas por moderar' => ['cantidad' => Resena::where('estado', EstadoResena::Pendiente)->count(), 'ruta' => route('panel.resenas.index', ['estado' => EstadoResena::Pendiente->value])],
                 'Facturas con error' => ['cantidad' => DocumentoFiscal::where('estado', EstadoDocumentoFiscal::Error)->count(), 'ruta' => route('panel.documentos.index', ['estado' => EstadoDocumentoFiscal::Error->value])],
             ], fn (array $pendiente) => $pendiente['cantidad'] > 0),
-            'stockBajo' => Variante::query()
-                ->select(['id', 'tienda_id', 'producto_id', 'stock', 'sku'])
-                ->where('activa', true)
-                ->where('stock', '<=', (int) config('plataforma.stock_bajo'))
-                ->whereHas('producto', fn ($producto) => $producto->visiblesEnVitrina())
-                ->with(['producto:id,tienda_id,nombre', 'valores'])
-                ->orderBy('stock')
-                ->limit(8)
-                ->get(),
+            'stockBajo' => $this->avisoStock->conPocoStock(8),
         ];
     }
 }

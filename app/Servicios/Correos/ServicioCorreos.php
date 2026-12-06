@@ -23,6 +23,7 @@ use App\Mail\PedidoRecibido;
 use App\Mail\QuejaRecibida;
 use App\Mail\QuejaRespondida;
 use App\Mail\RecordatorioCarrito;
+use App\Mail\ResumenStockBajo;
 use App\Models\Carrito;
 use App\Models\Cliente;
 use App\Models\ComprobanteTransferencia;
@@ -33,6 +34,7 @@ use App\Models\SolicitudSoporte;
 use App\Models\Suscripcion;
 use App\Models\Tienda;
 use App\Multitienda\ContextoTienda;
+use App\Servicios\Catalogo\ServicioAvisoStock;
 use App\Servicios\Fiscal\RenderizadorFactura;
 use App\Servicios\Vitrina\ServicioCuentaCliente;
 use Illuminate\Mail\Mailable;
@@ -77,6 +79,7 @@ class ServicioCorreos
             TipoCorreo::ContrasenaRestablecida => $this->avisoContrasena($tienda, $id),
             TipoCorreo::QuejaRecibida => $this->quejaRecibida($tienda, $id),
             TipoCorreo::QuejaRespondida => $this->quejaRespondida($tienda, $id),
+            TipoCorreo::ResumenStockBajo => $this->resumenStockBajo($tienda),
         };
 
         if (filled($destinatario) && $correo !== null) {
@@ -260,6 +263,24 @@ class ServicioCorreos
             ]);
 
         return [$cliente->email, new EnlaceCuentaCliente($tienda, $cliente, $tipo, $enlace)];
+    }
+
+    /**
+     * Al dueño que lo pidió: las variantes con el mínimo o menos, leídas al
+     * enviar. Si ya no hay ninguna (o la tienda apagó el correo), no se envía.
+     *
+     * @return array{0: ?string, 1: ?Mailable}
+     */
+    private function resumenStockBajo(Tienda $tienda): array
+    {
+        $avisoStock = app(ServicioAvisoStock::class);
+        $variantes = $avisoStock->ajustes()['correo'] ? $avisoStock->conPocoStock(ResumenStockBajo::MAXIMO) : collect();
+
+        if ($variantes->isEmpty()) {
+            return [null, null];
+        }
+
+        return [$tienda->dueno?->email, new ResumenStockBajo($tienda, $variantes, $avisoStock->minimo(), route('panel.productos.index'))];
     }
 
     private function enlacePedido(Tienda $tienda, Pedido $pedido): string

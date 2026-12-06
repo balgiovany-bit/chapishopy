@@ -23,4 +23,5 @@ enum TipoCorreo: string
     case ContrasenaRestablecida = 'contrasena_restablecida';
     case QuejaRecibida = 'queja_recibida';
     case QuejaRespondida = 'queja_respondida';
+    case ResumenStockBajo = 'resumen_stock_bajo';
 }
