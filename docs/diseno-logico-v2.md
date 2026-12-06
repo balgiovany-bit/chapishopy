@@ -182,7 +182,7 @@ El `token_webhook` es la pieza que hace posible el cobro con credenciales por ti
 | Tabla | Columnas principales | Notas |
 | --- | --- | --- |
 | `users` | `id`, `tienda_id`, `name`, `email`, `password`, `rol`, `activo`, `two_factor_secret`, `invitado_por`, `invitacion_aceptada_at` | Dueño y empleados. Único `(tienda_id, email)`. `rol`: `dueno`, `administrador`, `empleado` |
-| `clientes` | `id`, `tienda_id`, `nombre`, `email`, `password`, `telefono`, `nit`, `email_verified_at`, `acepta_marketing` | Compradores. Único `(tienda_id, email)`: la misma persona puede ser cliente de dos tiendas con cuentas separadas |
+| `clientes` | `id`, `tienda_id`, `nombre`, `email`, `password`, `telefono`, `nit`, `email_verified_at`, `acepta_marketing`, `deleted_at` | Compradores. Único `(tienda_id, email)`: la misma persona puede ser cliente de dos tiendas con cuentas separadas. Desde el 05/12/2026 la llave es `(tienda_id, email, vigente)` por el borrado lógico de «Cerrar mi cuenta» (anexo del 04 y 05/12/2026) |
 | `direcciones_cliente` | `id`, `cliente_id`, `tienda_id`, `nombre_contacto`, `telefono`, `departamento_id`, `municipio_id`, `direccion`, `referencia`, `es_principal` | La referencia importa en Guatemala, donde la dirección formal muchas veces no basta para entregar |
 
 Tres guards, tres tablas, cero posibilidad de escalar de uno a otro: `web` para el personal del comercio, `cliente` para los compradores y `plataforma` para los administradores del SaaS. El rol se queda como columna con enum en lugar de una tabla de permisos granulares, porque con tres roles y policies por recurso alcanza, y una tabla de permisos que nadie configura es complejidad sin beneficio.
@@ -658,7 +658,7 @@ En MySQL dos `NULL` nunca chocan dentro de un índice único. Por eso `UNIQUE(sl
 1. **Correo de `users` único global**, no por tienda: el inicio de sesión y la recuperación de contraseña del panel solo piden correo. Si más adelante una persona debe trabajar en dos tiendas, se agrega la elección de tienda al ingresar y se cambia el índice.
 2. **Precios provisionales** de Emprendedor (Q149) y Comercio (Q449) se mantienen hasta tener precios comerciales.
 3. **Columnas de doble factor en español** (`dos_factores_*`), por la sección 3 de `CLAUDE.md`.
-4. **Rol `administrador`**: gestiona el catálogo igual que el dueño; no administra usuarios, datos de la tienda ni credenciales. El `empleado` consulta el catálogo.
+4. **Rol `administrador`**: gestiona el catálogo igual que el dueño; no administra usuarios, datos de la tienda ni credenciales. El `empleado` consulta el catálogo (y desde el 05/12/2026 despacha pedidos: anexo del 04 y 05/12/2026).
 5. **Plantillas** `clasica`, `moderna`, `minimalista`.
 6. **Sin dependencias nuevas**: el doble factor se configuraba con la clave o el enlace `otpauth://` (después de la fase 3 se autorizó `bacon/bacon-qr-code` y se agregó el QR); sesión, caché y colas siguen en base de datos hasta la fase 9, donde entra Redis.
 7. **Códigos INE de municipio**: quedan vacíos hasta cargar una fuente oficial.
@@ -700,7 +700,7 @@ En MySQL dos `NULL` nunca chocan dentro de un índice único. Por eso `UNIQUE(sl
 - **Comprador sin cuenta.** Queda como `cliente` de la tienda, identificado por correo, con contraseña aleatoria hasta que exista la cuenta del comprador. Los datos de un cliente existente no se sobrescriben.
 - **Cupones.** Se validan con la fila bloqueada dentro de la transacción del pedido y el uso se registra con un incremento condicional (`usos < limite_usos`). Porcentaje y monto fijo nunca superan el subtotal; el envío gratis anula el costo de envío. Las fechas del panel se capturan en hora de Guatemala y se guardan en UTC.
 - **Comisión de la plataforma.** Porcentaje del plan sobre la mercadería neta (subtotal − descuento), sin el envío; informativa. Redondeo único, mitad hacia arriba (`App\Servicios\Dinero`).
-- **Estados.** Transiciones: PENDIENTE → PAGADO, REVISION, CANCELADO; PAGADO → EN_PREPARACION, CANCELADO; EN_PREPARACION → EN_RUTA, CANCELADO; EN_RUTA → ENTREGADO; ENTREGADO → DEVUELTO; REVISION → PAGADO, CANCELADO. Mientras no hay pasarela (fase 5), el comercio marca PAGADO a mano. Dueño y administrador cambian estados; el empleado consulta.
+- **Estados.** Transiciones: PENDIENTE → PAGADO, REVISION, CANCELADO; PAGADO → EN_PREPARACION, CANCELADO; EN_PREPARACION → EN_RUTA, CANCELADO; EN_RUTA → ENTREGADO; ENTREGADO → DEVUELTO; REVISION → PAGADO, CANCELADO. Mientras no hay pasarela (fase 5), el comercio marca PAGADO a mano. Dueño y administrador cambian estados; el empleado consulta (desde el 05/12/2026 también despacha: ver el anexo del 04 y 05/12/2026).
 - **Liberación de stock.** `pedidos:liberar-vencidos` corre cada diez minutos y cancela los PENDIENTE más viejos que `plataforma.minutos_pedido_pendiente` (48 horas mientras no haya pagos en línea; la fase 5 lo ajustará por método de pago). Cancelar, a mano o por la tarea, libera el stock una sola vez (`stock_liberado_at`).
 - **Consulta del comprador.** Enlace firmado con caducidad (`plataforma.dias_enlace_pedido`, 30 días); sin firma o con firma alterada responde 403, y el número de otra tienda, 404.
 - **Cabeceras de seguridad (adelantadas de la fase 9).** `CabecerasSeguridad` pasó a middleware global (las respuestas de error que produce un middleware de ruta salían sin cabeceras) y solo relaja la CSP para Vite en entorno local. `EvitarCache` pone `no-store` en panel, plataforma, carrito, checkout y pedido. `ExigirUtf8Valido` rechaza con 400 la entrada que no es UTF-8 válido, que antes llegaba a MySQL y producía un 500.
@@ -1366,3 +1366,71 @@ Pedido del usuario: «que ya no vayan separadas las cosas» (eligió «Un solo e
   guarda.
 - **Deshacer y Rehacer** guardan el estado completo (secciones y pestañas). En el navegador, el
   borrador de las pestañas es el formulario mismo (`resources/js/editor/ajustes-tienda.js`).
+
+## Anexo: ficha del producto, avisos al comprador y huecos del flujo (04 y 05/12/2026)
+
+Los huecos 1 a 10 los encontró el recorrido de `docs/flujo-de-la-aplicacion.md` (anexo B). Solo el
+hueco 8 cambia el modelo de datos, con la decisión del usuario.
+
+**Cambio al modelo: borrado lógico de `clientes`** (hueco 8, opción a del usuario, migración
+`2026_12_18_000001_agregar_borrado_logico_a_clientes`).
+
+- `deleted_at` y la columna generada `vigente` (1 si no está borrada, NULL si lo está). La llave única
+  pasa de `(tienda_id, email)` a `(tienda_id, email, vigente)`, el mismo patrón que las demás tablas
+  con borrado lógico: con `deleted_at` en la llave, dos cuentas vivas con el mismo correo no chocarían,
+  porque en MySQL dos NULL no son iguales.
+- **«Cerrar mi cuenta»**: el comprador confirma escribiendo su correo. Se borran nombre, teléfono, NIT,
+  direcciones y Google; el correo pasa a un dominio `.invalid`, que nunca recibe correo. Pedidos y
+  facturas no se tocan: sus relaciones cargan la cuenta cerrada (`withTrashed`, que solo alcanza al
+  borrado lógico, no al ámbito de tienda) y la muestran como «Cuenta cerrada». Puede volver a
+  registrarse con el mismo correo. La bitácora lo registra sin datos personales.
+
+**Permisos: el empleado despacha** (hueco 6). `PedidoPolicy::cambiarEstado` le deja marcar en
+preparación, en camino, listo para recoger, no se pudo entregar y entregado. No cancela, no marca
+pagado, no manda a revisión y no marca «entregado y cobrado» un pedido de contra entrega. Lo revisa el
+Form Request; el panel solo le muestra lo que puede elegir. Comprobantes y devoluciones siguen siendo
+del dueño y el administrador.
+
+**Avisos que faltaban** (sin tablas nuevas; usan `notificaciones` y el job de correos de siempre):
+
+- **Quejas** (huecos 2, 3 y 10). La queja de un comprador y cada mensaje suyo avisan en la campanita al
+  dueño y a los administradores (el empleado no, porque no puede responderla). Cada respuesta pública
+  le llega por correo con el enlace firmado; al presentarla, solo si la presenta una cuenta con ese
+  mismo correo, porque el formulario es público. La respuesta de la tienda la deja «esperando
+  respuesta», igual que la de la plataforma.
+- **Pedido cancelado y comprobante rechazado** (huecos 4 y 5): correos al comprador, también en las
+  cancelaciones automáticas por vencimiento. El de cancelación dice si la tienda le devolverá un pago
+  aprobado.
+- **«Pedir una devolución»** (hueco 1) en el pedido entregado: abre el formulario de quejas con el tipo
+  «Devolución o cambio» y el número de pedido. La columna del tipo es texto: sin migración.
+- **Contra entrega sin atender** (04/12): a los 3 días en PENDIENTE
+  (`plataforma.dias_aviso_contra_entrega`), un aviso a su tienda, una sola vez por pedido (el aviso
+  guardado es la marca). Corre cada día a las 14:00 UTC (8:00 de Guatemala).
+
+**Plataforma y operación:**
+
+- **«Renovar mi plan»** (hueco 9) en los avisos de vencimiento y de solo lectura: abre «Pedir ayuda» con
+  un tema de una lista fija. En solo lectura se permite abrir y responder solicitudes de soporte; lo
+  demás sigue bloqueado. El cobro de la suscripción sigue manual.
+- **Borradores abandonados** (hueco 7): `tiendas:retirar --borradores-inactivos=N` (N ≥ 30) lista las
+  tiendas en borrador sin pedidos y sin cambios en N días. No retira nada ni se combina con
+  `--confirmar`: retirar sigue siendo manual (suspender con motivo y retirar por dirección).
+- **Imágenes huérfanas** (04/12): `imagenes:huerfanas --confirmar` corre cada día a las 04:30 y borra
+  las del editor con más de 7 días que ningún dato de su tienda menciona.
+
+**Vitrina y editor** (sin tablas ni columnas nuevas; todo va en la personalización de la vitrina, con
+lista blanca):
+
+- **Pestaña Ficha** (04/12): hasta tres garantías propias con ícono de una lista fija, información en
+  pestañas, un texto de envíos y devoluciones común a todos los productos, y la fila de relacionados
+  oculta o con otro título. Sin tocarla, la ficha queda igual.
+- **Filtros por dato de producto** (04/12) en la categoría («Marca del vehículo: Toyota»). Salen de los
+  datos de los productos visibles; uno que distingue a cada producto, como el número de parte, no
+  aparece. Lo que llega en `f[campo]` se compara con los valores existentes: un valor inventado o de
+  otra tienda no filtra nada.
+- **Encabezado transparente sobre la portada** (aprobado el 04/12): solo en el inicio y solo si la
+  primera sección es una portada con imagen de fondo o en tarjeta. Un script con nonce lo activa; sin
+  JavaScript, el encabezado es el de siempre.
+- **Recorte de las imágenes de las secciones** (aprobado el 04/12) antes de subirlas. La geometría pasó
+  a `resources/js/comun/encuadre.js`, compartida con las fotos de producto. PNG o WebP conservan la
+  transparencia.
