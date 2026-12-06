@@ -181,6 +181,17 @@
             </section>
         @endif
 
+        @if ($urlVolverAComprar)
+            <section class="mt-6 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-volver">
+                <h2 id="titulo-volver" class="text-base font-semibold text-stone-900">¿Le gustó?</h2>
+                <p class="mt-1 text-sm text-stone-600">Ponga lo mismo en su carrito, con el precio y las existencias de hoy. Puede cambiar las cantidades antes de pagar.</p>
+                <form method="POST" action="{{ $urlVolverAComprar }}" class="mt-4">
+                    @csrf
+                    <button type="submit" class="boton boton-tienda">Volver a comprar</button>
+                </form>
+            </section>
+        @endif
+
         @if ($pedido->estado === App\Enums\EstadoPedido::Entregado)
             <section class="mt-6 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-devolucion">
                 <h2 id="titulo-devolucion" class="text-base font-semibold text-stone-900">¿Algo no está bien?</h2>

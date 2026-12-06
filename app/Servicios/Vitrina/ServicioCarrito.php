@@ -6,6 +6,7 @@ use App\Enums\EstadoCarrito;
 use App\Models\Carrito;
 use App\Models\CarritoItem;
 use App\Models\Cliente;
+use App\Models\Pedido;
 use App\Models\Producto;
 use App\Models\Variante;
 use App\Multitienda\ContextoTienda;
@@ -91,6 +92,61 @@ class ServicioCarrito
             $this->registrarActividad($carrito);
 
             return $token;
+        });
+    }
+
+    /**
+     * «Volver a comprar»: lo de un pedido anterior al carrito, con el precio y
+     * las existencias de hoy. Cada renglón queda con al menos lo que se pidió
+     * (sin pasar de lo que queda ni del tope por producto), así que pulsarlo
+     * dos veces no duplica nada. Lo que ya no se vende en línea se omite.
+     *
+     * @return array{token: string, agregados: int, recortados: list<array{nombre: string, quedan: int}>, omitidos: list<string>}
+     */
+    public function volverAComprar(?string $token, Pedido $pedido): array
+    {
+        $renglones = $pedido->items()->orderBy('variante_id')
+            ->get(['id', 'tienda_id', 'pedido_id', 'variante_id', 'nombre_producto', 'descripcion_variante', 'cantidad']);
+
+        return DB::transaction(function () use ($token, $renglones) {
+            [$carrito, $token] = $this->carritoBloqueado($token);
+            $resultado = ['token' => $token, 'agregados' => 0, 'recortados' => [], 'omitidos' => []];
+
+            foreach ($renglones as $renglon) {
+                $nombre = $renglon->nombre_producto.(in_array($renglon->descripcion_variante, [null, '', 'Única'], true) ? '' : ' ('.$renglon->descripcion_variante.')');
+
+                try {
+                    $variante = $this->varianteVendible($renglon->variante_id);
+                } catch (ReglaCarrito) {
+                    $resultado['omitidos'][] = $nombre;
+
+                    continue;
+                }
+
+                $tope = min($variante->stock, CarritoItem::CANTIDAD_MAXIMA);
+                if ($tope <= 0) {
+                    $resultado['omitidos'][] = $nombre;
+
+                    continue;
+                }
+                if ($renglon->cantidad > $tope) {
+                    $resultado['recortados'][] = ['nombre' => $nombre, 'quedan' => $tope];
+                }
+
+                $item = CarritoItem::where('carrito_id', $carrito->id)->where('variante_id', $variante->id)->first();
+                if ($item === null) {
+                    $item = new CarritoItem;
+                    $item->carrito()->associate($carrito);
+                    $item->variante()->associate($variante);
+                }
+                $item->cantidad = min(max($item->cantidad ?? 0, $renglon->cantidad), $tope);
+                $item->save();
+                $resultado['agregados']++;
+            }
+
+            $this->registrarActividad($carrito);
+
+            return $resultado;
         });
     }
 

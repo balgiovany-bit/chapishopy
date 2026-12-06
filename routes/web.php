@@ -132,6 +132,7 @@ $rutasVitrina = function () {
             Route::get('pagar', 'pagarConTarjeta')->middleware('throttle:checkout')->name('pedido.pagar');
             Route::get('factura', 'factura')->middleware('throttle:checkout')->name('pedido.factura');
             Route::post('resenas', 'resenar')->middleware('throttle:checkout')->name('pedido.resena');
+            Route::post('volver-a-comprar', 'volverAComprar')->middleware('throttle:carrito')->name('pedido.volver-a-comprar');
             Route::get('notas/{documento}', 'notaDeCredito')->whereNumber('documento')->middleware('throttle:checkout')->name('pedido.nota');
         });
     });

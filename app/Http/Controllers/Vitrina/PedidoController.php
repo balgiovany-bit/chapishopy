@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Vitrina;
 
+use App\Enums\EstadoPedido;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Vitrina\Concerns\CookieCarrito;
 use App\Http\Controllers\Vitrina\Concerns\EnlacePedido;
 use App\Http\Requests\Vitrina\ResenaRequest;
 use App\Http\Requests\Vitrina\SubirComprobanteRequest;
@@ -15,8 +17,11 @@ use App\Servicios\Fiscal\RenderizadorFactura;
 use App\Servicios\Pagos\ServicioMetodosPago;
 use App\Servicios\Pagos\ServicioPagos;
 use App\Servicios\Vitrina\EnlaceWhatsApp;
+use App\Servicios\Vitrina\ServicioCarrito;
+use App\Servicios\Vitrina\ServicioCuentaCliente;
 use App\Servicios\Vitrina\ServicioResenas;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,7 +34,7 @@ use Throwable;
  */
 class PedidoController extends Controller
 {
-    use EnlacePedido;
+    use CookieCarrito, EnlacePedido;
 
     public function __construct(
         private readonly ServicioPagos $pagos,
@@ -52,6 +57,7 @@ class PedidoController extends Controller
             'urlFactura' => $pedido->documentoFiscal?->certificado() ? $this->enlacePedido($pedido, 'vitrina.pedido.factura') : null,
             'porCalificar' => $this->resenas->porCalificar($pedido),
             'urlResena' => $this->enlacePedido($pedido, 'vitrina.pedido.resena'),
+            'urlVolverAComprar' => $pedido->estado === EstadoPedido::Entregado ? $this->enlacePedido($pedido, 'vitrina.pedido.volver-a-comprar') : null,
             'whatsapp' => EnlaceWhatsApp::para($this->contexto->tienda(), "Hola, le escribo por mi pedido #{$pedido->numero}."),
             'notas' => $pedido->notasDeCredito()->where('estado', 'certificado')->get(['id', 'tienda_id', 'pedido_id', 'tipo_dte', 'total', 'fecha_certificacion'])
                 ->map(fn (DocumentoFiscal $nota) => [
@@ -63,6 +69,30 @@ class PedidoController extends Controller
     }
 
     /** Reseña de un producto recibido: el enlace firmado del pedido entregado es la prueba de compra. */
+    /** Lo de un pedido entregado vuelve al carrito, con el precio y las existencias de hoy. */
+    public function volverAComprar(Request $request, int $numero, ServicioCarrito $carritos, ServicioCuentaCliente $cuentas): RedirectResponse
+    {
+        $pedido = $this->pedido($numero);
+        abort_unless($pedido->estado === EstadoPedido::Entregado, 404);
+
+        $resultado = $carritos->volverAComprar($this->tokenCarrito($request), $pedido);
+        $this->recordarCarrito($resultado['token']);
+        if ($cliente = $cuentas->actual()) {
+            $carritos->asociarCliente($resultado['token'], $cliente);
+        }
+
+        $avisos = array_map(fn (array $r) => "De {$r['nombre']} solo quedaban {$r['quedan']}.", $resultado['recortados']);
+        if ($resultado['omitidos'] !== []) {
+            $avisos[] = 'Ya no están disponibles: '.implode(', ', $resultado['omitidos']).'.';
+        }
+        $redireccion = redirect()->route('vitrina.carrito.show');
+        if ($resultado['agregados'] > 0) {
+            $redireccion->with('exito', "Los productos de su pedido #{$pedido->numero} están en su carrito.");
+        }
+
+        return $avisos === [] ? $redireccion : $redireccion->with('aviso', implode(' ', $avisos));
+    }
+
     public function resenar(ResenaRequest $request, int $numero): RedirectResponse
     {
         $pedido = $this->pedido($numero);
