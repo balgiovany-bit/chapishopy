@@ -105,7 +105,14 @@ $rutasVitrina = function () {
                 Route::delete('direcciones/{direccion}', [Vitrina\PerfilController::class, 'eliminarDireccion'])->whereNumber('direccion')->name('direcciones.destroy');
                 Route::put('seguridad', [Vitrina\PerfilController::class, 'contrasena'])->middleware('throttle:contrasena')->name('seguridad');
                 Route::delete('/', [Vitrina\PerfilController::class, 'cerrar'])->middleware('throttle:contrasena')->name('cerrar');
+                // Lista de deseos: el favorito a quitar lo encuentra el ámbito de tienda y lo autoriza su policy.
+                Route::get('favoritos', [Vitrina\FavoritoController::class, 'index'])->name('favoritos');
             });
+        });
+
+        Route::middleware('cliente.cuenta')->prefix('favoritos')->name('favoritos.')->controller(Vitrina\FavoritoController::class)->group(function () {
+            Route::post('/', 'store')->middleware('throttle:carrito')->name('store');
+            Route::delete('{favorito}', 'destroy')->whereNumber('favorito')->middleware('throttle:carrito')->name('destroy');
         });
 
         Route::prefix('carrito')->name('carrito.')->controller(Vitrina\CarritoController::class)->group(function () {

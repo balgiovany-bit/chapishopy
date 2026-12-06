@@ -13,6 +13,8 @@ use App\Servicios\Vitrina\Bloques\PaginaInicio;
 use App\Servicios\Vitrina\Bloques\PreparadorPagina;
 use App\Servicios\Vitrina\CatalogoVitrina;
 use App\Servicios\Vitrina\EnlaceWhatsApp;
+use App\Servicios\Vitrina\ServicioCuentaCliente;
+use App\Servicios\Vitrina\ServicioFavoritos;
 use App\Servicios\Vitrina\ServicioResenas;
 use Illuminate\View\View;
 
@@ -75,10 +77,12 @@ class CatalogoController extends Controller
         ]);
     }
 
-    public function producto(string $producto): View
+    public function producto(string $producto, ServicioCuentaCliente $cuentas, ServicioFavoritos $favoritos): View
     {
         $ficha = $this->catalogo->producto($producto);
         abort_if($ficha === null, 404);
+        // Lo de esta persona (el corazón de la ficha) no sale de la caché del catálogo.
+        $cliente = $cuentas->actual();
 
         $tienda = $this->contexto->tienda();
         $soloVitrina = $ficha['producto']->solo_vitrina;
@@ -94,6 +98,10 @@ class CatalogoController extends Controller
             'telefonoTienda' => $soloVitrina ? $tienda->telefono : null,
             'selector' => $this->catalogo->selector($ficha['producto']),
             'resenas' => $this->resenas->publicadas($ficha['producto']),
+            'comprador' => [
+                'conCuenta' => $cliente !== null,
+                'favorito' => $cliente === null ? null : $favoritos->de($cliente, $ficha['producto']),
+            ],
             'whatsapp' => EnlaceWhatsApp::para($tienda, "Hola, me interesa «{$ficha['producto']->nombre}»: ".route('vitrina.producto', ['producto' => $ficha['producto']->slug])),
         ]);
     }

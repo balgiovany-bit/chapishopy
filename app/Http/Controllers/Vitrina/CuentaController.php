@@ -41,6 +41,12 @@ class CuentaController extends Controller
         // Destinos de regreso de una lista cerrada: nunca una URL que venga de la petición.
         if ($request->query('volver') === 'checkout') {
             $request->session()->put('url.intended', route('vitrina.checkout.show'));
+        } elseif ($request->query('volver') === 'producto') {
+            // Del corazón o del «Avísame» de una ficha: vuelve a esa ficha si es un producto a la venta de esta tienda.
+            $slug = $request->query('producto');
+            if (is_string($slug) && preg_match('/\A[a-z0-9-]{1,190}\z/', $slug) === 1 && $this->catalogo->producto($slug) !== null) {
+                $request->session()->put('url.intended', route('vitrina.producto', ['producto' => $slug]));
+            }
         }
 
         return view('vitrina.cuenta.ingresar', ['paraComprar' => $this->vieneDelCheckout($request)]);

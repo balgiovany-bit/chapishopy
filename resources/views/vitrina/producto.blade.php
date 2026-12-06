@@ -163,6 +163,32 @@
                 </form>
                 @endif
 
+                {{-- Lista de deseos: con cuenta guarda o quita; sin cuenta lleva a ingresar y vuelve a esta ficha. --}}
+                <div class="mt-4" data-favorito>
+                    @php($claseFavorito = 'inline-flex items-center gap-2 text-sm font-medium text-stone-600 hover:text-tienda-tinta')
+                    @if ($comprador['favorito'])
+                        <form method="POST" action="{{ route('vitrina.favoritos.destroy', ['favorito' => $comprador['favorito']->id]) }}" data-envio-unico>
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="{{ $claseFavorito }} text-tienda-tinta">
+                                <x-icono nombre="corazon" clase="size-5 fill-current" /> Quitar de favoritos
+                            </button>
+                        </form>
+                    @elseif ($comprador['conCuenta'])
+                        <form method="POST" action="{{ route('vitrina.favoritos.store') }}" data-envio-unico>
+                            @csrf
+                            <input type="hidden" name="producto_id" value="{{ $producto->id }}">
+                            <button type="submit" class="{{ $claseFavorito }}">
+                                <x-icono nombre="corazon" clase="size-5" /> Guardar en favoritos
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('vitrina.cuenta.ingresar', ['volver' => 'producto', 'producto' => $producto->slug]) }}" class="{{ $claseFavorito }}">
+                            <x-icono nombre="corazon" clase="size-5" /> Guardar en favoritos
+                        </a>
+                    @endif
+                </div>
+
                 @if ($producto->solo_vitrina)
                     <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-donde">
                         <h2 id="titulo-donde" class="text-sm font-semibold text-stone-900">Dónde conseguirlo</h2>

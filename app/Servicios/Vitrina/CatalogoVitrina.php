@@ -447,6 +447,24 @@ class CatalogoVitrina
             ->whereColumn('precio_comparacion', '>', 'precio'));
     }
 
+    /**
+     * Tarjetas de estos productos en el orden dado; los que ya no están a la
+     * venta no aparecen. Sin caché: la lista es de una persona (sus favoritos).
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Producto>
+     */
+    public function tarjetasDe(array $ids): Collection
+    {
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        $productos = $this->tarjetas()->whereIn('id', $ids)->get()->keyBy('id');
+
+        return new Collection(collect($ids)->map(fn (int $id) => $productos->get($id))->filter()->values()->all());
+    }
+
     /** Consulta base de las tarjetas de producto: solo las columnas que se pintan. */
     private function tarjetas(): Builder
     {

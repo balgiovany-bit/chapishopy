@@ -34,6 +34,7 @@
                 @foreach ($secciones as $ancla => $etiqueta)
                     <li><a href="#{{ $ancla }}" class="block rounded-control px-3 py-1.5 whitespace-nowrap hover:bg-white hover:text-stone-900">{{ $etiqueta }}</a></li>
                 @endforeach
+                <li><a href="{{ route('vitrina.cuenta.favoritos') }}" class="flex items-center gap-1.5 rounded-control px-3 py-1.5 whitespace-nowrap hover:bg-white hover:text-stone-900"><x-icono nombre="corazon" clase="size-4" /> Mis favoritos</a></li>
             </ul>
         </nav>
 
