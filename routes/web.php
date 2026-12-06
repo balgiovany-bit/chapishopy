@@ -110,6 +110,12 @@ $rutasVitrina = function () {
             });
         });
 
+        // «Avísame cuando haya»: el aviso a cancelar lo encuentra el ámbito de tienda y lo autoriza su policy.
+        Route::middleware('cliente.cuenta')->prefix('avisos-existencia')->name('avisos-existencia.')->controller(Vitrina\AvisoExistenciaController::class)->group(function () {
+            Route::post('/', 'store')->middleware('throttle:carrito')->name('store');
+            Route::delete('{aviso}', 'destroy')->whereNumber('aviso')->middleware('throttle:carrito')->name('destroy');
+        });
+
         Route::middleware('cliente.cuenta')->prefix('favoritos')->name('favoritos.')->controller(Vitrina\FavoritoController::class)->group(function () {
             Route::post('/', 'store')->middleware('throttle:carrito')->name('store');
             Route::delete('{favorito}', 'destroy')->whereNumber('favorito')->middleware('throttle:carrito')->name('destroy');

@@ -14,6 +14,7 @@ use App\Models\Departamento;
 use App\Models\Municipio;
 use App\Models\Pedido;
 use App\Servicios\Vitrina\CatalogoVitrina;
+use App\Servicios\Vitrina\ServicioAvisosExistencia;
 use App\Servicios\Vitrina\ServicioCarrito;
 use App\Servicios\Vitrina\ServicioCuentaCliente;
 use App\Servicios\Vitrina\ServicioPerfilCliente;
@@ -132,7 +133,7 @@ class CuentaController extends Controller
         return redirect()->route('vitrina.cuenta.ingresar')->with('exito', 'Contraseña guardada. Ya puede ingresar.');
     }
 
-    public function show(): View
+    public function show(ServicioAvisosExistencia $avisos): View
     {
         $cliente = $this->cuentas->actual();
 
@@ -149,6 +150,7 @@ class CuentaController extends Controller
                 ->orderByDesc('es_principal')->orderBy('id')
                 ->get(['id', 'tienda_id', 'cliente_id', 'nombre_contacto', 'telefono', 'departamento_id', 'municipio_id', 'direccion', 'referencia', 'latitud', 'longitud', 'es_principal']),
             'maximoDirecciones' => ServicioPerfilCliente::MAXIMO_DIRECCIONES,
+            'avisosExistencia' => $avisos->pendientesDe($cliente),
             // Lo que la tienda tiene rebajado ahora (precio anterior mayor que el actual).
             'ofertas' => $this->catalogo->paraSeccion('ofertas', null, [], self::OFERTAS_EN_CUENTA),
             'departamentos' => Departamento::orderBy('nombre')->get(['id', 'nombre']),

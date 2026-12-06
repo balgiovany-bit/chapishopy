@@ -105,10 +105,10 @@ class AvisoExistenciaTest extends TestCase
         $this->crearCliente($this->alfa, 'ana@correo.test');
         $this->ingresar('alfa', 'ana@correo.test');
 
-        $this->pedirAviso('alfa', $conStock)->assertSessionHasErrors('variante_id');
+        $this->pedirAviso('alfa', $conStock)->assertSessionHasErrorsIn('aviso', 'variante_id');
         $this->pedirAviso('alfa', $deBeta)->assertNotFound();
         $this->pedirAviso('alfa', $oculto)->assertNotFound();
-        $this->post(route('vitrina.avisos-existencia.store', ['tienda' => 'alfa']), ['variante_id' => 'x'])->assertSessionHasErrors('variante_id');
+        $this->post(route('vitrina.avisos-existencia.store', ['tienda' => 'alfa']), ['variante_id' => 'x'])->assertSessionHasErrorsIn('aviso', 'variante_id');
 
         $this->assertSame(0, $this->avisos($this->alfa));
         $this->assertSame(0, $this->avisos($this->beta));

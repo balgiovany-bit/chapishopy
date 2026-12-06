@@ -1,6 +1,6 @@
 <x-layouts.vitrina titulo="Mi cuenta">
     @php
-        $secciones = ['pedidos' => 'Mis pedidos'] + ($ofertas->isNotEmpty() ? ['ofertas' => 'Ofertas'] : [])
+        $secciones = ['pedidos' => 'Mis pedidos'] + ($avisosExistencia->isNotEmpty() ? ['avisos-existencia' => 'Avísame'] : []) + ($ofertas->isNotEmpty() ? ['ofertas' => 'Ofertas'] : [])
             + ['datos' => 'Mis datos', 'direcciones' => 'Direcciones', 'seguridad' => 'Contraseña', 'avisos' => 'Promociones'];
     @endphp
     <div class="mx-auto max-w-3xl px-5 sm:px-8">
@@ -63,6 +63,29 @@
                 </ul>
             @endif
         </section>
+
+        {{-- «Avísame cuando haya» pendientes: se cancelan aquí --}}
+        @if ($avisosExistencia->isNotEmpty())
+            <section id="avisos-existencia" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-avisos-existencia">
+                <h2 id="titulo-avisos-existencia" class="text-base font-semibold text-stone-900">Avísame cuando haya</h2>
+                <p class="mt-1 text-sm text-stone-600">Le escribimos una vez, apenas la tienda reponga cada uno.</p>
+                <ul class="mt-4 divide-y divide-stone-100">
+                    @foreach ($avisosExistencia as $aviso)
+                        @continue($aviso->variante?->producto === null)
+                        <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                            <a href="{{ route('vitrina.producto', ['producto' => $aviso->variante->producto->slug]) }}" class="min-w-0 font-medium text-stone-900 underline-offset-2 hover:underline">
+                                {{ $aviso->variante->producto->nombre }}@if ($aviso->variante->descripcion() !== 'Única') <span class="font-normal text-stone-500">({{ $aviso->variante->descripcion() }})</span>@endif
+                            </a>
+                            <form method="POST" action="{{ route('vitrina.avisos-existencia.destroy', ['aviso' => $aviso->id]) }}" data-envio-unico>
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-xs font-medium text-stone-500 hover:text-stone-900">Cancelar aviso</button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
 
         {{-- Ofertas: lo que la tienda tiene rebajado ahora --}}
         @if ($ofertas->isNotEmpty())

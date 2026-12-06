@@ -3,8 +3,10 @@
 namespace App\Servicios\Vitrina;
 
 use App\Enums\EventoAuditoria;
+use App\Models\AvisoExistencia;
 use App\Models\Cliente;
 use App\Models\DireccionCliente;
+use App\Models\Favorito;
 use App\Servicios\Auditoria\ServicioAuditoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -127,6 +129,9 @@ class ServicioPerfilCliente
         DB::transaction(function () use ($cliente) {
             $bloqueado = Cliente::whereKey($cliente->id)->lockForUpdate()->firstOrFail();
             $bloqueado->direcciones()->delete();
+            // Sus favoritos y sus «Avísame cuando haya» también son datos suyos.
+            Favorito::where('cliente_id', $bloqueado->id)->delete();
+            AvisoExistencia::where('cliente_id', $bloqueado->id)->delete();
             $bloqueado->forceFill([
                 'nombre' => 'Cuenta cerrada',
                 'email' => 'cerrada-'.$bloqueado->id.'@cuenta-cerrada.invalid',

@@ -20,10 +20,12 @@ use App\Mail\PedidoEntregado;
 use App\Mail\PedidoListoRetiro;
 use App\Mail\PedidoNoEntregado;
 use App\Mail\PedidoRecibido;
+use App\Mail\ProductoDisponible;
 use App\Mail\QuejaRecibida;
 use App\Mail\QuejaRespondida;
 use App\Mail\RecordatorioCarrito;
 use App\Mail\ResumenStockBajo;
+use App\Models\AvisoExistencia;
 use App\Models\Carrito;
 use App\Models\Cliente;
 use App\Models\ComprobanteTransferencia;
@@ -36,6 +38,7 @@ use App\Models\Tienda;
 use App\Multitienda\ContextoTienda;
 use App\Servicios\Catalogo\ServicioAvisoStock;
 use App\Servicios\Fiscal\RenderizadorFactura;
+use App\Servicios\Vitrina\ServicioAvisosExistencia;
 use App\Servicios\Vitrina\ServicioCuentaCliente;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
@@ -80,6 +83,7 @@ class ServicioCorreos
             TipoCorreo::QuejaRecibida => $this->quejaRecibida($tienda, $id),
             TipoCorreo::QuejaRespondida => $this->quejaRespondida($tienda, $id),
             TipoCorreo::ResumenStockBajo => $this->resumenStockBajo($tienda),
+            TipoCorreo::ProductoDisponible => $this->productoDisponible($tienda, $id),
         };
 
         if (filled($destinatario) && $correo !== null) {
@@ -281,6 +285,30 @@ class ServicioCorreos
         }
 
         return [$tienda->dueno?->email, new ResumenStockBajo($tienda, $variantes, $avisoStock->minimo(), route('panel.productos.index'))];
+    }
+
+    /**
+     * Al comprador que pidió «Avísame cuando haya». Si al enviar la variante ya
+     * no tiene stock (se vendió en esos minutos), el aviso vuelve a quedar
+     * pendiente y no sale nada.
+     *
+     * @return array{0: ?string, 1: ?Mailable}
+     */
+    private function productoDisponible(Tienda $tienda, int $avisoId): array
+    {
+        $aviso = AvisoExistencia::with(['cliente', 'variante.valores', 'variante.producto'])->find($avisoId);
+        $variante = $aviso?->variante;
+
+        if ($aviso === null || $aviso->cliente === null || $variante?->producto === null) {
+            return [null, null];
+        }
+        if ($variante->stock <= 0) {
+            app(ServicioAvisosExistencia::class)->devolverAPendiente($aviso);
+
+            return [null, null];
+        }
+
+        return [$aviso->cliente->email, new ProductoDisponible($tienda, $variante, route('vitrina.producto', ['tienda' => $tienda->slug, 'producto' => $variante->producto->slug]))];
     }
 
     private function enlacePedido(Tienda $tienda, Pedido $pedido): string

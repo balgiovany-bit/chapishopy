@@ -163,6 +163,38 @@
                 </form>
                 @endif
 
+                {{--
+                    «Avísame cuando haya»: aparece con la variante elegida agotada. Con
+                    JavaScript sigue al selector de opciones (data-aviso-variante); sin
+                    cuenta lleva a ingresar y vuelve a esta ficha.
+                --}}
+                @unless ($producto->solo_vitrina)
+                    @php($yaPedido = in_array($inicial['id'], $comprador['avisos'], true))
+                    <div class="mt-4 rounded-caja bg-white p-4 ring-1 ring-stone-200" data-aviso-existencia
+                        data-avisos-pendientes="{{ json_encode($comprador['avisos']) }}" @if ($inicial['disponible']) hidden @endif>
+                        @if ($comprador['conCuenta'])
+                            <p class="flex items-start gap-2 text-sm text-stone-700" data-aviso-pendiente @unless ($yaPedido) hidden @endunless>
+                                <x-icono nombre="check-circulo" clase="size-5 shrink-0 text-tienda-tinta" /> Le avisaremos por correo cuando vuelva a haber.
+                            </p>
+                            <form method="POST" action="{{ route('vitrina.avisos-existencia.store') }}" data-aviso-formulario data-envio-unico @if ($yaPedido) hidden @endif>
+                                @csrf
+                                <input type="hidden" name="variante_id" value="{{ $inicial['id'] }}" data-aviso-variante>
+                                <p class="text-sm text-stone-600">Se agotó. Le escribimos apenas la tienda lo reponga.</p>
+                                <button type="submit" class="boton boton-tienda-contorno mt-3">
+                                    <x-icono nombre="campana" clase="size-4.5" /> Avísame cuando haya
+                                </button>
+                            </form>
+                        @else
+                            <p class="text-sm text-stone-600">Se agotó. Ingrese con su cuenta y le escribimos apenas la tienda lo reponga.</p>
+                            <a href="{{ route('vitrina.cuenta.ingresar', ['volver' => 'producto', 'producto' => $producto->slug]) }}" class="boton boton-tienda-contorno mt-3">
+                                <x-icono nombre="campana" clase="size-4.5" /> Avísame cuando haya
+                            </a>
+                        @endif
+                    </div>
+                    {{-- Fuera del recuadro: si la opción ya tiene existencias, el recuadro está oculto. --}}
+                    @error('variante_id', 'aviso')<p class="error-campo">{{ $message }}</p>@enderror
+                @endunless
+
                 {{-- Lista de deseos: con cuenta guarda o quita; sin cuenta lleva a ingresar y vuelve a esta ficha. --}}
                 <div class="mt-4" data-favorito>
                     @php($claseFavorito = 'inline-flex items-center gap-2 text-sm font-medium text-stone-600 hover:text-tienda-tinta')

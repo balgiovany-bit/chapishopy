@@ -33,3 +33,6 @@ Schedule::command('pedidos:avisar-contra-entrega')->dailyAt('14:00')->withoutOve
 
 // Resumen de poco stock al dueño que lo pidió (8:05 en Guatemala), una vez al día.
 Schedule::command('inventario:resumen-stock-bajo')->dailyAt('14:05')->withoutOverlapping();
+
+// «Avísame cuando haya»: cada aviso pendiente cuya variante ya tiene stock sale una sola vez.
+Schedule::command('inventario:avisar-existencias')->everyTenMinutes()->withoutOverlapping();

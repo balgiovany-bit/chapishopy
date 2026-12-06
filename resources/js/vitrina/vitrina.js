@@ -67,6 +67,14 @@ function iniciarSelectorVariantes() {
     const textoAgregar = formulario?.querySelector('[data-texto-agregar]');
     const campoCantidad = formulario?.querySelector('[data-cantidad-producto]');
     const radios = [...botones.querySelectorAll('[data-valor-opcion]')];
+    // «Avísame cuando haya»: va aparte del formulario de compra y sigue a la variante elegida.
+    const aviso = document.querySelector('[data-aviso-existencia]');
+    let avisosPendientes = [];
+    try {
+        avisosPendientes = JSON.parse(aviso?.dataset.avisosPendientes ?? '[]').map(Number);
+    } catch {
+        avisosPendientes = [];
+    }
     const porHuella = new Map(selector.variantes.map((variante) => [variante.huella, variante]));
 
     botones.hidden = false;
@@ -132,6 +140,19 @@ function iniciarSelectorVariantes() {
         }
         if (textoAgregar) {
             textoAgregar.textContent = vendible ? 'Agregar al carrito' : completa ? 'No disponible' : 'Elija una opción';
+        }
+        if (aviso) {
+            const agotada = Boolean(variante && !variante.disponible);
+            aviso.hidden = !agotada;
+            if (agotada) {
+                const campo = aviso.querySelector('[data-aviso-variante]');
+                if (campo) {
+                    campo.value = String(variante.id);
+                }
+                const yaPedido = avisosPendientes.includes(Number(variante.id));
+                aviso.querySelector('[data-aviso-pendiente]')?.toggleAttribute('hidden', !yaPedido);
+                aviso.querySelector('[data-aviso-formulario]')?.toggleAttribute('hidden', yaPedido);
+            }
         }
     };
 

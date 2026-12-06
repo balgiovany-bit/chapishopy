@@ -13,6 +13,7 @@ use App\Servicios\Vitrina\Bloques\PaginaInicio;
 use App\Servicios\Vitrina\Bloques\PreparadorPagina;
 use App\Servicios\Vitrina\CatalogoVitrina;
 use App\Servicios\Vitrina\EnlaceWhatsApp;
+use App\Servicios\Vitrina\ServicioAvisosExistencia;
 use App\Servicios\Vitrina\ServicioCuentaCliente;
 use App\Servicios\Vitrina\ServicioFavoritos;
 use App\Servicios\Vitrina\ServicioResenas;
@@ -77,7 +78,7 @@ class CatalogoController extends Controller
         ]);
     }
 
-    public function producto(string $producto, ServicioCuentaCliente $cuentas, ServicioFavoritos $favoritos): View
+    public function producto(string $producto, ServicioCuentaCliente $cuentas, ServicioFavoritos $favoritos, ServicioAvisosExistencia $avisos): View
     {
         $ficha = $this->catalogo->producto($producto);
         abort_if($ficha === null, 404);
@@ -101,6 +102,8 @@ class CatalogoController extends Controller
             'comprador' => [
                 'conCuenta' => $cliente !== null,
                 'favorito' => $cliente === null ? null : $favoritos->de($cliente, $ficha['producto']),
+                // Variantes de esta ficha con «Avísame cuando haya» pendiente.
+                'avisos' => $cliente === null ? [] : $avisos->variantesPendientes($cliente, $ficha['producto']),
             ],
             'whatsapp' => EnlaceWhatsApp::para($tienda, "Hola, me interesa «{$ficha['producto']->nombre}»: ".route('vitrina.producto', ['producto' => $ficha['producto']->slug])),
         ]);
