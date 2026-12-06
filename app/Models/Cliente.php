@@ -47,6 +47,31 @@ class Cliente extends Authenticatable
         return $consulta->where('acepta_marketing', true)->whereNotNull('email_verified_at');
     }
 
+    /** Los filtros del listado del panel, ya validados; también los usa la exportación. */
+    public function scopeFiltrados(Builder $consulta, ?string $buscar, bool $promociones): Builder
+    {
+        return $consulta
+            ->when($buscar, fn ($q) => $q->where(fn ($q) => $q
+                ->where('nombre', 'like', '%'.$buscar.'%')
+                ->orWhere('email', 'like', '%'.$buscar.'%')))
+            ->when($promociones, fn ($q) => $q->aceptanPromociones());
+    }
+
+    /**
+     * Pedidos y monto comprado, contando solo los pedidos que se pagaron. Va
+     * después del select(): un select() posterior borraría los agregados.
+     */
+    public function scopeConTotales(Builder $consulta): Builder
+    {
+        $pagados = fn ($pedidos) => $pedidos->cobrados();
+
+        return $consulta
+            ->withCount(['pedidos', 'pedidos as pedidos_pagados' => $pagados])
+            ->withSum(['pedidos as total_comprado' => $pagados], 'total')
+            ->withMax('pedidos as ultimo_pedido_at', 'created_at')
+            ->withCasts(['ultimo_pedido_at' => 'datetime']);
+    }
+
     public function direcciones(): HasMany
     {
         return $this->hasMany(DireccionCliente::class);

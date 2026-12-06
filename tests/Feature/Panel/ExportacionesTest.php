@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Panel;
 
+use App\Enums\EstadoTienda;
 use App\Enums\EventoAuditoria;
 use App\Models\Cliente;
 use App\Models\RegistroAuditoria;
@@ -91,9 +92,10 @@ class ExportacionesTest extends TestCase
         $respuesta = $this->actingAs($this->duenoDe($this->cafe))->get(route('panel.exportar.contabilidad', ['periodo' => '30-dias']));
 
         $respuesta->assertOk();
-        $contenido = $respuesta->streamedContent();
-        $this->assertStringContainsString('Ventas brutas,205.00', $contenido);
-        $this->assertStringContainsString('Facturas emitidas', $contenido);
+        $filas = $this->filas($respuesta);
+        $this->assertContains(['Ventas brutas', '205.00'], $filas);
+        $this->assertContains(['Facturas emitidas', '1'], $filas);
+        $this->assertContains(['IVA neto', '21.96'], $filas, '205 ÷ 1.12 = 183.04 gravable, 21.96 de IVA');
     }
 
     public function test_una_formula_en_los_datos_no_llega_viva_a_excel(): void
@@ -125,6 +127,15 @@ class ExportacionesTest extends TestCase
         $registro = RegistroAuditoria::where('evento', EventoAuditoria::DatosExportados)->sole();
         $this->assertSame($this->cafe->id, $registro->tienda_id);
         $this->assertSame(['tipo' => 'clientes', 'filas' => 1], $registro->datos);
+    }
+
+    /** El aviso de tienda suspendida dice «Puede consultar y exportar su información»: tiene que ser cierto. */
+    public function test_una_tienda_suspendida_puede_exportar(): void
+    {
+        $this->cafe->update(['estado' => EstadoTienda::Suspendida]);
+
+        $this->actingAs($this->duenoDe($this->cafe))->get(route('panel.exportar.pedidos'))->assertOk();
+        $this->actingAs($this->duenoDe($this->cafe))->get(route('panel.exportar.clientes'))->assertOk();
     }
 
     public function test_los_botones_estan_en_cada_pantalla(): void

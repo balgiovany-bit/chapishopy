@@ -23,4 +23,10 @@ class TiendaPolicy
     {
         return $actor->gestionaCatalogo() && $actor->perteneceA($tienda);
     }
+
+    /** Pedidos, clientes y productos en bloque son datos personales y de negocio: dueño y administrador. */
+    public function exportar(User $actor, Tienda $tienda): bool
+    {
+        return $actor->gestionaCatalogo() && $actor->perteneceA($tienda);
+    }
 }

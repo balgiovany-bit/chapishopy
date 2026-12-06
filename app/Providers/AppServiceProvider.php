@@ -163,6 +163,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('quejas', fn (Request $request) => Limit::perHour(20)->by($request->ip()));
         // Carga de imágenes: por tienda, para que una tienda no degrade a las demás.
         RateLimiter::for('imagenes', fn (Request $request) => Limit::perMinute(20)->by('tienda:'.$request->user()?->tienda_id));
+        // Exportar a Excel recorre tablas enteras: holgado para uso normal, corto para un script.
+        RateLimiter::for('exportaciones', fn (Request $request) => Limit::perMinute(10)->by('exportar:'.$request->user()?->getAuthIdentifier()));
         // La vista previa al lado del editor de páginas se refresca sola (con espera de 1.5 s).
         RateLimiter::for('vista-previa', fn (Request $request) => Limit::perMinute(60)->by('vista-previa:'.$request->user()?->getAuthIdentifier()));
         // La campanita pregunta cada 30 s mientras la pestaña está a la vista: holgura para varias pestañas.

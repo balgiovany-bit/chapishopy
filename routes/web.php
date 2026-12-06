@@ -259,6 +259,14 @@ Route::prefix('panel')->name('panel.')->group(function () {
             Route::get('clientes', [Panel\ClienteController::class, 'index'])->middleware(['panel.desbloqueo:ventas', 'can:viewAny,'.Cliente::class])->name('clientes.index');
             Route::get('clientes/{cliente}', [Panel\ClienteController::class, 'show'])->middleware(['panel.desbloqueo:ventas', 'can:view,cliente'])->name('clientes.show');
 
+            // Exportar a Excel: dueño y administrador (lo decide TiendaPolicy::exportar en cada Form Request).
+            Route::prefix('exportar')->name('exportar.')->middleware('throttle:exportaciones')->controller(Panel\ExportacionController::class)->group(function () {
+                Route::get('pedidos', 'pedidos')->middleware('panel.desbloqueo:ventas')->name('pedidos');
+                Route::get('clientes', 'clientes')->middleware('panel.desbloqueo:ventas')->name('clientes');
+                Route::get('productos', 'productos')->middleware('panel.desbloqueo:catalogo')->name('productos');
+                Route::get('contabilidad', 'contabilidad')->middleware('panel.desbloqueo:ventas')->name('contabilidad');
+            });
+
             // Campañas por correo: todo el equipo consulta; dueño y administrador escriben, prueban y envían.
             Route::prefix('campanas')->name('campanas.')->middleware('panel.desbloqueo:ventas')->controller(Panel\CampanaController::class)->group(function () {
                 Route::get('/', 'index')->middleware('can:viewAny,'.Campana::class)->name('index');

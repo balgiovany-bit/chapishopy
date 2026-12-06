@@ -1,6 +1,12 @@
 <x-layouts.panel titulo="Clientes">
     <x-encabezado-pagina antetitulo="Comercio" titulo="Clientes"
-        descripcion="Quienes le han comprado, de quien más ha comprado a quien menos." />
+        descripcion="Quienes le han comprado, de quien más ha comprado a quien menos.">
+        @if ($tiendaActiva && auth()->user()->can('exportar', $tiendaActiva))
+            <x-slot:acciones>
+                <x-boton variante="secundario" icono="descargar" :href="route('panel.exportar.clientes', array_filter(['buscar' => $buscar, 'promociones' => $promociones ? 1 : null]))">Exportar a Excel</x-boton>
+            </x-slot:acciones>
+        @endif
+    </x-encabezado-pagina>
 
     <form method="GET" class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" role="search">
         <label for="buscar" class="sr-only">Buscar</label>

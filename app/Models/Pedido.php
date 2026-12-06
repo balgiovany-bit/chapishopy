@@ -116,6 +116,25 @@ class Pedido extends Model
     }
 
     /**
+     * Los filtros del listado del panel (ya validados): estado, y número
+     * («#12» o «12») o nombre o correo del cliente. Los usa también la
+     * exportación, para que el archivo traiga lo mismo que la pantalla.
+     *
+     * @param  Builder<Pedido>  $consulta
+     * @param  array{estado?: ?string, buscar?: ?string}  $filtros
+     */
+    public function scopeFiltrados(Builder $consulta, array $filtros): void
+    {
+        $buscar = $filtros['buscar'] ?? null;
+
+        $consulta
+            ->when($filtros['estado'] ?? null, fn ($q, $estado) => $q->where('estado', $estado))
+            ->when($buscar, fn ($q) => ctype_digit(ltrim((string) $buscar, '#'))
+                ? $q->where('numero', (int) ltrim((string) $buscar, '#'))
+                : $q->whereHas('cliente', fn ($cliente) => $cliente->where('nombre', 'like', '%'.$buscar.'%')->orWhere('email', 'like', '%'.$buscar.'%')));
+    }
+
+    /**
      * Código de seis cifras que el comprador muestra al recoger en tienda.
      * Se deriva del pedido con la llave de la aplicación: no se guarda, no se
      * adivina con el número de pedido y es siempre el mismo para ese pedido.

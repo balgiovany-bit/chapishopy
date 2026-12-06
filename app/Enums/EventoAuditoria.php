@@ -55,6 +55,7 @@ enum EventoAuditoria: string
     case GastoRegistrado = 'gasto_registrado';
     case GastoActualizado = 'gasto_actualizado';
     case GastoRetirado = 'gasto_retirado';
+    case DatosExportados = 'datos_exportados';
 
     public function etiqueta(): string
     {
@@ -110,6 +111,7 @@ enum EventoAuditoria: string
             self::GastoRegistrado => 'Gasto de la plataforma registrado',
             self::GastoActualizado => 'Gasto de la plataforma actualizado',
             self::GastoRetirado => 'Gasto de la plataforma retirado',
+            self::DatosExportados => 'Datos exportados a Excel',
         };
     }
 
@@ -123,7 +125,7 @@ enum EventoAuditoria: string
             self::ImpersonacionIniciada, self::ImpersonacionFinalizada, self::ImpersonacionCaducada, self::AccionImpersonada => 'aviso',
             self::TiendaEstadoCambiado, self::TiendaRetirada, self::SuscripcionCambiada, self::PedidoEstadoCambiado, self::ContrasenaCambiada, self::ContrasenaRestablecida,
             self::DosFactoresActivado, self::DosFactoresDesactivado, self::CodigosRecuperacionRegenerados => 'info',
-            self::CobroRegistrado, self::CobroAnulado, self::GastoRegistrado, self::GastoActualizado, self::GastoRetirado => 'info',
+            self::CobroRegistrado, self::CobroAnulado, self::GastoRegistrado, self::GastoActualizado, self::GastoRetirado, self::DatosExportados => 'info',
             default => 'neutro',
         };
     }

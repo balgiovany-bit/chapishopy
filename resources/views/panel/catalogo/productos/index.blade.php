@@ -4,6 +4,9 @@
             @if ($plan?->limite_productos !== null)
                 <span class="text-sm text-stone-500">{{ $totalProductos }} de {{ $plan->limite_productos }} productos</span>
             @endif
+            @if ($tiendaActiva && auth()->user()->can('exportar', $tiendaActiva))
+                <x-boton variante="secundario" icono="descargar" :href="route('panel.exportar.productos')">Exportar a Excel</x-boton>
+            @endif
             @can('create', App\Models\Producto::class)
                 <x-boton :href="route('panel.productos.create')" icono="mas">Nuevo producto</x-boton>
             @endcan

@@ -2,6 +2,9 @@
     <x-encabezado-pagina antetitulo="Ventas" titulo="Pedidos"
         :descripcion="$pendientes > 0 ? $pendientes.' '.($pendientes === 1 ? 'pedido espera' : 'pedidos esperan').' confirmación de pago.' : 'Los pedidos de su tienda, del más reciente al más antiguo.'">
         <x-slot:acciones>
+            @if ($tiendaActiva && auth()->user()->can('exportar', $tiendaActiva))
+                <x-boton variante="secundario" icono="descargar" :href="route('panel.exportar.pedidos', array_filter($filtros))">Exportar a Excel</x-boton>
+            @endif
             <x-boton variante="secundario" :href="route('panel.pedidos.hojas')" target="_blank" rel="noopener">Imprimir hojas por despachar</x-boton>
         </x-slot:acciones>
     </x-encabezado-pagina>

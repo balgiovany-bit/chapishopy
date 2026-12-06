@@ -8,7 +8,13 @@
 @endphp
 <x-layouts.panel titulo="Estadísticas">
     <x-encabezado-pagina antetitulo="Su tienda en números" titulo="Estadísticas"
-        descripcion="Ventas cobradas, lo más vendido, el resumen para su contador y lo que tiene en bodega." />
+        descripcion="Ventas cobradas, lo más vendido, el resumen para su contador y lo que tiene en bodega.">
+        @if ($tiendaActiva && auth()->user()->can('exportar', $tiendaActiva))
+            <x-slot:acciones>
+                <x-boton variante="secundario" icono="descargar" :href="route('panel.exportar.contabilidad', ['periodo' => $datos['periodo']->value])">Resumen para el contador (Excel)</x-boton>
+            </x-slot:acciones>
+        @endif
+    </x-encabezado-pagina>
 
     <nav class="mt-6 flex flex-wrap gap-2" aria-label="Periodo">
         @foreach ($periodos as $periodo)

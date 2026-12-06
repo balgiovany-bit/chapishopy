@@ -34,17 +34,13 @@ class PedidoController extends Controller
     public function index(FiltrarPedidosRequest $request): View
     {
         $filtros = $request->validated();
-        $buscar = $filtros['buscar'] ?? null;
 
         return view('panel.pedidos.index', [
             'pedidos' => Pedido::query()
                 ->select(['id', 'tienda_id', 'cliente_id', 'numero', 'estado', 'total', 'metodo_entrega', 'created_at'])
                 ->with('cliente:id,tienda_id,nombre,email')
                 ->withCount('items')
-                ->when($filtros['estado'] ?? null, fn ($q, $estado) => $q->where('estado', $estado))
-                ->when($buscar, fn ($q) => ctype_digit(ltrim((string) $buscar, '#'))
-                    ? $q->where('numero', (int) ltrim((string) $buscar, '#'))
-                    : $q->whereHas('cliente', fn ($cliente) => $cliente->where('nombre', 'like', '%'.$buscar.'%')->orWhere('email', 'like', '%'.$buscar.'%')))
+                ->filtrados($filtros)
                 ->latest('id')
                 ->paginate(20)
                 ->withQueryString(),
