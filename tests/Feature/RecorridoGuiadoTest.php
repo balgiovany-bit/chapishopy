@@ -123,6 +123,19 @@ class RecorridoGuiadoTest extends TestCase
         $this->assertRecorrido($this->get($enlace), 2, 'comprobante');
     }
 
+    public function test_el_comprador_recibe_guia_al_crear_su_cuenta_y_en_mi_cuenta(): void
+    {
+        $slug = ['tienda' => 'cafe-antigua'];
+
+        $this->assertRecorrido($this->get(route('vitrina.cuenta.ingresar', $slug)), 2, 'mismo correo');
+        $this->assertRecorrido($this->get(route('vitrina.cuenta.registro', $slug)), 2, '10 caracteres', 'confirmar');
+
+        $this->actingAs($this->compradorCon($this->tienda, 'ana@correo.test'), 'cliente');
+        $cuenta = $this->get(route('vitrina.cuenta.show', $slug));
+        $this->assertRecorrido($cuenta, 3, 'pestaña', 'comprobante');
+        $cuenta->assertSee('data-recorrido-reiniciar', false)->assertSee('Volver a ver las guías');
+    }
+
     public function test_como_soporte_el_recorrido_queda_apagado(): void
     {
         $this->actingAs($this->duenoDe($this->tienda));
