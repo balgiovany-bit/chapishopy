@@ -28,6 +28,25 @@ agregó y borró el 30/11 (`50a84bf`/`4c52f92`, ya en el espejo) y como autor de
 secreto. Nada de lo del 07/12 trae migraciones, dependencias ni variables nuevas. El SSH a la VM desde
 el asistente quedó bloqueado por el control de permisos; el sitio respondió 200 por HTTPS.
 
+**Desplegado el 07/12** con la frase del usuario («Autorizo hacer push al espejo y desplegar en la VM
+todo lo trabajado del 03/12 al 07/12»). Pasos 3 a 8 de 7.1 hechos:
+- `REDIS_PASSWORD` generada en la VM sin mostrarla (64 caracteres); copia previa en
+  `.env.docker.respaldo-20261207` (600, se puede borrar cuando todo esté bien).
+- Respaldo `chapishopy-20261207-143851`, copiado a la laptop y verificado con `sha256sum -c`.
+- Push `ed6821a..4526702`; `desplegar.sh` con las 5 migraciones en `DONE`. **Ojo:** el script se
+  actualizó a sí mismo con el `git pull` y bash siguió con la versión vieja, que no traía
+  `comprobantes:privatizar`; se corrió aparte: 0 comprobantes en el volumen público. En el próximo
+  despliegue ya corre la versión nueva.
+- Comprobado: `/up`, las tres vitrinas, panel y plataforma en 200; íconos de las tres tiendas 200; la
+  ruta pública de comprobantes 404; HSTS y CSP presentes; sin migraciones pendientes;
+  `inventario:verificar` íntegro (116 variantes, 45 pedidos); el programador corre
+  `inventario:avisar-existencias` y `pagos:conciliar`; registros sin errores; `demo:aplicar-apariencia`
+  hecho.
+- **Pendiente del paso 9:** retirar las 9 tiendas antiguas suspendidas (ids 1–8 y 10; la lista se
+  comprobó sin `--confirmar`, ninguna de ejemplo). El control de permisos bloqueó el
+  `--confirmar` por ser destructivo: necesita la frase del usuario. `huerto-atitlan` (id 9, borrador)
+  la suspende el usuario desde la plataforma con motivo. Después, la prueba del evaluador (7.0).
+
 ## Empiece aquí (05/12/2026)
 
 **Hasta dónde leer:** esta sección, la 0 y la 7 bastan para retomar. Las secciones 2, 3, 8 y 9 se
