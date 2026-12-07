@@ -1,6 +1,6 @@
 <x-dynamic-component :component="'layouts.'.$area" titulo="Notificaciones">
     <x-encabezado-pagina titulo="Notificaciones" descripcion="Lo que pasó mientras no estaba: pedidos, comprobantes, inventario y soporte.">
-        @if ($avisos->contains(fn ($aviso) => $aviso->read_at === null))
+        @if (! isset($impersonacion) && $avisos->contains(fn ($aviso) => $aviso->read_at === null))
             <x-slot:acciones>
                 <form method="POST" action="{{ route($area.'.notificaciones.leer-todas') }}" data-envio-unico>
                     @csrf
@@ -9,6 +9,13 @@
             </x-slot:acciones>
         @endif
     </x-encabezado-pagina>
+
+    @isset($impersonacion)
+        <p class="mt-6 flex items-start gap-2 rounded-caja bg-acento-50 px-4 py-3 text-sm text-acento-900 ring-1 ring-acento-600/20">
+            <x-icono nombre="soporte" clase="mt-0.5 size-4 shrink-0" />
+            <span>{{ App\Http\Controllers\Autenticacion\NotificacionesBaseController::NOTA_SOPORTE }} Puede abrirlos para revisar a qué llevan.</span>
+        </p>
+    @endisset
 
     <section class="tarjeta mt-8 overflow-hidden">
         <ul class="divide-y divide-stone-100">

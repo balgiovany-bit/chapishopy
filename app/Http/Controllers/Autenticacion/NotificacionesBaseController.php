@@ -21,6 +21,9 @@ abstract class NotificacionesBaseController extends Controller
 {
     use Area;
 
+    /** Soporte que entra como el dueño no le apaga sus avisos; la pantalla lo dice. */
+    public const NOTA_SOPORTE = 'Como soporte, los avisos quedan sin leer para el dueño.';
+
     public function __construct(private readonly ContextoImpersonacion $impersonacion) {}
 
     public function index(Request $request): View
@@ -73,9 +76,11 @@ abstract class NotificacionesBaseController extends Controller
 
     public function leerTodas(Request $request): RedirectResponse
     {
-        if (! $this->impersonacion->hayImpersonacion()) {
-            $request->user($this->guard())->unreadNotifications()->update(['read_at' => now()]);
+        if ($this->impersonacion->hayImpersonacion()) {
+            return redirect($this->ruta('notificaciones.index'))->with('aviso', self::NOTA_SOPORTE);
         }
+
+        $request->user($this->guard())->unreadNotifications()->update(['read_at' => now()]);
 
         return redirect($this->ruta('notificaciones.index'))->with('exito', 'Todas las notificaciones quedaron leídas.');
     }

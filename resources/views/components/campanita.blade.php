@@ -1,4 +1,4 @@
-@props(['href', 'recientes' => null, 'leerTodas' => null, 'pendientes' => 0, 'oscuro' => false, 'abre' => 'abajo'])
+@props(['href', 'recientes' => null, 'leerTodas' => null, 'pendientes' => 0, 'oscuro' => false, 'abre' => 'abajo', 'soporte' => false])
 @php
     $etiqueta = match (true) {
         $pendientes === 0 => 'Notificaciones',
@@ -34,13 +34,19 @@
         class="absolute {{ $posicion }} z-50 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-white text-left text-stone-900 shadow-elevada ring-1 ring-stone-900/10">
         <div class="flex items-center justify-between gap-3 border-b border-stone-100 px-4 py-3">
             <p class="text-sm font-semibold">Notificaciones</p>
-            @if ($leerTodas)
+            @if ($leerTodas && ! $soporte)
                 <form method="POST" action="{{ $leerTodas }}" data-campanita-leer-todas @if ($pendientes === 0) hidden @endif>
                     @csrf
                     <button type="submit" class="text-xs font-semibold text-marca-700 hover:text-marca-900">Marcar todas como leídas</button>
                 </form>
             @endif
         </div>
+        @if ($soporte)
+            <p class="flex items-start gap-2 border-b border-acento-100 bg-acento-50 px-4 py-2.5 text-xs text-acento-900">
+                <x-icono nombre="soporte" clase="mt-px size-4 shrink-0" />
+                <span>{{ App\Http\Controllers\Autenticacion\NotificacionesBaseController::NOTA_SOPORTE }}</span>
+            </p>
+        @endif
         {{-- La llena campanita.js con textContent; cada aviso se abre con un POST que lo marca leído. --}}
         <ul data-campanita-lista class="max-h-96 divide-y divide-stone-100 overflow-y-auto">
             <li class="px-4 py-6 text-center text-sm text-stone-500">Cargando…</li>
