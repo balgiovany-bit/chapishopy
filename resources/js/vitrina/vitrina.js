@@ -1,4 +1,4 @@
-import { iniciarAlertas, iniciarDesplegables, iniciarEnvioUnico, iniciarMapasSiHay, iniciarMunicipiosPorDepartamento } from '../comun/interfaz.js';
+import { iniciarAlertas, iniciarDesplegables, iniciarEnvioUnico, iniciarMapasSiHay, iniciarMunicipiosPorDepartamento, iniciarVerContrasena } from '../comun/interfaz.js';
 import { iniciarSecciones } from './secciones.js';
 
 /**
@@ -628,6 +628,7 @@ iniciarMunicipiosPorDepartamento();
 iniciarDesplegables();
 iniciarAlertas();
 iniciarEnvioUnico();
+iniciarVerContrasena();
 iniciarSelectorVariantes();
 iniciarGaleria();
 iniciarCantidades();
