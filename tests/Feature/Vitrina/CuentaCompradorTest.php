@@ -213,6 +213,42 @@ class CuentaCompradorTest extends TestCase
     }
 
     /**
+     * 07/12/2026, pedido del usuario: las pestañas de «Mi cuenta» deben decir
+     * dónde está el comprador. Una sección a la vez, la activa marcada, la misma
+     * barra en «Mis favoritos», y al guardar se vuelve a la misma pestaña.
+     */
+    public function test_las_pestanas_de_mi_cuenta_marcan_donde_esta_el_comprador(): void
+    {
+        $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $this->crearTiendaPublica(['slug' => 'otra']);
+        $this->registrar('cafe-antigua', 'ana@correo.test');
+        $this->get($this->enlaceDe('ana@correo.test'));
+        $this->ingresar('cafe-antigua', 'ana@correo.test');
+        $cuenta = route('vitrina.cuenta.show', ['tienda' => 'cafe-antigua']);
+
+        $pagina = $this->get($cuenta)->assertOk()
+            ->assertSee('data-pestanas-cuenta', false)
+            ->assertSee('data-pestana="pedidos" aria-current="page"', false)
+            ->assertSee('data-seccion-cuenta="pedidos" data-visible', false);
+        foreach (['datos', 'direcciones', 'seguridad', 'avisos'] as $seccion) {
+            $pagina->assertSee('href="#'.$seccion.'" data-pestana="'.$seccion.'"', false)
+                ->assertSee('data-seccion-cuenta="'.$seccion.'"', false);
+        }
+        // «Cerrar mi cuenta» va en la pestaña de seguridad, con la contraseña.
+        $pagina->assertSee('id="cerrar" data-seccion-cuenta="seguridad"', false);
+
+        $this->get(route('vitrina.cuenta.favoritos', ['tienda' => 'cafe-antigua']))->assertOk()
+            ->assertSee('data-pestanas-cuenta', false)
+            ->assertSee('href="'.$cuenta.'#datos" data-pestana="datos"', false)
+            ->assertSee('data-pestana="favoritos" aria-current="page"', false);
+
+        $this->put(route('vitrina.cuenta.avisos', ['tienda' => 'cafe-antigua']), ['acepta_marketing' => '1'])
+            ->assertRedirect($cuenta.'#avisos');
+
+        $this->assertMatchesRegularExpression('/^iniciarPestanasCuenta\(\);$/m', file_get_contents(resource_path('js/vitrina/vitrina.js')));
+    }
+
+    /**
      * Falla del 07/12/2026: el registro y el ingreso dibujaban «Mostrar» junto a
      * la contraseña, pero el módulo de la vitrina nunca lo encendía.
      */
