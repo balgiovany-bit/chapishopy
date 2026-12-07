@@ -11,13 +11,30 @@ usuario dé la aplicación por pulida. Nada de push ni despliegue mientras tanto
 momento, cada push pide su propia frase de autorización, que nombre qué se sube. La única excepción,
 la actualización de Laravel, **ya subió y se desplegó el 05/12** con su frase (7.1, paso 1).
 
+## Hecho el 07/12/2026 (revisión del usuario en local)
+
+| Commit | Qué |
+| --- | --- |
+| `7f806d7`, `464e7eb` | **Falla corregida:** al «Entrar como dueño» en varias tiendas seguidas (pestañas abiertas), la plataforma se cerraba y la tercera mandaba a ingresar. `login()` destruía la sesión anterior y una petición atrasada de otra pestaña la recibía vacía. Ahora se rota antes de `login()` y la anterior no se destruye. Más probable en la VM (dos réplicas de PHP-FPM); allá conviene repetir la prueba de tres tiendas seguidas |
+| `311a83f`, `496b1ba` | **Falla corregida:** el botón «Mostrar» de la contraseña no funcionaba en la vitrina (registro, ingreso, cambio de contraseña): `vitrina.js` no lo encendía |
+| `d354d8e`, `dc41b13` | **Campanita como soporte:** la regla se queda (soporte no le apaga los avisos al dueño, el usuario lo confirmó), pero la campanita y la lista lo dicen, no ofrecen «Marcar todas» y esa acción ya no responde que las marcó. Las leídas siguen en gris en la lista (decisión del usuario) |
+| `ca03638`, `8be6e7b` | **Pestañas de «Mi cuenta» del comprador** (opción elegida: una sección a la vez): la activa subrayada con el color de la tienda, misma barra en «Mis favoritos», al guardar vuelve a la misma pestaña, un error abre la suya; «Contraseña» pasó a **Seguridad** con «Cerrar mi cuenta». Sin JavaScript se ve todo |
+
+Antes de subir, verificado el 07/12: suite completa **936 en verde** (7 123 aserciones), Pint limpio,
+`composer audit` y `npm audit` sin hallazgos, y revisión de secretos de **todo** el historial:
+ningún commit trae `.env`, `.env.docker`, `auth.json` ni `credenciales-*.txt`, y no hay llaves ni
+contraseñas con valor. El correo personal del usuario aparece en una línea de este documento que se
+agregó y borró el 30/11 (`50a84bf`/`4c52f92`, ya en el espejo) y como autor de los commits; no es un
+secreto. Nada de lo del 07/12 trae migraciones, dependencias ni variables nuevas. El SSH a la VM desde
+el asistente quedó bloqueado por el control de permisos; el sitio respondió 200 por HTTPS.
+
 ## Empiece aquí (05/12/2026)
 
 **Hasta dónde leer:** esta sección, la 0 y la 7 bastan para retomar. Las secciones 2, 3, 8 y 9 se
 consultan antes de tocar el servidor, el entorno o una decisión ya tomada.
 
 **Compruebe el estado con git, no con este texto:** `git status --short` (debe salir limpio),
-`git rev-list --count espejo/main..main` (al 05/12: **73**, con el commit de este traspaso) y
+`git rev-list --count espejo/main..main` (al 07/12: **107**, con el commit de este traspaso) y
 `git log --oneline -12`. Si los números no coinciden, alguien trabajó después de este traspaso:
 manda lo que diga git.
 
