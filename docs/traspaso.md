@@ -47,6 +47,20 @@ todo lo trabajado del 03/12 al 07/12»). Pasos 3 a 8 de 7.1 hechos:
   `--confirmar` por ser destructivo: necesita la frase del usuario. `huerto-atitlan` (id 9, borrador)
   la suspende el usuario desde la plataforma con motivo. Después, la prueba del evaluador (7.0).
 
+**Recorrido guiado (07/12, después del despliegue; solo en local, sin subir).** Pedido del usuario:
+indicaciones cortas la primera vez que dueño, empleado y comprador usan las pantallas donde más se
+equivocan. Decisiones (recomendación aceptada por el usuario): JavaScript propio sin dependencias
+(`resources/js/comun/recorrido.js`); lo visto se guarda en `localStorage` del navegador, **sin tabla
+ni columna nueva**; los pasos se declaran en la vista con `data-guia`, `data-guia-texto` y opcionales
+`data-guia-titulo` y `data-guia-objetivo` (para señalar el menú o la campanita del layout). Arranca solo
+con los pasos que la persona no ha visto (si aparece uno nuevo, por ejemplo el del comprobante, solo
+sale ese); el botón «Guía de esta pantalla» / «¿Cómo comprar?» los repite todos. No arranca si hay un
+error de formulario a la vista, en la vista previa del editor ni como soporte (`data-recorrido-apagado`
+en el `<main>` del panel). Pantallas: tablero, pedidos (lista y detalle), productos (lista, nuevo y
+edición), ficha de producto, carrito, checkout y página del pedido. Pruebas en
+`RecorridoGuiadoTest` (siete). Para verlo de nuevo en un navegador donde ya salió: el botón, o borrar
+la llave `chapishopy:recorrido` del almacenamiento local.
+
 ## Empiece aquí (05/12/2026)
 
 **Hasta dónde leer:** esta sección, la 0 y la 7 bastan para retomar. Las secciones 2, 3, 8 y 9 se
