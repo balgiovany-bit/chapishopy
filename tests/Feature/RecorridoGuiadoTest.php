@@ -136,6 +136,19 @@ class RecorridoGuiadoTest extends TestCase
         $this->get(route('panel.inicio'))->assertOk()->assertSee('data-recorrido-apagado', false);
     }
 
+    public function test_desde_soporte_se_pueden_volver_a_ver_todas_las_guias(): void
+    {
+        $this->actingAs($this->crearEmpleado($this->tienda));
+
+        $this->get(route('panel.soporte.index'))->assertOk()
+            ->assertSee('data-recorrido-reiniciar', false)
+            ->assertSee('Volver a ver las guías');
+
+        $modulo = file_get_contents(resource_path('js/comun/recorrido.js'));
+        $this->assertStringContainsString('[data-recorrido-reiniciar]', $modulo);
+        $this->assertStringContainsString('removeItem(CLAVE)', $modulo);
+    }
+
     public function test_el_recorrido_se_inicia_en_el_panel_y_en_la_vitrina(): void
     {
         $modulo = file_get_contents(resource_path('js/comun/recorrido.js'));
