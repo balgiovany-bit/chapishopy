@@ -211,4 +211,24 @@ class CuentaCompradorTest extends TestCase
 
         $this->assertFalse($this->cliente($tienda, 'ana@correo.test')->acepta_marketing);
     }
+
+    /**
+     * Falla del 07/12/2026: el registro y el ingreso dibujaban «Mostrar» junto a
+     * la contraseña, pero el módulo de la vitrina nunca lo encendía.
+     */
+    public function test_el_boton_mostrar_contrasena_funciona_en_la_vitrina(): void
+    {
+        $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+
+        $this->get(route('vitrina.cuenta.registro', ['tienda' => 'cafe-antigua']))
+            ->assertOk()
+            ->assertSee('data-ver-contrasena="campo-password"', false)
+            ->assertSee('data-ver-contrasena="campo-password_confirmation"', false);
+        $this->get(route('vitrina.cuenta.ingresar', ['tienda' => 'cafe-antigua']))
+            ->assertOk()
+            ->assertSee('data-ver-contrasena', false);
+
+        $js = file_get_contents(resource_path('js/vitrina/vitrina.js'));
+        $this->assertMatchesRegularExpression('/^iniciarVerContrasena\(\);$/m', $js, 'vitrina.js debe encender el botón «Mostrar».');
+    }
 }
