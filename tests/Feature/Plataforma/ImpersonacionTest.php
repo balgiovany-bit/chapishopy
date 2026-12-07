@@ -4,9 +4,13 @@ namespace Tests\Feature\Plataforma;
 
 use App\Enums\EventoAuditoria;
 use App\Enums\MotivoFinImpersonacion;
+use App\Models\AdministradorPlataforma;
 use App\Models\Impersonacion;
 use App\Models\RegistroAuditoria;
+use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Tests\Concerns\CreaEscenarios;
 use Tests\TestCase;
 
@@ -140,6 +144,90 @@ class ImpersonacionTest extends TestCase
             ->post(route('plataforma.tiendas.impersonar', $dueno->tienda), ['motivo' => self::MOTIVO]);
 
         $this->get(route('panel.perfil.edit'))->assertForbidden();
+    }
+
+    public function test_se_puede_pasar_de_una_tienda_a_otra_sin_perder_la_sesion_de_plataforma(): void
+    {
+        $admin = $this->crearAdministrador(conDosFactores: false);
+        $duenos = [$this->crearDueno(), $this->crearDueno(), $this->crearDueno()];
+
+        // Como en el navegador: cada petición arma sus guards desde la sesión.
+        $nueva = fn () => $this->app['auth']->forgetGuards();
+
+        // Ingreso real, para que la sesión lleve lo mismo que en el navegador.
+        $this->post(route('plataforma.ingresar.store'), ['email' => $admin->email, 'password' => UserFactory::CONTRASENA]);
+        $dosFactores = AdministradorPlataforma::factory()->conDosFactores()->raw();
+        $admin->forceFill(array_intersect_key($dosFactores, array_flip(['dos_factores_secreto', 'dos_factores_codigos_recuperacion', 'dos_factores_confirmado_at'])))->save();
+
+        foreach ($duenos as $dueno) {
+            $nueva();
+            $this->get(route('plataforma.tiendas.show', $dueno->tienda))->assertOk();
+            $nueva();
+            $this->post(route('plataforma.tiendas.impersonar', $dueno->tienda), ['motivo' => self::MOTIVO])
+                ->assertRedirect(route('panel.inicio'));
+            $nueva();
+            $this->get(route('panel.inicio'))->assertOk()->assertSee($dueno->tienda->nombre);
+            $nueva();
+            $this->getJson(route('panel.notificaciones.recientes'))->assertOk();
+            $nueva();
+            $this->getJson(route('plataforma.notificaciones.recientes'))->assertOk();
+
+            $nueva();
+            $this->assertAuthenticatedAs($admin, 'plataforma');
+            $this->assertAuthenticatedAs($dueno, 'web');
+        }
+
+        $this->assertSame(3, Impersonacion::count());
+        $this->assertSame(1, Impersonacion::whereNull('terminada_at')->count());
+    }
+
+    /**
+     * Falla del 07/12/2026: con varias pestañas abiertas, una petición que sale
+     * con la cookie anterior al cambio de tienda (la campanita de otra pestaña)
+     * recibía una sesión vacía, porque login() destruía la anterior; el
+     * navegador se quedaba con ella y el administrador perdía la plataforma:
+     * la tercera tienda mandaba a ingresar.
+     */
+    public function test_cambiar_de_tienda_no_destruye_la_sesion_que_usan_otras_pestanas(): void
+    {
+        config(['session.driver' => 'database']);
+        $cookie = config('session.cookie');
+        $admin = $this->crearAdministrador(conDosFactores: false);
+        [$a, $b, $c] = [$this->crearDueno(), $this->crearDueno(), $this->crearDueno()];
+
+        // Cada petición, como en el navegador: solo lo que trae su cookie.
+        $peticion = function (string $sesion) use ($cookie) {
+            $this->app['auth']->forgetGuards();
+            $this->app['session']->forgetDrivers();
+            $this->app->forgetInstance('session.store');
+
+            return $this->withCookie($cookie, $sesion);
+        };
+        $sesionDe = fn ($respuesta) => $respuesta->getCookie($cookie)->getValue();
+
+        $sesion = $sesionDe($this->post(route('plataforma.ingresar.store'), ['email' => $admin->email, 'password' => UserFactory::CONTRASENA]));
+        $dosFactores = AdministradorPlataforma::factory()->conDosFactores()->raw();
+        $admin->forceFill(array_intersect_key($dosFactores, array_flip(['dos_factores_secreto', 'dos_factores_codigos_recuperacion', 'dos_factores_confirmado_at'])))->save();
+
+        $sesion = $sesionDe($peticion($sesion)->post(route('plataforma.tiendas.impersonar', $a->tienda), ['motivo' => self::MOTIVO])
+            ->assertRedirect(route('panel.inicio')));
+        $deLaOtraPestana = $sesion;
+
+        $sesion = $sesionDe($peticion($sesion)->post(route('plataforma.tiendas.impersonar', $b->tienda), ['motivo' => self::MOTIVO])
+            ->assertRedirect(route('panel.inicio')));
+        $this->assertNotSame($deLaOtraPestana, $sesion, 'La sesión debe cambiar de identificador.');
+
+        // La sesión que todavía lleva la otra pestaña sigue existiendo con el
+        // administrador dentro: si se destruye, esa petición recibe una vacía
+        // y la cookie que devuelve deja al navegador sin la plataforma.
+        $fila = DB::table('sessions')->where('id', $deLaOtraPestana)->value('payload');
+        $this->assertNotNull($fila, 'La sesión anterior no debe destruirse al cambiar de tienda.');
+        $datos = json_decode(base64_decode($fila), true);
+        $this->assertSame($admin->id, $datos[Auth::guard('plataforma')->getName()] ?? null);
+
+        $peticion($sesion)->post(route('plataforma.tiendas.impersonar', $c->tienda), ['motivo' => self::MOTIVO])
+            ->assertRedirect(route('panel.inicio'));
+        $this->assertSame($c->tienda_id, Impersonacion::latest('id')->first()->tienda_id);
     }
 
     public function test_cerrar_sesion_en_plataforma_invalida_la_impersonacion(): void
