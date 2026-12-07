@@ -7,8 +7,11 @@
             <h1 class="text-2xl font-bold tracking-tight text-stone-900">Ingresar a su cuenta</h1>
             <p class="mt-2 text-sm text-stone-600">Vea sus pedidos y sus facturas en esta tienda.</p>
         @endif
+        <x-recorrido-boton texto="¿Cómo funciona?" class="mt-2 -ml-2" />
 
-        <form method="POST" action="{{ route('vitrina.cuenta.ingresar.store') }}" class="mt-8 space-y-5 rounded-caja bg-white p-6 ring-1 ring-stone-200" data-envio-unico>
+        <form method="POST" action="{{ route('vitrina.cuenta.ingresar.store') }}" class="mt-8 space-y-5 rounded-caja bg-white p-6 ring-1 ring-stone-200" data-envio-unico
+            data-guia="1" data-guia-titulo="Ya tengo cuenta"
+            data-guia-texto="Ingrese con el correo y la contraseña que usó en esta tienda. Cada tienda tiene sus propias cuentas: la de otra tienda no sirve aquí. Si no la recuerda, use «¿Olvidó su contraseña?».">
             @csrf
             <x-vitrina.boton-google />
             <x-campo nombre="email" etiqueta="Correo" tipo="email" requerido autocomplete="email" />
@@ -17,7 +20,8 @@
             <p class="text-center text-sm"><a href="{{ route('vitrina.cuenta.recuperar') }}" class="text-stone-600 underline-offset-2 hover:underline">¿Olvidó su contraseña?</a></p>
         </form>
 
-        <div class="mt-6 rounded-caja bg-white p-6 text-center ring-1 ring-stone-200">
+        <div class="mt-6 rounded-caja bg-white p-6 text-center ring-1 ring-stone-200" data-guia="2" data-guia-titulo="Primera vez"
+            data-guia-texto="Cree su cuenta en un minuto. Si ya compró aquí antes sin cuenta, regístrese con el mismo correo: le enviamos un enlace para activarla con sus pedidos.">
             <p class="text-sm font-semibold text-stone-900">¿Primera vez en esta tienda?</p>
             <p class="mt-1 text-sm text-stone-600">Cree su cuenta en un minuto{{ $paraComprar ? ' y vuelva directo a su compra' : '' }}.</p>
             <a href="{{ route('vitrina.cuenta.registro') }}" class="boton boton-tienda-contorno mt-4 w-full">Crear mi cuenta</a>

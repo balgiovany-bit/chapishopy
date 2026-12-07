@@ -29,10 +29,25 @@
             </div>
         @endif
 
-        <x-vitrina.pestanas-cuenta :secciones="$secciones" en-pagina />
+        {{-- Guías: repetir las de esta pantalla o volver a ver todas (recorrido.js muestra los botones). --}}
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <x-recorrido-boton texto="¿Cómo funciona mi cuenta?" class="-ml-2" />
+            <span data-recorrido-reiniciar-tarjeta hidden>
+                <button type="button" data-recorrido-reiniciar data-guia="3" data-guia-titulo="Volver a ver las guías"
+                    data-guia-texto="¿Quiere repasar cómo comprar? Con este botón las indicaciones vuelven a salir en el producto, el carrito, el pago y su pedido."
+                    class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-800">
+                    <x-icono nombre="reanudar" clase="size-4.5" /> Volver a ver las guías
+                </button>
+            </span>
+        </div>
+
+        <x-vitrina.pestanas-cuenta :secciones="$secciones" en-pagina data-guia="1" data-guia-titulo="Su cuenta por partes"
+            data-guia-texto="Cada pestaña muestra una parte de su cuenta: pedidos, datos, direcciones y seguridad. La pestaña subrayada es donde está ahora." />
 
         {{-- Pedidos --}}
-        <section id="pedidos" data-seccion-cuenta="pedidos" data-visible class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-mis-pedidos">
+        <section id="pedidos" data-seccion-cuenta="pedidos" data-visible class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-mis-pedidos"
+            data-guia="2" data-guia-titulo="Mis pedidos"
+            data-guia-texto="Sus compras en esta tienda. Abra una para ver en qué va, subir el comprobante si pagó por transferencia o descargar su factura.">
             <h2 id="titulo-mis-pedidos" class="text-base font-semibold text-stone-900">Mis pedidos</h2>
             @if ($pedidos->isEmpty())
                 <p class="mt-3 text-sm text-stone-600">Aún no tiene pedidos en esta tienda.</p>
