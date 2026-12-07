@@ -57,9 +57,12 @@ con los pasos que la persona no ha visto (si aparece uno nuevo, por ejemplo el d
 sale ese); el botón «Guía de esta pantalla» / «¿Cómo comprar?» los repite todos. No arranca si hay un
 error de formulario a la vista, en la vista previa del editor ni como soporte (`data-recorrido-apagado`
 en el `<main>` del panel). Pantallas: tablero, pedidos (lista y detalle), productos (lista, nuevo y
-edición), ficha de producto, carrito, checkout y página del pedido. Pruebas en
-`RecorridoGuiadoTest` (siete). Para verlo de nuevo en un navegador donde ya salió: el botón, o borrar
-la llave `chapishopy:recorrido` del almacenamiento local.
+edición), ficha de producto, carrito, checkout, página del pedido, ingresar, crear cuenta y «Mi
+cuenta». **«Volver a ver las guías»** (borra lo visto en ese navegador) está en *Soporte y quejas* del
+panel y en «Mi cuenta» del comprador. Pruebas en `RecorridoGuiadoTest` (nueve). Verificado antes de
+subir: suite completa **945 en verde** (7 220 aserciones), Pint limpio, `composer audit` y
+`npm audit` sin hallazgos; lo pendiente de subir son solo vistas, JS, CSS, pruebas y este documento
+(sin migraciones, dependencias ni variables nuevas).
 
 ## Empiece aquí (05/12/2026)
 
