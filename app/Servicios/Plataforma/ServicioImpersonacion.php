@@ -68,8 +68,12 @@ class ServicioImpersonacion
             return $impersonacion;
         });
 
-        Auth::guard('web')->login($dueno);
+        // La sesión cambia de identificador, pero la anterior no se destruye:
+        // otra pestaña puede tener en camino una petición con esa cookie, y si
+        // la encuentra vacía el navegador se queda sin la plataforma. Se rota
+        // antes de login(), que así solo destruye el identificador intermedio.
         $request->session()->regenerate();
+        Auth::guard('web')->login($dueno);
         $request->session()->put(self::SESION, $impersonacion->id);
 
         return $impersonacion;
