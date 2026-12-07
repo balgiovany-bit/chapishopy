@@ -5,6 +5,7 @@
  */
 import { iniciarCampanita } from './campanita.js';
 import { confirmar, notificar } from './dialogos.js';
+import { iniciarRecorrido } from './recorrido.js';
 
 /** Menú lateral en pantallas chicas: [data-menu-abrir], [data-menu-cerrar], [data-menu]. */
 export function iniciarMenuMovil() {
@@ -512,4 +513,5 @@ export function iniciarInterfazComun() {
     iniciarEnvioUnico();
     iniciarVerContrasena();
     iniciarCopiar();
+    iniciarRecorrido();
 }

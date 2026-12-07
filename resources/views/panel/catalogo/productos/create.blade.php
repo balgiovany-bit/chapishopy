@@ -20,7 +20,8 @@
                             ayuda="Normalmente no hace falta tocarlo. Minúsculas, números y guiones." />
                     </div>
                 </details>
-                <div>
+                <div data-guia="1" data-guia-titulo="La categoría"
+                    data-guia-texto="La categoría es obligatoria: es donde el comprador encuentra el producto. Si la que necesita no existe, créela primero con «Crear otra categoría».">
                     <div class="flex items-baseline justify-between gap-3">
                         <label for="campo-categoria" class="etiqueta">Categoría <span class="text-red-600">*</span></label>
                         <a href="{{ route('panel.categorias.index') }}" class="text-xs font-semibold text-marca-700 hover:underline">Crear otra categoría</a>
@@ -36,7 +37,8 @@
                 @include('panel.catalogo.productos.campo-marca', ['actual' => null])
                 <x-campo nombre="descripcion_corta" etiqueta="Descripción corta" maxlength="300" ayuda="Aparece en el listado de la vitrina." />
                 @include('panel.catalogo.productos.especificaciones', ['valores' => []])
-                <label class="flex items-start gap-3 rounded-xl bg-acento-50/60 p-4 text-sm text-stone-700 ring-1 ring-acento-200">
+                <label class="flex items-start gap-3 rounded-xl bg-acento-50/60 p-4 text-sm text-stone-700 ring-1 ring-acento-200"
+                    data-guia="2" data-guia-texto="Márquelo solo si el producto se muestra pero no se vende en línea. Si lo deja marcado por error, el comprador no verá el botón de compra.">
                     <input type="hidden" name="solo_vitrina" value="0">
                     <input type="checkbox" name="solo_vitrina" value="1" class="mt-0.5 size-4 rounded accent-marca-700" @checked(old('solo_vitrina', false))>
                     <span><span class="font-semibold text-stone-900">Solo vitrina: se muestra, pero no se vende en línea.</span>
@@ -45,7 +47,8 @@
             </div>
         </section>
 
-        <section class="tarjeta">
+        <section class="tarjeta" data-guia="3" data-guia-titulo="¿Una o varias versiones?"
+            data-guia-texto="Si se vende en varias versiones (tallas, colores, presentaciones), elija «Con opciones»: cada combinación tendrá su propio precio y stock. Si tiene un solo precio, deje «Una sola versión».">
             <div class="border-b border-stone-100 px-6 py-4">
                 <h2 class="text-sm font-semibold text-stone-900">¿Se vende en varias versiones?</h2>
                 <p class="mt-1 text-xs text-stone-500">Tallas, colores, presentaciones. Cada combinación tendrá su propio SKU, precio y stock.</p>
@@ -111,7 +114,8 @@
 
         <div class="flex justify-end gap-3">
             <x-boton variante="secundario" :href="route('panel.productos.index')">Cancelar</x-boton>
-            <x-boton icono="check" data-texto-enviando="Creando…">Crear producto</x-boton>
+            <x-boton icono="check" data-texto-enviando="Creando…" data-guia="4"
+                data-guia-texto="Se crea sin publicar. En la pantalla siguiente le pone precio, existencia y fotos, y lo publica cuando esté listo.">Crear producto</x-boton>
         </div>
     </form>
 </x-layouts.panel>

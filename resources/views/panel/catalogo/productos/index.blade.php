@@ -8,12 +8,14 @@
                 <x-boton variante="secundario" icono="descargar" :href="route('panel.exportar.productos')">Exportar a Excel</x-boton>
             @endif
             @can('create', App\Models\Producto::class)
-                <x-boton :href="route('panel.productos.create')" icono="mas">Nuevo producto</x-boton>
+                <x-boton :href="route('panel.productos.create')" icono="mas" data-guia="1" data-guia-titulo="Nuevo producto"
+                    data-guia-texto="Use «Nuevo producto» para crearlo con su nombre y su categoría. Se guarda sin publicar: nadie lo ve hasta que usted lo publique.">Nuevo producto</x-boton>
             @endcan
         </x-slot:acciones>
     </x-encabezado-pagina>
 
-    <form method="GET" action="{{ route('panel.productos.index') }}" class="mt-8 flex flex-col gap-3 sm:flex-row" role="search">
+    <form method="GET" action="{{ route('panel.productos.index') }}" class="mt-8 flex flex-col gap-3 sm:flex-row" role="search"
+        data-guia="2" data-guia-texto="Busque por nombre o filtre por categoría. «Sin publicar» le muestra los que todavía no ven sus compradores.">
         <div class="relative flex-1">
             <x-icono nombre="lupa" clase="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-stone-400" />
             <label for="buscar" class="sr-only">Buscar productos</label>
@@ -41,7 +43,8 @@
         @endif
     </form>
 
-    <section class="tarjeta mt-6 overflow-hidden">
+    <section class="tarjeta mt-6 overflow-hidden" data-guia="3" data-guia-titulo="Su catálogo"
+        data-guia-texto="El precio y el stock salen de las variantes de cada producto. Abra uno para cambiarlos, subir fotos o publicarlo.">
         <div class="overflow-x-auto">
             <table class="tabla">
                 <thead class="bg-stone-50/80">

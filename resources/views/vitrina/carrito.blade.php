@@ -2,6 +2,7 @@
 <x-layouts.vitrina titulo="Carrito">
     <div class="mx-auto max-w-7xl px-5 sm:px-8">
         <h1 class="{{ $estilo === 'minimalista' ? 'text-center font-titulos text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">Su carrito</h1>
+        <x-recorrido-boton texto="¿Cómo comprar?" class="mt-2 -ml-2" />
 
         @if ($resumen->estaVacio())
             <x-estado-vacio class="mt-6" icono="bolsa" titulo="Su carrito está vacío" descripcion="Cuando agregue productos, aparecerán aquí. Su carrito se guarda aunque cierre el navegador.">
@@ -9,7 +10,8 @@
             </x-estado-vacio>
         @else
             <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
-                <ul class="divide-y divide-stone-200 border-y border-stone-200" aria-label="Productos en el carrito">
+                <ul class="divide-y divide-stone-200 border-y border-stone-200" aria-label="Productos en el carrito" data-guia="1" data-guia-titulo="Lo que lleva"
+                    data-guia-texto="Cambie la cantidad y presione «Actualizar», o quite lo que ya no quiere. Si algo se agotó o cambió de precio, se lo avisamos aquí antes de pagar.">
                     @foreach ($resumen->lineas as $linea)
                         <li class="flex gap-4 py-5 sm:gap-6">
                             <div class="size-20 shrink-0 overflow-hidden rounded-xl bg-stone-100 sm:size-24">
@@ -61,7 +63,8 @@
                     @endforeach
                 </ul>
 
-                <aside class="rounded-caja bg-stone-50 p-6 ring-1 ring-stone-200 lg:sticky lg:top-28" aria-labelledby="titulo-resumen">
+                <aside class="rounded-caja bg-stone-50 p-6 ring-1 ring-stone-200 lg:sticky lg:top-28" aria-labelledby="titulo-resumen" data-guia="2" data-guia-titulo="Para pagar"
+                    data-guia-texto="Cuando esté listo, presione «Finalizar compra». Le pediremos ingresar o crear su cuenta en un minuto; su carrito no se pierde. El envío se calcula en el siguiente paso.">
                     <h2 id="titulo-resumen" class="text-base font-semibold text-stone-900">Resumen</h2>
                     <dl class="mt-5 space-y-3 text-sm">
                         <div class="flex justify-between">

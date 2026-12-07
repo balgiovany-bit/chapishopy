@@ -9,6 +9,7 @@
             <x-icono nombre="chevron-izquierda" clase="size-4" /> Volver al carrito
         </a>
         <h1 class="mt-3 {{ $estilo === 'minimalista' ? 'font-titulos text-3xl' : 'text-2xl font-bold tracking-tight sm:text-3xl' }} text-stone-900">Finalizar compra</h1>
+        <x-recorrido-boton texto="¿Cómo comprar?" class="mt-2 -ml-2" />
 
         @if ($errors->has('carrito') || $errors->has('llave_idempotencia'))
             <x-alerta tipo="error" class="mt-6">{{ $errors->first('carrito') ?: $errors->first('llave_idempotencia') }}</x-alerta>
@@ -21,7 +22,8 @@
 
             <div class="space-y-6">
                 {{-- Contacto --}}
-                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
+                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200" data-guia="1" data-guia-titulo="Sus datos"
+                    data-guia-texto="Revise su nombre y deje un teléfono donde le encuentren: la tienda o el mensajero le llaman si hay algún problema con la entrega.">
                     <h2 class="text-base font-semibold text-stone-900">1. Sus datos</h2>
                     <p class="mt-1 text-sm text-stone-600">El pedido queda en su cuenta: lo verá en <a href="{{ route('vitrina.cuenta.show') }}" class="font-medium text-tienda-tinta underline-offset-2 hover:underline">Mi cuenta</a> cuando vuelva.</p>
                     <div class="mt-5 grid gap-5 sm:grid-cols-2">
@@ -36,7 +38,8 @@
                 </section>
 
                 {{-- Entrega --}}
-                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
+                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200" data-guia="2" data-guia-titulo="Entrega"
+                    data-guia-texto="Elija si se lo enviamos o si lo recoge. Para envío, escoja departamento y municipio: el costo y los días se calculan solos. Si su municipio no aparece, la tienda todavía no envía ahí.">
                     <h2 class="text-base font-semibold text-stone-900">2. Entrega</h2>
                     <fieldset class="mt-5">
                         <legend class="sr-only">Método de entrega</legend>
@@ -113,7 +116,8 @@
                 </section>
 
                 {{-- Pago --}}
-                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
+                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200" data-guia="3" data-guia-titulo="Pago"
+                    data-guia-texto="Elija cómo pagar. Con transferencia, después de confirmar le mostramos la cuenta y sube la foto del comprobante. Con tarjeta, paga en la página segura de la pasarela: aquí nunca se escribe el número de tarjeta.">
                     <h2 class="text-base font-semibold text-stone-900">3. Pago</h2>
                     @if ($metodosPago === [])
                         <p class="mt-3 text-sm text-red-700">Esta tienda todavía no configuró cómo recibir pagos. Escríbale para coordinar.</p>
@@ -147,7 +151,8 @@
                 </section>
 
                 {{-- Factura --}}
-                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200">
+                <section class="rounded-caja bg-white p-6 ring-1 ring-stone-200" data-guia="4" data-guia-titulo="Factura"
+                    data-guia-texto="Deje CF si no necesita factura a su nombre. Si escribe su NIT, comprobamos que sea válido y llenamos el nombre registrado.">
                     <h2 class="text-base font-semibold text-stone-900">4. Factura</h2>
                     <div class="mt-5 grid gap-5 sm:grid-cols-2" data-consulta-nit="{{ route('vitrina.checkout.nit') }}">
                         <x-campo nombre="nit" etiqueta="NIT" :valor="old('nit', $cliente?->nit ?? 'CF')" requerido maxlength="15" ayuda="Deje CF si no necesita factura a su nombre. Al escribirlo comprobamos que sea válido." />
@@ -194,7 +199,8 @@
                 <p class="mt-2 text-xs text-stone-500" data-resumen="dias"></p>
                 <p class="mt-3 error-campo" data-error-campo="municipio_id" hidden></p>
 
-                <button type="submit" class="boton boton-tienda mt-6 w-full py-3 text-base {{ $estilo === 'moderna' ? 'rounded-full' : '' }}" data-texto-enviando="Confirmando…">
+                <button type="submit" class="boton boton-tienda mt-6 w-full py-3 text-base {{ $estilo === 'moderna' ? 'rounded-full' : '' }}" data-texto-enviando="Confirmando…"
+                    data-guia="5" data-guia-texto="Revise el total y presione «Confirmar pedido» una sola vez. Le enviamos un correo con el detalle de su pedido.">
                     Confirmar pedido
                 </button>
                 <p class="mt-3 text-xs leading-relaxed text-stone-500">

@@ -6,13 +6,15 @@
         <x-slot:acciones>
             @if ($producto->activo)
                 <x-insignia tono="exito" class="text-sm">Publicado</x-insignia>
-                <form method="POST" action="{{ route('panel.productos.despublicar', $producto) }}">
+                <form method="POST" action="{{ route('panel.productos.despublicar', $producto) }}" data-guia="3" data-guia-titulo="Publicado"
+                    data-guia-texto="Sus compradores ya lo ven. «Despublicar» lo oculta de la vitrina sin borrarlo; puede volver a Publicar cuando quiera.">
                     @csrf
                     <x-boton variante="secundario" icono="pausa">Despublicar</x-boton>
                 </form>
             @else
                 <x-insignia tono="neutro" class="text-sm">Sin publicar</x-insignia>
-                <form method="POST" action="{{ route('panel.productos.publicar', $producto) }}">
+                <form method="POST" action="{{ route('panel.productos.publicar', $producto) }}" data-guia="3" data-guia-titulo="Publicar"
+                    data-guia-texto="Mientras diga «Sin publicar», solo usted lo ve. Use Publicar cuando tenga precio, existencia y fotos: necesita al menos una variante activa.">
                     @csrf
                     <x-boton icono="mundo">Publicar</x-boton>
                 </form>
@@ -29,7 +31,8 @@
     <div class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div class="min-w-0 space-y-6">
             {{-- Variantes --}}
-            <section class="tarjeta overflow-hidden" id="variantes">
+            <section class="tarjeta overflow-hidden" id="variantes" data-guia="1" data-guia-titulo="Precio y existencia"
+                data-guia-texto="Precio y existencia (stock) se escriben en cada variante. Cambie los números y presione «Guardar variantes». Con la existencia en cero, la vitrina lo muestra agotado.">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-6 py-4">
                     <h2 class="text-sm font-semibold text-stone-900">Variantes</h2>
                     @if ($limiteVariantes !== null)
@@ -219,7 +222,8 @@
 
         <aside class="space-y-6">
             {{-- Fotos --}}
-            <section class="tarjeta overflow-hidden" id="imagenes">
+            <section class="tarjeta overflow-hidden" id="imagenes" data-guia="2" data-guia-titulo="Fotos"
+                data-guia-texto="Suba fotos en JPG, PNG o WebP; antes de subirlas puede recortarlas y girarlas. Un producto con fotos se vende mucho mejor.">
                 <div class="flex items-center justify-between border-b border-stone-100 px-5 py-4">
                     <h2 class="text-sm font-semibold text-stone-900">Fotos</h2>
                     @if ($limiteImagenes !== null)

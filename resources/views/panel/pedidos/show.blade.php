@@ -4,7 +4,8 @@
     </a>
     <x-encabezado-pagina class="mt-3" :titulo="'Pedido #'.$pedido->numero">
         <x-slot:acciones>
-            <x-boton variante="secundario" chico :href="route('panel.pedidos.hoja', $pedido)" target="_blank" rel="noopener">Imprimir hoja</x-boton>
+            <x-boton variante="secundario" chico :href="route('panel.pedidos.hoja', $pedido)" target="_blank" rel="noopener"
+                data-guia="5" data-guia-texto="Imprima la hoja para empacar: lleva los productos y los datos de entrega.">Imprimir hoja</x-boton>
             <x-insignia :tono="$pedido->estado->tono()" class="text-sm">{{ $pedido->estado->etiqueta() }}</x-insignia>
         </x-slot:acciones>
     </x-encabezado-pagina>
@@ -19,7 +20,8 @@
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
         <div class="space-y-6">
-            <section class="tarjeta overflow-hidden">
+            <section class="tarjeta overflow-hidden" data-guia="1" data-guia-titulo="Lo que pidió"
+                data-guia-texto="Los productos con el precio del momento de la compra. Si después cambia un precio en el catálogo, este pedido no cambia.">
                 <h2 class="border-b border-stone-100 px-6 py-4 text-base font-semibold text-stone-900">Productos</h2>
                 <table class="tabla">
                     <thead class="bg-stone-50/80">
@@ -167,7 +169,8 @@
                 </section>
             @endif
 
-            <section class="tarjeta p-6">
+            <section class="tarjeta p-6" data-guia="4" data-guia-titulo="Historial"
+                data-guia-texto="Cada cambio de estado queda aquí, con la fecha y quién lo hizo.">
                 <h2 class="text-base font-semibold text-stone-900">Historial</h2>
                 <ol class="mt-5 space-y-4 border-l-2 border-stone-100 pl-5">
                     @foreach ($pedido->estados->sortByDesc('id') as $fila)
@@ -186,7 +189,9 @@
 
         <div class="space-y-6">
             @if ($siguientes !== [])
-                    <form method="POST" action="{{ route('panel.pedidos.estado', $pedido) }}" class="tarjeta p-6" data-envio-unico>
+                    <form method="POST" action="{{ route('panel.pedidos.estado', $pedido) }}" class="tarjeta p-6" data-envio-unico
+                        data-guia="2" data-guia-titulo="Avanzar el pedido"
+                        data-guia-texto="Cambie el estado un paso a la vez: en preparación, en camino, entregado. El comprador lo ve en su pedido y recibe un correo cuando va en camino o está listo para recoger. Al marcarlo en camino se pide la empresa de envío. Cancelar devuelve las existencias al inventario.">
                         @csrf
                         @method('PATCH')
                         <h2 class="text-base font-semibold text-stone-900">Cambiar estado</h2>
@@ -246,7 +251,8 @@
             @endif
 
             @foreach ($pedido->pagos as $pago)
-                <section class="tarjeta p-6 text-sm">
+                <section class="tarjeta p-6 text-sm" @if ($loop->first) data-guia="3" data-guia-titulo="El pago"
+                    data-guia-texto="Cómo pagó el comprador y si ya está confirmado. Con transferencia, aquí aparece la foto del comprobante: revise en su banco que el dinero llegó antes de validarlo; al validarlo, el pedido queda pagado. Contra entrega se cobra al marcarlo entregado." @endif>
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="text-base font-semibold text-stone-900">Pago</h2>
                         <x-insignia :tono="$pago->estado->tono()">{{ $pago->estado->etiqueta() }}</x-insignia>

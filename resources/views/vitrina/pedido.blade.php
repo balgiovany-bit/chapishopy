@@ -10,6 +10,7 @@
             </div>
             <x-insignia :tono="$pedido->estado->tono()" class="text-sm">{{ $pedido->estado->etiqueta() }}</x-insignia>
         </div>
+        <x-recorrido-boton texto="¿Qué sigue?" class="mt-2 -ml-2" />
 
         {{-- Pago --}}
         @if ($pago)
@@ -19,7 +20,8 @@
                 $rechazado = $comprobantes->filter(fn ($comprobante) => $comprobante->rechazado_motivo !== null)->last();
                 $pendiente = $pago->estado === App\Enums\EstadoPago::Pendiente && $pedido->estado === App\Enums\EstadoPedido::Pendiente;
             @endphp
-            <section class="mt-8 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-pago">
+            <section class="mt-8 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-pago" data-guia="1" data-guia-titulo="Su pago"
+                data-guia-texto="Aquí ve cómo pagó y si la tienda ya lo confirmó. Si eligió pagar contra entrega, tenga listo el monto al recibir.">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="titulo-pago" class="text-base font-semibold text-stone-900">Pago: {{ $pago->metodo->etiqueta() }}</h2>
                     <x-insignia :tono="$pago->estado->tono()">{{ $pago->estado->etiqueta() }}</x-insignia>
@@ -40,7 +42,9 @@
                         @if ($rechazado)
                             <x-alerta tipo="aviso" titulo="La tienda no pudo validar su comprobante" class="mt-4">{{ $rechazado->rechazado_motivo }}</x-alerta>
                         @endif
-                        <form method="POST" action="{{ $urlComprobante }}" enctype="multipart/form-data" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" data-envio-unico>
+                        <form method="POST" action="{{ $urlComprobante }}" enctype="multipart/form-data" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" data-envio-unico
+                            data-guia="2" data-guia-titulo="Su comprobante"
+                            data-guia-texto="Después de transferir, suba aquí una foto clara del comprobante (JPG, PNG o WebP). La tienda lo revisa y su pedido pasa a pagado; si algo no cuadra, le dirá el motivo aquí mismo.">
                             @csrf
                             <div class="flex-1">
                                 <label for="campo-comprobante" class="etiqueta">Foto del comprobante</label>
@@ -70,7 +74,8 @@
         @endif
 
         {{-- Seguimiento --}}
-        <section class="mt-8 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-seguimiento">
+        <section class="mt-8 rounded-caja bg-white p-6 ring-1 ring-stone-200" aria-labelledby="titulo-seguimiento" data-guia="3" data-guia-titulo="Seguimiento"
+            data-guia-texto="Aquí ve en qué va su pedido. Le escribimos por correo cuando va en camino o está listo para recoger, y lo encuentra de nuevo en «Mi cuenta».">
             <h2 id="titulo-seguimiento" class="text-base font-semibold text-stone-900">Seguimiento</h2>
             <x-vitrina.etapas-pedido :pedido="$pedido" class="mt-5" />
             @if ($pedido->metodo_entrega === App\Enums\MetodoEntrega::Retiro && ! in_array($pedido->estado, [App\Enums\EstadoPedido::Entregado, App\Enums\EstadoPedido::Cancelado, App\Enums\EstadoPedido::Devuelto], true))

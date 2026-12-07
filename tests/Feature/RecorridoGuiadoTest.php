@@ -90,6 +90,7 @@ class RecorridoGuiadoTest extends TestCase
 
     public function test_el_catalogo_guia_a_crear_y_publicar_productos(): void
     {
+        $this->crearCategoria($this->tienda, 'Café');
         $producto = $this->crearProductoSimple($this->tienda, 'Café de Antigua', '85.00', 10);
         $this->actingAs($this->duenoDe($this->tienda));
 

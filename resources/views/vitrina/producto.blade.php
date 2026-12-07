@@ -78,7 +78,8 @@
                 <form method="POST" action="{{ route('vitrina.carrito.agregar') }}" class="mt-8 space-y-6" data-agregar-carrito data-envio-unico>
                     @csrf
                 @endif
-                    <div data-selector-variantes>
+                    <div data-selector-variantes @if ($conOpciones) data-guia="1" data-guia-titulo="Elija su versión"
+                        data-guia-texto="Escoja una opción de cada grupo, por ejemplo talla y color. El precio y las unidades disponibles cambian según lo que elija." @endif>
                         <script type="application/json" data-selector-datos>@json($selector)</script>
 
                         @if ($conOpciones)
@@ -143,14 +144,16 @@
                     <div class="flex flex-wrap items-end gap-3">
                         <div>
                             <label for="cantidad" class="text-sm font-semibold text-stone-900">Cantidad</label>
-                            <div class="mt-2 flex items-center rounded-lg bg-white ring-1 ring-stone-300" data-cantidad>
+                            <div class="mt-2 flex items-center rounded-lg bg-white ring-1 ring-stone-300" data-cantidad
+                                data-guia="2" data-guia-texto="Indique cuántas unidades quiere. No deja pasar de las que hay disponibles.">
                                 <button type="button" data-cantidad-menos class="grid size-11 place-items-center text-stone-600 hover:text-stone-900" aria-label="Quitar uno"><x-icono nombre="menos" clase="size-4" /></button>
                                 <input id="cantidad" type="number" name="cantidad" value="{{ old('cantidad', 1) }}" min="1" max="{{ max(1, $inicial['disponibles']) }}" inputmode="numeric" data-cantidad-producto
                                     class="w-14 border-0 bg-transparent p-0 text-center text-sm font-semibold tabular-nums focus:ring-0 focus:outline-none">
                                 <button type="button" data-cantidad-mas class="grid size-11 place-items-center text-stone-600 hover:text-stone-900" aria-label="Agregar uno"><x-icono nombre="mas" clase="size-4" /></button>
                             </div>
                         </div>
-                        <button type="submit" data-boton-agregar @disabled($todoAgotado)
+                        <button type="submit" data-boton-agregar @disabled($todoAgotado) data-guia="3" data-guia-titulo="Al carrito"
+                            data-guia-texto="Agregue al carrito y siga viendo la tienda. Su carrito se guarda aunque cierre el navegador; para pagar le pediremos ingresar con su cuenta."
                             class="boton boton-tienda h-12 flex-1 px-6 text-base {{ $estilo === 'moderna' ? 'rounded-full' : ($estilo === 'minimalista' ? 'rounded-none tracking-wide uppercase' : '') }}">
                             <x-icono nombre="bolsa" clase="size-5" /> <span data-texto-agregar>{{ $todoAgotado ? 'Agotado' : 'Agregar al carrito' }}</span>
                         </button>
@@ -171,6 +174,7 @@
                 @unless ($producto->solo_vitrina)
                     @php($yaPedido = in_array($inicial['id'], $comprador['avisos'], true))
                     <div class="mt-4 rounded-caja bg-white p-4 ring-1 ring-stone-200" data-aviso-existencia
+                        data-guia="4" data-guia-texto="¿Se agotó lo que busca? Pida que le avisemos por correo apenas la tienda lo reponga."
                         data-avisos-pendientes="{{ json_encode($comprador['avisos']) }}" @if ($inicial['disponible']) hidden @endif>
                         @if ($comprador['conCuenta'])
                             <p class="flex items-start gap-2 text-sm text-stone-700" data-aviso-pendiente @unless ($yaPedido) hidden @endunless>
@@ -196,7 +200,7 @@
                 @endunless
 
                 {{-- Lista de deseos: con cuenta guarda o quita; sin cuenta lleva a ingresar y vuelve a esta ficha. --}}
-                <div class="mt-4" data-favorito>
+                <div class="mt-4" data-favorito data-guia="5" data-guia-texto="Guárdelo en favoritos para encontrarlo después en «Mi cuenta».">
                     @php($claseFavorito = 'inline-flex items-center gap-2 text-sm font-medium text-stone-600 hover:text-tienda-tinta')
                     @if ($comprador['favorito'])
                         <form method="POST" action="{{ route('vitrina.favoritos.destroy', ['favorito' => $comprador['favorito']->id]) }}" data-envio-unico>
@@ -220,6 +224,7 @@
                         </a>
                     @endif
                 </div>
+                <x-recorrido-boton texto="¿Cómo comprar?" class="mt-2 -ml-2" />
 
                 @if ($producto->solo_vitrina)
                     <section class="mt-8 border-t border-stone-200 pt-6" aria-labelledby="titulo-donde">

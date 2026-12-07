@@ -5,11 +5,13 @@
             @if ($tiendaActiva && auth()->user()->can('exportar', $tiendaActiva))
                 <x-boton variante="secundario" icono="descargar" :href="route('panel.exportar.pedidos', array_filter($filtros))">Exportar a Excel</x-boton>
             @endif
-            <x-boton variante="secundario" :href="route('panel.pedidos.hojas')" target="_blank" rel="noopener">Imprimir hojas por despachar</x-boton>
+            <x-boton variante="secundario" :href="route('panel.pedidos.hojas')" target="_blank" rel="noopener"
+                data-guia="3" data-guia-titulo="Para despachar" data-guia-texto="Imprime de una vez las hojas de los pedidos listos para salir, con lo que va en cada paquete y a dónde va.">Imprimir hojas por despachar</x-boton>
         </x-slot:acciones>
     </x-encabezado-pagina>
 
-    <form method="GET" class="mt-8 flex flex-col gap-3 sm:flex-row" role="search">
+    <form method="GET" class="mt-8 flex flex-col gap-3 sm:flex-row" role="search" data-guia="1" data-guia-titulo="Buscar y filtrar"
+        data-guia-texto="Busque por número, nombre o correo del cliente, o filtre por estado para ver, por ejemplo, solo los que esperan confirmación de pago.">
         <label for="buscar" class="sr-only">Buscar</label>
         <input id="buscar" name="buscar" value="{{ $filtros['buscar'] ?? '' }}" placeholder="Número, nombre o correo del cliente" class="entrada mt-0 sm:max-w-sm">
         <label for="estado" class="sr-only">Estado</label>
@@ -22,7 +24,8 @@
         <x-boton variante="secundario" icono="lupa">Filtrar</x-boton>
     </form>
 
-    <section class="tarjeta mt-6 overflow-hidden">
+    <section class="tarjeta mt-6 overflow-hidden" data-guia="2" data-guia-titulo="Sus pedidos"
+        data-guia-texto="El más reciente va primero. Abra un pedido con su número para ver qué pidió el cliente, cómo pagó y para cambiar su estado.">
         @if ($pedidos->isEmpty())
             <x-estado-vacio icono="documento" titulo="Aún no hay pedidos"
                 descripcion="Cuando un comprador confirme su compra en la vitrina, aparecerá aquí." />

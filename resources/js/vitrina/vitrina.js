@@ -1,4 +1,5 @@
 import { iniciarAlertas, iniciarDesplegables, iniciarEnvioUnico, iniciarMapasSiHay, iniciarMunicipiosPorDepartamento, iniciarVerContrasena } from '../comun/interfaz.js';
+import { iniciarRecorrido } from '../comun/recorrido.js';
 import { iniciarSecciones } from './secciones.js';
 
 /**
@@ -682,3 +683,4 @@ iniciarGaleria();
 iniciarCantidades();
 iniciarSecciones();
 iniciarEncabezadoTransparente();
+iniciarRecorrido();

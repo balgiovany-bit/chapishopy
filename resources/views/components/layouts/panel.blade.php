@@ -161,7 +161,7 @@
                 <x-campanita :href="route('panel.notificaciones.index')" :recientes="route('panel.notificaciones.recientes')" :leer-todas="route('panel.notificaciones.leer-todas')" :soporte="(bool) $soporte" :pendientes="$notificacionesSinLeer ?? 0" class="ml-auto" />
             </header>
 
-            <main id="contenido" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+            <main id="contenido" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10" @if ($soporte) data-recorrido-apagado @endif>
                 @if ($modoSoloLectura ?? false)
                     <x-alerta tipo="error" titulo="Panel en solo lectura" class="mb-6">
                         @if ($tienda?->estaSuspendida())

@@ -11,7 +11,8 @@
         @php
             $empezar = $pasoAsistente === 'tienda';
         @endphp
-        <section class="relative mt-8 overflow-hidden rounded-2xl bg-marca-900 p-6 text-white sm:p-8">
+        <section class="relative mt-8 overflow-hidden rounded-2xl bg-marca-900 p-6 text-white sm:p-8"
+            data-guia="1" data-guia-titulo="Empiece por aquí" data-guia-texto="El asistente le lleva paso a paso: datos de la tienda, categorías, productos, envíos, pagos y apariencia. Puede dejarlo a medias y seguir otro día donde se quedó.">
             <div class="tejido absolute inset-0" aria-hidden="true"></div>
             <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div class="max-w-xl">
@@ -26,6 +27,12 @@
         </section>
     @endif
 
+    {{-- Pasos del recorrido que señalan partes del layout: el menú y la campanita. --}}
+    <span hidden data-guia="2" data-guia-titulo="El menú" data-guia-objetivo="[data-menu-abrir], [data-menu] nav"
+        data-guia-texto="Desde aquí llega a pedidos, productos, clientes y configuración. Lo que lleva candado se habilita al avanzar en los pasos de su tienda."></span>
+    <span hidden data-guia="7" data-guia-titulo="Sus avisos" data-guia-objetivo="[data-campanita]"
+        data-guia-texto="La campanita avisa de pedidos nuevos, comprobantes por revisar y productos por agotarse. El número baja a medida que abre cada aviso."></span>
+
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-estadistica etiqueta="Estado de la tienda" :valor="$tienda->estado->etiqueta()" icono="tienda" detalle="Dirección: {{ $tienda->slug }}" />
         <x-estadistica etiqueta="Plan" :valor="$suscripcion?->plan?->nombre ?? 'Sin plan'" icono="capas" tono="acento"
@@ -38,7 +45,8 @@
         <x-estadistica etiqueta="Ventas de los últimos 30 días" :valor="App\Servicios\Dinero::formatear($resumen['ventas'])" icono="grafica" tono="acento"
             :detalle="$resumen['pedidosPagados'].' '.($resumen['pedidosPagados'] === 1 ? 'pedido pagado' : 'pedidos pagados')" />
 
-        <section class="tarjeta p-5 text-sm">
+        <section class="tarjeta p-5 text-sm" data-guia="3" data-guia-titulo="Lo pendiente"
+            data-guia-texto="Aquí aparece lo que espera una acción suya, como pedidos por confirmar o comprobantes por validar. Cada línea lleva directo a lo que hay que hacer.">
             <h2 class="font-semibold text-stone-900">Requiere su atención</h2>
             @if ($resumen['pendientes'] === [])
                 <p class="mt-2 text-stone-500">Todo al día.</p>
@@ -54,7 +62,8 @@
             @endif
         </section>
 
-        <section class="tarjeta p-5 text-sm">
+        <section class="tarjeta p-5 text-sm" data-guia="4" data-guia-titulo="Poco stock"
+            data-guia-texto="Productos a punto de agotarse. Con la existencia en cero el comprador ya no puede pedirlos: entre al producto y súbala en su variante.">
             <h2 class="font-semibold text-stone-900">Poco stock</h2>
             @if ($resumen['stockBajo']->isEmpty())
                 <p class="mt-2 text-stone-500">Ningún producto visible está por agotarse.</p>
@@ -81,7 +90,8 @@
                 default => false,
             };
         @endphp
-        <section class="tarjeta overflow-hidden">
+        <section class="tarjeta overflow-hidden" data-guia="5" data-guia-titulo="Los pasos que faltan"
+            data-guia-texto="Complete «Ponga su tienda en marcha» en orden: cada paso habilita el siguiente. Hasta terminar lo esencial, la tienda no se puede abrir al público.">
             <div class="border-b border-stone-100 px-6 py-5">
                 <div class="flex items-baseline justify-between gap-3">
                     <h2 class="text-base font-semibold text-stone-900">Ponga su tienda en marcha</h2>
@@ -143,7 +153,8 @@
             </ol>
         </section>
 
-        <section class="relative overflow-hidden rounded-2xl bg-marca-900 p-6 text-white">
+        <section class="relative overflow-hidden rounded-2xl bg-marca-900 p-6 text-white" data-guia="6" data-guia-titulo="Su vitrina"
+            data-guia-texto="Esta es la dirección de su vitrina pública, la que comparte con sus compradores. Ábrala con «Ver mi tienda» para revisarla como la ve un cliente.">
             <div class="tejido absolute inset-0" aria-hidden="true"></div>
             <div class="relative">
                 <div class="flex items-start justify-between gap-3">

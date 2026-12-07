@@ -10,6 +10,8 @@
         @endif
     </div>
     @if (isset($acciones))
-        <div class="flex shrink-0 flex-wrap items-center gap-2">{{ $acciones }}</div>
+        <div class="flex shrink-0 flex-wrap items-center gap-2"><x-recorrido-boton />{{ $acciones }}</div>
+    @else
+        <x-recorrido-boton class="self-start sm:self-auto" />
     @endif
 </div>
