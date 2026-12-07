@@ -157,6 +157,42 @@ class NotificacionesTest extends TestCase
         $this->assertSame(2, $this->pendientes($empleado));
     }
 
+    /**
+     * 07/12/2026: entrando como soporte, el número de la campanita no bajaba y
+     * «Marcar todas como leídas» decía que lo había hecho. La regla se queda
+     * (soporte no le apaga los avisos al dueño), pero la pantalla lo dice.
+     */
+    public function test_como_soporte_los_avisos_quedan_sin_leer_y_la_pantalla_lo_explica(): void
+    {
+        $cafe = $this->crearTiendaPublica(['slug' => 'cafe-antigua']);
+        $otra = $this->crearTiendaPublica(['slug' => 'otra']);
+        $this->comprar($cafe);
+        $this->comprar($otra);
+        $dueno = $this->duenoDe($cafe);
+        $aviso = $dueno->notifications()->sole();
+        $nota = 'Como soporte, los avisos quedan sin leer para el dueño.';
+
+        $this->actingAs($this->crearAdministrador(), 'plataforma')
+            ->post(route('plataforma.tiendas.impersonar', $cafe), ['motivo' => 'Ticket 9: revisar los avisos del panel'])
+            ->assertRedirect(route('panel.inicio'));
+
+        $this->get(route('panel.inicio'))->assertOk()
+            ->assertSee($nota)
+            ->assertDontSee('data-campanita-leer-todas', false);
+        $this->get(route('panel.notificaciones.index'))->assertOk()
+            ->assertSee($nota)
+            ->assertDontSee('Marcar todas como leídas');
+
+        $this->post(route('panel.notificaciones.abrir', $aviso->id))->assertRedirect();
+        $this->post(route('panel.notificaciones.leer-todas'))
+            ->assertSessionMissing('exito')
+            ->assertSessionHas('aviso', $nota);
+
+        $this->assertNull($aviso->refresh()->read_at);
+        $this->assertSame(1, $this->pendientes($dueno));
+        $this->assertSame(1, $this->pendientes($this->duenoDe($otra)));
+    }
+
     public function test_el_stock_bajo_avisa_una_vez_al_cruzar_el_umbral_y_solo_a_quien_gestiona_el_catalogo(): void
     {
         config(['plataforma.stock_bajo' => 3]);
