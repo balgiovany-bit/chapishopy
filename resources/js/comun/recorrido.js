@@ -15,6 +15,8 @@
  * Solo textContent: los textos vienen de la vista, pero nunca se insertan como HTML.
  */
 
+import { notificar } from './dialogos.js';
+
 const CLAVE = 'chapishopy:recorrido';
 const MAXIMO_GUARDADOS = 400;
 const MARGEN = 8;
@@ -268,10 +270,26 @@ function conviene() {
         && ![...document.querySelectorAll('.error-campo')].some(esVisible);
 }
 
+/** «Volver a ver las guías» (Soporte): olvida lo visto en este navegador. */
+function iniciarReinicio() {
+    document.querySelectorAll('[data-recorrido-reiniciar]').forEach((boton) => {
+        boton.closest('[data-recorrido-reiniciar-tarjeta]')?.removeAttribute('hidden');
+        boton.addEventListener('click', () => {
+            try {
+                window.localStorage.removeItem(CLAVE);
+                notificar('Listo: las guías volverán a salir en cada pantalla la próxima vez que la abra.');
+            } catch {
+                notificar('Este navegador no permite guardar datos; las guías salen siempre.', 'aviso');
+            }
+        });
+    });
+}
+
 export function iniciarRecorrido() {
     if (document.querySelector('[data-recorrido-apagado]')) {
         return;
     }
+    iniciarReinicio();
 
     const botones = [...document.querySelectorAll('[data-recorrido-repetir]')];
     let abierto = false;

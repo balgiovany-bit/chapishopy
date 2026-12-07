@@ -8,7 +8,21 @@
         @endcan
     </x-encabezado-pagina>
 
-    <section class="tarjeta mt-8 overflow-hidden">
+    {{-- Necesita JavaScript (borra lo visto en este navegador): recorrido.js lo muestra. --}}
+    <section data-recorrido-reiniciar-tarjeta hidden class="tarjeta mt-8 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-start gap-3">
+            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-marca-50 text-marca-700"><x-icono nombre="pregunta" clase="size-5" /></span>
+            <div>
+                <h2 class="text-sm font-semibold text-stone-900">Guías de uso</h2>
+                <p class="mt-0.5 text-sm text-stone-600">Las indicaciones que salieron la primera vez en el inicio, pedidos y productos. Vuelven a salir en cada pantalla la próxima vez que la abra.</p>
+            </div>
+        </div>
+        <button type="button" data-recorrido-reiniciar class="boton boton-secundario shrink-0">
+            <x-icono nombre="reanudar" clase="size-4.5 -ml-0.5" /> Volver a ver las guías
+        </button>
+    </section>
+
+    <section class="tarjeta mt-6 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="tabla">
                 <thead class="bg-stone-50/80">
