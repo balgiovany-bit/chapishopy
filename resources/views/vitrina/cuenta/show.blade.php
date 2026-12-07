@@ -1,7 +1,7 @@
 <x-layouts.vitrina titulo="Mi cuenta">
     @php
         $secciones = ['pedidos' => 'Mis pedidos'] + ($avisosExistencia->isNotEmpty() ? ['avisos-existencia' => 'Avísame'] : []) + ($ofertas->isNotEmpty() ? ['ofertas' => 'Ofertas'] : [])
-            + ['datos' => 'Mis datos', 'direcciones' => 'Direcciones', 'seguridad' => 'Contraseña', 'avisos' => 'Promociones'];
+            + ['datos' => 'Mis datos', 'direcciones' => 'Direcciones', 'seguridad' => 'Seguridad', 'avisos' => 'Promociones'];
     @endphp
     <div class="mx-auto max-w-3xl px-5 sm:px-8">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -29,17 +29,10 @@
             </div>
         @endif
 
-        <nav class="mt-6 overflow-x-auto" aria-label="Secciones de mi cuenta">
-            <ul class="flex gap-1 text-sm font-medium text-stone-600">
-                @foreach ($secciones as $ancla => $etiqueta)
-                    <li><a href="#{{ $ancla }}" class="block rounded-control px-3 py-1.5 whitespace-nowrap hover:bg-white hover:text-stone-900">{{ $etiqueta }}</a></li>
-                @endforeach
-                <li><a href="{{ route('vitrina.cuenta.favoritos') }}" class="flex items-center gap-1.5 rounded-control px-3 py-1.5 whitespace-nowrap hover:bg-white hover:text-stone-900"><x-icono nombre="corazon" clase="size-4" /> Mis favoritos</a></li>
-            </ul>
-        </nav>
+        <x-vitrina.pestanas-cuenta :secciones="$secciones" en-pagina />
 
         {{-- Pedidos --}}
-        <section id="pedidos" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-mis-pedidos">
+        <section id="pedidos" data-seccion-cuenta="pedidos" data-visible class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-mis-pedidos">
             <h2 id="titulo-mis-pedidos" class="text-base font-semibold text-stone-900">Mis pedidos</h2>
             @if ($pedidos->isEmpty())
                 <p class="mt-3 text-sm text-stone-600">Aún no tiene pedidos en esta tienda.</p>
@@ -66,7 +59,7 @@
 
         {{-- «Avísame cuando haya» pendientes: se cancelan aquí --}}
         @if ($avisosExistencia->isNotEmpty())
-            <section id="avisos-existencia" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-avisos-existencia">
+            <section id="avisos-existencia" data-seccion-cuenta="avisos-existencia" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-avisos-existencia">
                 <h2 id="titulo-avisos-existencia" class="text-base font-semibold text-stone-900">Avísame cuando haya</h2>
                 <p class="mt-1 text-sm text-stone-600">Le escribimos una vez, apenas la tienda reponga cada uno.</p>
                 <ul class="mt-4 divide-y divide-stone-100">
@@ -89,7 +82,7 @@
 
         {{-- Ofertas: lo que la tienda tiene rebajado ahora --}}
         @if ($ofertas->isNotEmpty())
-            <section id="ofertas" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-ofertas">
+            <section id="ofertas" data-seccion-cuenta="ofertas" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-ofertas">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 id="titulo-ofertas" class="text-base font-semibold text-stone-900">Ofertas para usted</h2>
                     <a href="{{ route('vitrina.catalogo', ['ofertas' => 1]) }}" class="text-sm font-medium text-tienda-tinta underline-offset-2 hover:underline">Ver todas</a>
@@ -103,7 +96,7 @@
         @endif
 
         {{-- Datos personales --}}
-        <section id="datos" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-datos">
+        <section id="datos" data-seccion-cuenta="datos" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-datos">
             <h2 id="titulo-datos" class="text-base font-semibold text-stone-900">Mis datos</h2>
             <p class="mt-1 text-sm text-stone-500">Con ellos llenamos su compra para que no tenga que escribirlos cada vez.</p>
             <form method="POST" action="{{ route('vitrina.cuenta.datos') }}" class="mt-5 grid gap-5 sm:grid-cols-2" data-envio-unico>
@@ -120,7 +113,7 @@
         </section>
 
         {{-- Direcciones --}}
-        <section id="direcciones" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-direcciones">
+        <section id="direcciones" data-seccion-cuenta="direcciones" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-direcciones">
             <h2 id="titulo-direcciones" class="text-base font-semibold text-stone-900">Direcciones de envío</h2>
             <p class="mt-1 text-sm text-stone-500">La principal se usa sola al comprar. Puede guardar hasta {{ $maximoDirecciones }}.</p>
 
@@ -173,7 +166,7 @@
         </section>
 
         {{-- Contraseña --}}
-        <section id="seguridad" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-seguridad">
+        <section id="seguridad" data-seccion-cuenta="seguridad" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-seguridad">
             <h2 id="titulo-seguridad" class="text-base font-semibold text-stone-900">Contraseña</h2>
             @if ($cliente->google_id)
                 <p class="mt-1 text-sm text-stone-500">Usted entra con Google. Si también quiere entrar con contraseña, cierre sesión y use «¿Olvidó su contraseña?» para crear una.</p>
@@ -192,7 +185,7 @@
         </section>
 
         {{-- Avisos --}}
-        <section id="avisos" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-avisos">
+        <section id="avisos" data-seccion-cuenta="avisos" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-avisos">
             <h2 id="titulo-avisos" class="text-base font-semibold text-stone-900">Promociones por correo</h2>
             <form method="POST" action="{{ route('vitrina.cuenta.avisos') }}" class="mt-3 flex flex-wrap items-center gap-3 text-sm">
                 @csrf
@@ -205,7 +198,7 @@
         </section>
 
         {{-- Cerrar la cuenta --}}
-        <section id="cerrar" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-cerrar">
+        <section id="cerrar" data-seccion-cuenta="seguridad" class="mt-6 scroll-mt-24 rounded-caja bg-white p-6 ring-1 ring-stone-200/80" aria-labelledby="titulo-cerrar">
             <details @if ($errors->has('confirmacion')) open @endif>
                 <summary id="titulo-cerrar" class="cursor-pointer text-base font-semibold text-stone-900">Cerrar mi cuenta</summary>
                 <p class="mt-3 text-sm text-stone-600">

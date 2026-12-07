@@ -557,6 +557,17 @@
         animation: flotar 12s ease-in-out infinite alternate;
     }
 
+    /* Pestañas de «Mi cuenta»: la activa, subrayada con el color de la tienda. */
+    .pestana-cuenta[aria-current='page'] {
+        border-color: var(--color-tienda);
+        color: var(--color-tienda-tinta);
+        font-weight: 600;
+    }
+    /* Con JavaScript, una sección a la vez; sin él (sin .con-js) se ve toda la cuenta. */
+    .con-js [data-seccion-cuenta]:not([data-visible]) {
+        display: none;
+    }
+
     /* Aparecer al desplazarse. Sin JavaScript (sin .con-js) todo se ve desde el inicio. */
     .con-js .revelar {
         opacity: 0;

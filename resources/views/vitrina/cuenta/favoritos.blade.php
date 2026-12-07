@@ -11,6 +11,9 @@
         <h1 class="mt-3 font-titulos text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">Mis favoritos</h1>
         <p class="mt-2 text-sm text-stone-600">Lo que guardó con el corazón. Solo aparece lo que la tienda tiene a la venta.</p>
 
+        <x-vitrina.pestanas-cuenta activa="favoritos"
+            :secciones="['pedidos' => 'Mis pedidos', 'datos' => 'Mis datos', 'direcciones' => 'Direcciones', 'seguridad' => 'Seguridad', 'avisos' => 'Promociones']" />
+
         @if ($favoritos->isEmpty())
             <div class="mt-10 rounded-caja bg-white p-10 text-center ring-1 ring-stone-200/80">
                 <x-icono nombre="corazon" clase="mx-auto size-8 text-stone-400" />

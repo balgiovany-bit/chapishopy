@@ -616,7 +616,55 @@ function iniciarEncabezadoTransparente() {
     actualizar();
 }
 
+/**
+ * Pestañas de «Mi cuenta»: una sección a la vez y la pestaña activa marcada.
+ * Al cargar elige la que trae un error de validación, la del ancla de la
+ * dirección (los formularios vuelven con #datos, #direcciones…) o la primera.
+ * Sin JavaScript se ve toda la cuenta y las pestañas son anclas.
+ */
+function iniciarPestanasCuenta() {
+    const barra = document.querySelector('[data-pestanas-cuenta]');
+    const secciones = [...document.querySelectorAll('[data-seccion-cuenta]')];
+    if (!barra || secciones.length === 0) return;
+
+    const pestanas = [...barra.querySelectorAll('a[data-pestana]')];
+    const seccionDe = (elemento) => elemento?.closest('[data-seccion-cuenta]')?.dataset.seccionCuenta ?? null;
+    const delAncla = () => {
+        const ancla = decodeURIComponent(window.location.hash.slice(1));
+        return ancla ? seccionDe(document.getElementById(ancla)) : null;
+    };
+
+    const mostrar = (nombre) => {
+        secciones.forEach((seccion) => seccion.toggleAttribute('data-visible', seccion.dataset.seccionCuenta === nombre));
+        pestanas.forEach((pestana) => {
+            const activa = pestana.dataset.pestana === nombre;
+            pestana.toggleAttribute('aria-current', activa);
+            if (activa) {
+                pestana.setAttribute('aria-current', 'page');
+                // En el teléfono la barra se desliza: la activa queda a la vista.
+                pestana.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+        });
+    };
+
+    pestanas.filter((pestana) => pestana.getAttribute('href').startsWith('#')).forEach((pestana) => {
+        pestana.addEventListener('click', (evento) => {
+            evento.preventDefault();
+            mostrar(pestana.dataset.pestana);
+            window.history.replaceState(null, '', `#${encodeURIComponent(pestana.dataset.pestana)}`);
+        });
+    });
+    window.addEventListener('hashchange', () => {
+        const nombre = delAncla();
+        if (nombre) mostrar(nombre);
+    });
+
+    const conError = seccionDe(document.querySelector('[data-seccion-cuenta] .error-campo, [data-seccion-cuenta] [aria-invalid="true"]'));
+    mostrar(conError ?? delAncla() ?? secciones[0].dataset.seccionCuenta);
+}
+
 iniciarAgregarAlCarrito();
+iniciarPestanasCuenta();
 iniciarPestanasFicha();
 iniciarFiltrosCategoria();
 iniciarCheckout();

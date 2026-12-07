@@ -170,7 +170,7 @@ class CuentaController extends Controller
     {
         $this->cuentas->cambiarAvisos($this->cuentas->actual(), $request->boolean('acepta_marketing'));
 
-        return back()->with('exito', 'Preferencia guardada.');
+        return redirect()->to(route('vitrina.cuenta.show').'#avisos')->with('exito', 'Preferencia guardada.');
     }
 
     public function salir(Request $request): RedirectResponse
